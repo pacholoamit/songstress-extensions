@@ -1,0 +1,7 @@
+{
+  "permissions": { "listening.read": {} },
+  "hooks": { "client": ["onTrackChange"] },
+  "contributes": {
+    "assets": [{ "path": "src/lessons/images/glass.webp", "width": 1500, "height": 500 }]
+  }
+}

@@ -13,6 +13,15 @@ import { lesson as tabsLesson } from './tabs/lesson'
 import { Practice as tabsPractice } from './tabs/practice'
 import { lesson as textLesson } from './text/lesson'
 import { Practice as textPractice } from './text/practice'
+import { lesson as glyphsLesson } from './glyphs/lesson'
+import { Practice as glyphsPractice } from './glyphs/practice'
+import { lesson as imagesLesson } from './images/lesson'
+import { Practice as imagesPractice } from './images/practice'
+import imagesCode1 from './images/piece.json'
+import { lesson as spritesLesson } from './sprites/lesson'
+import { Practice as spritesPractice } from './sprites/practice'
+import { lesson as feedbackLesson } from './feedback/lesson'
+import { Practice as feedbackPractice } from './feedback/practice'
 
 /** Every written lesson, in course order. */
 export const LESSONS: readonly Lesson[] = [
@@ -22,4 +31,8 @@ export const LESSONS: readonly Lesson[] = [
   { ...boxesLesson, Practice: boxesPractice, sources: { 'example.tsx': null } },
   { ...tabsLesson, Practice: tabsPractice, sources: { 'example.tsx': null } },
   { ...textLesson, Practice: textPractice, sources: { 'example.tsx': null } },
+  { ...glyphsLesson, Practice: glyphsPractice, sources: { 'example.tsx': null } },
+  { ...imagesLesson, Practice: imagesPractice, sources: { 'example.tsx': null, 'piece.json': `${JSON.stringify(imagesCode1, null, 2)}\n` } },
+  { ...spritesLesson, Practice: spritesPractice, sources: { 'example.tsx': null } },
+  { ...feedbackLesson, Practice: feedbackPractice, sources: { 'example.tsx': null } },
 ]

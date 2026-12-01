@@ -34,10 +34,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   debugging: [],
 
   // Components
-  glyphs: ['Glyph', 'Badge', 'ICON_NAMES', 'isKnownIcon', 'SIZES'],
-  images: ['Image', 'Cover', 'contributes:assets'],
-  sprites: ['Sprite', 'spriteRuns', 'contributes:assets'],
-  feedback: ['Progress', 'Callout', 'Empty', 'Skeleton'],
 
   // Controls and forms
   buttons: ['Button', 'IconButton', 'confirmed', 'EMPHASES'],
