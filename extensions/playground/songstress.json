@@ -32,6 +32,12 @@
   "permissions": {
     "storage": {
       "reason": "Keep your progress through the lessons and what you make in them, until you reset it or remove Playground."
+    },
+    "listening.read": {
+      "reason": "Follow what you play and which page you have open, so a lesson knows when you have done its step."
+    },
+    "library.read": {
+      "reason": "Show songs, albums and playlists from your library in the library lessons."
     }
   },
   "contributes": {
@@ -90,7 +96,18 @@
         "path": "assets/sprite.webp",
         "width": 1536,
         "height": 1872
+      },
+      {
+        "path": "src/lessons/images/glass.webp",
+        "width": 1500,
+        "height": 500
       }
+    ]
+  },
+  "hooks": {
+    "client": [
+      "onTrackChange",
+      "onQueueChange"
     ]
   }
 }

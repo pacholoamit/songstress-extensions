@@ -7,5 +7,132 @@
       "/docs/develop",
       "/docs/develop/manifest"
     ]
+  },
+  {
+    "id": "jsx",
+    "track": "components",
+    "title": "Components and JSX",
+    "docs": [
+      "/docs/develop/components",
+      "/docs/develop/components#set-up"
+    ]
+  },
+  {
+    "id": "stacks",
+    "track": "components",
+    "title": "Stacks",
+    "docs": [
+      "/docs/develop/components/layout#stack",
+      "/docs/develop/components/layout#spacer"
+    ]
+  },
+  {
+    "id": "boxes",
+    "track": "components",
+    "title": "Grids and boxes",
+    "docs": [
+      "/docs/develop/components/layout#grid",
+      "/docs/develop/components/layout#box"
+    ]
+  },
+  {
+    "id": "tabs",
+    "track": "components",
+    "title": "Tabs and collapsibles",
+    "docs": [
+      "/docs/develop/components/layout#tabs",
+      "/docs/develop/components/layout#collapsible"
+    ]
+  },
+  {
+    "id": "text",
+    "track": "components",
+    "title": "Text",
+    "docs": [
+      "/docs/develop/components/content#text",
+      "/docs/develop/components/content#prosetext"
+    ]
+  },
+  {
+    "id": "glyphs",
+    "track": "components",
+    "title": "Icons and badges",
+    "docs": [
+      "/docs/develop/components/content#glyph",
+      "/docs/develop/components/content#badge"
+    ]
+  },
+  {
+    "id": "images",
+    "track": "components",
+    "title": "Images",
+    "docs": [
+      "/docs/develop/components/content#image",
+      "/docs/develop/components#your-packages-own-images",
+      "/docs/develop/components/content#cover"
+    ]
+  },
+  {
+    "id": "sprites",
+    "track": "components",
+    "title": "Sprites",
+    "docs": [
+      "/docs/develop/components/content#sprite",
+      "/docs/develop/components#your-packages-own-images"
+    ]
+  },
+  {
+    "id": "feedback",
+    "track": "components",
+    "title": "Progress and states",
+    "docs": [
+      "/docs/develop/components/content#progress",
+      "/docs/develop/components/content#callout",
+      "/docs/develop/components/content#empty"
+    ]
+  },
+  {
+    "id": "lists",
+    "track": "collections",
+    "title": "Lists",
+    "docs": [
+      "/docs/develop/components/collections#list",
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
+    "id": "tables",
+    "track": "collections",
+    "title": "Tables",
+    "docs": [
+      "/docs/develop/components/collections#table"
+    ]
+  },
+  {
+    "id": "trees",
+    "track": "collections",
+    "title": "Trees",
+    "docs": [
+      "/docs/develop/components/collections#tree",
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
+    "id": "shelves",
+    "track": "collections",
+    "title": "Shelves and cards",
+    "docs": [
+      "/docs/develop/components/collections#shelf",
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
+    "id": "library-items",
+    "track": "collections",
+    "title": "Songstress's own items",
+    "docs": [
+      "/docs/develop/components/library",
+      "/docs/develop/components/library#playbutton"
+    ]
   }
 ]

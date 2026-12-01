@@ -33,17 +33,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   errors: ['SongstressError', 'ProviderFailure'],
   debugging: [],
 
-  // Components
-  jsx: ['jsx', 'jsxs', 'jsxDEV', 'Fragment', 'JSX'],
-  stacks: ['Stack', 'HStack', 'Spacer', 'Divider', 'SPACES', 'ALIGNS', 'JUSTIFIES', 'WIDTHS'],
-  boxes: ['Grid', 'Box', 'Section'],
-  tabs: ['Tabs', 'Tab', 'Collapsible'],
-  text: ['Text', 'ProseText', 'TONES'],
-  glyphs: ['Glyph', 'Badge', 'ICON_NAMES', 'isKnownIcon', 'SIZES'],
-  images: ['Image', 'Cover', 'contributes:assets'],
-  sprites: ['Sprite', 'spriteRuns', 'contributes:assets'],
-  feedback: ['Progress', 'Callout', 'Empty', 'Skeleton'],
-
   // Controls and forms
   buttons: ['Button', 'IconButton', 'confirmed', 'EMPHASES'],
   toggles: ['Switch', 'Checkbox'],
@@ -53,13 +42,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   dates: ['DatePicker'],
   handlers: ['withValue', 'action:invoke'],
   forms: ['screen:form'],
-
-  // Collections
-  lists: ['List', 'ListItem', 'screen:list'],
-  tables: ['Table'],
-  trees: ['Tree', 'TreeItem', 'screen:tree'],
-  shelves: ['Shelf', 'MediaCard', 'screen:grid'],
-  'library-items': ['SongItem', 'AlbumItem', 'ArtistItem', 'PlaylistItem', 'PlayButton', 'action:play', 'action:queue'],
 
   // State
   'use-state': ['useState', 'useReducer', 'useRef'],
