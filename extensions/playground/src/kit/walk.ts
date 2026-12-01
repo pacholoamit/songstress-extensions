@@ -5,7 +5,7 @@
 
 import type { Action, CommandContext } from 'songstress/client'
 import type { MockHost, MockUpload, Mounted } from 'songstress/testing'
-import { named, showsDone, wordsOf } from './tree'
+import { liveWordsOf, named, showsDone } from './tree'
 import type { AppStep, Step } from './types'
 
 export interface WalkOptions {
@@ -57,10 +57,10 @@ async function take(state: Walking, step: Step): Promise<void> {
   if ('upload' in step) return upload(state, step.upload)
   if ('open' in step) return open(state, step)
   if ('app' in step) return needed(state.options.app?.[step.app], `the test's app answers have no "${step.app}"`)()
-  if ('wait' in step) return until(state, () => wordsOf(state.page.tree).some((word) => word.includes(step.wait)), step.seconds * 1000, `"${step.wait}" never showed`)
+  if ('wait' in step) return until(state, () => liveWordsOf(state.page.tree).some((word) => word.includes(step.wait)), step.seconds * 1000, `"${step.wait}" never showed`)
   if ('expect' in step) {
     if (step.expect === 'done') return until(state, () => showsDone(state.page.tree), undefined, 'the page shows no Done')
-    return until(state, () => wordsOf(state.page.tree).some((word) => word.includes(step.text)), undefined, `the page never showed "${step.text}"`)
+    return until(state, () => liveWordsOf(state.page.tree).some((word) => word.includes(step.text)), undefined, `the page never showed "${step.text}"`)
   }
   return api(state, step)
 }
@@ -131,7 +131,7 @@ async function api(state: Walking, step: Extract<Step, { api: string }>): Promis
 async function until(state: Walking, seen: () => boolean, patience = state.options.patience ?? 2000, failed: string): Promise<void> {
   const by = Date.now() + patience
   while (!seen()) {
-    if (Date.now() > by) throw new Error(`${failed}. It shows: ${wordsOf(state.page.tree).join(' | ')}`)
+    if (Date.now() > by) throw new Error(`${failed}. It shows: ${liveWordsOf(state.page.tree).join(' | ')}`)
     await new Promise((resolve) => setTimeout(resolve, 20))
   }
 }

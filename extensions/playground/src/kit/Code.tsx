@@ -4,6 +4,7 @@
 
 import { Box, HStack, IconButton, Section, Skeleton, Spacer, Stack, Tab, Tabs, Text } from 'songstress/ui'
 import { region } from './region'
+import { CODE_KEY } from './tree'
 import type { CodePart, Lesson } from './types'
 import { WORDS } from './words'
 
@@ -13,7 +14,7 @@ const FOLDER = 'extensions/playground/src/lessons'
 export function Code({ lesson }: { lesson: Lesson }) {
   const [only] = lesson.code
   return (
-    <Section title={WORDS.theCode}>
+    <Section key={CODE_KEY} title={WORDS.theCode}>
       {lesson.code.length === 1 && only ? (
         <CodeBlock lesson={lesson} part={only} />
       ) : (

@@ -14,10 +14,25 @@ export function nodesOf(tree: unknown): DrawnNode[] {
 
 /** Every word the page shows, in order: texts, titles, labels, badges. */
 export function wordsOf(tree: unknown): string[] {
-  return nodesOf(tree).flatMap((node) =>
-    ['title', 'subtitle', 'label', 'text'].flatMap((field) => (typeof node[field] === 'string' ? [node[field] as string] : [])),
-  )
+  return nodesOf(tree).flatMap(wordsIn)
 }
+
+/** The lesson page's code section: the files' text, which names what the live part shows. */
+export const CODE_KEY = 'the-code'
+
+/** The words of the page outside its code section: what the live part and the lesson show. A step waits for these,
+ * never for a name the code happens to hold. */
+export function liveWordsOf(tree: unknown): string[] {
+  const outside = (at: unknown): DrawnNode[] => {
+    if (Array.isArray(at)) return at.flatMap(outside)
+    if (typeof at !== 'object' || at === null || (at as { key?: unknown }).key === CODE_KEY) return []
+    const own = typeof (at as { type?: unknown }).type === 'string' ? [at as DrawnNode] : []
+    return [...own, ...Object.values(at).flatMap(outside)]
+  }
+  return outside(tree).flatMap(wordsIn)
+}
+
+const wordsIn = (node: DrawnNode) => ['title', 'subtitle', 'label', 'text'].flatMap((field) => (typeof node[field] === 'string' ? [node[field] as string] : []))
 
 /** The node a step names: by its key, its id, its label or its title. */
 export const named = (tree: unknown, name: string) =>
