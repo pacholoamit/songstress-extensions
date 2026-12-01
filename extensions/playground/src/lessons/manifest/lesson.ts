@@ -19,6 +19,7 @@ export const lesson: LessonMeta = {
     'UNSAFE_CODE_POINTS',
     'RESERVED_PUBLISHERS',
     'MANIFEST_ERROR_CODES',
+    'KEYWORD_CODES',
   ],
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [

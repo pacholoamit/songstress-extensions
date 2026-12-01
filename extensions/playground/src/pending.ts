@@ -204,22 +204,4 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
     ...['runJob', 'request', 'upload', 'files', 'surface', 'posts', 'navigated', 'started', 'library', 'player'].map((member) => `testing:MockHost.${member}`),
     ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'close'].map((member) => `testing:OpenedView.${member}`),
   ],
-  check: ['MANIFEST_PROFILES', 'readScreen', 'readPanel', 'readStatus', 'readAction', 'cli:check', 'cli:--profile'],
-  versions: ['parseVersion', 'parseRange', 'satisfiesRange', 'compareVersions', 'API_VERSION', 'manifest:engines'],
-  'dev-pack': ['cli:build', 'cli:pack', 'cli:dev', 'cli:--out', 'cli:--server', 'cli:--email', 'cli:SONGSTRESS_SERVER', 'cli:SONGSTRESS_EMAIL', 'cli:SONGSTRESS_PASSWORD', 'cli:SONGSTRESS_TOKEN'],
-  publish: [
-    'parseProse',
-    'proseSpans',
-    'proseToMarkdown',
-    'CATEGORIES',
-    'KEYWORD_CODES',
-    'LISTING_FIELDS',
-    'LISTING_LICENSES',
-    'LISTING_MIN_SCREENSHOTS',
-    'PLATFORMS',
-    ...['license', 'repository', 'sponsor', 'homepage', 'demo', 'support', 'about', 'useCases', 'howItWorks', 'categories', 'keywords', 'icon', 'banner', 'screenshots', 'platforms'].map(
-      (field) => `manifest:${field}`,
-    ),
-  ],
-  agents: [],
 }

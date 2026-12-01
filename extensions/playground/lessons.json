@@ -70,5 +70,49 @@
       "/docs/develop/testing#debug-on-your-own-server",
       "/docs/develop/cli"
     ]
+  },
+  {
+    "id": "check",
+    "track": "shipping",
+    "title": "The check",
+    "docs": [
+      "/docs/develop/testing#check-before-you-push",
+      "/docs/develop/validation"
+    ]
+  },
+  {
+    "id": "versions",
+    "track": "shipping",
+    "title": "Versions",
+    "docs": [
+      "/docs/develop/versions",
+      "/docs/develop/versions#when-to-raise-it"
+    ]
+  },
+  {
+    "id": "dev-pack",
+    "track": "shipping",
+    "title": "Build and release",
+    "docs": [
+      "/docs/develop/cli#songstress",
+      "/docs/develop/publish#a-release"
+    ]
+  },
+  {
+    "id": "publish",
+    "track": "shipping",
+    "title": "The listing",
+    "docs": [
+      "/docs/develop/publish#getting-listed",
+      "/docs/develop/manifest#the-extensions-page"
+    ]
+  },
+  {
+    "id": "agents",
+    "track": "shipping",
+    "title": "Coding agents",
+    "docs": [
+      "/docs/develop/ai-agents"
+    ]
   }
 ]

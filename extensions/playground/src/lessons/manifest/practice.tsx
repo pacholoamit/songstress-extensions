@@ -3,6 +3,7 @@
 // lesson; the codes seen are kept under the third row.
 
 import {
+  KEYWORD_CODES,
   MANIFEST_ERROR_CODES,
   MANIFEST_SCHEMA,
   RESERVED_PUBLISHERS,
@@ -56,7 +57,7 @@ export function Practice({ meet, note, met }: PracticeProps) {
   return (
     <TryIt knobs={knobs}>
       <Example fields={shown} />
-      <Text style="caption" tone="muted">{`The schema has ${FIELDS} fields at its top, and the checks ${CODES} codes.`}</Text>
+      <Text style="caption" tone="muted">{`The schema has ${FIELDS} fields at its top. Each of its rules answers a code of its own (a pattern, ${KEYWORD_CODES.pattern}), among the ${CODES} the checks give.`}</Text>
     </TryIt>
   )
 }

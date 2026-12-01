@@ -18,6 +18,16 @@ import { Practice as errorsPractice } from './errors/practice'
 import { lesson as debuggingLesson } from './debugging/lesson'
 import { Practice as debuggingPractice } from './debugging/practice'
 import debuggingCode2 from './debugging/piece.json'
+import { lesson as checkLesson } from './check/lesson'
+import { Practice as checkPractice } from './check/practice'
+import { lesson as versionsLesson } from './versions/lesson'
+import { Practice as versionsPractice } from './versions/practice'
+import { lesson as devPackLesson } from './dev-pack/lesson'
+import { Practice as devPackPractice } from './dev-pack/practice'
+import { lesson as publishLesson } from './publish/lesson'
+import { Practice as publishPractice } from './publish/practice'
+import { lesson as agentsLesson } from './agents/lesson'
+import { Practice as agentsPractice } from './agents/practice'
 
 /** Every written lesson, in course order. */
 export const LESSONS: readonly Lesson[] = [
@@ -29,4 +39,9 @@ export const LESSONS: readonly Lesson[] = [
   { ...sandboxLesson, Practice: sandboxPractice, sources: { 'example.tsx': null, 'limits.tsx': null } },
   { ...errorsLesson, Practice: errorsPractice, sources: { 'example.tsx': null } },
   { ...debuggingLesson, Practice: debuggingPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(debuggingCode2, null, 2)}\n` } },
+  { ...checkLesson, Practice: checkPractice, sources: { 'example.tsx': null } },
+  { ...versionsLesson, Practice: versionsPractice, sources: { 'example.tsx': null } },
+  { ...devPackLesson, Practice: devPackPractice, sources: { 'example.tsx': null } },
+  { ...publishLesson, Practice: publishPractice, sources: { 'example.tsx': null } },
+  { ...agentsLesson, Practice: agentsPractice, sources: { 'example.tsx': null } },
 ]
