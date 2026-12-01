@@ -90,5 +90,40 @@
       "/docs/develop/components/content#callout",
       "/docs/develop/components/content#empty"
     ]
+  },
+  {
+    "id": "lists",
+    "track": "collections",
+    "title": "Lists",
+    "docs": [
+      "/docs/develop/components/collections#list",
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
+    "id": "tables",
+    "track": "collections",
+    "title": "Tables",
+    "docs": [
+      "/docs/develop/components/collections#table"
+    ]
+  },
+  {
+    "id": "trees",
+    "track": "collections",
+    "title": "Trees",
+    "docs": [
+      "/docs/develop/components/collections#tree",
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
+    "id": "shelves",
+    "track": "collections",
+    "title": "Shelves and cards",
+    "docs": [
+      "/docs/develop/components/collections#shelf",
+      "/docs/develop/interface#pages"
+    ]
   }
 ]

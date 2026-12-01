@@ -46,10 +46,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   forms: ['screen:form'],
 
   // Collections
-  lists: ['List', 'ListItem', 'screen:list'],
-  tables: ['Table'],
-  trees: ['Tree', 'TreeItem', 'screen:tree'],
-  shelves: ['Shelf', 'MediaCard', 'screen:grid'],
   'library-items': ['SongItem', 'AlbumItem', 'ArtistItem', 'PlaylistItem', 'PlayButton', 'action:play', 'action:queue'],
 
   // State
