@@ -18,7 +18,9 @@ beforeEach(async () => {
 
 afterEach(() => host.remove())
 
-const boxes = (tree: unknown) => nodesOf(tree).filter((node) => node.type === 'box' && JSON.stringify(node).includes('"heading"'))
+/** The friends' boxes: those holding a name as a heading. */
+const boxes = (tree: unknown) =>
+  nodesOf(tree).filter((node) => node.type === 'box' && (node.children as { style?: string }[]).some((child) => child.style === 'heading'))
 
 it('is done once each variant and two column counts have been tried', async () => {
   const page = await host.mount('page', 'lesson', lessonContext('boxes'))
@@ -29,7 +31,7 @@ it('is done once each variant and two column counts have been tried', async () =
   await page.unmount()
 })
 
-it('draws the boxes outside any card, so a card variant is a card, on a phone too', async () => {
+it('draws the boxes in no card, so a card variant is a card, on a phone too', async () => {
   const page = await host.mount('page', 'lesson', lessonContext('boxes', PHONE))
   await page.change('Variant', 'card')
   const cards = nodesOf(page.tree).filter((node) => node.type === 'box' && node.variant === 'card')

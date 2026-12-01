@@ -1,10 +1,11 @@
 // The live part: the grid of boxes, with a knob for the boxes' variant and one
-// for the grid's columns. It stands outside the kit's TryIt card on purpose: a
-// card never holds a card, so inside one `card` would draw plain and the
-// lesson could not show it. The knobs sit under it as TryIt places them.
+// for the grid's columns. It stands in TryIt `plain`, in no card: a card never
+// holds a card, so inside one `card` would draw plain and the lesson could not
+// show it.
 
-import { HStack, Segmented, Select, Stack, Text, useEffect, useState } from 'songstress/ui'
+import { Segmented, Select, useEffect, useState } from 'songstress/ui'
 import { propsLine } from '../../kit/propsLine'
+import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
 import { type Columns, Example, type Variant } from './example'
 
@@ -35,16 +36,13 @@ export function Practice({ meet, note }: PracticeProps) {
     setCounts(now)
     return now.length >= 2 ? meet(1) : undefined
   }
+  const knobs = [
+    <Segmented key="variant" label="Variant" value={variant} options={VARIANTS.map((value) => ({ value, title: value }))} onChange={pickVariant} />,
+    <Select key="columns" label="Columns" value={String(columns)} options={COLUMNS.map((value) => ({ value: String(value), title: String(value) }))} onChange={pickColumns} />,
+  ]
   return (
-    <Stack gap="medium">
+    <TryIt plain knobs={knobs} line={[propsLine('Grid', { columns }), propsLine('Box', { variant })].join(' ')}>
       <Example variant={variant} columns={columns} />
-      <Stack gap="small">
-        <HStack gap="medium" wrap align="end">
-          <Segmented label="Variant" value={variant} options={VARIANTS.map((value) => ({ value, title: value }))} onChange={pickVariant} />
-          <Select label="Columns" value={String(columns)} options={COLUMNS.map((value) => ({ value: String(value), title: String(value) }))} onChange={pickColumns} />
-        </HStack>
-        <Text style="code">{`As set now: ${[propsLine('Grid', { columns }), propsLine('Box', { variant })].join(' ')}`}</Text>
-      </Stack>
-    </Stack>
+    </TryIt>
   )
 }

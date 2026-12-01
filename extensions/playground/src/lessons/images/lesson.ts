@@ -14,7 +14,7 @@ export const lesson: LessonMeta = {
   do: [{ text: 'Draw the picture from each of the three sources.' }, { text: 'Try each of the three shapes.' }],
   code: [
     { tab: 'Component', file: 'example.tsx' },
-    { tab: 'Manifest', file: 'piece.json' },
+    { tab: 'songstress.json', file: 'piece.json' },
   ],
   docs: [
     { title: 'Images in the docs', path: '/docs/develop/components/content#image' },

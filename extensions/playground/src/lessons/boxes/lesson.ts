@@ -9,7 +9,7 @@ export const lesson: LessonMeta = {
   since: '0.1.12',
   explain: [
     '`Grid` lays blocks in columns: 2 to 6, or `auto`, as many as the width takes. A number is the most: at a phone\'s width a grid shows two.',
-    '`Box` is a surface around blocks: `plain`, the app\'s `card`, or a quiet `inset`. A card never holds a card: inside one, it is drawn plain. That is why this example stands outside the card the other lessons use.',
+    '`Box` is a surface around blocks: `plain`, the app\'s `card`, or a quiet `inset`. A card never holds a card: inside one, it is drawn plain. So this example stands in no card.',
     '`Section` groups blocks under a title, with a `footer` line of help.',
   ],
   do: [{ text: 'Try each of the three variants.' }, { text: 'Try two numbers of columns.' }],

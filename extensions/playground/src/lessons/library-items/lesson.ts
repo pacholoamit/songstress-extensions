@@ -15,7 +15,7 @@ export const lesson: LessonMeta = {
   do: [{ text: 'Put a song next in your queue.' }],
   code: [
     { tab: 'Component', file: 'example.tsx' },
-    { tab: 'Manifest', file: 'piece.json' },
+    { tab: 'songstress.json', file: 'piece.json' },
   ],
   docs: [
     { title: 'Library items in the docs', path: '/docs/develop/components/library' },
