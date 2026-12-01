@@ -7,5 +7,32 @@
       "/docs/develop",
       "/docs/develop/manifest"
     ]
+  },
+  {
+    "id": "create",
+    "track": "start",
+    "title": "The starter",
+    "docs": [
+      "/docs/develop/quickstart",
+      "/docs/develop/cli#create-songstress-extension"
+    ]
+  },
+  {
+    "id": "manifest",
+    "track": "start",
+    "title": "The manifest",
+    "docs": [
+      "/docs/develop/manifest",
+      "/docs/develop/validation"
+    ]
+  },
+  {
+    "id": "entries",
+    "track": "start",
+    "title": "Entries",
+    "docs": [
+      "/docs/develop#where-each-part-works",
+      "/docs/develop/manifest#code"
+    ]
   }
 ]
