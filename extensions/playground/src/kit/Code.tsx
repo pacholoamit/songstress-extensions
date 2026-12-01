@@ -1,0 +1,46 @@
+// "The code": the lesson's own files, the part that runs it. One file shows in
+// an inset box; two or more in tabs, one a file. Under each, where the file is
+// in the repository and a button that copies it.
+
+import { Box, HStack, IconButton, Section, Skeleton, Spacer, Stack, Tab, Tabs, Text } from 'songstress/ui'
+import { region } from './region'
+import type { CodePart, Lesson } from './types'
+import { WORDS } from './words'
+
+/** Where the lessons' files are, in the official extensions repository. */
+const FOLDER = 'extensions/playground/src/lessons'
+
+export function Code({ lesson }: { lesson: Lesson }) {
+  const [only] = lesson.code
+  return (
+    <Section title={WORDS.theCode}>
+      {lesson.code.length === 1 && only ? (
+        <CodeBlock lesson={lesson} part={only} />
+      ) : (
+        <Tabs key="code">
+          {lesson.code.map((part) => (
+            <Tab id={part.file} title={part.tab}>
+              <CodeBlock lesson={lesson} part={part} />
+            </Tab>
+          ))}
+        </Tabs>
+      )}
+    </Section>
+  )
+}
+
+/** One file: its shown part, where it is, and Copy. */
+export function CodeBlock({ lesson, part }: { lesson: Lesson; part: CodePart }) {
+  const source = lesson.sources[part.file]
+  const shown = typeof source === 'string' ? region(source) : undefined
+  return (
+    <Stack gap="small">
+      <Box variant="inset">{shown === undefined ? <Skeleton shape="text" count={4} /> : <Text style="code">{shown}</Text>}</Box>
+      <HStack gap="small" align="center">
+        <Text style="caption" tone="muted">{`${FOLDER}/${lesson.id}/${part.file}`}</Text>
+        <Spacer />
+        {shown === undefined ? null : <IconButton key={`copy-${part.file}`} icon="copy" label={WORDS.copyTheCode} onPress={{ type: 'copy', text: shown }} />}
+      </HStack>
+    </Stack>
+  )
+}

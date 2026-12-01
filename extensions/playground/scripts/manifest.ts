@@ -1,0 +1,200 @@
+// Makes Playground's generated files from its lessons' own pieces, so nothing
+// is written twice and a rebase regenerates them rather than merging them:
+//
+//   songstress.json         manifest/base.json, then each lesson's piece.json in
+//                           course order; a permission's reason from
+//                           manifest/permissions.json (what the person reads)
+//   src/lessons/index.ts    every written lesson in course order, its words,
+//                           its live part and the text of its code
+//   src/lessons/server.ts   every lesson's server.ts, for the server entry
+//                           (src/server.ts), once a lesson has one
+//   lessons.json            id, track, title and docs of each, for the docs site
+//
+// Run `pnpm manifest:playground` after adding or changing a lesson.
+// test/manifest.test.ts fails when a committed file differs from what this
+// makes.
+
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import type { LessonMeta } from '../src/kit/types.ts'
+import { TRACKS } from '../src/lessons/tracks.ts'
+
+/**
+ * SEAM G3 (API 0.1.17): `songstress build` reads `import text from './x.tsx?raw'`
+ * as the file's text. Until the SDK does, the index carries no code text (each
+ * source is null, and the page shows where the file is); once it does, set this
+ * to true and run `pnpm manifest:playground`.
+ */
+const READS_RAW = false
+
+/** The folder of the extension. */
+export const ROOT = fileURLToPath(new URL('..', import.meta.url))
+
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
+type JsonObject = { [key: string]: Json }
+
+/** A lesson's folder, read. */
+interface Folder {
+  readonly meta: LessonMeta
+  readonly piece: JsonObject | undefined
+  readonly server: string | undefined
+}
+
+const HEADER = '// Written by "pnpm manifest:playground" from each lesson\'s folder. Never edit it by hand.\n'
+
+/** Every file this makes, by its path in the extension, with its text. */
+export async function generate(root = ROOT): Promise<Record<string, string>> {
+  const folders = await lessonsOf(root)
+  const lessons = folders.map((folder) => folder.meta)
+  const files: Record<string, string> = {
+    'songstress.json': `${JSON.stringify(manifestOf(root, folders), null, 2)}\n`,
+    'src/lessons/index.ts': clientIndex(folders),
+    'lessons.json': `${JSON.stringify(
+      lessons.map(({ id, track, title, docs }) => ({ id, track, title, docs: docs.map((link) => link.path) })),
+      null,
+      2,
+    )}\n`,
+  }
+  if (folders.some((folder) => folder.server)) {
+    if (!['src/server.ts', 'src/server.tsx'].some((entry) => existsSync(join(root, entry)))) {
+      throw new Error("A lesson has server code: write the server entry, src/server.ts, importing './lessons/server'")
+    }
+    files['src/lessons/server.ts'] = serverIndex(folders)
+  }
+  return files
+}
+
+/** The written lessons, in course order, each held to the tracks. */
+async function lessonsOf(root: string): Promise<Folder[]> {
+  const shelf = join(root, 'src/lessons')
+  const written = readdirSync(shelf, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(shelf, entry.name, 'lesson.ts')))
+    .map((entry) => entry.name)
+  const order = TRACKS.flatMap((track) => track.lessons)
+  const unknown = written.filter((id) => !order.includes(id))
+  if (unknown.length > 0) throw new Error(`No track lists ${unknown.join(', ')}: add each to src/lessons/tracks.ts`)
+  const folders: Folder[] = []
+  for (const id of order.filter((name) => written.includes(name))) {
+    const folder = join(shelf, id)
+    const { lesson } = (await import(pathToFileURL(join(folder, 'lesson.ts')).href)) as { lesson: LessonMeta }
+    const track = TRACKS.find((candidate) => candidate.lessons.includes(id))
+    if (lesson.id !== id) throw new Error(`src/lessons/${id}/lesson.ts says its id is ${lesson.id}`)
+    if (lesson.track !== track?.id) throw new Error(`${id} is in the track ${track?.id}, not ${lesson.track}`)
+    if (!existsSync(join(folder, 'practice.tsx'))) throw new Error(`${id} has no practice.tsx`)
+    for (const part of lesson.code) {
+      if (!existsSync(join(folder, part.file))) throw new Error(`${id} shows ${part.file}, which its folder does not hold`)
+    }
+    const piecePath = join(folder, 'piece.json')
+    const piece = existsSync(piecePath) ? (JSON.parse(readFileSync(piecePath, 'utf8')) as JsonObject) : undefined
+    const server = ['server.ts', 'server.tsx'].find((name) => existsSync(join(folder, name)))
+    folders.push({ meta: lesson, piece, server })
+  }
+  return folders
+}
+
+/** base.json with every piece laid in, in course order. */
+function manifestOf(root: string, folders: readonly Folder[]): JsonObject {
+  const base = JSON.parse(readFileSync(join(root, 'manifest/base.json'), 'utf8')) as JsonObject
+  const reasons = JSON.parse(readFileSync(join(root, 'manifest/permissions.json'), 'utf8')) as JsonObject
+  const manifest = structuredClone(base)
+  for (const { meta, piece } of folders) {
+    if (!piece) continue
+    const extra = Object.keys(piece).filter((key) => !['permissions', 'hooks', 'contributes'].includes(key))
+    if (extra.length > 0) throw new Error(`${meta.id}'s piece.json may add permissions, hooks and contributes, not ${extra.join(', ')}`)
+    if (piece.permissions) manifest.permissions = { ...(manifest.permissions as JsonObject), ...(piece.permissions as JsonObject) }
+    if (piece.hooks) manifest.hooks = mergeHooks(manifest.hooks as JsonObject | undefined, piece.hooks as JsonObject)
+    if (piece.contributes) manifest.contributes = mergeContributes(meta.id, manifest.contributes as JsonObject, piece.contributes as JsonObject)
+  }
+  manifest.permissions = withReasons(manifest.permissions as JsonObject, reasons)
+  if (folders.some((folder) => folder.server)) manifest.entry = { server: 'dist/server.js', ...(manifest.entry as JsonObject) }
+  return manifest
+}
+
+/** Each permission as the person reads it: its reason from permissions.json, else the piece's own. */
+function withReasons(permissions: JsonObject, reasons: JsonObject): JsonObject {
+  const out: JsonObject = {}
+  for (const [name, given] of Object.entries(permissions)) {
+    const chosen = (reasons[name] ?? given) as JsonObject
+    if (typeof chosen.reason !== 'string') throw new Error(`The permission ${name} has no reason: add it to manifest/permissions.json`)
+    out[name] = chosen
+  }
+  return out
+}
+
+function mergeHooks(was: JsonObject | undefined, added: JsonObject): JsonObject {
+  const out: JsonObject = { ...was }
+  for (const [side, names] of Object.entries(added)) {
+    const kept = (out[side] as string[] | undefined) ?? []
+    out[side] = [...kept, ...(names as string[]).filter((name) => !kept.includes(name))]
+  }
+  return out
+}
+
+function mergeContributes(lesson: string, was: JsonObject, added: JsonObject): JsonObject {
+  const out: JsonObject = { ...was }
+  for (const [point, value] of Object.entries(added)) {
+    const kept = out[point]
+    if (Array.isArray(value)) out[point] = joinList(`${lesson}: contributes.${point}`, (kept as Json[] | undefined) ?? [], value)
+    else if (point === 'menus') out[point] = joinMenus(lesson, (kept as JsonObject | undefined) ?? {}, value as JsonObject)
+    else if (kept === undefined) out[point] = value
+    else throw new Error(`${lesson}: contributes.${point} is declared already`)
+  }
+  return out
+}
+
+function joinMenus(lesson: string, was: JsonObject, added: JsonObject): JsonObject {
+  const out: JsonObject = { ...was }
+  for (const [location, items] of Object.entries(added)) {
+    out[location] = joinList(`${lesson}: contributes.menus.${location}`, (out[location] as Json[] | undefined) ?? [], items as Json[])
+  }
+  return out
+}
+
+/** Two lists as one, refusing an id (or a key) declared twice. */
+function joinList(where: string, kept: readonly Json[], added: readonly Json[]): Json[] {
+  const nameOf = (item: Json) => (typeof item === 'object' && item !== null && !Array.isArray(item) ? (item.id ?? item.key ?? item.command) : undefined)
+  const names = new Set(kept.map(nameOf).filter((name) => name !== undefined))
+  for (const item of added) {
+    const name = nameOf(item)
+    if (name !== undefined && names.has(name)) throw new Error(`${where}: ${String(name)} is declared twice`)
+    if (name !== undefined) names.add(name)
+  }
+  return [...kept, ...added]
+}
+
+/** A lesson's id as part of a name in code: text-input is textInput. */
+const nameOf = (id: string) => id.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
+
+/** src/lessons/index.ts: every lesson with its live part and the text of its code. */
+function clientIndex(folders: readonly Folder[]): string {
+  const imports = ["import type { Lesson } from '../kit/types'"]
+  const entries: string[] = []
+  for (const { meta } of folders) {
+    const name = nameOf(meta.id)
+    imports.push(`import { lesson as ${name}Lesson } from './${meta.id}/lesson'`)
+    imports.push(`import { Practice as ${name}Practice } from './${meta.id}/practice'`)
+    const sources = meta.code.map((part, index) => {
+      const local = `${name}Code${index}`
+      if (part.file.endsWith('.json')) {
+        imports.push(`import ${local} from './${meta.id}/${part.file}'`)
+        return `'${part.file}': \`\${JSON.stringify(${local}, null, 2)}\\n\``
+      }
+      if (!READS_RAW) return `'${part.file}': null`
+      imports.push(`import ${local} from './${meta.id}/${part.file}?raw'`)
+      return `'${part.file}': ${local}`
+    })
+    entries.push(`  { ...${name}Lesson, Practice: ${name}Practice, sources: { ${sources.join(', ')} } },`)
+  }
+  return `${HEADER}\n${imports.join('\n')}\n\n/** Every written lesson, in course order. */\nexport const LESSONS: readonly Lesson[] = [\n${entries.join('\n')}\n]\n`
+}
+
+/** src/lessons/server.ts: what each lesson does on the server, loaded by the server entry. */
+function serverIndex(folders: readonly Folder[]): string {
+  const imports = folders.filter((folder) => folder.server).map((folder) => `import './${folder.meta.id}/${folder.server?.replace(/\.tsx?$/, '')}'`)
+  return `${HEADER}\n${imports.join('\n')}\n`
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  for (const [path, text] of Object.entries(await generate())) writeFileSync(join(ROOT, path), text)
+}

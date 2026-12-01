@@ -1,0 +1,86 @@
+// The words every page of Playground shares, in one place so they read the
+// same everywhere and test/words.test.ts holds them to the course's rules
+// (plain, sentence case, no dashes, no exclamation marks).
+
+/** The address of Songstress's docs, which every Read more link is under. */
+export const DOCS = 'https://songstress.app'
+
+/** Playground's own page of the docs. */
+export const PLAYGROUND_DOCS = `${DOCS}/docs/develop/playground`
+
+/** "1 short lesson", "87 short lessons". */
+export const lessonsCount = (count: number) => (count === 1 ? '1 short lesson' : `${count} short lessons`)
+
+/** The words of the pages. */
+export const WORDS = {
+  done: 'Done',
+  lessonDone: 'Lesson done',
+  tryIt: 'Try it',
+  doThis: 'Do this',
+  theCode: 'The code',
+  readMore: 'Read more',
+  previous: 'Previous',
+  finish: 'Finish',
+  copyTheCode: 'Copy the code',
+  doItAgain: 'Do it again',
+  noLesson: 'There is no lesson by that name',
+  noLessonText: 'It may have moved. The contents list every lesson.',
+  openContents: 'Open the contents',
+  heroTitle: 'Learn to build Songstress extensions',
+  heroText: (count: number) => `${lessonsCount(count)}. Each runs here, shows its code, and checks itself when you do it.`,
+  startFirst: 'Start the first lesson',
+  next: 'Next',
+  continue: 'Continue',
+  finishedTitle: 'You finished Playground',
+  finishedText: 'You have used every part of the SDK at least once. Start your own:',
+  createCommand: 'npm create songstress-extension@latest',
+  copyCommand: 'Copy the command',
+  openDocs: 'Open the docs',
+  findLabel: 'Find a lesson',
+  findPlaceholder: 'A lesson, a component or a call',
+  nothingFound: 'No lesson covers that yet',
+  reset: 'Reset my progress',
+  resetTitle: 'Start Playground again?',
+  resetMessage: 'Your progress and everything you made in the lessons go.',
+  resetConfirm: 'Start again',
+  inTheDocs: 'Playground in the docs',
+  spriteDescription: 'A small dog waves once, then waits',
+} as const
+
+/** "Controls and forms · 1 of 8". */
+export const positionLine = (track: string, index: number, count: number) => `${track} · ${index} of ${count}`
+
+/** "3 of 9 done". */
+export const doneLine = (done: number, count: number) => `${done} of ${count} done`
+
+/** "Next: Toggles", "Next track: Collections". */
+export const nextLine = (title: string, sameTrack: boolean) => (sameTrack ? `Next: ${title}` : `Next track: ${title}`)
+
+/** "Since API 0.1.13". */
+export const sinceLine = (version: string) => `Since API ${version}`
+
+/** Where a lesson cannot run: the callout's words, from where it does. */
+export function elsewhereWords(runs: { web: boolean; mac: boolean; phone: boolean }): { title: string; text: string; row: string } {
+  if (runs.web && runs.mac && !runs.phone) {
+    return {
+      title: 'Runs on the web and Mac apps',
+      text: 'Open this lesson in the web app or the macOS app to try it. Your progress follows you.',
+      row: 'In the web or Mac app',
+    }
+  }
+  return {
+    title: 'Runs where Songstress runs extension code',
+    text: 'Open this lesson in the web app, the macOS app, or a phone build that is not from an app store to try it. Your progress follows you.',
+    row: 'Where extension code runs',
+  }
+}
+
+/** The callout of a lesson whose permission is missing. */
+export const NEEDS = {
+  memberTitle: 'This lesson needs your yes',
+  memberText: (reason: string) => `${reason} Say yes in Settings ▸ Extensions ▸ Playground.`,
+  openSettings: 'Open your settings',
+  adminTitle: "Your server's admin hasn't allowed this",
+  adminText: (reason: string) => `${reason} An admin allows it in Manage ▸ Extensions ▸ Playground.`,
+  openManage: 'Open Manage',
+} as const

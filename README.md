@@ -223,6 +223,7 @@ To pack one exactly as its release would: `pnpm exec songstress pack extensions/
 
 - Each music source's `server.test.ts` runs its providers against the SDK's mock host (`songstress/testing`), given its manifest, and a stand-in service.
 - `official.test.ts` checks that every manifest is Songstress's own, passes the install checks, would pass the listing checks once it has its images, and packs the same package every time.
+- Playground's tests (`extensions/playground/src/**/*.test.tsx` and `test/`) walk each lesson's steps on the mock host, and hold the course to every part of the SDK (`test/coverage.test.ts`) and to its words (`test/words.test.ts`). After changing a lesson, `pnpm manifest:playground` writes its generated files again.
 - `index/*.test.ts` covers the signed index, `publishers.json` as a server reads it, the releases it lists, and the ping to songstress.app.
 
 ## Releasing an official extension

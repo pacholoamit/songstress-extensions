@@ -1,0 +1,28 @@
+// What a lesson says when its live part cannot run: a permission the member or
+// the admin has not allowed (Needs), or an app that does not draw what it
+// teaches (Elsewhere). The words, the code and Read more stay either way.
+
+import type { PermissionName } from 'songstress/client'
+import { Callout, useAsync } from 'songstress/ui'
+import { lacking, OPEN_MANAGE, OPEN_SETTINGS, readGrants } from './grants'
+import type { Lesson } from './types'
+import { elsewhereWords, NEEDS } from './words'
+
+/** The callout of a missing permission, read again each time the lesson shows; nothing while all is allowed. */
+export function Needs({ needs }: { needs: readonly PermissionName[] | undefined }) {
+  const grants = useAsync(readGrants, [])
+  const missing = lacking(needs, grants.data)
+  if (!missing) return null
+  if (missing.who === 'member') {
+    return <Callout key="needs" tone="warning" title={NEEDS.memberTitle} text={NEEDS.memberText(missing.reason)} {...buttonOf(NEEDS.openSettings, OPEN_SETTINGS)} />
+  }
+  return <Callout key="needs" tone="warning" title={NEEDS.adminTitle} text={NEEDS.adminText(missing.reason)} {...buttonOf(NEEDS.openManage, OPEN_MANAGE)} />
+}
+
+const buttonOf = (title: string, action: typeof OPEN_SETTINGS) => (action ? { buttonTitle: title, onPress: action } : {})
+
+/** Where the lesson runs, said in the place of its live part. */
+export function Elsewhere({ lesson }: { lesson: Lesson }) {
+  const words = lesson.elsewhere ?? elsewhereWords(lesson.runs)
+  return <Callout key="elsewhere" tone="info" title={words.title} text={words.text} />
+}

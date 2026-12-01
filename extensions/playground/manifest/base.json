@@ -1,0 +1,54 @@
+{
+  "$schema": "https://songstress.app/schema/extension/v1.json",
+  "manifestVersion": 1,
+  "id": "songstress.playground",
+  "name": "Playground",
+  "version": "1.0.0",
+  "description": "Learn to build Songstress extensions: every part of the SDK in short lessons, each with a live example and its code.",
+  "engines": {
+    "songstress": "^0.1.16"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/pacholoamit/songstress-extensions",
+  "categories": ["library-tools"],
+  "keywords": ["sdk", "tutorial", "developer", "learn", "components"],
+  "platforms": ["web", "desktop", "ios", "android"],
+  "entry": {
+    "client": "dist/client.js"
+  },
+  "permissions": {
+    "storage": {}
+  },
+  "contributes": {
+    "pages": [
+      { "id": "home", "title": "Playground", "render": "client", "icon": "extension" },
+      { "id": "lesson", "title": "Playground", "render": "client", "icon": "extension" }
+    ],
+    "sidebar": [
+      { "id": "playground", "title": "Playground", "icon": "extension", "page": "home", "when": "clientCode", "order": 0 }
+    ],
+    "settings": [
+      {
+        "key": "explain",
+        "type": "select",
+        "title": "How much each lesson says",
+        "scope": "device",
+        "default": "full",
+        "options": [
+          { "value": "full", "title": "Every paragraph" },
+          { "value": "short", "title": "The first paragraph" }
+        ]
+      },
+      {
+        "key": "welcome",
+        "type": "string",
+        "title": "A line for every member at the top of Playground",
+        "scope": "server",
+        "maxLength": 200
+      }
+    ],
+    "assets": [
+      { "path": "assets/sprite.webp", "width": 1536, "height": 1872 }
+    ]
+  }
+}

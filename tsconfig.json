@@ -4,11 +4,15 @@
     "types": [
       "node"
     ],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "songstress/ui"
   },
   "include": [
     "index",
     "extensions/*/src",
+    "extensions/*/test",
+    "extensions/*/scripts",
     "*.test.ts",
     "*/*.test.ts",
     "extensions/*/*.test.ts"
