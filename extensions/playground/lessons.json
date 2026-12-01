@@ -125,5 +125,14 @@
       "/docs/develop/components/collections#shelf",
       "/docs/develop/interface#pages"
     ]
+  },
+  {
+    "id": "library-items",
+    "track": "collections",
+    "title": "Songstress's own items",
+    "docs": [
+      "/docs/develop/components/library",
+      "/docs/develop/components/library#playbutton"
+    ]
   }
 ]

@@ -33,8 +33,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   errors: ['SongstressError', 'ProviderFailure'],
   debugging: [],
 
-  // Components
-
   // Controls and forms
   buttons: ['Button', 'IconButton', 'confirmed', 'EMPHASES'],
   toggles: ['Switch', 'Checkbox'],
@@ -44,9 +42,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   dates: ['DatePicker'],
   handlers: ['withValue', 'action:invoke'],
   forms: ['screen:form'],
-
-  // Collections
-  'library-items': ['SongItem', 'AlbumItem', 'ArtistItem', 'PlaylistItem', 'PlayButton', 'action:play', 'action:queue'],
 
   // State
   'use-state': ['useState', 'useReducer', 'useRef'],

@@ -30,6 +30,9 @@ import { lesson as treesLesson } from './trees/lesson'
 import { Practice as treesPractice } from './trees/practice'
 import { lesson as shelvesLesson } from './shelves/lesson'
 import { Practice as shelvesPractice } from './shelves/practice'
+import { lesson as libraryItemsLesson } from './library-items/lesson'
+import { Practice as libraryItemsPractice } from './library-items/practice'
+import libraryItemsCode1 from './library-items/piece.json'
 
 /** Every written lesson, in course order. */
 export const LESSONS: readonly Lesson[] = [
@@ -47,4 +50,5 @@ export const LESSONS: readonly Lesson[] = [
   { ...tablesLesson, Practice: tablesPractice, sources: { 'example.tsx': null } },
   { ...treesLesson, Practice: treesPractice, sources: { 'example.tsx': null, 'screen.ts': null } },
   { ...shelvesLesson, Practice: shelvesPractice, sources: { 'example.tsx': null, 'screen.ts': null } },
+  { ...libraryItemsLesson, Practice: libraryItemsPractice, sources: { 'example.tsx': null, 'piece.json': `${JSON.stringify(libraryItemsCode1, null, 2)}\n` } },
 ]

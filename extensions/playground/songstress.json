@@ -35,6 +35,9 @@
     },
     "listening.read": {
       "reason": "Follow what you play and which page you have open, so a lesson knows when you have done its step."
+    },
+    "library.read": {
+      "reason": "Show songs, albums and playlists from your library in the library lessons."
     }
   },
   "contributes": {
@@ -103,7 +106,8 @@
   },
   "hooks": {
     "client": [
-      "onTrackChange"
+      "onTrackChange",
+      "onQueueChange"
     ]
   }
 }
