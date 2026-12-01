@@ -70,7 +70,17 @@ function members(node: SchemaNode, indent: string): string {
     .join('')
 }
 
+/** Definitions whose type says more than their schema can, written from code:
+ * an icon is any name (one an app does not know is drawn as the extension
+ * mark), and an editor offers the names of Songstress's icon set first, from
+ * the list the apps draw (src/ui/icons.ts). */
+const TYPES_FROM_CODE: Record<string, { type: string; from: string }> = {
+  IconName: { type: 'KnownIconName | (string & {})', from: "import type { KnownIconName } from '../ui/icons'" },
+}
+
 function declaration(name: string, node: SchemaNode): string {
+  const fromCode = TYPES_FROM_CODE[name]
+  if (fromCode) return `${doc(node.description)}export type ${name} = ${fromCode.type}\n`
   const isInterface = node.type === 'object' && isRecord(node.properties) && !Array.isArray(node.allOf)
   if (isInterface) return `${doc(node.description)}export interface ${name} {\n${members(node, '  ')}}\n`
   return `${doc(node.description)}export type ${name} = ${typeOf(node)}\n`
@@ -80,7 +90,8 @@ function declaration(name: string, node: SchemaNode): string {
 export function generateTypes(schema: SchemaNode): string {
   const defs = Object.entries(schema.$defs as Record<string, SchemaNode>)
   const blocks = [declaration('Manifest', schema), ...defs.map(([def, node]) => declaration(typeName(def), node))]
-  return `${HEADER}\n${blocks.join('\n')}`
+  const imports = Object.values(TYPES_FROM_CODE).map((fromCode) => `${fromCode.from}\n`)
+  return `${HEADER}${imports.join('')}\n${blocks.join('\n')}`
 }
 
 /** Every `pattern` anywhere under `node`. */

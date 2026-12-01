@@ -1,0 +1,612 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "page",
+  "readers": [
+    "apps"
+  ],
+  "trees": [
+    {
+      "type": "detail",
+      "children": [
+        {
+          "type": "button",
+          "title": "A primary button",
+          "emphasis": "primary",
+          "action": {
+            "$handler": 1
+          }
+        },
+        {
+          "type": "button",
+          "title": "A secondary button",
+          "emphasis": "secondary",
+          "action": {
+            "$handler": 2
+          }
+        },
+        {
+          "type": "button",
+          "title": "A quiet button",
+          "emphasis": "quiet",
+          "action": {
+            "$handler": 3
+          }
+        },
+        {
+          "type": "button",
+          "title": "A danger button",
+          "emphasis": "danger",
+          "action": {
+            "$handler": 4
+          }
+        },
+        {
+          "type": "button",
+          "title": "Saving",
+          "icon": "sync",
+          "busy": true,
+          "action": {
+            "$handler": 5
+          }
+        },
+        {
+          "type": "button",
+          "title": "Not now",
+          "disabled": true,
+          "action": {
+            "$handler": 6
+          }
+        },
+        {
+          "type": "button",
+          "title": "Old style",
+          "style": "destructive",
+          "action": {
+            "type": "confirm",
+            "title": "Forget it?",
+            "destructive": true,
+            "action": {
+              "$handler": 7
+            }
+          }
+        },
+        {
+          "type": "icon-button",
+          "icon": "heart",
+          "label": "Like",
+          "emphasis": "primary",
+          "action": {
+            "$handler": 8
+          }
+        },
+        {
+          "type": "icon-button",
+          "icon": "trash",
+          "label": "Delete",
+          "disabled": true,
+          "busy": false,
+          "action": {
+            "$handler": 9
+          }
+        },
+        {
+          "type": "menu",
+          "title": "More",
+          "icon": "more",
+          "items": [
+            {
+              "title": "Share",
+              "icon": "share",
+              "action": {
+                "$handler": 10
+              }
+            },
+            {
+              "title": "Remove",
+              "destructive": true,
+              "action": {
+                "$handler": 11
+              }
+            }
+          ]
+        },
+        {
+          "type": "switch",
+          "label": "Scrobble",
+          "help": "Send what you play.",
+          "value": true,
+          "onChange": {
+            "$handler": 12
+          }
+        },
+        {
+          "type": "checkbox",
+          "label": "Only loved songs",
+          "value": false,
+          "disabled": true,
+          "onChange": {
+            "$handler": 13
+          }
+        },
+        {
+          "type": "slider",
+          "label": "Volume",
+          "value": 40,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 5,
+          "onChange": {
+            "$handler": 14
+          }
+        },
+        {
+          "type": "select",
+          "label": "Service",
+          "placeholder": "Pick a service",
+          "value": "b",
+          "options": [
+            {
+              "value": "a",
+              "title": "Last.fm"
+            },
+            {
+              "value": "b",
+              "title": "ListenBrainz"
+            }
+          ],
+          "onChange": {
+            "$handler": 15
+          }
+        },
+        {
+          "type": "segmented",
+          "label": "Range",
+          "value": "week",
+          "options": [
+            {
+              "value": "day",
+              "title": "Day"
+            },
+            {
+              "value": "week",
+              "title": "Week"
+            },
+            {
+              "value": "year",
+              "title": "Year"
+            }
+          ],
+          "onChange": {
+            "$handler": 16
+          }
+        },
+        {
+          "type": "text-field",
+          "label": "Name",
+          "value": "Reyna",
+          "placeholder": "Your name",
+          "maxLength": 40,
+          "onChange": {
+            "$handler": 17
+          },
+          "onSubmit": {
+            "$handler": 18
+          }
+        },
+        {
+          "type": "text-field",
+          "label": "Notes",
+          "help": "A few lines.",
+          "value": "",
+          "multiline": true,
+          "onSubmit": {
+            "$handler": 19
+          }
+        },
+        {
+          "type": "search-field",
+          "value": "blue",
+          "label": "Search plays",
+          "placeholder": "Search",
+          "onChange": {
+            "$handler": 20
+          },
+          "onSubmit": {
+            "$handler": 21
+          }
+        },
+        {
+          "type": "date-picker",
+          "label": "Since",
+          "value": "2026-11-01",
+          "minimum": "2026-01-01",
+          "maximum": "2026-12-31",
+          "onChange": {
+            "$handler": 22
+          }
+        }
+      ]
+    },
+    {
+      "type": "detail",
+      "children": [
+        {
+          "type": "list",
+          "title": "Loved lately",
+          "empty": {
+            "title": "Nothing loved yet",
+            "icon": "heart"
+          },
+          "items": [
+            {
+              "type": "row",
+              "id": "r1",
+              "key": "row-r1",
+              "title": "Blue in Green",
+              "subtitle": "Miles Davis",
+              "leading": {
+                "type": "cover",
+                "of": "album",
+                "id": "al-1",
+                "size": "small"
+              },
+              "trailing": {
+                "type": "switch",
+                "label": "Loved",
+                "value": true,
+                "onChange": {
+                  "$handler": 1
+                }
+              },
+              "badge": {
+                "type": "badge",
+                "text": "Top",
+                "tone": "accent"
+              },
+              "action": {
+                "$handler": 2
+              },
+              "menu": [
+                {
+                  "title": "Queue",
+                  "action": {
+                    "$handler": 3
+                  }
+                }
+              ]
+            },
+            {
+              "type": "row",
+              "id": "r2",
+              "title": "So What",
+              "leading": {
+                "type": "icon",
+                "name": "music"
+              },
+              "trailing": {
+                "type": "text",
+                "text": "9:22",
+                "tone": "muted"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r3",
+              "title": "Waiting",
+              "disabled": true,
+              "leading": {
+                "type": "sprite",
+                "source": {
+                  "asset": "assets/pet.webp"
+                },
+                "frameWidth": 192,
+                "frameHeight": 208,
+                "frames": 4
+              },
+              "trailing": {
+                "type": "progress",
+                "value": 0.5
+              }
+            },
+            {
+              "type": "row",
+              "id": "r4",
+              "title": "Freddie Freeloader",
+              "leading": {
+                "type": "image",
+                "source": {
+                  "cover": "song",
+                  "id": "so-2"
+                },
+                "description": ""
+              },
+              "trailing": {
+                "type": "icon-button",
+                "icon": "play",
+                "label": "Play",
+                "action": {
+                  "$handler": 4
+                }
+              }
+            },
+            {
+              "type": "row",
+              "id": "r5",
+              "title": "Flamenco Sketches",
+              "trailing": {
+                "type": "button",
+                "title": "Send",
+                "action": {
+                  "$handler": 5
+                }
+              }
+            },
+            {
+              "type": "row",
+              "id": "r6",
+              "title": "All Blues",
+              "trailing": {
+                "type": "badge",
+                "text": "New"
+              },
+              "leading": {
+                "type": "icon",
+                "name": "star",
+                "tone": "warning"
+              }
+            },
+            {
+              "type": "song",
+              "songId": "so-3",
+              "key": "song-3"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            {
+              "id": "song",
+              "title": "Song"
+            },
+            {
+              "id": "state",
+              "title": "State"
+            },
+            {
+              "id": "done",
+              "title": "Done",
+              "align": "end"
+            },
+            {
+              "id": "at",
+              "title": "When",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            {
+              "id": "t1",
+              "cells": [
+                {
+                  "type": "text",
+                  "text": "Blue in Green"
+                },
+                {
+                  "type": "badge",
+                  "text": "Sent",
+                  "tone": "success"
+                },
+                {
+                  "type": "progress",
+                  "value": 1
+                },
+                {
+                  "type": "time",
+                  "at": "2026-11-27T08:30:00Z"
+                }
+              ],
+              "action": {
+                "$handler": 6
+              }
+            },
+            {
+              "id": "t2",
+              "cells": [
+                {
+                  "type": "text",
+                  "text": "So What",
+                  "tone": "muted"
+                },
+                {
+                  "type": "badge",
+                  "text": "Waiting"
+                },
+                {
+                  "type": "progress",
+                  "value": 0.25
+                },
+                {
+                  "type": "time",
+                  "at": "2026-11-26T22:05:30+08:00"
+                }
+              ]
+            }
+          ],
+          "empty": {
+            "title": "Nothing sent yet"
+          }
+        },
+        {
+          "type": "tree",
+          "onExpand": {
+            "$handler": 7
+          },
+          "nodes": [
+            {
+              "type": "node",
+              "id": "n1",
+              "key": "year-2026",
+              "title": "2026",
+              "open": true,
+              "children": [
+                {
+                  "type": "node",
+                  "id": "n1-1",
+                  "title": "November",
+                  "expandable": true
+                },
+                {
+                  "type": "song",
+                  "songId": "so-1"
+                }
+              ]
+            },
+            {
+              "type": "node",
+              "id": "n2",
+              "title": "2025",
+              "expandable": true,
+              "trailing": {
+                "type": "badge",
+                "text": "312"
+              }
+            }
+          ]
+        },
+        {
+          "type": "shelf",
+          "title": "For you",
+          "items": [
+            {
+              "type": "card",
+              "id": "c1",
+              "key": "card-c1",
+              "title": "This week",
+              "subtitle": "42 plays"
+            },
+            {
+              "type": "album",
+              "albumId": "al-1"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "columns": 2,
+          "children": [
+            {
+              "type": "card",
+              "id": "c2",
+              "title": "Charts",
+              "image": {
+                "cover": "playlist",
+                "id": "pl-1"
+              },
+              "action": {
+                "$handler": 8
+              },
+              "menu": [
+                {
+                  "title": "Hide",
+                  "action": {
+                    "$handler": 9
+                  }
+                }
+              ],
+              "grow": true
+            },
+            {
+              "type": "card",
+              "id": "c3",
+              "title": "Mixes",
+              "width": "fill"
+            }
+          ]
+        },
+        {
+          "type": "play-button",
+          "what": {
+            "albumId": "al-1"
+          }
+        },
+        {
+          "type": "play-button",
+          "what": {
+            "songIds": [
+              "so-1",
+              "so-2"
+            ]
+          },
+          "title": "Play both"
+        },
+        {
+          "type": "song",
+          "songId": "so-1"
+        },
+        {
+          "type": "album",
+          "albumId": "al-1"
+        },
+        {
+          "type": "artist",
+          "artistId": "ar-1",
+          "key": "artist"
+        },
+        {
+          "type": "playlist",
+          "playlistId": "pl-1"
+        }
+      ]
+    },
+    {
+      "type": "detail",
+      "children": [
+        {
+          "type": "collapsible",
+          "title": "More",
+          "open": true,
+          "onChange": {
+            "$handler": 1
+          },
+          "children": [
+            {
+              "type": "text",
+              "text": "Shown open"
+            }
+          ]
+        },
+        {
+          "type": "tabs",
+          "value": "week",
+          "onSelect": {
+            "$handler": 2
+          },
+          "tabs": [
+            {
+              "id": "day",
+              "title": "Today",
+              "icon": "calendar",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Twelve plays"
+                }
+              ]
+            },
+            {
+              "id": "week",
+              "title": "This week",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Ninety plays"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

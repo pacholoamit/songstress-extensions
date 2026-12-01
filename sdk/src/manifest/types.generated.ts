@@ -1,5 +1,6 @@
 // Generated from schema/extension.v1.json by src/manifest/generate.ts.
 // Never edit it: change the schema, then run `pnpm --dir packages/extensions generate`.
+import type { KnownIconName } from '../ui/icons'
 
 /** The songstress.json file at the root of an extension's package: what the extension is, how it is listed, the code it ships, the permissions it asks for and everything it adds to Songstress. */
 export interface Manifest {
@@ -67,7 +68,7 @@ export type LocalId = string
 export type SettingKey = string
 
 /** A name from Songstress's icon set. A name an app does not know is drawn as the extension mark. */
-export type IconName = string
+export type IconName = KnownIconName | (string & {})
 
 /** A short label, on one line. */
 export type Title = string
@@ -75,7 +76,7 @@ export type Title = string
 /** A sentence or two, on one line. */
 export type Sentence = string
 
-/** A condition on what the app knows (SPEC.md section 10): keys such as platform, admin, signedIn, playing, favorite and setting.<key>, joined with !, &&, || and parentheses, and compared with == and != to 'text', true, false or a number. The item shows only while it holds. */
+/** A condition on what the app knows (SPEC.md section 10): keys such as platform, admin, signedIn, playing, favorite, setting.<key> and ctx.<key>, joined with !, &&, || and parentheses, and compared with == and != to 'text', true, false or a number. The item shows only while it holds. */
 export type When = string
 
 /** The heading a setting is drawn under, with the others that name it. */
@@ -168,10 +169,10 @@ export interface Hooks {
 }
 
 /** A hook of the server entry. */
-export type ServerHook = "onPlay" | "onScrobble" | "onFavorite" | "onPlaylistChange" | "onLibraryChange" | "onScanComplete"
+export type ServerHook = "onPlay" | "onScrobble" | "onFavorite" | "onPlaylistChange" | "onLibraryChange" | "onScanComplete" | "onRating" | "onAcquired" | "onAcquireFailed" | "onUserChange" | "onJamChange" | "onInstall" | "onUpdate" | "onEnable" | "onDisable" | "onUninstall"
 
 /** A hook of the client entry. */
-export type ClientHook = "onPlay" | "onPause" | "onTrackChange" | "onSeek" | "onVolumeChange" | "onQueueChange" | "onProgress"
+export type ClientHook = "onPlay" | "onPause" | "onTrackChange" | "onSeek" | "onVolumeChange" | "onQueueChange" | "onProgress" | "onMessage" | "onPlaybackState" | "onShuffleChange" | "onRepeatChange" | "onLyricsLine" | "onNavigate" | "onAppearanceChange" | "onVisibilityChange" | "onConnectionChange" | "onFavorite"
 
 /** Why the extension needs this, in words the person granting it will read. */
 export type Reason = string
@@ -214,8 +215,16 @@ export interface Permissions {
   "library.read"?: Permission
   /** Read members' ids and display names. */
   "users.read"?: Permission
-  /** Read a member's plays, what they are playing now and what they like. Each member grants it for themselves. */
+  /** Read a member's plays as they happen, what they are playing now, what they like, and which page of Songstress they have open. Each member grants it for themselves. */
   "listening.read"?: Permission
+  /** Read a member's own playlists, private ones too. Each member grants it for themselves. */
+  "listening.playlists"?: Permission
+  /** Read everything a member listened to before, and their top songs, artists and albums. Each member grants it for themselves. */
+  "listening.history"?: Permission
+  /** Change a member's library in their name: favourites, ratings and their own playlists. Each member grants it for themselves. */
+  "library.write"?: Permission
+  /** Ask for songs in a member's name, counted toward their daily limit. Each member grants it for themselves. */
+  "library.acquire"?: Permission
   /** Start, pause, skip and seek the player of the device the code runs on, and add to its queue. */
   "player.control"?: Permission
   /** Answer beside Songstress's own sources. */
@@ -238,14 +247,22 @@ export interface Contributes {
   menus?: Menus
   /** The settings Songstress draws and keeps for the extension, in the order they are shown. */
   settings?: Setting[]
+  /** Keys the extension's code sets (ui.context.set), which its when conditions read as ctx.<key>. */
+  context?: ContextKey[]
   /** Pages the apps draw from a tree of Songstress's own components. */
   pages?: Page[]
   /** Sections drawn inside Songstress's own screens. */
   panels?: Panel[]
   /** Status items in the player: an icon and a few words each, the extension's state at a glance. */
   status?: StatusItem[]
+  /** Entries in the Extensions section of the apps' sidebar (on a phone, the Library tab's Extensions group): each opens a page or a view, or runs a command. At most five, counting the pages, views and sidebar menu items that ask for an entry themselves. */
+  sidebar?: SidebarEntry[]
+  /** Floating boxes drawn above the app's pages, from components or one of the extension's in-app views. The person places them, and hides them; code shows and hides them too, never over a person's hide. */
+  overlays?: Overlay[]
   /** Free-form pages: the extension's own HTML, opened in the browser apart from the app, with no API. An app may not open them at all. */
   views?: View[]
+  /** The package's own images, which its pages and panels show by path: an image's or a sprite's source, { "asset": "assets/pet.webp" }. Each at most 1 MiB. */
+  assets?: Asset[]
   /** The themes the extension adds to the picker: each a dark look, a light one, or both. */
   themes?: Theme[]
   /** Sources the extension adds beside Songstress's own, by kind. */
@@ -290,6 +307,12 @@ export interface Menus {
   sidebar?: MenuItems
   /** Buttons on the extension's own settings page. */
   "settings/actions"?: MenuItems
+  /** A genre's menu. The command receives the genre, as { name }. */
+  "genre/context"?: MenuItems
+  /** The menu of a song, album, artist or playlist found by Search. The command receives it, as that item's own menu hands it. */
+  "search/result"?: MenuItems
+  /** The menu on one of the extension's overlays' chip. The command receives { overlay }, the overlay's id. */
+  "overlay/menu"?: MenuItems
 }
 
 /** The items an extension adds to one menu. */
@@ -486,6 +509,99 @@ export interface View {
   icon?: IconName
   /** Give the view an entry in the sidebar of the web and desktop apps. */
   sidebar?: boolean
+  /** The view is a file songstress build made for the app: its HTML and CSS drawn inside the app, its code in a worker beside it. Where an app cannot draw it, it opens in the browser as any view does. */
+  inApp?: boolean
+}
+
+/** One entry of the extension's in the sidebar: a page, a view or a command, and when it shows. */
+export interface SidebarEntry {
+  /** The entry's name: code sets its badge by it. */
+  id: LocalId
+  /** The entry's label. */
+  title: Title
+  /** The entry's icon. Left out, the extension's mark. */
+  icon?: IconName
+  /** Where the entry stands among the extension's own: lower first. Left out, after those that say, in the order written. */
+  order?: number
+  /** The entry shows only while this holds. */
+  when?: When
+  /** The page it opens. An entry names one of page, view and command. */
+  page?: LocalId
+  /** The view it opens: in the app where the view is inApp and the app draws in-app views, in the browser where it opens views, and nowhere else. */
+  view?: LocalId
+  /** The command it runs. */
+  command?: LocalId
+}
+
+/** The corner of the page's area where the app first places an overlay: the person moves it from there. */
+export type OverlayAnchor = "top-start" | "top-end" | "bottom-start" | "bottom-end"
+
+/** A floating box above the app's pages, the extension's companion: components its code builds, or one of its in-app views. */
+export interface Overlay {
+  /** The overlay's name: code registers its renderer, and shows and hides it, by it. */
+  id: LocalId
+  /** What it is: the name on its chip and in the extension's card. */
+  title: Title
+  /** The entry that builds its components. An overlay names render or view. */
+  render?: Side
+  /** One of the extension's in-app views (views[].inApp), drawn in the box. */
+  view?: LocalId
+  /** The box, in points. */
+  size: {
+  /** From 96 to 360 points. */
+  width: number
+  /** From 64 to 360 points. */
+  height: number
+}
+  /** The corner it starts in. Left out, bottom-end. */
+  anchor?: OverlayAnchor
+  /** It takes the pointer and keys. Left out, false: a decoration a click passes through. */
+  interactive?: boolean
+  /** It is drawn only while this holds. */
+  when?: When
+}
+
+/** A key the extension's code sets and its conditions read, as ctx.<key>. Its type decides what it holds. */
+export type ContextKey = BooleanContextKey | NumberContextKey | StringContextKey
+
+/** A context key that is true or false. */
+export interface BooleanContextKey {
+  /** The name code sets it by. */
+  key: SettingKey
+  /** True or false. */
+  type: "boolean"
+  /** The value until code sets one. Left out, false. */
+  default?: boolean
+}
+
+/** A context key that is a number. */
+export interface NumberContextKey {
+  /** The name code sets it by. */
+  key: SettingKey
+  /** A number. */
+  type: "number"
+  /** The value until code sets one. Left out, 0. */
+  default?: number
+}
+
+/** A context key that is a text. */
+export interface StringContextKey {
+  /** The name code sets it by. */
+  key: SettingKey
+  /** A text of at most 100 characters. */
+  type: "string"
+  /** The value until code sets one. Left out, empty. */
+  default?: string
+}
+
+/** One of the package's own images, with the size it really has. */
+export interface Asset {
+  /** The PNG, JPEG or WebP file, from the package root: a tree names the image by it. */
+  path: string
+  /** The image's width in pixels. */
+  width: number
+  /** The image's height in pixels. */
+  height: number
 }
 
 /** One theme the picker lists: a dark look, a light one, or both, written here or in a theme file. */
@@ -712,8 +828,10 @@ export interface Job {
   id: LocalId
   /** The job as Activity shows it. */
   title: Title
-  /** How often the job runs by itself: a number and m, h or d (15m, 6h, 1d). Left out, the job runs only when code starts it. */
+  /** How often the job runs by itself: a number and m, h or d (15m, 6h, 1d). Left out with at, the job runs only when code starts it. */
   every?: string
+  /** The time of day the job runs by itself, by the server's own clock: HH:MM, 24-hour (03:00). A job has every or at, never both. Left out with every, the job runs only when code starts it. */
+  at?: string
 }
 
 /** An HTTP route under the extension's own prefix on the server. */

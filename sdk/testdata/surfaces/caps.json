@@ -1,0 +1,43 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/surfaces.ts. Never edit it by hand.",
+  "surface": {
+    "bytes": 16384,
+    "badge": 9999,
+    "contextText": 100,
+    "statusBytes": 4096,
+    "deviceWrites": 10,
+    "deviceBurst": 20,
+    "memberWrites": 10,
+    "memberBurst": 20,
+    "wideWrites": 1,
+    "wideBurst": 5,
+    "pushes": 4
+  },
+  "view": {
+    "fileBytes": 2097152,
+    "elements": 4000,
+    "styleChars": 131072,
+    "frames": 4,
+    "patchOps": 200,
+    "patchChars": 65536,
+    "patchesPerSecond": 120,
+    "textChars": 10000,
+    "classChars": 1000,
+    "pictures": 12,
+    "picturesPerSecond": 4,
+    "eventsPerSecond": 240,
+    "canvases": 4,
+    "canvasSide": 1440,
+    "canvasPixels": 1166400,
+    "canvasTicks": 60,
+    "viewTicks": 120,
+    "canvasFramesPerSecond": 130,
+    "canvasMessagesPerSecond": 20,
+    "postBytes": 16384,
+    "postsPerSecond": 30,
+    "slowFrameMs": 50,
+    "slowWindowMs": 2000,
+    "slowBudgetMs": 667,
+    "opensPerMinute": 4
+  }
+}

@@ -12,6 +12,7 @@ import { parseArgs } from 'node:util'
 import { build } from './build.ts'
 import { check, report } from './check.ts'
 import { describe, dev } from './dev.ts'
+import { requireSdk } from './installed.ts'
 import { pack } from './pack.ts'
 import { connect } from './remote.ts'
 
@@ -84,6 +85,8 @@ const COMMANDS: Readonly<Record<string, (run: Run) => Promise<number>>> = {
   async dev({ folder, values, env, say, signal }) {
     const url = values.server ?? env.SONGSTRESS_SERVER
     if (!url) throw new Error('Name your server: --server http://your-server:8090 (or SONGSTRESS_SERVER).')
+    // Refused at once, never pushed: a build without the SDK would fail on the server.
+    await requireSdk(folder)
     const server = await connect(url, {
       token: env.SONGSTRESS_TOKEN,
       email: values.email ?? env.SONGSTRESS_EMAIL,

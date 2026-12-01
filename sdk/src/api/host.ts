@@ -5,17 +5,22 @@
 
 import type { Platform, Side } from '../manifest/types.generated'
 
-/** The version of the component vocabulary (ui.ts) this package describes.
- * An app says which version it draws in `ClientInfo.ui`. Version 2 added the
- * tree screen, status items, and the pick, input and notify actions. */
-export const UI_VERSION = 2
-
 /** What an app can show or run of an extension. */
 export interface ClientCapabilities {
   /** It runs extensions' client entries. */
   clientCode: boolean
   /** It opens free-form views: in the browser, apart from the app. */
   views: boolean
+  /** It draws a `canvas` node of client code's (the web, and the macOS
+   * desktop from 13.3). Left out by an app older than API 0.1.12. */
+  canvas?: boolean
+  /** It draws the extension's overlays (the web and the desktop). Left out
+   * by an app older than API 0.1.13. */
+  overlays?: boolean
+  /** It draws the extension's in-app views (`views[].inApp`) inside the app
+   * (the web and the macOS desktop); elsewhere they open in the browser.
+   * Left out by an app older than API 0.1.13. */
+  inAppViews?: boolean
 }
 
 /** An app that draws an extension's interface or runs its client code. */

@@ -1,0 +1,282 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "page",
+  "readers": [
+    "apps",
+    "server"
+  ],
+  "trees": [
+    {
+      "type": "detail",
+      "children": [
+        {
+          "type": "button",
+          "title": "A primary button",
+          "emphasis": "primary",
+          "action": {
+            "type": "invoke",
+            "command": "press",
+            "input": {
+              "emphasis": "primary"
+            }
+          }
+        },
+        {
+          "type": "button",
+          "title": "A secondary button",
+          "emphasis": "secondary",
+          "action": {
+            "type": "invoke",
+            "command": "press",
+            "input": {
+              "emphasis": "secondary"
+            }
+          }
+        },
+        {
+          "type": "button",
+          "title": "A quiet button",
+          "emphasis": "quiet",
+          "action": {
+            "type": "invoke",
+            "command": "press",
+            "input": {
+              "emphasis": "quiet"
+            }
+          }
+        },
+        {
+          "type": "button",
+          "title": "A danger button",
+          "emphasis": "danger",
+          "action": {
+            "type": "invoke",
+            "command": "press",
+            "input": {
+              "emphasis": "danger"
+            }
+          }
+        },
+        {
+          "type": "button",
+          "title": "Saving",
+          "icon": "sync",
+          "busy": true,
+          "action": {
+            "type": "invoke",
+            "command": "save"
+          }
+        },
+        {
+          "type": "button",
+          "title": "Not now",
+          "disabled": true,
+          "action": {
+            "type": "invoke",
+            "command": "later"
+          }
+        },
+        {
+          "type": "button",
+          "title": "Old style",
+          "style": "destructive",
+          "action": {
+            "type": "confirm",
+            "title": "Forget it?",
+            "destructive": true,
+            "action": {
+              "type": "invoke",
+              "command": "forget"
+            }
+          }
+        },
+        {
+          "type": "icon-button",
+          "icon": "heart",
+          "label": "Like",
+          "emphasis": "primary",
+          "action": {
+            "type": "invoke",
+            "command": "like"
+          }
+        },
+        {
+          "type": "icon-button",
+          "icon": "trash",
+          "label": "Delete",
+          "disabled": true,
+          "busy": false,
+          "action": {
+            "type": "invoke",
+            "command": "delete"
+          }
+        },
+        {
+          "type": "menu",
+          "title": "More",
+          "icon": "more",
+          "items": [
+            {
+              "title": "Share",
+              "icon": "share",
+              "action": {
+                "type": "share",
+                "text": "A song"
+              }
+            },
+            {
+              "title": "Remove",
+              "destructive": true,
+              "action": {
+                "type": "invoke",
+                "command": "remove"
+              }
+            }
+          ]
+        },
+        {
+          "type": "switch",
+          "label": "Scrobble",
+          "help": "Send what you play.",
+          "value": true,
+          "onChange": {
+            "type": "invoke",
+            "command": "set",
+            "input": {
+              "key": "scrobble"
+            }
+          }
+        },
+        {
+          "type": "checkbox",
+          "label": "Only loved songs",
+          "value": false,
+          "disabled": true,
+          "onChange": {
+            "type": "invoke",
+            "command": "set",
+            "input": {
+              "key": "loved"
+            }
+          }
+        },
+        {
+          "type": "slider",
+          "label": "Volume",
+          "value": 40,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 5,
+          "onChange": {
+            "type": "invoke",
+            "command": "set",
+            "input": {
+              "key": "volume"
+            }
+          }
+        },
+        {
+          "type": "select",
+          "label": "Service",
+          "placeholder": "Pick a service",
+          "value": "b",
+          "options": [
+            {
+              "value": "a",
+              "title": "Last.fm"
+            },
+            {
+              "value": "b",
+              "title": "ListenBrainz"
+            }
+          ],
+          "onChange": {
+            "type": "invoke",
+            "command": "set",
+            "input": {
+              "key": "service"
+            }
+          }
+        },
+        {
+          "type": "segmented",
+          "label": "Range",
+          "value": "week",
+          "options": [
+            {
+              "value": "day",
+              "title": "Day"
+            },
+            {
+              "value": "week",
+              "title": "Week"
+            },
+            {
+              "value": "year",
+              "title": "Year"
+            }
+          ],
+          "onChange": {
+            "type": "invoke",
+            "command": "range"
+          }
+        },
+        {
+          "type": "text-field",
+          "label": "Name",
+          "value": "Reyna",
+          "placeholder": "Your name",
+          "maxLength": 40,
+          "onChange": {
+            "type": "invoke",
+            "command": "name"
+          },
+          "onSubmit": {
+            "type": "invoke",
+            "command": "save-name"
+          }
+        },
+        {
+          "type": "text-field",
+          "label": "Notes",
+          "help": "A few lines.",
+          "value": "",
+          "multiline": true,
+          "onSubmit": {
+            "type": "invoke",
+            "command": "save-notes",
+            "input": "notes"
+          }
+        },
+        {
+          "type": "search-field",
+          "value": "blue",
+          "label": "Search plays",
+          "placeholder": "Search",
+          "onChange": {
+            "type": "invoke",
+            "command": "search"
+          },
+          "onSubmit": {
+            "type": "invoke",
+            "command": "search",
+            "input": {
+              "now": true
+            }
+          }
+        },
+        {
+          "type": "date-picker",
+          "label": "Since",
+          "value": "2026-11-01",
+          "minimum": "2026-01-01",
+          "maximum": "2026-12-31",
+          "onChange": {
+            "type": "invoke",
+            "command": "since"
+          }
+        }
+      ]
+    }
+  ]
+}

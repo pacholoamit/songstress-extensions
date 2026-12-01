@@ -13,11 +13,16 @@ That starts a working extension, with this package installed. To add it to a pro
 | Part | What it is |
 |---|---|
 | `songstress/server`, `songstress/client`, `songstress` | The API an extension's code is written against, as types, with a thin object that hands each call to Songstress. `server` is the entry that runs on the user's own server, `client` the one that runs inside an app; the bare name is what both have. `server` also carries the helpers a provider reaches its source with (`registerCatalog`, `fetchJson`, `KeptValue`, `bestMatch`, and addresses, text and bytes for a sandbox that has no `URL`, `atob` or zlib: SPEC.md, "Helpers") |
+| `songstress/view` | The API of an in-app view's code (`views[].inApp`), in the worker beside the view's HTML: `update` changes an element by its id (text, class, hidden, value, a picture), `on` hears clicks, keys, input and the frame, `drawCanvas` draws on a `<canvas>`, `viewState` says where the view is, and `songstress` has the few calls a view makes |
 | `songstress/manifest` | The types of the manifest, `songstress.json`, and its validator. It needs nothing but JavaScript, so it runs in a terminal, on a server and in a browser |
 | `songstress/prose` | The reader of a manifest's prose (`about`, `howItWorks`): `parseProse`, `proseSpans` and `proseToMarkdown`, read the way every page reads them. It imports nothing else, so an app that draws an extension's page takes it alone |
-| `songstress/testing` | A mock Songstress for your own tests |
+| `songstress/ui` | The components a page, a panel or a status item is drawn with, written as JSX (`Stack`, `Text`, `Button`, `Switch`, `List` and the rest), their hooks (`useState`, `useEffect`, `useAsync` and the rest) and `confirmed`; and the reader every app reads an extension's declared interface with, for your own tests too: `readScreen`, `readPanel`, `readStatus` and `readAction` keep what Songstress draws of a tree and refuse one over `UI_CAPS`; the JSON readers they are built on (`objectOf`, `textOf` and the rest); and Songstress's icon set (`ICON_NAMES`, `isKnownIcon`), whose names an editor offers wherever an `icon` is typed. It exports all of `songstress/ui/reader` |
+| `songstress/ui/reader` | The reader alone, as every app takes it: the readers and their caps, the named steps a tree says room and weight with (`SPACES`, `EMPHASES`), `withValue`, `spriteRuns`, and the protocol of a target mounted in client code (`readUpdate`, `controlValue`). It imports nothing else |
+| `songstress/ui/jsx-runtime`, `songstress/ui/server/jsx-runtime` | What a `.tsx` file's JSX compiles to (`jsxImportSource` `songstress/ui`, or `songstress/ui/server` for server code, where a handler is an action); you never import them yourself. Each has a `jsx-dev-runtime` beside it |
+| `songstress/testing` | A mock Songstress for your own tests, and `mount`, which holds a component as an app does and presses what it shows |
 | `songstress/theme` | A theme's colours as the apps read them: `parseColor` reads any form a theme may write (hex, `rgb()`, `hsl()`) and `normalizeLook` puts a look in its one form, each colour `#rrggbb` or `#rrggbbaa`. It carries no schema, so an app imports it |
 | `songstress/sandbox` | The types of the few globals the sandbox has, so the compiler refuses the ones it lacks |
+| `songstress/sandbox/canvas` | The drawing types a `Canvas` draws with (TypeScript's library of a worker), for a project that draws one |
 | [skill/](./skill/README.md) | An Agent Skill for coding agents: how to build, check, pack and release an extension, the rules `check` holds it to, and what to build for each idea. A Claude Code plugin as it is; `create-songstress-extension` puts it in every new extension |
 | The `songstress` command | `check`, `build`, `pack` and `dev`: from a folder to an extension running on your server |
 | [SPEC.md](./SPEC.md) | The specification: what an extension is, the manifest field by field, the hooks, the permissions, the API, versions. Start here |
@@ -66,6 +71,30 @@ Hold the compiler to the sandbox in `tsconfig.json`, and `fetch`, `process` and 
 { "compilerOptions": { "lib": ["ES2023"], "types": ["songstress/sandbox"], "moduleResolution": "bundler" } }
 ```
 
+## Draw it with components
+
+A page, a panel or a status item is a tree of Songstress's own parts, which every app draws in its own look. Write it as JSX of `songstress/ui`'s components, with `"jsx": "react-jsx"` and `"jsxImportSource": "songstress/ui"` in `tsconfig.json`. In client code a component keeps state while the person has it open, and a handler is a function, called in the sandbox:
+
+```tsx
+// src/counter.tsx, imported by src/client.ts
+import { songstress } from 'songstress/client'
+import { Button, Stack, Text, useStored } from 'songstress/ui'
+
+function Counter() {
+  const [count, setCount] = useStored('count', 0)
+  return (
+    <Stack gap="medium">
+      <Text style="title">{count}</Text>
+      <Button title="Add one" icon="add" emphasis="primary" onPress={() => setCount((was) => was + 1)} />
+    </Stack>
+  )
+}
+
+songstress.ui.pages.register('counter', () => <Counter />)
+```
+
+On the server a component renders once and its handlers are actions (a server file starts with `/** @jsxImportSource songstress/ui/server */`, and the compiler refuses a function). `Canvas` draws pixels of the extension's own, in client code on the web and the macOS desktop. SPEC.md, section 10, has all of it; `npm create songstress-extension -- --template components` starts one.
+
 ## The command
 
 `songstress <command> [folder]`, the folder being the extension's own (where `songstress.json` is; `.` by default):
@@ -107,13 +136,17 @@ it('counts a play', async () => {
 | On the mock host | What it does |
 |---|---|
 | `emit(hook, ...)` | Fires a hook: each listener is called and waited for |
-| `run(command, input?, context?)` | Runs a command the entry registered, as a person picking it would |
+| `run(command, input?, context?)` | Runs a command the entry registered, as a person picking it would: a press, unless `context.source` is `code` (a command code ran, which is none) |
 | `provider(kind, id)` | The provider the entry registered: call its methods as Songstress does |
+| `mount(kind, id, context?)` | Mounts a page, a panel or a status item as an app does: `press`, `change` and `submit` what its tree names, `draw` a canvas, `rerender`, `unmount`, and read `tree` |
 | `registered(member, id?)` | What the entry handed to any other registering member: `registered('jobs.register', 'sync')` |
 | `calls`, `requests` | Every call the code made, and every request through `net.fetch` |
+| `library`, `player`, `navigated` | What the code did in members' names (favourites, ratings, playlists, songs asked for), this device's player and queue, the pages `ui.navigate` opened |
+| `files(userId?)`, `upload(command, files, options?)` | A part's files as the code kept them; an upload action carried out as an app does, then its command run with what was kept |
+| `press()` | A person just pressed: for five seconds it covers one `player.playSongs` or `ui.navigate` and ten other asks that need a press, as an app's does (`run` counts as one) |
 | `remove()` | Takes it away again |
 
-`createMockHost` takes the `manifest`, the `settings` by key (a function answers for one member), a `fetch` that answers the network, `answers` for any other member by its full name (`'library.getSong'`), and `side: 'client'` for a client entry. It runs no sandbox: limits, deadlines and what a member granted are for a real server to show, with `songstress dev`.
+`createMockHost` takes the `manifest`, the `settings` by key (a function answers for one member), a `fetch` that answers the network, `answers` for any other member by its full name (`'library.getSong'`), a `library` and a `player` that the reads, the writes and the player answer from, and `side: 'client'` for a client entry. It runs no sandbox: limits, deadlines and what a member granted are for a real server to show, with `songstress dev`.
 
 ## Check a manifest from code
 

@@ -1,0 +1,393 @@
+{
+  "note": "The player asked (SPEC.md section 9, 'The player is asked, not commanded'; design-data.md section 9, case 7; the lead's ruling on review D's C1 and M1, and on F5 and F6 of the final review): what an app answers client code that asks this device's player and queue, and what the player is after it. The SDK's golden table (packages/extensions/testdata/data/), the one copy, written by hand: held by the SDK's testing kit (src/testing/data.test.ts) and the apps' sandbox/playerCalls.test.ts. `pressedMsAgo` is when the app last handed the extension a person's input (absent: never), and the call comes that long after it; `before` are asks the same code made first, each `atMs` after that input (0 when left out), on the same press and the same count; `follows` that this app follows another device, `jam` that the member is in a jam, `elsewhere` that another of the member's devices is playing. `player.ended`: the queue's last song played to its end by itself (still the person's queue, after the lead's ruling of 11-29 10:40); `player.empty`: the queue holds nothing; `player.queuedMore`: that many more songs still to come after the queue's own (q1, q2, ...). An ask in `before` with `times` is made that many times at its moment. `then` names the queue by song id in its own order, the song playing, where in it, and whether it plays; what it leaves out is as `player` says. `queue.add` with no press counts its songs, 500 a minute, taken whole or not at all; right after a press an add goes uncounted by spending one of the press's ten edits; a press or none, it never takes what is still to come past 2,000 songs. `player.getState` and `queue.get` take 64 at once together (a page of components mounting), then ten a second.",
+  "queue": [
+    {"id": "s1", "title": "Triad", "artist": "Nils", "durationS": 200},
+    {"id": "s2", "title": "First Light", "artist": "Nils", "durationS": 180},
+    {"id": "s3", "title": "Harbour", "artist": "Ilse", "durationS": 240},
+    {"id": "s4", "title": "Low Tide", "artist": "Ilse", "durationS": 210},
+    {"id": "s5", "title": "Paper Moon", "artist": "Oren", "durationS": 190}
+  ],
+  "library": [
+    {"id": "s6", "title": "Blue Hour", "artist": "Oren", "durationS": 230},
+    {"id": "s7", "title": "Kites", "artist": "Oren", "durationS": 205}
+  ],
+  "player": {"index": 1, "positionS": 42.5, "playing": true, "volume": 0.8, "shuffle": false, "repeat": "off"},
+  "cases": [
+    {
+      "name": "queue.clear right after a press takes what is still to come; the song playing plays on, where it was",
+      "call": "queue.clear",
+      "args": [],
+      "pressedMsAgo": 1000,
+      "then": {"queue": ["s1", "s2"], "song": "s2", "positionS": 42.5, "playing": true}
+    },
+    {
+      "name": "queue.clear with no press is refused, and nothing changes",
+      "call": "queue.clear",
+      "args": [],
+      "error": "not-available"
+    },
+    {
+      "name": "the playing place is never taken",
+      "call": "queue.remove",
+      "args": [1, "s2"],
+      "error": "invalid"
+    },
+    {
+      "name": "nor one already played",
+      "call": "queue.remove",
+      "args": [0, "s1"],
+      "error": "invalid"
+    },
+    {
+      "name": "nor one out of the queue",
+      "call": "queue.remove",
+      "args": [5, "s5"],
+      "error": "invalid"
+    },
+    {
+      "name": "nor a place that holds another song than the one named (the queue changed)",
+      "call": "queue.remove",
+      "args": [3, "s3"],
+      "error": "invalid"
+    },
+    {
+      "name": "one still to come is taken out, right after a press",
+      "call": "queue.remove",
+      "args": [3, "s4"],
+      "pressedMsAgo": 1000,
+      "then": {"queue": ["s1", "s2", "s3", "s5"], "song": "s2", "positionS": 42.5, "playing": true}
+    },
+    {
+      "name": "one still to come moves to another place still to come, right after a press",
+      "call": "queue.move",
+      "args": [4, 2, "s5"],
+      "pressedMsAgo": 1000,
+      "then": {"queue": ["s1", "s2", "s5", "s3", "s4"], "song": "s2", "positionS": 42.5, "playing": true}
+    },
+    {
+      "name": "the playing song is never moved",
+      "call": "queue.move",
+      "args": [1, 3, "s2"],
+      "error": "invalid"
+    },
+    {
+      "name": "nor is anything moved into the playing place",
+      "call": "queue.move",
+      "args": [3, 1, "s4"],
+      "error": "invalid"
+    },
+    {
+      "name": "one press covers ten changes of what is still to come; the eleventh is refused",
+      "call": "queue.move",
+      "args": [4, 2, "s5"],
+      "pressedMsAgo": 2000,
+      "before": [{"call": "queue.move", "args": [4, 2, "s5"], "atMs": 0}, {"call": "queue.move", "args": [2, 4, "s5"], "atMs": 0}, {"call": "queue.move", "args": [4, 2, "s5"], "atMs": 0}, {"call": "queue.move", "args": [2, 4, "s5"], "atMs": 0}, {"call": "queue.move", "args": [4, 2, "s5"], "atMs": 0}, {"call": "queue.move", "args": [2, 4, "s5"], "atMs": 1000}, {"call": "queue.move", "args": [4, 2, "s5"], "atMs": 1000}, {"call": "queue.move", "args": [2, 4, "s5"], "atMs": 1000}, {"call": "queue.move", "args": [4, 2, "s5"], "atMs": 1000}, {"call": "queue.move", "args": [2, 4, "s5"], "atMs": 1000}],
+      "error": "not-available"
+    },
+    {
+      "name": "queue.add needs no press: it touches only what is still to come",
+      "call": "queue.add",
+      "args": [["s6"]],
+      "then": {"queue": ["s1", "s2", "s3", "s4", "s5", "s6"], "song": "s2", "positionS": 42.5, "playing": true}
+    },
+    {
+      "name": "after the queue played to its end, queue.add then next starts the first song added, the queue kept before it",
+      "call": "player.next",
+      "args": [],
+      "before": [{"call": "queue.add", "args": [["s6", "s7"]]}],
+      "player": {"ended": true},
+      "then": {"queue": ["s1", "s2", "s3", "s4", "s5", "s6", "s7"], "song": "s6", "positionS": 0, "playing": true}
+    },
+    {
+      "name": "in a Jam, queue.add with no press is refused: the Jam's queue is everyone's",
+      "call": "queue.add",
+      "args": [["s6"]],
+      "jam": true,
+      "error": "not-available"
+    },
+    {
+      "name": "while this app follows another device, the queue's changes are not this device's, pressed or not",
+      "call": "queue.clear",
+      "args": [],
+      "pressedMsAgo": 1000,
+      "follows": true,
+      "error": "not-available"
+    },
+    {
+      "name": "playSongs while a song sounds and no person pressed: refused, and nothing changes",
+      "call": "player.playSongs",
+      "args": [["s6", "s7"]],
+      "error": "not-available"
+    },
+    {
+      "name": "playSongs a second after a press plays them as a tap on a song does",
+      "call": "player.playSongs",
+      "args": [["s6", "s7"], {"startIndex": 1}],
+      "pressedMsAgo": 1000,
+      "then": {"queue": ["s6", "s7"], "song": "s7", "positionS": 0, "playing": true}
+    },
+    {
+      "name": "a call five seconds after a press (a hook's, a timer's) is no press",
+      "call": "player.playSongs",
+      "args": [["s6", "s7"]],
+      "pressedMsAgo": 5000,
+      "error": "not-available"
+    },
+    {
+      "name": "over a paused song, playSongs with no press is refused: a pause is not a stop",
+      "call": "player.playSongs",
+      "args": [["s6", "s7"]],
+      "player": {"playing": false},
+      "error": "not-available"
+    },
+    {
+      "name": "pause, then playSongs with no press: refused, the person's place kept",
+      "call": "player.playSongs",
+      "args": [["s6", "s7"]],
+      "before": [{"call": "player.pause", "args": []}],
+      "error": "not-available"
+    },
+    {
+      "name": "with nothing in the queue, playSongs plays them with no press",
+      "call": "player.playSongs",
+      "args": [["s6", "s7"]],
+      "player": {"empty": true},
+      "then": {"queue": ["s6", "s7"], "song": "s6", "positionS": 0, "playing": true}
+    },
+    {
+      "name": "a queue played to its end is still the person's: playSongs with no press is refused (code can bring that end about alone)",
+      "call": "player.playSongs",
+      "args": [["s6", "s7"]],
+      "player": {"ended": true},
+      "error": "not-available"
+    },
+    {
+      "name": "one press covers one playSongs: the next is refused",
+      "call": "player.playSongs",
+      "args": [["s7"]],
+      "pressedMsAgo": 1000,
+      "before": [{"call": "player.playSongs", "args": [["s6"]]}],
+      "error": "not-available"
+    },
+    {
+      "name": "startIndex is the place of one of the songs named",
+      "call": "player.playSongs",
+      "args": [["s6", "s7"], {"startIndex": 2}],
+      "pressedMsAgo": 1000,
+      "error": "invalid"
+    },
+    {
+      "name": "while this app follows another device, playSongs is not this device's",
+      "call": "player.playSongs",
+      "args": [["s6"]],
+      "pressedMsAgo": 1000,
+      "follows": true,
+      "error": "not-available"
+    },
+    {
+      "name": "in a Jam, playSongs with no press is refused, even with nothing left to hear",
+      "call": "player.playSongs",
+      "args": [["s6"]],
+      "jam": true,
+      "player": {"empty": true},
+      "error": "not-available"
+    },
+    {
+      "name": "while another of the member's devices plays, playSongs here with no press is refused: it would stop that one",
+      "call": "player.playSongs",
+      "args": [["s6"]],
+      "elsewhere": true,
+      "player": {"empty": true},
+      "error": "not-available"
+    },
+    {
+      "name": "pause needs no press on this device's own player (a sleep timer)",
+      "call": "player.pause",
+      "args": [],
+      "then": {"song": "s2", "positionS": 42.5, "playing": false}
+    },
+    {
+      "name": "play goes on after a pause, with no press",
+      "call": "player.play",
+      "args": [],
+      "player": {"playing": false},
+      "then": {"song": "s2", "positionS": 42.5, "playing": true}
+    },
+    {
+      "name": "next needs no press on this device's own player (a remote)",
+      "call": "player.next",
+      "args": [],
+      "then": {"song": "s3", "positionS": 0, "playing": true}
+    },
+    {
+      "name": "previous, past a song's first seconds, starts it again",
+      "call": "player.previous",
+      "args": [],
+      "then": {"song": "s2", "positionS": 0, "playing": true}
+    },
+    {
+      "name": "seek moves the place in the song",
+      "call": "player.seek",
+      "args": [10],
+      "then": {"song": "s2", "positionS": 10, "playing": true}
+    },
+    {
+      "name": "seek takes seconds from the start",
+      "call": "player.seek",
+      "args": [-1],
+      "error": "invalid"
+    },
+    {
+      "name": "the five are counted with the other changes: the sixth in a second is refused",
+      "call": "player.next",
+      "args": [],
+      "before": [{"call": "player.pause", "args": []}, {"call": "player.play", "args": []}, {"call": "player.pause", "args": []}, {"call": "player.play", "args": []}, {"call": "player.pause", "args": []}],
+      "error": "limit-exceeded"
+    },
+    {
+      "name": "in a Jam, pause with no press is refused: it would pause the Jam for everyone",
+      "call": "player.pause",
+      "args": [],
+      "jam": true,
+      "error": "not-available"
+    },
+    {
+      "name": "in a Jam, next right after a press goes, as a tap does",
+      "call": "player.next",
+      "args": [],
+      "pressedMsAgo": 1000,
+      "jam": true,
+      "then": {"song": "s3", "positionS": 0, "playing": true}
+    },
+    {
+      "name": "while this app follows another device, next with no press is refused: it would skip there",
+      "call": "player.next",
+      "args": [],
+      "follows": true,
+      "error": "not-available"
+    },
+    {
+      "name": "while another of the member's devices plays, play here with no press is refused",
+      "call": "player.play",
+      "args": [],
+      "elsewhere": true,
+      "player": {"playing": false},
+      "error": "not-available"
+    },
+    {
+      "name": "but a pause here, where nothing would start, needs none",
+      "call": "player.pause",
+      "args": [],
+      "elsewhere": true,
+      "player": {"playing": false},
+      "then": {"song": "s2", "positionS": 42.5, "playing": false}
+    },
+    {
+      "name": "shuffle on leaves the song playing where it is",
+      "call": "player.setShuffle",
+      "args": [true],
+      "then": {"shuffle": true, "song": "s2", "positionS": 42.5, "playing": true}
+    },
+    {
+      "name": "repeat is set outright",
+      "call": "player.setRepeat",
+      "args": ["one"],
+      "then": {"repeat": "one", "song": "s2", "positionS": 42.5, "playing": true}
+    },
+    {
+      "name": "the volume, from 0 to 1",
+      "call": "player.setVolume",
+      "args": [0.25],
+      "then": {"volume": 0.25, "song": "s2", "positionS": 42.5, "playing": true}
+    },
+    {
+      "name": "a volume past 1 is refused",
+      "call": "player.setVolume",
+      "args": [2],
+      "error": "invalid"
+    },
+    {
+      "name": "in a Jam, shuffle with no press is refused: it is the Jam's",
+      "call": "player.setShuffle",
+      "args": [true],
+      "jam": true,
+      "error": "not-available"
+    },
+    {
+      "name": "queue.add with no press counts songs, not calls: 500 a minute, and the next is refused",
+      "call": "queue.add",
+      "args": [["s6"]],
+      "before": [{"call": "queue.add", "args": [["s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7"]]}],
+      "error": "limit-exceeded"
+    },
+    {
+      "name": "right after a press, queue.add's songs are not counted",
+      "call": "queue.add",
+      "args": [["s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7"]],
+      "before": [{"call": "queue.add", "args": [["s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7"]]}],
+      "pressedMsAgo": 1000,
+      "then": {"song": "s2", "playing": true}
+    },
+    {
+      "name": "queue.add is refused when what is still to come would pass 2,000 songs, and nothing changes",
+      "call": "queue.add",
+      "args": [["s6"]],
+      "player": {"queuedMore": 1997},
+      "error": "limit-exceeded"
+    },
+    {
+      "name": "queue.add takes what still to come holds up to 2,000 songs",
+      "call": "queue.add",
+      "args": [["s6", "s7"]],
+      "player": {"queuedMore": 1995},
+      "then": {"song": "s2", "playing": true}
+    },
+    {
+      "name": "player.getState is counted: a page of components at once (64), then ten a second, then refused",
+      "call": "player.getState",
+      "args": [],
+      "before": [{"call": "player.getState", "args": [], "times": 64}],
+      "error": "limit-exceeded"
+    },
+    {
+      "name": "queue.get is counted with player.getState: the two take 64 at once together, then ten a second",
+      "call": "queue.get",
+      "args": [],
+      "before": [{"call": "player.getState", "args": [], "times": 32}, {"call": "queue.get", "args": [], "times": 32}],
+      "error": "limit-exceeded"
+    },
+    {
+      "name": "a second later, ten more are taken",
+      "call": "player.getState",
+      "args": [],
+      "before": [{"call": "player.getState", "args": [], "times": 64}, {"call": "player.getState", "args": [], "atMs": 1000, "times": 9}],
+      "pressedMsAgo": 1000,
+      "then": {"song": "s2"}
+    },
+    {
+      "name": "and no eleventh in that second",
+      "call": "player.getState",
+      "args": [],
+      "before": [{"call": "player.getState", "args": [], "times": 64}, {"call": "player.getState", "args": [], "atMs": 1000, "times": 10}],
+      "pressedMsAgo": 1000,
+      "error": "limit-exceeded"
+    },
+    {
+      "name": "a press lets ten adds go uncounted, one of its edits each; the songs of the next are counted",
+      "call": "queue.add",
+      "args": [["s6"]],
+      "before": [{"call": "queue.add", "args": [["s6"]], "times": 5}, {"call": "queue.add", "args": [["s6"]], "atMs": 1000, "times": 5}, {"call": "queue.add", "atMs": 2000, "args": [["s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7"]]}],
+      "pressedMsAgo": 2000,
+      "error": "limit-exceeded"
+    },
+    {
+      "name": "the same while another of the member’s devices plays: a press’s uncounted adds spend its edits",
+      "call": "queue.add",
+      "args": [["s6"]],
+      "before": [{"call": "queue.add", "args": [["s6"]], "times": 5}, {"call": "queue.add", "args": [["s6"]], "atMs": 1000, "times": 5}, {"call": "queue.add", "atMs": 2000, "args": [["s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7", "s6", "s7"]]}],
+      "pressedMsAgo": 2000,
+      "elsewhere": true,
+      "error": "limit-exceeded"
+    }
+  ]
+}

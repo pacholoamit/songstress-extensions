@@ -1,6 +1,6 @@
 # Songstress extensions: the specification
 
-Manifest version 1 · extension API 0.1.10
+Manifest version 1 · extension API 0.1.16
 
 This document says what a Songstress extension is, what its manifest holds, what its code may do and where each part of it works. It is written for people who build extensions. Three things in this package say the same in a form a program reads, and they win where this text and they differ:
 
@@ -58,11 +58,11 @@ An app may not run client code at all (section 6). What must work everywhere bel
 
 Code runs with nothing but the JavaScript language and the `songstress` API.
 
-- **There:** ECMAScript 2023 (promises, async functions, iterators), timers, and `console.log`, which writes to the extension's log.
+- **There:** ECMAScript 2023 (promises, async functions, iterators), timers, and `console.log`, which writes to the extension's log: the server's for server code; for client code in the web app, the browser's console, where each line (and the app's note of why it stopped an entry) is led by the extension's id at its own level (`log` and `info` as information, `warn`, `error`).
 - **Not there:** `fetch` (use `songstress.net.fetch`), the DOM, every Node.js API, the file system, `eval`, `new Function` and WebAssembly. On the server do not count on `URL`, `TextEncoder`, `crypto` or `Intl` either, and dates are in UTC. Bundle what you need.
 - **One file.** An entry is one classic script with everything bundled into it and no `import` or `export` left: a bundler's IIFE output. An app's sandbox cannot load a module.
 - **Limits on the server.** 64 MiB of memory and 30 seconds for one call (a hook, a command, a provider's answer). A timer does not keep a call alive past the promise it returned.
-- **Limits in an app.** Client code that stops answering, or floods the app with messages, is stopped, and an extension stopped again and again is switched off.
+- **Limits in an app.** Client code that stops answering, or floods the app with messages, is stopped, and an extension stopped again and again is switched off. A flood is more than 500 messages or 8 MiB of text in a second (one message of up to 1 MiB is always taken). A hook, and `settings.onChange`, takes 64 listeners, and 1,024 calls may wait for their answers at once: past either, the code is stopped too. The reads the server pays most for (the catalogue's lists, a song's lyrics, a member's history and top lists, and the extension's own files read and listed) are ten at once, then one a second, and two out at once at most: a third while two are out is refused (`limit-exceeded`), not queued, and the server counts them again.
 - **JSON at the border.** Everything that crosses between an extension and Songstress is JSON: no function, no date object, no binary value.
 
 ## 2. A complete example
@@ -80,7 +80,7 @@ Tunelog Scrobbler sends each member's plays to their own profile on a made-up se
   "version": "1.2.0",
   "description": "Sends what you play to your Tunelog profile, what is playing now included.",
   "engines": {
-    "songstress": "^0.1.0"
+    "songstress": "^0.1.9"
   },
   "license": "MIT",
   "repository": "https://github.com/acme/songstress-tunelog",
@@ -271,7 +271,7 @@ What to notice:
 - **`songstress.json`** is at the root. It is UTF-8 JSON, at most 256 KiB, with objects and lists nested at most 16 deep and no key written twice in one object. No comments, no trailing commas, no byte-order mark.
 - **Every path in the manifest** is a plain path from the package root, with forward slashes: `assets/icon.png`. No name in it is empty or ends in a dot or a space (so no `.`, no `..`, no leading or doubled slash), and it holds none of `\ : * ? " < > | % #`.
 - **An entry** is one `.js` file: a classic script, readable JavaScript, with everything it needs inside it. No native code, no bytecode, nothing fetched when it is installed.
-- **Images** are PNG for the icon and PNG, JPEG or WebP for the rest (`.png`, `.jpg`, `.jpeg`, `.webp`, in lowercase), and the manifest states each one's size in pixels. Whoever installs or lists the package holds the files to what the manifest says.
+- **Images** are PNG for the icon and PNG, JPEG or WebP for the rest (`.png`, `.jpg`, `.jpeg`, `.webp`, in lowercase), and the manifest states each one's size in pixels. Whoever installs or lists the package holds the files to what the manifest says. An asset (section 5, `assets`) is at most 1 MiB.
 - **A theme file** and **a view's HTML file** are named by the manifest and kept in the package. A theme file is section 12's, and a server holds it to that section when it installs the package; a view's own format is not part of this document.
 
 **The archive.** A package travels as one ZIP archive: the file an admin uploads, the asset of a GitHub release, what a development build sends to a server. Its root is the package's root: `songstress.json` at the top, with no folder around it. `songstress pack` writes one, and `songstress dev` sends one (README, "The command"). A server installs it only when all of this holds:
@@ -281,7 +281,7 @@ What to notice:
 - Every path in it is a plain path, as above, of at most 200 bytes and at most 8 folders deep; UTF-8, and marked as UTF-8 when it is not ASCII; and no two paths name one file on a file system that ignores letter case or Unicode normalisation. There is no link, device or pipe.
 - Every file is JavaScript (`.js`), JSON (`.json`), a source map (`.map`), HTML (`.html`), CSS (`.css`), Markdown (`.md`), text (`.txt`), PNG, JPEG or WebP (`.png`, `.jpg`, `.jpeg`, `.webp`), each extension in lowercase; or a `LICENSE`, `LICENCE`, `NOTICE`, `COPYING`, `README`, `CHANGELOG` or `AUTHORS`. Text is UTF-8, with no control character but tab, line feed, form feed and carriage return, so neither a native binary nor QuickJS bytecode passes, whatever its name.
 - Nothing in it runs when it is installed: no `node_modules` folder, and no `package.json` with one of npm's install scripts (`preinstall`, `install`, `postinstall`, `prepublish`, `preprepare`, `prepare`, `postprepare`) or dependencies to fetch.
-- Every file the manifest names is in it, and every image the manifest names is the type its name says, at the size the manifest states.
+- Every file the manifest names is in it, and every image the manifest names is the type its name says, at the size the manifest states. An asset is at most 1 MiB, and a package's assets hold 16,777,216 pixels (4,096 by 4,096) in all at most (`asset-too-large`); an asset is a still image, never an animated PNG (one with an `acTL` chunk) or an animated WebP (`image-invalid`).
 
 **A release.** A server installs from a GitHub release, never a branch: a release that is neither a draft nor a prerelease, carrying the package as its one asset whose name ends in `.songstress`, named `<id>-<version>.songstress` (`acme.tunelog-1.2.0.songstress`). The server holds the asset to the SHA-256 GitHub publishes for it, so upload the asset as it is; an immutable release, and an attestation of the asset, are shown to the admin installing it. A repository holds its extensions one of two ways, and its tags say which:
 
@@ -303,7 +303,7 @@ Every object in the manifest is closed: a field this document does not name is a
 | `$schema` | no | The schema's address, `https://songstress.app/schema/extension/v1.json`, so an editor checks the file as you type. |
 | `manifestVersion` | yes | `1`. |
 | `id` | yes | `publisher.name`: the extension's identity, which never changes. Each part is lowercase letters, digits and single hyphens; 80 characters at most. A publisher may not be named like a part of the API (`ID_RESERVED`): `commands`, `hooks`, `host`, `jobs`, `library`, `listening`, `net`, `network`, `player`, `providers`, `queue`, `routes`, `secrets`, `settings`, `storage`, `themes`, `ui`, `users`. The publisher `songstress` is Songstress's own: a `songstress.*` id comes from the official list alone, and a server refuses one installed from a GitHub link or a file (`ID_RESERVED` at `/id`). |
-| `name` | yes | The name people see. 1 to 50 characters. |
+| `name` | yes | The name people see. 1 to 50 characters. Any name: nothing refuses one for what it says, `Songstress` itself among them. |
 | `version` | yes | The extension's own version, a [semantic version](https://semver.org) such as `1.4.0` or `2.0.0-beta.1`. A release is tagged with it. |
 | `description` | yes | One or two sentences, shown under the name. 1 to 160 characters. |
 | `engines.songstress` | yes | The versions of the extension API the extension runs on, as a range (section 14). `^0.1.0` is the usual answer. Never `*`. |
@@ -366,7 +366,7 @@ A permission the manifest needs and does not ask for is an error (`PERMISSION_RE
 
 ## 5. What an extension contributes
 
-Everything under `contributes`. An id is lowercase letters, digits and single hyphens, starts with a letter, is at most 40 characters, and is unique among its kind (`DUPLICATE_ID`). A title is 1 to 60 characters; a description is 1 to 160. An `icon` is a name from Songstress's icon set, in the same form as an id; a name an app does not know is drawn as the extension mark.
+Everything under `contributes`. An id is lowercase letters, digits and single hyphens, starts with a letter, is at most 40 characters, and is unique among its kind (`DUPLICATE_ID`). A title is 1 to 60 characters; a description is 1 to 160. An `icon` is a name from Songstress's icon set, in the same form as an id; a name an app does not know is drawn as the extension mark. The set is `ICON_NAMES` in `songstress/ui`, which every app draws from: `add`, `album`, `artist`, `calendar`, `chart`, `check`, `clock`, `close`, `cloud`, `copy`, `download`, `edit`, `extension`, `external`, `filter`, `flame`, `folder`, `globe`, `headphones`, `heart`, `image`, `info`, `key`, `library`, `link`, `list`, `lock`, `lyrics`, `mic`, `music`, `notification`, `pause`, `people`, `person`, `play`, `playlist`, `queue`, `radio`, `refresh`, `remove`, `search`, `server`, `settings`, `share`, `shuffle`, `sparkles`, `star`, `sync`, `tag`, `timer`, `trash` and `warning`.
 
 ### `commands`
 
@@ -400,6 +400,11 @@ Where commands appear. An object keyed by location; each value is a list of up t
 | `player/actions` | The player's own menu | The song that is playing |
 | `sidebar` | The sidebar of the web and desktop apps | Nothing |
 | `settings/actions` | Buttons on the extension's settings page | Nothing |
+| `genre/context` | A genre's menu | The genre, `{ name }` (`Genre`) |
+| `search/result` | The menu of a song, album, artist or playlist Search found | That item, as its own menu hands it |
+| `overlay/menu` | The menu on one of the extension's overlays' name chip | `{ overlay }`, the overlay's id |
+
+The three last came with API 0.1.13: `"songstress": "^0.1.13"`.
 
 On phones an extension's items in a menu sit together in one "Extensions" submenu.
 
@@ -435,11 +440,11 @@ A panel is a section inside one of Songstress's own screens. Up to 10: `id`, `ti
 
 | `location` | Where the panel is drawn | Its renderer is told |
 |---|---|---|
-| `now-playing` | The player's now-playing view | The song playing |
+| `now-playing` | The player's now-playing view | The song playing, with `listening.read` and the member's yes, never while they listen privately (section 10, "Status items") |
 | `home` | Home, after Songstress's own shelves | |
 | `artist` | An artist's page | The artist |
 | `album` | An album's page | The album |
-| `playlist` | A playlist's page | The playlist's id |
+| `playlist` | A playlist's page | The playlist, whole with `library.read` when it is public, or when it is the member's own and they said yes to `listening.playlists`; otherwise its id alone |
 
 A status item is the extension's state at a glance, in the player: a few words and an icon ("Sent", a check), in a tone, with what a tap does. Up to 2: `id`, `title` (what it is, for people who do not see it), `render`, and optionally `icon` (shown until the renderer answers) and `when`.
 
@@ -449,9 +454,55 @@ A status item is the extension's state at a glance, in the player: a few words a
 
 Status items, `when`, a `playlist` panel and a setting's `section` came with API 0.1.4, so a manifest that has one asks for it: `"songstress": "^0.1.4"`.
 
+### `sidebar`
+
+Entries in the sidebar's "Extensions" section (on a phone, the Library tab's "Extensions" group), each opening one of the extension's pages or views, or running one of its commands. Up to 5:
+
+| Field | Required | What it holds |
+|---|---|---|
+| `id`, `title` | yes | Its name, by which code sets its badge (`songstress.ui.sidebar.setBadge`); its label |
+| `page`, `view` or `command` | one of them | What it opens or runs: a declared page, view or command (`SIDEBAR_TARGET`) |
+| `icon` | no | Its icon; left out, the extension's mark |
+| `order` | no | 0 to 100, lower first among the extension's entries; left out, after those that say, in the order written |
+| `when` | no | A condition it shows under (section 10) |
+
+A page with `sidebar`, a view with `sidebar` and an item of `menus.sidebar` each ask for an entry too, as before: an app lists the declared entries first, then those whose target no declared entry has, five an extension in all. A view's entry opens it inside the app where it is `inApp` and the app draws in-app views, in the browser where the app opens views, and nowhere else.
+
+### `overlays`
+
+Floating boxes the app draws above its pages, the sidebar and the player bar, under everything that asks the person something (section 10, "Surfaces"). Up to 2:
+
+| Field | Required | What it holds |
+|---|---|---|
+| `id`, `title` | yes | Its name, by which code registers its renderer and shows and hides it; what it is, on its name chip and in the extension's card |
+| `size` | yes | `{ width, height }` in points: `width` 96 to 360, `height` 64 to 360 |
+| `render` or `view` | one of them | The entry that builds its components (`server` or `client`), or one of the extension's views that is `inApp` (`OVERLAY_CONTENT`) |
+| `anchor` | no | The corner of the page's area it starts in: `top-start`, `top-end`, `bottom-start` or `bottom-end` (left out). The person moves it from there |
+| `interactive` | no | It takes the pointer and keys; left out, false: a decoration a click passes through |
+| `when` | no | A condition it is drawn under |
+
+### `context`
+
+Keys the extension's code sets (`songstress.ui.context.set`), which its conditions read as `ctx.<key>` (section 10, "Conditions"). Up to 20, each a `key` (as a setting's), a `type` (`boolean`, `number` or `string`, a text of at most 100 characters) and optionally a `default` of that type (left out: false, 0 or empty).
+
+Sidebar entries, overlays and context keys came with API 0.1.13: `"songstress": "^0.1.13"`.
+
 ### `views`
 
-Free-form pages: the extension's own HTML file. An app opens a view in the browser, apart from the app (section 10, "Views"): it gets no `songstress` API, and nothing of the app's storage or session. Up to 10: `id`, `title`, `path` (an `.html` file), and optionally `icon` and `sidebar`. A view and a page are opened the same way, so they share their ids. An app may be unable to open views (section 6): offer a page for what must work everywhere.
+Free-form pages: the extension's own HTML file. An app opens a view written for the browser in the browser, apart from the app (section 10, "Views"): it gets no `songstress` API, and nothing of the app's storage or session. A view marked `inApp` is drawn inside the app where the app draws in-app views (below). Up to 10: `id`, `title`, `path` (an `.html` file), and optionally `icon`, `sidebar` and `inApp`. A view and a page are opened the same way, so they share their ids. An app may be unable to open views (section 6): offer a page for what must work everywhere.
+
+With `inApp`, the view is a file `songstress build` made for the app: its HTML and CSS drawn inside the app, its code in a worker beside them, which changes the document only by the patches an app allows and hears the person through events (section 10, "Views"). Where an app does not draw in-app views it opens in the browser, as any view does. `inApp` came with API 0.1.13.
+
+### `assets`
+
+The package's own images, which its pages and panels show: an `image` block's source, a row's or a card's `image`, and a `sprite`'s source name one as `{ "asset": "<path>" }` (section 10). Up to 50, each a `path` (a PNG, JPEG or WebP file in the package, its ending in lowercase: `ASSET_TYPE`; each named once: `ASSET_DUPLICATE`) and its real `width` and `height` in pixels, 1 to 4,096. A server holds each file to its type and its size as it does the icon, refuses one over 1 MiB, and serves it to the apps by its SHA-256 (`GET /api/songstress/extensions/v1/assets/<sha256>`, to anyone, never as SVG): a tree names an asset by its path, never by an address, and a server tree that names one the manifest does not declare loses it. `songstress pack` carries every asset, and `songstress check` warns of one whose file is not the size the manifest says. Assets came with API 0.1.12, so a manifest that has them asks for it: `"songstress": "^0.1.12"`.
+
+```json
+"assets": [
+  { "path": "assets/pet.webp", "width": 1536, "height": 1872 },
+  { "path": "assets/mark.png", "width": 256, "height": 256 }
+]
+```
 
 ### `themes`
 
@@ -470,7 +521,7 @@ Sources the extension adds beside Songstress's own. An object keyed by kind, eac
 
 ### `jobs`
 
-Work on the server, shown in Activity while it runs. Up to 20: `id`, `title` (as Activity shows it) and optionally `every`: how often the job runs by itself, as a number and `m`, `h` or `d` (`15m`, `6h`, `1d`). Without `every` the job runs only when code starts it.
+Work on the server, shown in Activity while it runs. Up to 20: `id`, `title` (as Activity shows it) and optionally when the job runs by itself: `every`, how often, as a number and `m`, `h` or `d` (`15m`, `6h`, `1d`), or `at`, a time of day by the server's own clock, `HH:MM` on a 24-hour clock (`03:00`), never both (`JOB_SCHEDULE`). Without either the job runs only when code starts it. `at` came with API 0.1.11: `"songstress": "^0.1.11"`.
 
 ### `routes`
 
@@ -501,13 +552,18 @@ It needs the server entry (`ENTRY_REQUIRED`), whose handler does the signing in 
 | `settings` | Kept here | Drawn | Drawn | Drawn |
 | `pages`, `panels` and `status` with `render: server` | Rendered here | Drawn | Drawn | Drawn |
 | `pages`, `panels` and `status` with `render: client` | | Drawn; not yet on Windows and Linux | Drawn | Not available |
-| `views` | Serves the files | Opened in a tab of the browser (web) or the system's browser (desktop) | Opened in the in-app browser | Not available |
+| `sidebar` | | Entries in the sidebar | Entries in the Library tab | As a phone |
+| `overlays` with `render: server` | Rendered here | Drawn, from the phone width up | Not yet | Not yet |
+| `overlays` with `render: client`, or a `view` | | Drawn, from the phone width up; not yet on Windows and Linux | Not yet | Not yet |
+| `context`, a status item set from code | Kept here, for what the server entry sets | Read | Read | Read |
+| `storage.files`, and the `upload` action | Kept here; a member's image served to that member alone | Asked for, and drawn | Asked for, and drawn | As a phone |
+| `views` | Serves the files | Opened in a tab of the browser (web) or the system's browser (desktop); with `inApp`, drawn inside the web app in Chromium browsers on a computer (Chrome, Edge and the others built on Chromium), opened in the browser in a phone's or a tablet's browser, Safari, Firefox and the desktop apps | Opened in the in-app browser | Not available |
 | `themes` | | Applied | Applied | Applied |
 | `providers` | Runs here | Shows the results | Shows the results | Shows the results |
 | `jobs` | Runs here | Shown in Activity | Shown in Activity | Shown in Activity |
 | `signIn` | Runs here, and keeps the account's name | The admin signs in from the extension's page; a member signs in to their own account (scope `user`) from their own page of it, in Settings | As the web | As the web |
 
-On a phone, client code runs in a web view of its own, never in the app's own engine, so it needs an app that carries one. On the web and the desktop it runs in a hidden frame of its own, sandboxed to scripts alone, whose origin is no one's: it reaches none of the app's storage, session or network, nor the desktop's own calls, and speaks with the app only through the calls it was granted. The Windows and Linux desktops run none yet, as their web views give a frame more than the macOS one does. An app without client code, or a build for a store, still draws everything else an extension declares; the server entry's work goes on for it as for any app. A view opens in the browser on every app, never inside one.
+On a phone, client code runs in a web view of its own, never in the app's own engine, so it needs an app that carries one. On the web and the desktop it runs in a hidden frame of its own, sandboxed to scripts alone, whose origin is no one's: it reaches none of the app's storage, session or network, nor the desktop's own calls, and speaks with the app only through the calls it was granted. The Windows and Linux desktops run none yet, as their web views give a frame more than the macOS one does. An app without client code, or a build for a store, still draws everything else an extension declares; the server entry's work goes on for it as for any app. A view written for the browser opens in the browser on every app; a view marked `inApp` is drawn inside the web app in Chromium browsers and opens in the browser everywhere else (section 10, "Views").
 
 Nothing of an extension appears on a watch, in a car or in a widget.
 
@@ -518,7 +574,7 @@ const { client } = await songstress.host.info()
 if (client?.capabilities.views) { /* offer the free-form view */ }
 ```
 
-`ClientInfo` holds the `platform`, the version of the component vocabulary the app draws (`ui`), and its `capabilities`: `clientCode` (it runs client entries) and `views` (it opens free-form views). An app may draw an older vocabulary than this package describes: a renderer that answers something newer than `client.ui` for an app is drawn there as "needs a newer app".
+`ClientInfo` holds the `platform`, the version of the component vocabulary the app draws (`ui`), and its `capabilities`: `clientCode` (it runs client entries), `views` (it opens free-form views), `canvas` (it draws a canvas of client code's: the web, and the macOS desktop from 13.3; an app older than API 0.1.12 leaves it out), `overlays` (it draws overlays) and `inAppViews` (it draws in-app views inside it: the web app in Chromium browsers alone; both left out by an app older than API 0.1.13). An app may draw an older vocabulary than this package describes: a renderer that answers something newer than `client.ui` for an app is drawn there as "needs a newer app".
 
 ## 7. Hooks
 
@@ -528,7 +584,7 @@ A hook is delivered only when the manifest lists it under `hooks.server` or `hoo
 songstress.hooks.onPlay((song) => { /* … */ })
 ```
 
-Events reach listeners through a bounded queue, never in playback's path: under a flood, events are dropped rather than the music made to wait.
+An extension hears its events one at a time, in the order they happened: no two of its listeners run at once, so a listener may read what it keeps, wait, and write it again. Nothing waits for a listener but that extension's own later events, and none of it is in playback's path: under a flood, a live event is dropped rather than the music made to wait.
 
 ### Server hooks
 
@@ -536,18 +592,35 @@ They see every app of every member who granted the extension their listening, ph
 
 | Hook | Fires when | Permission | How far to trust it |
 |---|---|---|---|
-| `onPlay` | A member started a song: their app reported it, about a second in, once for each song | `listening.read` | Live only. A play that starts offline is never reported, a locked Android phone may report late or not at all, a watch playing on its own reports none, and an audition of a search result reports nothing. Use it for "now playing" |
+| `onPlay` | A member started a song: their app reported it, about a second in, once for each song | `listening.read` | Live only. A play that starts offline is never reported, a locked Android phone may report late or not at all, a watch playing on its own reports none, and a song radio, Auto DJ or Smart Shuffle streams from a source before it is in the library reports nothing. Use it for "now playing" |
 | `onScrobble` | A play counted: half the song, or four minutes of it, was heard | `listening.read` | Reliable. A play made offline waits on the device and arrives later, with the time it really happened (`playedAt`) |
-| `onFavorite` | A member marked a song, an album or an artist as a favourite, or took the mark away | `listening.read` | |
-| `onPlaylistChange` | A public playlist was created, changed or deleted | `library.read` | Playlists their owners keep private are not reported |
-| `onLibraryChange` | Songs came into the library, changed or left it | `library.read` | Ids only, in batches |
-| `onScanComplete` | A scan of the library finished | `library.read` | |
+| `onFavorite` | A member marked a song, an album or an artist as a favourite, or took the mark away | `listening.read` | Reliable. Only a mark that changed: marking a favourite again is not told |
+| `onPlaylistChange` | A public playlist was created, changed or deleted | `library.read` | Gathered. A playlist's changes within two seconds are one, gathered in memory and then kept; the first change told after a stop without warning says `overflow: true` (the server lost what it was gathering; one that stops cleanly keeps it). Playlists their owners keep private are not reported: one made public is `created`, one made private `deleted`, told as its members last saw it |
+| `onLibraryChange` | Songs came into the library, changed or left it | `library.read` | Gathered. Ids only, 500 songs at most a call, gathered from the tracks a scan writes (20,000 at most between two refreshes) and told once the library's index serves them (after a scan); a call that says `overflow: true` means changes were lost (past the 20,000, or the server stopping between a scan and its refresh): read the library again. The server tells one such call when it starts after a stop that may have lost some |
+| `onScanComplete` | A scan of the library finished | `library.read` | Reliable |
+| `onRating` | A member gave a song, an album or an artist stars, or took them away | `listening.read` | Reliable. Only a rating that changed; 0 is no rating |
+| `onAcquired` | A song came into the library through acquisition | `library.read` | Reliable, for a song the library's index served by the time acquisition ended: one it did not is not told here, and comes with the next `onLibraryChange`. The member who asked is named, by id, only when they said yes to the extension's `listening.read` before it happened, and never while they listen privately as the song lands (it would tell what they heard from a source) |
+| `onAcquireFailed` | A song was looked for and could not be brought in | `library.read` | Reliable. What was wanted is told; the member who asked is named, by id, only when they said yes to the extension's `listening.read` before it happened |
+| `onUserChange` | A member joined the server, changed the name they show, or left | `users.read` | Reliable |
+| `onJamChange` | A Jam started, a member joined or left it, or it ended | `users.read` | Reliable. Members by id, only those who said yes to the extension's `listening.read` before it happened; the others are a count (`others`) |
 
-A server delivers `onPlay` at most once: an event it cannot hand over at once (a flood, or its extension host restarting) is dropped, never told late. It delivers `onScrobble` at least once, in the order the plays were counted, going back a week at most: a play is told again when the server or its host stopped while it was being delivered, or when the extension's code crashed in it. So a listener that keeps or sends plays takes one it has already seen as done; a play is its member's `userId` with its `playedAt`.
+The extension's own lifecycle needs no permission and is told to it alone, once each:
+
+| Hook | Fires when | How far to trust it |
+|---|---|---|
+| `onInstall` | The extension was installed | Reliable: told once its code first runs, which for an install from a file is once an admin switches it on, however long after |
+| `onUpdate` | The extension was updated; it is told the version before | Reliable: told once the new version's code runs |
+| `onEnable` | An admin switched the extension on | Reliable: told once its code runs |
+| `onDisable` | An admin is switching the extension off | Told before its code stops, which waits ten seconds at most for the listener; not told when its code is not running. A warning that the change is coming: should the server then fail to make it, the extension stays switched on |
+| `onUninstall` | An admin is removing the extension | As `onDisable`; then its store, settings and secrets go, so its last words are for a service (revoking a token, say) |
+
+A change an extension made in a member's name (`library.write`, section 9) is told to every other extension that hears it (`onFavorite`, `onRating`, `onPlaylistChange`), never back to the extension that made it: no loop of one's own making.
+
+A server delivers `onPlay` at most once: an event it cannot hand over at once (a flood, or its extension host restarting) is dropped, never told late. Nothing a member does waits for an extension: the server keeps each event within moments, apart from the request that raised it. The two "gathered" hooks are kept as reliable ones are once gathered, and say `overflow` when what they gathered was lost. A "reliable" event is reliable from the moment the server has kept it: one it could not keep under an overload of events, or lost in a crash in that same instant, is not told (a play is kept from the play's own record, so no play counted is lost). It delivers every other server hook ("reliable") at least once, in the order the events happened (a play and another event of the same instant may come in either order), going back a week at most: an event is told again when the server or its host stopped while it was being delivered, or when the extension's code crashed in it, and one that happened while the extension's code was stopped (its host restarting, an update loading, a crash) is told once it runs again. What happened before an admin let the extension hear a hook (switched it on, granted the hook's permission, or installed a version that lists the hook) is not told to it, nor what happened while an admin had it switched off: switched on again, it starts at the log's end, and hears its own `onEnable` and what follows, with its own `onInstall` or `onUpdate` it was not told yet. One stopped by a failure (a crash again and again, a version that does not load) was never switched off: it keeps its place and catches up. So a listener that keeps or sends what it hears takes an event it has already seen as done; a play is its member's `userId` with its `playedAt`. An event that tells a member's own reaches only an extension that member said yes to before it happened: a play, before it was played, whenever it arrives.
 
 ### Client hooks
 
-They follow the player of the one device the code runs on, while its app is open. In the background client code is stopped, and when the app comes back it is told the current state; what must not be missed belongs in a server hook.
+They follow the player of the one device the code runs on, and the app around it, while its app is open. In the background client code is stopped, and when the app comes back it is told the current state; what must not be missed belongs in a server hook. A client hook observes: none blocks, delays or refuses anything, none runs where the audio does, and the app holds each to a rate, telling a burst as its newest value.
 
 | Hook | Fires when | Permission |
 |---|---|---|
@@ -558,8 +631,18 @@ They follow the player of the one device the code runs on, while its app is open
 | `onVolumeChange` | The volume changed | none |
 | `onQueueChange` | Songs were added to the queue, removed or moved | `listening.read` |
 | `onProgress` | Playback moved on: at most once a second, while a song plays | `listening.read` |
+| `onMessage` | The extension's own server code sent this member's apps a message (`ui.post`, section 10, "Live") | none |
+| `onPlaybackState` | The person wants the song playing and its audio is loading or has stalled (`waiting`), a song played to its end (`ended`), or one could not be played (`failed`); at most four times a second | `listening.read` |
+| `onShuffleChange` | Shuffle was turned on or off; at most four times a second | `listening.read` |
+| `onRepeatChange` | What plays again changed; at most four times a second | `listening.read` |
+| `onLyricsLine` | The line of the synced lyrics being sung changed (null between lines and for a song without synced lyrics), whether or not the lyrics are on screen; at most four times a second | `listening.read` |
+| `onNavigate` | The app shows another page of Songstress: something of the library by kind and id, one of this extension's own pages, or one of the app's screens; never what a person typed, never another extension's page (that one is `{ screen: 'other' }`); at most twice a second | `listening.read` |
+| `onAppearanceChange` | The app turned dark or light, or another theme came on | none |
+| `onVisibilityChange` | The app came to the front or went behind; best effort when it goes behind: the listener has at most 250 ms before the app stops the code, so work there that takes longer may never finish | none |
+| `onConnectionChange` | This device lost its server or found it again; at most once a second | none |
+| `onFavorite` | The member marked a song, an album or an artist as a favourite in this app, or took the mark away; at most ten times a second | `listening.read` |
 
-`onPlay` is the one hook both entries have. They do not mean the same: the server's fires once for each song a member starts, the client's each time this device's player starts or resumes.
+`onPlay` and `onFavorite` are the hooks both entries have. `onPlay` does not mean the same in each: the server's fires once for each song a member starts, the client's each time this device's player starts or resumes. `onFavorite` does: the server's tells every member's marks (each with their yes), the client's those of the member signed in, made in that app.
 
 ## 8. Permissions
 
@@ -567,21 +650,37 @@ They follow the player of the one device the code runs on, while its app is open
 |---|---|---|---|
 | `network` | Requests to the public hosts it names, over http or https. The address a name resolves to is checked when connecting and on every redirect | `net.fetch` | The admin |
 | `network.local` | Requests to targets on the user's own network, from server code only | `net.fetch` to those targets, in the server entry | The admin, who confirms twice |
-| `library.read` | Reading the catalogue and hearing when it changes | `library.*`; `onPlaylistChange`, `onLibraryChange`, `onScanComplete` | The admin |
-| `users.read` | Members' ids and display names, nothing else | `users.*` | The admin |
-| `listening.read` | One member's plays, what they are playing now and what they like | `onPlay`, `onScrobble`, `onFavorite`; the client hooks; `player.getState`, `queue.get`; a `scrobble` provider, which is handed members' plays | That member, for themselves, once the admin has allowed the extension |
-| `player.control` | Starting, pausing, skipping and seeking the player of the device the code runs on, and adding to its queue | `player.play`, `pause`, `next`, `previous`, `seek`; `queue.add` | The admin |
+| `library.read` | Reading the catalogue and hearing when it changes | `library.get…`, `search`, `list…` and `getLyrics`, from code of either entry (in an app, through the server); `onPlaylistChange`, `onLibraryChange`, `onScanComplete`, `onAcquired`, `onAcquireFailed` | The admin |
+| `users.read` | Members' ids and display names, nothing else | `users.*`; `onUserChange`, `onJamChange` | The admin |
+| `listening.read` | One member's plays as they happen, what they are playing now, what they like, and which page of Songstress they have open | `onPlay`, `onScrobble`, `onFavorite`, `onRating`; the client hooks but those that need none; `player.getState`, `queue.get`, `listening.now`; the song playing in a status item's, an overlay's and a now-playing panel's context; a list in their `rating` or `starred` order, or of their `liked`; a `scrobble` provider, which is handed members' plays | That member, for themselves, once the admin has allowed the extension |
+| `listening.history` | Everything one member listened to before, and their top songs, artists and albums | `listening.history`, `listening.top`; a list in their `playCount` or `lastPlayed` order | That member, for themselves, once the admin has allowed the extension |
+| `listening.playlists` | One member's own playlists, private ones too, beside `library.read` | `library.getPlaylist`, `getPlaylistSongs` and `listPlaylists` with `{ userId }` (in an app, the member signed in) for that member's private playlists; their private playlist, whole, in a panel's or a menu's context when they are the one looking | That member, for themselves, once the admin has allowed the extension |
+| `library.write` | Changing one member's library in their name, from server code: favourites, ratings and their own playlists, never a smart one or another member's | `library.setFavorite`, `setRating`, `createPlaylist`, `updatePlaylist`, `addToPlaylist`, `removeFromPlaylist`, `movePlaylistSong`, `deletePlaylist` | That member, for themselves, once the admin has allowed the extension |
+| `library.acquire` | Asking for songs in one member's name, from server code: each counts toward their daily limit and shows in Activity as theirs | `library.acquire` | That member, for themselves, once the admin has allowed the extension |
+| `player.control` | Starting, pausing, skipping and seeking the player of the device the code runs on, its volume, shuffle and repeat, playing songs, and adding to its queue and taking from what is still to come | `player.play`, `pause`, `next`, `previous`, `seek`, `setVolume`, `setShuffle`, `setRepeat`, `playSongs`; `queue.add`, `remove`, `move`, `clear` | The admin |
 | `providers` | Answering beside Songstress's own sources. Each source joins switched off or last | `providers.*.register` | The admin |
 | `routes` | Serving the extension's own signed-in routes | `routes.register` | The admin |
 | `jobs` | Scheduled and background work | `jobs.*` | The admin |
 | `storage` | Keeping the extension's own data, under a quota | `storage.*` | Listed at install, no question asked |
 | `secrets` | Keeping the extension's own credentials, sealed | `secrets.*`; `signIn.register` | Listed at install, no question asked |
 
+A yes to one of the five that members grant is no yes to another: a scrobbler needs plays as they happen, a look back needs the past, a backup needs playlists, a tool that tidies needs to change them, a finder of songs needs to ask for them, and each asks for what it needs.
+
+**What a member plays while listening privately is never told to an extension**, whatever yes it holds. A member turns private listening on to keep those plays to themselves, and a yes they gave before does not reach into it: such a play is in their own Stats and nowhere an extension reads. `listening.history` leaves it out, `listening.top` counts only the plays outside private listening, a list in their `playCount` or `lastPlayed` order counts none of them, `listening.now` answers `null` while it is on, no status item, overlay or now-playing panel is told the song playing, and neither `onPlay` nor `onScrobble` nor a `scrobble` provider is told of it; `onAcquired` names no member who listens privately as the song lands. In an app, while it is on, `player.getState` and `queue.get` answer `not-available` and no client hook that tells what plays fires. `onFavorite` and `onRating` are marks, not plays: private listening does not change them. A page of the library read for an extension is in the order it asks for alone: the member's pins, which lead the app's own lists, lead none of an extension's.
+
 A call the manifest did not ask for, or that nobody granted, fails with the code `permission-denied`. When an update asks for a permission the installed version did not have, the update waits until a person accepts it.
 
 `net.fetch` from client code goes to the public hosts `network` names and nowhere else: never to a target of `network.local`, which server code alone reaches, and the server's host refuses such a request whatever the manifest asks for.
 
-A hook's event carries the id of the member it concerns whether or not the extension may read their name; `users.read` turns an id into a name.
+What each permission lets an extension hear, hook by hook:
+
+- **`listening.read`**, which each member grants for themselves: their own plays (`onPlay`, `onScrobble`), marks (`onFavorite`) and ratings (`onRating`), only from the moment they said yes; and their name, by id, where another hook tells what they did. Without it a member's own events never reach the extension, and they are never named in another's. In an app, their own player, what they mark and which page they have open (the client hooks).
+- **`listening.history`**, which each member grants for themselves, unlocks no hook: it is what they did before, read.
+- **`library.read`**: the library's changes (`onLibraryChange`, `onScanComplete`), public playlists' changes (`onPlaylistChange`, never a private one), and the songs acquisition brought in or could not (`onAcquired`, `onAcquireFailed`): what came in and what was wanted, the member who asked left out unless they said yes to `listening.read`.
+- **`users.read`**: members joining, renaming and leaving (`onUserChange`), and Jams starting, changing and ending (`onJamChange`): a Jam's members named only when they said yes to `listening.read`, the others counted.
+- **No permission**: the extension's own lifecycle, told to it alone; and in an app, `onVisibilityChange`, `onConnectionChange` and `onAppearanceChange`: whether the app is in front, whether the device reaches the server, and which look the app wears, nothing of what the member plays or opens.
+
+A hook's event names a member by id, never by name; `users.read` turns an id into a name.
 
 ## 9. The API
 
@@ -593,26 +692,27 @@ import { songstress } from 'songstress/client' // the client entry
 import { songstress } from 'songstress'        // code that runs in either
 ```
 
-The types in this package are the reference: every member is documented where it is declared. This section is the map.
+The types in this package are the reference: every member is documented where it is declared. This section is the map; the API reference (songstress.app/docs/develop/reference, a page an entry) lists every name the types declare, those this map leaves out among them.
 
 | Namespace | Entry | Permission | What it is for |
 |---|---|---|---|
 | `hooks` | both, each with its own hooks | by hook (section 7) | Listening to what happens |
 | `commands` | both; `execute` on the client | none | `register` a declared command's handler; from client code, `execute` one of the extension's own |
-| `ui` | both | none | `ui.pages.register`, `ui.panels.register` and `ui.status.register`: the renderers of declared pages, panels and status items; `ui.notify` and `ui.refresh` (section 10, "Live") |
+| `ui` | both | none | `ui.pages.register`, `ui.panels.register` and `ui.status.register`: the renderers of declared pages, panels and status items; `ui.notify` and `ui.refresh`; on the server, `ui.post` to its own client code (section 10, "Live") |
 | `settings` | both | none | `get` a setting; `onChange` while the entry runs |
-| `storage` | both | `storage` | `get`, `set`, `delete`, `keys`: the extension's own small store |
-| `net` | both | `network`, `network.local` | `fetch`: the only way to the network |
+| `storage` | both | `storage` | `get`, `read` (with the revision, API 0.1.16), `set` (on condition with `ifRevision`, answering a `StoreWrite`), `delete`, `keys`: the extension's own small store; `storage.files`: its files (below); in client code `onChange`, a change to the member's part made elsewhere (no permission; API 0.1.16, section 10, "State") |
+| `net` | both | `network`, `network.local`; the digests none | `fetch`: the only way to the network; on the server, `sha256(data)` and `hmacSha256(key, data)`: the digests a request may carry (a webhook's signature), as hex, worked out by the server (at most 1 MiB of text, 4 KiB of key, never an empty key) |
 | `host` | both | none | `info`: the API version, the side, and on the client the app |
 | `secrets` | server | `secrets` | `get`, `set`, `delete`: sealed credentials |
 | `providers` | server | `providers` | One registry for each kind (section 11) |
-| `jobs` | server | `jobs` | `register` a declared job's handler; `start` a run |
+| `jobs` | server | `jobs` | `register` a declared job's handler; `start` a run (below) |
 | `routes` | server | `routes` | `register` a declared route's handler |
 | `signIn` | server | `secrets` | `register` the declared sign-in's handler (below) |
-| `library` | server | `library.read` | `getSong`, `getAlbum`, `getArtist`, `getPlaylist`, `getAlbumSongs`, `getPlaylistSongs`, `search` |
+| `library` | server; its lists and `getLyrics` on the client too | `library.read`, `listening.playlists`, `library.write`, `library.acquire` | `getSong`, `getAlbum`, `getArtist`, `getPlaylist`, `getAlbumSongs`, `getPlaylistSongs`, `search`; a playlist is read when it is public, or, with `{ userId }` and that member's yes to the extension's `listening.playlists`, when it is their own or one of the server's shared playlists every member plays (no owner: the smart playlists an admin makes). A shared smart playlist's rules choose by that member's stars, ratings and plays only when they also said yes to `listening.read` and `listening.history`; otherwise they read no member's (a playlist of the loved songs is read empty). `listSongs`, `listAlbums`, `listArtists`, `listGenres`, `listPlaylists` (pages of 1 to 100) and `getLyrics`, on either side. In one member's name (below): `setFavorite`, `setRating`, `createPlaylist`, `updatePlaylist`, `addToPlaylist`, `removeFromPlaylist`, `movePlaylistSong`, `deletePlaylist`, and `acquire` |
+| `listening` | both | `listening.history`, `listening.read` | One member's `history` and `top` (their past), and what they play `now` |
 | `users` | server | `users.read` | `get`, `list` |
-| `player` | client | `listening.read`, `player.control` | `getState`; `play`, `pause`, `next`, `previous`, `seek` |
-| `queue` | client | `listening.read`, `player.control` | `get`; `add` |
+| `player` | client | `listening.read`, `player.control` | `getState`; `play`, `pause`, `next`, `previous`, `seek`, `setVolume`, `setShuffle`, `setRepeat`, `playSongs` |
+| `queue` | client | `listening.read`, `player.control` | `get`; `add`, `remove`, `move`, `clear` |
 
 Rules that hold for every call:
 
@@ -621,10 +721,21 @@ Rules that hold for every call:
 - **One member at a time.** On the server one extension serves every member, so a call that concerns one of them names them: `songstress.settings.get('token', { userId })`, `songstress.storage.set(key, value, { userId })`. In an app the member is the one signed in and is never named. A member's part of the store is the part their own client code sees.
 - **Commands cross sides.** Client code may `execute` a command of the server entry and gets back the `value` its handler left: this is how the two halves of an extension talk. Server code has no `execute`: it calls its own functions. A handler may also leave an `action` for the app to carry out when a person ran the command.
 - **Failure has a code.** A call that fails rejects with a `SongstressError` whose `code` is one of: `no-host` (the code is not running inside Songstress), `permission-denied`, `not-available` (this side, this app or this build cannot do it), `limit-exceeded` (a quota, a size, a rate or a deadline), `invalid` (a wrong argument, or something that does not exist), `failed`.
-- **The network is the host's.** `net.fetch` sends the request from the server, server and client code alike (client code's goes by way of its server), and answers within the host's limits: 30 seconds unless `timeoutMs` or the call's own deadline is sooner, ten redirects, and an answer's body of at most 2.5 MiB. Both refusals are `limit-exceeded`: a request with no answer in time says `no answer in time`, and an answer too large says it is larger than its limit. The headers are sent as given. Each request carries `User-Agent: songstress-extension/<API version>` (the version `host.info()` gives) unless it names its own: a service that asks a client to say who it is (an app's name, its version and a way to reach its author) gets the extension's `User-Agent` as written. An answer's header names come back in lowercase, the values of a repeated header joined with `, `. A request that names its own `accept-encoding` gets the body as the source sent it, still packed (its `content-encoding` says how), and the 2.5 MiB counts the packed bytes; any other answer comes unpacked, and is counted unpacked.
-- **The player is asked, not commanded.** `player` and `queue` requests are carried out as a tap on the app's own controls would be. Adding to the queue never touches what is playing.
+- **The network is the host's.** `net.fetch` sends the request from the server, server and client code alike (client code's goes by way of its server, eight requests at once for every extension and member together, at most two of them one extension's: one that finds no turn within five seconds is `limit-exceeded`), and answers within the host's limits: 30 seconds unless `timeoutMs` or the call's own deadline is sooner, ten redirects, and an answer's body of at most 2.5 MiB. Both refusals are `limit-exceeded`: a request with no answer in time says `no answer in time`, and an answer too large says it is larger than its limit. The headers are sent as given. Each request carries `User-Agent: songstress-extension/<API version>` (the version `host.info()` gives) unless it names its own: a service that asks a client to say who it is (an app's name, its version and a way to reach its author) gets the extension's `User-Agent` as written. An answer's header names come back in lowercase, the values of a repeated header joined with `, `. A request that names its own `accept-encoding` gets the body as the source sent it, still packed (its `content-encoding` says how), and the 2.5 MiB counts the packed bytes; any other answer comes unpacked, and is counted unpacked.
+- **The player is asked, not commanded.** `player` and `queue` requests are carried out as a tap on the app's own controls would be. `play`, `pause`, `next`, `previous` and `seek` act on what is playing on this device at any time: that is what `player.control` means (a sleep timer pauses, a remote skips); so do `setVolume`, `setShuffle`, `setRepeat` and `queue.add`. What replaces or reorders what plays needs a person's press: `player.playSongs`, `queue.remove`, `move` and `clear` go when the person pressed something of the extension's in this app in the last five seconds (a button, a menu, a control of its tree, its canvas, a command they ran, the answer to its question), and one press covers one `playSongs` or `ui.navigate` and ten other asks, then it is spent. Only the command a person ran is a press: the next one a command's answer runs (an `invoke`) rides what is left of it. A hook, a timer, a message or a job is never a press. `playSongs` also goes with no press when the queue holds no song, never over a paused song nor a queue played to its end: to start music after one ended, `queue.add(ids)` then `player.next()`, the queue kept before them. Otherwise it is `not-available` and nothing changes. Taking from the queue and moving in it touch only what is still to come: the playing song's place, or a `songId` that is not the song at the place named, is `invalid`, and `queue.clear` takes what comes after the song playing, which plays on. The queue's places (`QueueState`) are in the order it plays, shuffled or not. In a Jam, or while this app follows another device, every ask of the player and the queue needs that press, and so does a start (`play`, `next`, `previous`, `seek`, `playSongs`) while another of the member's devices plays; while this app follows another device, `playSongs` and the queue's edits are not this device's at all (`not-available`). The player's changes are five a second at most (the volume twenty); more answer `limit-exceeded`. `queue.add` with no press takes 500 songs a minute, counted whole, and, a press or none, never takes the queue past 2,000 songs still to come (`limit-exceeded`); Right after a press, an add goes uncounted by spending one of the press's ten other asks. `player.getState` and `queue.get` take 64 at once together (a page of components mounting), then ten a second.
+- **In a member's name.** The server entry's writes and asks (`library.set…`, the playlist changes, `acquire`) act as that member would in the app, through the same rules: their own playlists only (never a smart one, never another member's, an admin's included), their daily limit for songs asked for, at most 200 songs or marks a call and 60 changes a minute for each member. An extension's asks for songs also have a limit of their own, whatever the member's daily limit is and for an admin too: two asks a minute and a hundred songs a day in one member's name; a title, an artist and an album are one line of at most 300 characters, and an ISRC and a MusicBrainz id must have their shapes. Every read is counted: a member's own (their history, top lists, what they play now, their playlists, a page in their order) 60 a minute, and pages of the catalogue, lyrics and the extension's own files read or listed (`storage.files.read` and `list`, server code's and client code's alike) 120 a minute together for each member (or server code naming none); past either, `limit-exceeded`. Each count is of the minute before the call. Each needs the admin's grant and that member's own yes to `library.write` (or `library.acquire`). What changed is told in that member's Activity, one line for the extension's changes of one kind in a minute, whatever playlists they touch ("Added 40 songs to 3 playlists"), counting what changed: a song marked twice is one song. A rating names what it rates by its kind (`{ type, id }`); an id of another kind is `invalid`. Deleting a playlist that follows a source counts toward the member's day of playlist actions, as it does in the app; past it, `limit-exceeded`.
 
 `songstress/manifest` is apart from all this. It needs no host: it is the manifest's schema, its types and its validator, for tools.
+
+### Files
+
+`storage.files` keeps an extension's files beside its store, under the same `storage` permission and in the same parts: each member's, which is the part their client code sees and their uploads go to, and the extension's own. On the server each call names its part as a surface's state is named (`SurfaceAudience`): `{ userId }` for a member's, `{ everyone: true }` for the extension's own, whose images every member who sees the install may be shown; a call that names neither, or an empty member, is `invalid`. Client code names none: its part is the member's. Each part holds 16 MiB, 100 files and 64 megapixels of images (four of 4096 by 4096); an extension's parts together hold 512 MiB at most. Code writes and deletes 60 files a minute in one part at most. An upload keeps every file it was given or, when one is refused, none. `list(prefix?)`, `read(name)` (a file's bytes, at most 1 MiB: the text of JSON and text, an image in base64), `write(name, content)` (at most 512 KiB from code) and `delete(name)`.
+
+A name is 1 to 128 of a-z, 0-9, `.`, `_`, `-` and `/`, in up to three folders, and its ending says what the file is (`storedFileType`): `.png`, `.jpg`, `.jpeg`, `.webp` an image, `.json` JSON, `.txt`, `.csv`, `.m3u`, `.m3u8`, `.lrc`, `.xspf` text. A file is what its name says or it is refused (`invalid`): an image's first bytes are that image (never SVG, at most 4096 pixels a side), JSON parses, text is UTF-8 with no NUL.
+
+An image among the files is an image source, `{ "file": "pets/prince.webp" }`, and a sprite's (`SpriteBlock.source`): the viewing member's own part is looked in first, then the extension's. The server serves it only to that member, with their media token, never to someone who knows its digest; anything else, or a file that is not there, is drawn as an empty frame. A canvas cannot draw one (its code never holds the bytes): a member's own picture plays as a sprite. The `upload` action (section 10) is how a person gives an extension a file.
+
+`songstress/testing`'s mock host holds files to these rules, the player to section 9's, and its `library` to a member's own yes; it is held to the same tables as the apps and the server (`testdata/data/`: `files.json`, `player-state.json`, `places.json`, `events.json`). `host.upload(command, files, { folder })` carries out an upload as an app does, and `host.press()` stands in for a person's press.
 
 ### Helpers
 
@@ -635,6 +746,14 @@ Rules that hold for every call:
 - **The one result that is the song.** `matchScore(wanted, offered)` is from 0 to 100. When both carry an ISRC it is 100 for the same one (in any case) and 0 for two different ones. Otherwise the title's likeness counts 50, the artist's 30, and the length's 20 when both have one (whole within 2 seconds, falling to nothing at 30 seconds off), else the album's 20 when both have one, else 10. Names are compared folded (`foldText`: NFKD, marks removed, lowercase, every run of anything but letters and digits one space, NFC): two that fold the same are alike 1, one held whole in the other 0.9, any other 1 less their edit distance over the longer one's length, and nothing past 300 characters. `bestMatch(wanted, candidates, read, min)` answers the first of the candidates that score highest, when that score is at least `min` (65 unless given), else `null`.
 - **A catalogue.** `registerCatalog(id, catalog)` registers, under `id`, the `search` provider; a `lookup` provider with whichever of `track`, `album`, `artist` and `playlist` the catalogue has, and none when it has none of them; and a `links` provider when it has `resolve`. Each method is called on the catalogue itself. It answers one disposable that takes all of them back.
 - **Text, addresses and bytes.** `htmlToText` (comments and tags out, `<br>` a space, references read, spaces closed up) and `unescapeHtml` (numeric references, and `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`, `&nbsp;` as a space; any other name kept). `parseUrl` reads an absolute http or https address and nothing else, none with a user or a password; `urlParam` answers the first parameter of the name, decoded, or `""`; `resolveUrl` resolves a reference against an address as a browser does; `queryString` writes each parameter encoded and leaves out `undefined` and `""`. `base64Bytes` reads either alphabet, its padding optional, past anything else; `utf8Text` reads UTF-8, U+FFFD for what is not; `base64Text` is the two together; `gunzip` unpacks one gzip member of at most 24 MiB, without checking its CRC.
+
+### Jobs
+
+A job runs in slices. Each run is one call of its handler, which has 28 seconds (a little inside the host's 30-second deadline): it does part of the work, keeps its place in `storage`, and calls `run.again(after?)` to have the job run again once this run ends well, with the same input and for the same member, after `after` (a number and `s`, `m` or `h`, a day at most; at once when left out). A chain that never waits yields: after three slices in a row that went on at once, the next waits as long as the last one ran, so long work shares the server with everything else; the extension host also runs below the server's own priority. A run that throws, or that a person cancels in Activity, is not run again; a cancel lets the slice under way finish. `run.progress(done, total?, note?)` tells Activity how far the run is.
+
+`jobs.start(id, input?, options?)` queues a run, `input` (JSON, 8 KiB at most) handed to it as `run.input`, and resolves to the run's id; a job already waiting or running is not queued twice, and its run's id is the answer. `options.after` waits first (a number and `s`, `m`, `h` or `d`, a week at most); `options.userId` names the member who asked: the run is theirs in Activity, which tells it in their timeline, and its handler is told `run.userId`. A run queued by the job's own schedule, or by code without a member, is the server's background work: Activity shows it while it runs, and in its timeline only when it fails.
+
+One run at a time for each extension, a few at once on the server. A job that fails runs later and later on its own schedule, and after ten failures in a row no longer runs by itself until it succeeds, or an admin switches the extension off and on: the admins are told. Runs waiting outlive a restart of the server, and a run the server or the extension host stopped mid-way runs again, with no failure counted; a run of an extension whose code failed to load, or was stopped, ends skipped. A job by the clock (`at`) whose time of day passed before the extension was switched back on, or before an update added the job, waits for its next. While a slice runs, the extension has room for one more instance of its code, so its pages, routes and providers are not kept waiting behind a slice and a listener. `options` and `run.again` came with API 0.1.11: `"songstress": "^0.1.11"`.
 
 ### Signing in
 
@@ -694,22 +813,24 @@ Songstress finishes only the sign-in whose `state` came back, once, within ten m
 
 An extension's interface fits Songstress because Songstress draws it. As in VS Code, an extension says what it means: a page, a list, a tree, a choice to make, a notice, a status in the player. Each app draws it with its own controls in its own places: the web and desktop apps in their own design, the phones natively. What it says is JSON. What happens on a tap is JSON too: an action, which the app carries out. An extension never sets a colour, never reaches the app's own screens, and never shows anything without its mark.
 
-This section has the places (where), the components (what), the actions (what a tap does, and what it asks), conditions (when), and how an extension has its interface drawn again.
+This section has the places (where), the components (what), the actions (what a tap does, and what it asks), conditions (when), how an extension has its interface drawn again, and how its code writes all of it as components in JSX.
 
 ### Places
 
 | Place | Declared in | Web and desktop | Phones | Drawn from |
 |---|---|---|---|---|
-| A page | `pages` | The main area, and an entry in the sidebar with `sidebar` | A page of its own, and an entry in the Library tab's "Extensions" group with `sidebar` | Its renderer's screen |
+| A page | `pages` | The main area, and an entry in the sidebar with `sidebar`, in its "Extensions" section, the last (below System for an admin, below Library for a member; last in the collapsed rail too) | A page of its own, and an entry in the Library tab's "Extensions" group with `sidebar` | Its renderer's screen |
 | A sheet | A `navigate` action with `present: "sheet"` | A page over the screen it came from | A sheet | The page's renderer |
 | A panel | `panels` | A section of Songstress's own screen, at its `location` | The same | Its renderer's blocks |
 | A status item | `status` | The player bar | The full player (never the small player over the tabs) | Its renderer's status |
 | A menu item | `menus` | The menu at its location | One "Extensions" submenu in that menu | A declared command |
 | The settings form | `settings`, `menus["settings/actions"]` | The extension's own page | The extension's own page in Settings | The manifest |
 | A notice | A `notify` action, `songstress.ui.notify` | Over the app, until it is closed | The same | The notice |
-| A view | `views` | A tab of the browser (web), the system's browser (desktop) | The in-app browser | The extension's own HTML |
+| A view | `views` | A tab of the browser (web), the system's browser (desktop); with `inApp`, a page of the app | The in-app browser | The extension's own HTML |
+| A sidebar entry | `sidebar`, and `sidebar` on a page or a view, `menus.sidebar` | The sidebar's "Extensions" section, with a badge | The Library tab's "Extensions" group, with a badge | The manifest; its badge set by code |
+| An overlay | `overlays` | A box above the pages, placed by the person | Not yet | Its renderer's blocks, or an in-app view |
 
-A renderer is a function its entry registers under the declared id, in the entry the manifest names in `render`: `songstress.ui.pages.register(id, render)`, `songstress.ui.panels.register(id, render)`, `songstress.ui.status.register(id, render)`. It is told who is looking, in which app (`client`), and what the screen shows: the song, the artist or the album, handed over whole to an extension granted `library.read` and left out for any other (a playlist's id alone, as playlists themselves are not read for extensions yet).
+A renderer is a function its entry registers under the declared id, in the entry the manifest names in `render`: `songstress.ui.pages.register(id, render)`, `songstress.ui.panels.register(id, render)`, `songstress.ui.status.register(id, render)`, `songstress.ui.overlays.register(id, render)`. It is told who is looking, in which app (`client`), and what the screen shows: the song, the artist, the album or the playlist, handed over whole to an extension granted `library.read` and by id alone to any other. A playlist is whole when it is public, or when it is the looking member's own and they said yes to the extension's `listening.playlists`; otherwise its id alone. A menu's command is told what it was opened on by the same rule.
 
 ### Screens
 
@@ -729,7 +850,25 @@ What a whole page is:
 
 **Blocks**, what a `detail` page, a section and a panel are built from: `stack`, `section`, `text`, `icon`, `image`, `badge`, `progress`, `banner`, `divider`, `spacer`, `collapsible`, `button`, `menu`, `shelf`, and the four library types above.
 
+**Blocks of vocabulary 3** (API 0.1.12; an app that draws version 2 shows each as "needs a newer app", and the blocks around it as usual):
+
+| Kind | Blocks |
+|---|---|
+| Layout | `grid` (blocks in 2 to 6 columns, or as many as fit: `"auto"`), `box` (a surface around blocks: `plain`, the app's `card`, or a quiet `inset`; a card is never drawn inside a card), `tabs` (two to six groups of blocks under a switcher) |
+| What shows | `prose` (paragraphs in the manifest's prose format), `sprite` (one row of an image of frames, played: "wave once, then idle" is a row that does not `loop` and goes on to `then`), `cover` (the cover of something in the library), `empty` (the app's "nothing here"), `skeleton` (the app's placeholder while something loads: `text`, `row`, `card` or `image`) |
+| Controls | `icon-button`, `switch`, `checkbox`, `slider`, `select`, `segmented`, `text-field`, `search-field`, `date-picker`: each shows its `value` and tells `onChange` (a text field also `onSubmit`) |
+| Collections | `list` (rows as a block), `table` (rows of cells under one to eight columns; a cell is `text`, a `badge`, a `progress` or a `time`, an instant the app writes in the person's own language and zone; on a phone each row is a settings row), `tree` (nodes as a block, telling `onExpand`; a node's `open` is how it stands at first, and the app keeps what the person opens and closes), a `card` among blocks |
+| The library | `play-button` (the app's own Play, for songs, an album, an artist or a playlist) |
+
+Every block may also say its `key` (its name among its siblings, so it keeps its place and what the person typed when the blocks around it change), `grow` (in a horizontal stack, it takes the room left over) and `width` (`fill` its parent, or `hug` what it holds). Room is said in six steps (`Space`: `none`, `xsmall`, `small`, `medium`, `large`, `xlarge`) and a button's weight in four (`Emphasis`: `primary`, `secondary`, `quiet`, `danger`), never in pixels. Vocabulary 2's nodes gain what the rest needed: a stack's `gap` and `padding` in those steps, `align: "stretch"`, `justify` and `wrap`; a text's `label` and `code` styles and its `lines`; an icon's `size`; a progress drawn as a `ring`; a button's `emphasis` and `busy`; a collapsible's `onChange` (with it, `open` is what the extension says); a row's and a node's `leading` and `trailing` part, `key` and `disabled`. An image may be one of the package's own, `{ "asset": "<path>" }`, and a sprite always is.
+
+On the server a control's handler is an action. When `onChange`, `onSubmit`, a tab's `onSelect` or `onExpand` is an `invoke`, the command is run with the value the person chose in its input, as `input.value` (an `input` that is an object gains it, any other becomes `{ value }`); a `confirm` around an `invoke` hands it on. Any other action runs as written. `withValue` in `songstress/ui/reader` is that rule, as every app carries it out.
+
 **Fields**, what a `form` holds: `text-field`, `switch`, `checkbox`, `slider`, `picker`, `date-picker`. The app keeps what is typed until the form is submitted; the command then receives the values by field name.
+
+A slider's `minimum`, `maximum`, `step` and `value`, as a block or a field, are each a number a 32-bit float carries, since both phones hand them to the system as one: a number past that is no number (a block without its `value`, or a slider without a bound, is left out), bounds a float makes one leave the slider out, and a step a float makes nothing is dropped. A slider is never refused for its count of steps (a seek over a song's milliseconds is honest): an app draws a tick for each step only when there are at most 100. A step longer than the range is dropped. A slider with no step, or whose step was dropped, moves by one the app picks: a hundredth of its range rounded down to a power of ten, never more than 1 (0 to 1 moves by 0.01, 0 to 10 by 0.1, 0 to 100 and wider by 1), and the app draws no ticks for it. Every slider shows its value in as many decimals as its step and its minimum need.
+
+A day (a `date-picker`'s `value`, `minimum` and `maximum`, as a block or a field) is `YYYY-MM-DD` on a real day of the calendar: `2026-02-30` or `9999-99-99` is left out. A `time` cell's `at` is RFC 3339 with its zone, as `Date.prototype.toISOString` writes it (the seconds, and their thousandths, may be left out), on a real day, the hour `00` to `23`; anything else is an empty text cell. Every reader holds both to that one rule by arithmetic, never by an engine's own reading of a date, so one tree shows the same days in every app.
 
 ### Actions
 
@@ -749,6 +888,7 @@ What a tap does:
 | `confirm` | Asks first, then carries out another action |
 | `pick` | Asks the person to choose, then hands their choice to a command |
 | `input` | Asks the person for a line of text, then hands it to a command |
+| `upload` | Asks the person for a file of their device, keeps it in the extension's files, then hands its name to a command |
 | `refresh` | Renders the page, panel or status item it came from again |
 
 A command answers with an action for the app to carry out (`CommandOutcome.action`), so an extension leads a person through steps that each run on its own: a pick hands its answer to a command, which answers with an input, whose answer goes to another command, which answers with a notice.
@@ -760,8 +900,9 @@ A command answers with an action for the app to carry out (`CommandOutcome.actio
 - **`pick`**, Songstress's picker: a `title`, the `items` to choose from (each an `id` and a `title`, and optionally a `subtitle`, an `icon` or an `image`), a search field over them with an optional `placeholder`, and `many` for a choice of several (`picked` marks those chosen at first). Then the `command` runs with the action's `input`, and `CommandContext.answer` holds the `id` chosen, or the ids for a pick of several. Up to 100 items: a pick of more is no action at all. On the web and the desktop it is a dialog with its search field on top, as a command palette is; on a phone, a sheet.
 - **`input`**, one field: a `title`, a `prompt` under it, a `placeholder`, the `value` it holds at first, `multiline`, a `maxLength` (up to 2000), `required` (it is not sent empty), and `submit`, the word on its button. Then the `command` runs with `input`, and `answer` is the text. Never a password: a secret is a setting.
 - **`confirm`** asks yes or no, then carries out its `action`.
+- **`upload`**, the system's file picker: what it `accept`s (`image`, `json`, `text`, at least one), an optional `title`, a `folder` (up to three parts of a name, `uploadFolder`), and `many` for up to four files. The app reads each file the person picks and keeps it in that person's part of the extension's files as `folder` and the file's own name, cleaned (one of that name is replaced; one that is not what its name says is refused, and nothing runs). Then the `command` runs with `input`, `answer` holds the names kept and `CommandContext.files` what was kept. The extension's code never holds the bytes, so the bridge's size is no limit: a file of up to 8 MiB, within the part's 16 MiB. It needs the permission `storage`.
 
-The command's `CommandContext.source` says which asked: `pick` or `input`. A question may lead to one more question and no further: a confirm, a pick, an input and a notice each count as one, and a third in a row is no action at all.
+The command's `CommandContext.source` says which asked: `pick`, `input` or `upload`. A question may lead to one more question and no further: a confirm, a pick, an input, an upload and a notice each count as one, and a third in a row is no action at all.
 
 ### Notices
 
@@ -776,12 +917,13 @@ A notice is an action, so a tap or a command's answer shows one. Code may also t
 
 ### Status items
 
-A status item (section 5) is rendered for the song playing: when the player shows it, when the song changes, and when it is refreshed. Its renderer answers what it shows, or `null` to show nothing now:
+A status item (section 5) is rendered for the song playing: when the player shows it, when the song changes, and when it is refreshed. The song is what the member plays, so its renderer is told it (`StatusContext.song`) only when the extension holds `listening.read` and that member said yes to it, and never while they listen privately; with `library.read` alone the item still draws, with no song. The same holds for an overlay's context and a now-playing panel's, whether server or client code renders; a panel on an album's, an artist's or a playlist's page is told the page with `library.read`, as before. API 0.1.14 tightened this: from 0.1.4 a status item was told the song with `library.read` alone. Its renderer answers what it shows, or `null` to show nothing now:
 
 | Field | What it holds |
 |---|---|
 | `text` | A few words, up to 24 characters. Left out, the icon alone, which the declared `title` names for people who do not see it |
 | `icon` | From Songstress's icon set |
+| `sprite` | A sprite of the package's own, drawn in the icon's place at the icon's size (API 0.1.13; an older app draws `icon`) |
 | `tone` | Its colour, by meaning |
 | `tooltip` | A line more, shown on hover or a long press |
 | `progress` | From 0 to 1: how far some work of the extension's is |
@@ -792,11 +934,27 @@ The apps show as many status items as their player has room for, in the order of
 
 ### Live
 
-What an extension draws is rendered when it is shown. It is rendered again when the person pulls to refresh, when a `refresh` action asks, and when the extension's code asks with `songstress.ui.refresh(target)`, where `target` is `{ page }`, `{ panel }` or `{ status }` with the id. The server entry names the member it is for (`songstress.ui.refresh({ status: 'sent' }, { userId })`), and each of their open apps renders it again where it is showing. Asked more often than once every five seconds for one target, an app renders it once.
+What an extension draws is rendered when it is shown. It is rendered again when the person pulls to refresh, when a `refresh` action asks, and when the extension's code asks with `songstress.ui.refresh(target)`, where `target` is `{ page }`, `{ panel }` or `{ status }` with the id. The server entry names the member it is for (`songstress.ui.refresh({ status: 'sent' }, { userId })`), and each of their open apps renders it again where it is showing. Client code's ask is rendered at once: asked again while that render is on its way, the app renders it once more the moment it answers, however many asks came, so the last ask is never lost and none waits on a clock. The server entry's asks for one member and one target are told at most once every five seconds, the last ask when they end.
+
+The server entry can also hand its own client code a message: `songstress.ui.post(message, { userId })` sends JSON (16 KiB at most, sixty a minute for one member) to that member's open apps, where the client entry hears it through `hooks.onMessage` (no permission; the manifest lists it under `hooks.client`), in the order it was sent, as it hears the notices and redraws asked with it. It is how background work (a job, a hook) tells the extension's interface that something happened. Nothing is kept: an app that is closed, starting, or not running the client code at that moment never hears it, and nothing replays it; `ui.post` refuses an extension whose client code lists no `onMessage`. A message is a best-effort signal, never state: what a surface shows is kept in the member's store and read through a stored store or `useStored` (State, below), which every surface follows. Both came with API 0.1.11: `"songstress": "^0.1.11"`.
+
+### Components
+
+`songstress/ui` writes a tree as JSX. Each of its components emits one node of the vocabulary above, its props the node's: `Stack`, `HStack` (a horizontal `stack`), `Grid`, `Box`, `Section`, `Spacer`, `Divider`, `Collapsible`, `Tabs` and `Tab`; `Text`, `ProseText` (`prose`), `Glyph` (an icon, `icon`), `Image`, `Sprite`, `Cover`, `Badge`, `Progress`, `Callout` (a banner, `banner`), `Empty`, `Skeleton`; `Button`, `IconButton`, `Menu` and `MenuOption`, `Switch`, `Checkbox`, `Slider`, `Select`, `Segmented`, `TextInput` (`text-field`), `SearchField`, `DatePicker`; `List` and `ListItem` (a `row`), `Table`, `Tree` and `TreeItem` (a `node`), `Shelf`, `MediaCard` (a `card`); `SongItem`, `AlbumItem`, `ArtistItem`, `PlaylistItem` and `PlayButton`, Songstress's own; and `Canvas`, below. A component of the extension's own is a function of props that answers these. A renderer answers an element as it answers a tree, and an element and a hand-written tree may be mixed: a node inside an element is kept as written. A file compiles JSX this way with `"jsx": "react-jsx"` and `"jsxImportSource": "songstress/ui"` in `tsconfig.json`, which `songstress build` also sets for a project with none; the starter's templates have it.
+
+A handler (`onPress`, `onChange`, `onSubmit`, `onSelect`, `onExpand`, a menu option's `onSelect`) is an action, or, in client code, a function: it is called with the value the person chose and may answer an action for the app to carry out. `confirmed(question, then)` asks first and runs `then` on yes. A function never leaves the sandbox: the tree names it `{ "$handler": n }`, a number the app hands back with the value.
+
+**In client code a component is mounted.** A renderer of the client entry that answers an element keeps it while the person has its page, panel or status item open, as React keeps a component on a web page: `useState`, `useReducer`, `useRef`, `useMemo`, `useCallback`, `useEffect` and `useAsync` (a promise's `data`, `error` and `loading`) hold and change its state, and the hooks that read Songstress follow it as it changes: `usePlayer` (the player's state, with `listening.read`, from the client hooks the manifest lists: `onPlay`, `onPause`, `onTrackChange`, `onSeek`, `onVolumeChange`, `onProgress`), `useSetting(key)` and `useStored(key, initial)` (the extension's store, with `storage`; what it sets is shown at once and written, and it is live: State, below). A change renders the component again in the sandbox, and the new tree reaches the app at most once every 33 ms, and only when it differs. An event is handled in the order the person made it. When the person leaves, the mount ends and its effects are cleaned up; an app holds 16 mounts of one extension at most. A render that throws or goes over a cap keeps the last tree on screen and says why in the log; a first render that does either is the renderer's error. The runtime that does this is Preact, inside the package, and is in a bundle only when the bundle draws a component.
+
+**On the server, and for an app that does not mount, a component renders once.** It answers its first values (state as first given, `useAsync` loading, the hooks that read Songstress their first values), and runs no effect. A function handler there is refused (`not-available`): the server's handlers are actions. A server file that draws JSX starts with `/** @jsxImportSource songstress/ui/server */`, whose types refuse a function on Songstress's components at compile time. A client renderer asked for one pass leaves a function handler out and logs it once.
+
+**A canvas** (`Canvas`, a `canvas` node of client code) is the one place an extension draws its own pixels: a picture of its own beside Songstress's parts, never in place of one. Its `draw(context, frame)` is called for each frame the app shows, at most 60 a second and none while it is out of sight, with a 2D context or, with `context: "webgl2"`, a WebGL 2 one, in the extension's worker; `frame` is its size in points, the pixel ratio and the milliseconds since it first drew. The canvas is clear at the start of every `draw`, and the frame reaches the app as a bitmap. A `draw` that throws posts nothing, and after three in a row is called no more until its mount renders again. `onPointer` is told the pointer over it (`down`, `move`, `up`, `cancel`, `enter`, `leave`, with its place in points). Its `height` is 1 to 720 points and its `width`, left out, its parent's; its `description` is what a screen reader says. While the person asks for reduced motion a canvas is decoration and stops (a frame when it appears, after each render of its mount and when its size changes), unless its `motion` is `essential`. A tree holds two at most, and the server refuses one. The web and the macOS desktop from 13.3 draw a canvas (`ClientInfo.capabilities.canvas`); the phones and an older macOS show a line saying where it can be seen, so a renderer that reads `client.capabilities.canvas` draws something else where it is false. A project that draws adds `songstress/sandbox/canvas` to its `types` for the drawing types: TypeScript's library of a worker, which also names a worker's other globals, which the sandbox does not give.
+
+**A test mounts one.** `songstress/testing`'s `mount(element)`, and the mock host's `mount(kind, id, context)` for what an entry registered, hold a target as an app holds it: `press`, `change` and `submit` use what the tree names (by its key, its id, its label or its title) and answer the action the app would carry out next; `draw` calls a canvas's `draw` once with a context of the test's own; `rerender` and `unmount` do what the app does; `tree` is the latest tree, read as every app reads it.
 
 ### Conditions
 
-A menu item, a page's navigation entry, a panel and a status item may name a `when`: a condition the app holds it to, so it shows only while the condition holds, as VS Code's `when` clauses do. A condition is up to 200 characters:
+A menu item, a page's navigation entry, a panel, a status item, a sidebar entry and an overlay may name a `when`: a condition the app holds it to, so it shows only while the condition holds, as VS Code's `when` clauses do. A condition is up to 200 characters:
 
 - a key, alone (true when its value is true, a text that is not empty, or a number that is not 0) or compared to a value with `==` or `!=`;
 - a value is `'text'` in single quotes, a number, `true` or `false`;
@@ -810,32 +968,75 @@ A menu item, a page's navigation entry, a panel and a status item may name a `wh
 | `signedIn` | The extension's sign-in has an account (`contributes.signIn`): the server's, or with scope `user` the viewing member's own | Every place |
 | `playing` | This device's player is playing | Every place |
 | `setting.<key>` | The value of one of the extension's settings, as this member and this device have it (never a secret) | Every place |
-| `favorite` | The song, album or artist the menu was opened on is one of the member's favourites | The menus of a song, an album, an artist, the queue and the player |
+| `ctx.<key>` | One of the extension's context keys (`contributes.context`): as code set it, or its default | Every place |
+| `favorite` | The song, album or artist the menu was opened on is one of the member's favourites | The menus of a song, an album, an artist, the queue and the player, and of a search result |
+| `kind` | What a search result is: `song`, `album`, `artist` or `playlist` | The menu of a search result |
+| `overlay` | The id of the overlay whose chip's menu was opened | An overlay's menu |
 
 ```json
 { "command": "send-again", "when": "signedIn && setting.mode == 'manual' && platform != 'web'" }
 ```
 
-The validator refuses a condition no app can read (`WHEN_INVALID`), and a key no app knows where it stands, a setting the manifest does not declare or a secret one, `signedIn` with no sign-in, and a `platform` that is none of the four (`WHEN_KEY_UNKNOWN`). An app that cannot read a condition (a key newer than it, say) leaves the item out.
+The validator refuses a condition no app can read (`WHEN_INVALID`), and a key no app knows where it stands, a setting the manifest does not declare or a secret one, `signedIn` with no sign-in, a `platform` that is none of the four, a `ctx.<key>` the manifest does not declare, and `kind` or `overlay` outside their menu (`WHEN_KEY_UNKNOWN`). An app that cannot read a condition (a key newer than it, say) leaves the item out.
+
+### State
+
+Client code keeps state at one of three levels, all exported by `songstress/ui` beside the hooks, on zustand's vanilla store and its persist middleware (5.0.16, MIT), which the SDK carries as it carries Preact: an author installs nothing more, and a bundle that uses no store carries none of it.
+
+- **A component's**: `useState`, `useReducer`, `useRef`, gone when it unmounts.
+- **A surface's**: `createStore(initial, actions?)` makes a store (`StateStore`): `getState`, `setState` (an object merged in, or a function of the state; `replace` puts it in place), `subscribe`, `getInitialState`. `actions` is a function of `set` and `get` that answers the functions the state carries beside its data (zustand's `combine`), so the state's type is the data's and the actions', inferred; zustand's own form, a function of `set`, `get` and the store, is taken too. It lives while the client entry runs, and every component that reads it agrees at once.
+- **The member's, kept and live**: `createStoredStore(key, initial, actions?, options?)` (`StoredStore`) is a store kept in the signed-in member's part of the extension's store under `key` (the `storage` permission). What is kept is the state's fields that are no function (or what `options.partialize` picks, an object) as plain JSON under the key, which the server entry reads and writes with `storage.get` / `storage.read` and `storage.set(key, value, { userId })` as it is. With `options.version` (a whole number from 1), the version is a field of the value itself, `$version`, so the value and its version are written and read as one; a value of an older version (none noted is version 0) is handed to `options.migrate(kept, version)` and kept in the new shape with the next write, so a second app reading it finds it migrated and migrates nothing. Server code that writes a versioned key writes `$version` too. The store shows the first state, under what is kept, under each change made here and not yet answered, in order. It reads what is kept when a component first shows it, and again whenever one mounts it, an announcement names its key, the app reconnects or a change is made before any read answered; `persist.rehydrate()` reads again now, `persist.hasHydrated()` and `useHydrated(store)` say whether a first read has answered. No write is made before a read has answered, so the first state's fields are never written over what is kept. A write holds every change made so far and is made on condition of the revision it was based on (`ifRevision`); refused because the key moved on, the store takes what is kept now and makes its changes again on top (a partial set again, an updater run again), so two writers of different fields both land, in the server's order. Writes go one at a time; a read runs even while one is on its way, and what it brings is taken when the write answers. A read, a write or a migration that fails is said in the log, naming the key: what was set still shows and waits, and the next show, announcement or reconnect reads or writes again; a migration that threw leaves what is kept as it was and writes nothing. `useStored(key, initial)` is one such store of a single value for each key: two components of one key agree at once. `useStore(store, selector?, equality?)` reads a store in a component and renders it again when the part it picks changes (`Object.is`, or `shallow` for a picked object or list). The same writes give the same result on every surface and app, in the same order, whatever each took: nothing on this path waits on a clock.
+
+A stored store is live. Every write to a member's key, by the server entry with `{ userId }` or by client code in any of the member's apps, is kept under the server's order (a revision, greater for each later write) and announced on that member's live connection; the app hands it to that extension's running client code alone (`storage.onChange(listener)`, no permission: a `StorageChange` names the key and the revision, never the value), and a store of that key reads it again unless it already holds that revision or a newer write of its own (a write is answered with its revision, or, refused on condition, with the revision and the value the key is at; `storage.read(key)` answers a value with its revision, a `StoredValue`). One key is announced to one member at most every half second: a burst is told once more when it ends, with the newest revision. When the app reads again what realtime may have missed (its connection back from a break, the app back in front) every store is told that any key may have changed (`StorageChange` with no key). The extension's own part, which no app reads, is announced to nobody. A host before API 0.1.16 announces nothing: a store then reads again each time a component shows it. An in-app view's code has no store.
 
 ### Views
 
-A view is the extension's own HTML file, for what Songstress's components cannot draw: a visualiser, a game, a chart of its own. An app opens it in the browser, apart from the app: a tab of the browser on the web, the system's browser on the desktop, the in-app browser on a phone. It gets no `songstress` API and nothing of the app's: no storage, no session, no player. It is served by the member's own server at an address of its own that expires, and is handed the `params` it was opened with as the address's query. Any data it needs it fetches itself, as any web page does.
+A view is the extension's own HTML file, for what Songstress's components cannot draw: a visualiser, a game, a chart of its own. An app opens a view written for the browser in the browser, apart from the app (an in-app view, below, is drawn inside the app where the app can): a tab of the browser on the web, the system's browser on the desktop, the in-app browser on a phone. It gets no `songstress` API and nothing of the app's: no storage, no session, no player. It is served by the member's own server at an address of its own that expires, and is handed the `params` it was opened with as the address's query. Any data it needs it fetches itself, as any web page does.
 
-A view never runs inside an app: there no browser can keep a page's script from the network (WebRTC goes round every policy). What must react to the app, or work offline, belongs in the client entry and a declared page.
+A view written for the browser never runs inside an app: there no browser can keep a page's script from the network (WebRTC goes round every policy). What must react to the app, or work offline, belongs in the client entry, a declared page, or an in-app view.
+
+**An in-app view** (`inApp`, API 0.1.13) is drawn inside the app in Chromium browsers on a computer (Chrome, Edge and the others built on Chromium, whose frames have a process of their own there), and opens in the browser everywhere else: a phone's or a tablet's browser, Safari, the desktop apps, Firefox and the phones' apps (`ClientInfo.capabilities.inAppViews` says which). No script of the extension's runs in its document: its HTML and CSS are drawn as written once the app has kept only what `VIEW_MARKUP` allows (no script, link, meta, base, frame, `on…` attribute, address or `autofocus`; pictures as `data:` addresses of still PNG, JPEG or WebP whose bytes are what they name, 4,096 by 4,096 pixels in all (an `img` past them loses its picture); a `url(data:…)` in its style held to the same, within the same pixels, or the view is not drawn; every field without autofill; no style that holds `text-security`, prefixed, escaped or not, which draws what is typed as a password field's dots (`VIEW_STYLE`, `viewStyleRefused`): a view never dresses a field as a password box, and an app draws no view whose style does), at most `VIEW_CAPS.elements` elements and `VIEW_CAPS.styleChars` characters of style, counted in the file as a browser parses it (`viewWeight`: every element of its body, its scripts and a table's implied `tbody` among them, and each sheet of its head; `songstress check` and `build` count the same way), in a frame of its own whose policy loads nothing from anywhere. Its code runs in a worker beside the frame, with `songstress/view`: it changes elements by their id (`text`, `class`, `hidden`, `value`, and `image`, a cover of the library by `{ cover, id }` (a song, album, artist or playlist, by its library id) or a package image by `{ asset }`, which the app finds: never an address, `VIEW_CAPS.pictures` at once and `VIEW_CAPS.picturesPerSecond` found a second), draws on the document's canvases, and hears clicks, keys (never Esc, and never Space outside a field or a button: the app keeps them), form input, its size, the theme and messages from its client code (`ui.views.post`) as events. It may call `commands.execute`, `settings.get`, `player.getState` (with `listening.read`), `ui.notify` and `host.info`, as `API_PERMISSIONS.view` lists. The theme reaches it as the CSS variables `VIEW_TOKENS`, a `dark` or `light` class and a small base sheet; under reduced motion a `reduced-motion` class, and the frame itself, whatever the view's sheet says, finishes at once every animation that has an end and holds every endless one where it stands, until the person no longer asks for less motion. A view that keeps its frame busy (more than `VIEW_CAPS.slowBudgetMs` of the last `VIEW_CAPS.slowWindowMs` in frames later than `VIEW_CAPS.slowFrameMs`) is ended as slow, and only the person opens it again; a view opens `VIEW_CAPS.opensPerMinute` times a minute at most.
+
+**Writing one.** A view's `path` is `dist/<name>.html`, and `songstress build` makes it from `src/<name>.html` (its markup: what is in `<body>`, or the whole text), `src/<name>.css` (its style, when there is one) and `src/<name>.ts` (its code, when there is one, bundled as an entry is): ONE file of at most 2 MiB, the code in a `<script type="songstress/view">` and a small runner of the package's beside it, so the same file works opened in a browser, where every call answers `not-available`. `songstress build` refuses a view over the element or the style cap, or whose style holds `text-security`, and `songstress check` warns of one with nothing to build it from (`VIEW_MISSING`), over 2 MiB (`VIEW_TOO_LARGE`) or the caps (`VIEW_TOO_HEAVY`), of markup the app would take out (`VIEW_STRIPPED`), and of style that dresses a field as a password box (`VIEW_TEXT_SECURITY`). In code:
+
+```ts
+import { on, update } from 'songstress/view'
+
+let count = 0
+on('click', (event) => {
+  if (event.id !== 'add') return
+  count += 1
+  update('count', { text: String(count) })
+})
+```
+
+`songstress/testing`'s `openView({ html })` holds a view as the frame does, for a test that imports the view's code after it: `click`, `type`, `send` and `draw` tell the code what the person did, and `element(id)` is what its patches left. The starter's `view` template has one, with client code that posts it the song that starts.
+
+### Surfaces
+
+API 0.1.13 gives an extension places beyond a page and a panel, and lets its code say what they show:
+
+- **Badges**: `songstress.ui.sidebar.setBadge(id, badge)` puts a count (1 to 9999, shown as "99+" over 99), a dot (`'dot'`) or nothing (`null` or 0) on one of `contributes.sidebar`'s entries.
+- **Context keys**: `songstress.ui.context.set(key, value)` sets one of `contributes.context`'s keys, of its type, or `null` for its default; conditions read it at once.
+- **A status item from code**: `songstress.ui.status.set(id, value)` shows `value` (what its renderer would answer, without functions) in place of the renderer's answer, until `null` hands the item back to it. It shows where the item shows, even where its renderer cannot run.
+- **Overlays**: `songstress.ui.overlays.register(id, render)` builds one's components (a canvas among them, in client code), held to 60 nodes; `show(id)` and `hide(id)` are code's word on whether it shows. The person alone places it (kept on each device, held inside the window), hides it with an Undo, and turns it back on from the extension's "This device" card; code never shows one the person hid. A decorative overlay takes no input; its name chip shows when the pointer is over it. At most six are drawn at once, none at a phone's width, none over the full-screen player.
+
+Who sets a state decides where it lives. The server entry sets it for one member (`{ userId }`) or for every member, said in words (`{ everyone: true }`), as the last argument of each of the five calls; a call with neither answers `invalid`, so one that forgets its member never shows one member's state to everyone: the server keeps it across a relaunch and tells each of the member's open apps at once, four times a second at most. Client code sets it on its own device, in memory, until its code stops running there. An app lays this device's over the member's over every member's, key by key, and reads each with `readSurfaceState`. A state is 16 KiB at most; the server entry writes 10 a second for one member and one a second for every member, client code 10 a second (`SURFACE_CAPS`); more answer `limit-exceeded`.
 
 ### What a tree cannot do
 
 By design:
 
-- run script, expressions or timers in the app: a tree is data;
-- choose a colour, a font, a size in pixels or a position: colour is said by meaning (`tone`: `default`, `muted`, `accent`, `success`, `warning`, `danger`, `info`) and the theme decides the rest, so an extension's interface takes the theme a person chose;
-- load an image from the device: a picture is a cover from the library, or an address the app fetches through the server;
+- run script, expressions or timers in the app: a tree is data (a mounted component's code runs in the extension's sandbox, beside the app, never in it);
+- choose a colour, a font, a size in pixels or a position, outside a canvas's own pixels: colour is said by meaning (`tone`: `default`, `muted`, `accent`, `success`, `warning`, `danger`, `info`) and the theme decides the rest, so an extension's interface takes the theme a person chose;
+- load an image from the device: a picture is a cover from the library, an address the app fetches through the server, or one of the package's own images, looked up by its path and never joined into an address;
 - ask for a password: a secret is a setting;
 - draw outside its places, replace a part of Songstress, add a tab, or appear without the extension's mark;
-- grow without bound: the apps cap a tree's size, depth and number of rows and how often it is redrawn, and do not draw a tree over a cap.
+- grow without bound: the apps cap a tree's size, depth and number of rows and how often it is redrawn, and do not draw a tree over a cap (`UI_CAPS` in `songstress/ui`: 1,500 nodes, 16 lists of blocks deep (8 for an app that draws version 2), 200 rows or cards an answer, 30 sections, 10 menu entries, 50 fields, 100 options, 2 buttons on a notice, 30 cards on a shelf, 6 tabs, 8 columns, 5 segments, 16 paragraphs of prose, 2 canvases; a sprite plays at most 64 frames of at most 256 pixels a side, 30 a second; a title is cut at 120 characters, a paragraph at 2,000, a status item's words at 24, a `key` at 64, and a text is shown on at most 6 `lines`). The server holds an answer to the same caps before an app sees it.
 
-An app says which version of this vocabulary it draws (`ClientInfo.ui`; this document describes version 2, which added trees, status items, notices, `pick` and `input`). A node it does not know is shown as "needs a newer app", and an action it does not know does nothing: a renderer reads `client.ui` and answers what that app draws.
+An app says which version of this vocabulary it draws (`ClientInfo.ui`; this document describes version 3, which added the layout blocks, the controls, lists, tables and trees as blocks, sprites, covers and the package's own images; version 2 added trees, status items, notices, `pick` and `input`). A node it does not know is shown as "needs a newer app", and an action it does not know does nothing: a renderer reads `client.ui` and answers what that app draws.
+
+Every app reads a tree with one reader, `songstress/ui/reader` (which `songstress/ui` exports whole): `readScreen`, `readPanel`, `readStatus` and `readAction` rebuild what a renderer answered node by node, keep a node they do not know as `{ type: "unknown" }`, leave out what an extension may not say, and refuse a tree over a cap (`too-large`) or one that is no tree (`unreadable`). An extension's own tests read its trees with them to see what Songstress draws: a tree they keep whole is drawn as written.
 
 ## 11. Providers
 
@@ -857,6 +1058,8 @@ Every source has an `id` and may have a `name` (as people read it; left out, the
 | `play` | | `resolve(track)`: where one whole audio file is |
 | `download` | `qualities`: `id`, `title` and optionally `lossless`, best first | `check(track)`, then `locate({ id, quality })`: where the audio is |
 
+A picture or words of a source's may carry its `credit` (API 0.1.14): who to name (`text`, at most 200 characters), the page it is from (`url`) and its licence (`license`, at most 100 characters), as a licence such as CC BY-SA asks. An artist's photo and biography carry it as a field, and `albumCover` answers `{ url, credit }` in place of the address. An app shows a credit wherever it shows what it credits; one without its `text` is no credit. Songstress keeps a credit with what it credits, and only as long: a photo's and a biography's with the artist, until another photo or biography takes their place, and a cover's with the picture itself, so a cover a file's own picture replaces loses it. The music server answers them in its `songstress` fields: `photoCredit` on an artist, `biographyCredit` on `getArtistInfo2`, `coverCredit` on `getAlbum`, and the about route's biography carries its `credit`.
+
 - **`lookup` and `metadata`.** A `lookup` source's artists and albums give their discographies as well: an artist's `albums` and `topTracks`, an album's `tracks`. Declare `metadata` with `discography` for a source that answers discographies without pages of its own to open, and with `enrich` for one that fills a track's missing facts.
 - **`artistInfo`** is what an artist's page says about them. A biography is plain text, its paragraphs apart by a line break, of which the first 4000 characters are kept; it may carry the page it is from (`url`, http or https, at most 2000 characters) and its language (`language`, a BCP 47 tag such as `en` or `pt-BR`). Similar artists come most alike first, 50 at most, each named by the source's own id; Songstress finds them in the library by name and by the catalogue ids they carry. Both are asked by the server for itself, with what the library holds under the artist's name, and kept: `null` is the answer of a source that cannot tell the artist from a namesake. The kind came with API 0.1.6, so a manifest that has one asks for it: `"songstress": "^0.1.6"`.
 - **`group`** names the catalogue of Songstress's own that the source reads too: `musicbrainz`, `spotify`, `deezer`, `tidal`, `itunes` or `ytmusic`. Its results are then merged with that catalogue's and it speaks that catalogue's ids. Left out, the source is a group of its own.
@@ -864,7 +1067,7 @@ Every source has an `id` and may have a `name` (as people read it; left out, the
 - **Beside, never instead.** A source joins switched off or last, the admin's order decides, and one that fails never fails the rest. Lyrics from a provider never replace the lyrics a song's own file carries. Its results carry the extension's mark, so people can tell them from Songstress's own.
 - **Lyrics, as they are shown.** A lyrics answer is rebuilt before anyone sees it. At most 2000 lines are kept. Each line's `text` is one line of at most 500 characters: line breaks and tabs become spaces, control characters go, and runs of white space close up. An empty line stays, as a pause. A `startS` below 0 or past seven days is dropped. The lines are synced only when every one has its `startS` and none comes before the line above it (equal times may follow each other); otherwise every time is dropped and the lyrics are shown as plain text, since the server never sorts them. `synced` is worked out again from the lines. There is no word-by-word timing. A `found` answer with no lines is read as `none`.
 - **When lyrics are asked, and what is kept.** A lyrics source is never asked while a song plays. It is asked once an admin adds it to the server's lyrics order (beside Songstress's own lyrics sources, kept with the library's enrichment), by the server's nightly library pass, about the tracks that have no synced lyrics yet, those with plain lyrics included: one track at a time, at most 1000 a night, each source in that order until one answers synced lyrics or `instrumental` (a plain answer is kept while the rest are asked). A `find` has 10 seconds. A track with plain lyrics is asked because one of Songstress's own sources may match it exactly enough to replace them with synced ones; an extension's answer is never that sure, so its lyrics are written only to a track that has none at all, synced as LRC or else as plain text, and never replace lyrics a track already has. No answer is cached as such: the track keeps its last outcome and is asked about again only once that has rested (`none` 30 days, then 180; `instrumental` a year; plain lyrics 30 days, doubling up to 180; a failure a day, doubling up to 30). After ten failures in a row the night's pass pauses five minutes, then goes on; a `rate-limited` failure's `retryAfterS` does not lengthen that pause, so a source that is rate-limited keeps its own pace.
-- **`play` and `download`** are switched off until the admin turns each on. An extension that has either may be listed in the Marketplace like any other. A `play` provider plays what the `search` provider of the same id found (`PROVIDER_PLAY_NEEDS_SEARCH`). Both answer where the audio is, as addresses; Songstress fetches it, under the extension's own `network` permission on every hop, and joins segments itself. Nothing is decrypted.
+- **`play` and `download`** are switched off until the admin turns each on. An extension that has either may be listed in the Marketplace like any other. Search never plays a song the library does not have: its rows have Acquire, and Play once the song is in, which a `download` provider serves. A `play` provider is what radio, Auto DJ and Smart Shuffle stream from when they play a song of its source before it is in the library; it plays what the `search` provider of the same id found (`PROVIDER_PLAY_NEEDS_SEARCH`). Both answer where the audio is, as addresses; Songstress fetches it, under the extension's own `network` permission on every hop, and joins segments itself. Nothing is decrypted.
 - **Failure.** "Nothing found" is an empty list or `null`. A failure Songstress knows what to do about is thrown as a `ProviderFailure` with one of four codes: `rate-limited` (with `retryAfterS`), `sign-in-required`, `not-configured`, `unavailable`. Anything else thrown counts as the provider being broken for now.
 
 ## 12. Themes
@@ -1045,11 +1248,14 @@ One for each kind of thing the schema asks. For a missing or an unknown field th
 |---|---|
 | `TEXT_UNSAFE` | Text holds a control, invisible or direction-changing character |
 | `ID_RESERVED` | The id's publisher is a name Songstress keeps for its API, or `songstress` from anywhere but the official list |
+| `NAME_RESERVED` | Raised by no rule: an extension may have any name. Only `songstress` 0.1.14 and servers before 0.56.1 raised it, for a name that held `Songstress` |
 | `VERSION_INVALID` | `version` is not a semantic version |
 | `ENGINE_RANGE_INVALID` | `engines.songstress` is not a range of section 14 |
 | `ENGINE_UNSUPPORTED` | `engines.songstress` leaves out the API version of the host that is checking |
 | `PATH_OUTSIDE_PACKAGE` | A path is not a plain path inside the package |
 | `BANNER_NOT_16_9` | The banner's stated size is not 16:9 |
+| `ASSET_TYPE` | An asset's path does not end in `.png`, `.jpg`, `.jpeg` or `.webp` (API 0.1.12) |
+| `ASSET_DUPLICATE` | Two assets name one file (API 0.1.12) |
 | `ENTRY_REQUIRED` | Something needs code in an entry the manifest does not have |
 | `ENTRY_UNUSED` | An entry that nothing in the manifest would ever start |
 | `PERMISSION_REQUIRED` | Something needs a permission the manifest does not ask for |
@@ -1057,7 +1263,10 @@ One for each kind of thing the schema asks. For a missing or an unknown field th
 | `NETWORK_LOCAL_NOT_PRIVATE` | A `network.local` target outside the private and loopback ranges |
 | `DUPLICATE_ID` | Two contributions of a kind share an id, two settings a key, or a menu names one command twice |
 | `MENU_COMMAND_UNKNOWN` | A menu item names a command that is not declared |
+| `SIDEBAR_TARGET` | A sidebar entry names not exactly one of `page`, `view` and `command`, or one that is not declared |
+| `OVERLAY_CONTENT` | An overlay names not exactly one of `render` and `view`, or a view that is not `inApp` |
 | `ROUTE_DUPLICATE` | Two routes answer the same method and path |
+| `JOB_SCHEDULE` | A job names both `every` and `at` |
 | `LINK_PATTERN_TOO_BROAD` | A link pattern would claim every web link |
 | `PROVIDER_PLAY_NEEDS_SEARCH` | A play provider with no search provider of the same id |
 | `PROVIDER_MISMATCH` | One source with two names or two groups |
@@ -1101,26 +1310,32 @@ There is no `*`, no `x`, no `||`, and exactly one space between the two halves o
 
 The ends of `^` and `~` are npm's (`^1.2.0` stops before `2.0.0-0`). Membership is not: npm leaves a prerelease out of a range unless the range names a prerelease of the same version, while here a version is inside a range whenever its precedence is, as with npm's `includePrerelease`. The version held against the range is the host's own, and a host on a prerelease of a compatible line (`1.3.0-beta.1` against `^1.2.0`) should still run the extension.
 
+The vocabulary of the declared interface has a number of its own (`UI_VERSION`, section 10), which moves with the API: version 3 came with 0.1.12. An extension that draws a node of version 3 asks for `"songstress": "^0.1.12"`, so a server on an older API refuses to install it rather than leave the node out; an app tells its renderers which version it draws (`ClientInfo.ui`), and draws a newer node as "needs a newer app".
+
 **What may change, and when.**
 
 - The API follows semantic versioning. While it is 0.x, a minor version (0.1 to 0.2) may break and a patch version only adds, which is what `^0.1.0` assumes. From 1.0.0 on, only a major version breaks.
 - The public surface of this package is frozen in `api/surface.txt`. A change to it that does not come with a new version fails the package's tests.
-- Additions are quiet: a new optional manifest field, a new hook, a new permission, a new component, a new error code arrive with a new minor version. A manifest that uses one says so through `engines.songstress`, and an older host refuses it rather than misread it.
+- Additions are quiet: a new optional manifest field, a new hook, a new permission, a new component, a new error code arrive with a new patch version of the 0.1 line (0.1.11 to 0.1.14 each added). A manifest that uses one says so through `engines.songstress`, and an older host refuses it rather than misread it. A patch only adds: something taken away or renamed would be 0.2.
+- What a patch may also do is tighten a rule or a limit for safety. Each such change is listed by the version that made it, on the docs' Versions page ("What changed for code written earlier"): 0.1.14 counts the player's asks older than it (`play`, `pause`, `next`, `previous`, `seek`, `queue.add`), holds every one of them in a Jam or for another device to a person's press, and tells no extension of a play made while the member listens privately.
 - An error code is never renamed and never changes its meaning.
 - A host runs an extension whose `engines.songstress` takes the host's API version, and refuses any other (`ENGINE_UNSUPPORTED`).
+- `songstress check` warns, failing nothing, of each field of a manifest, each call in an extension's code, and each component or hook of songstress/ui its code imports or node only a later vocabulary has that it writes by hand, that hosts carry out only from a later version than the lowest its `engines.songstress` takes (`ENGINE_FIELD_NEWER`, `ENGINE_CALL_NEWER`, `ENGINE_UI_NEWER`; a node type an earlier vocabulary also named, as `list` or `switch`, is never dated), and of client code that calls songstress/ui's `usePlayer` while the manifest lists none of the client hooks it follows the player by (`PLAYER_HOOKS_UNLISTED`). The package dates each in `src/cli/since.json`, by the first version whose hosts carry it out: routes, jobs, the hooks `onFavorite`, `onPlaylistChange`, `onLibraryChange` and `onScanComplete`, and reading playlists were taken in a manifest before 0.1.11 and carried out from it.
 
 ## 15. Not in this version
 
 Left out on purpose, so that nothing here promises what is not there. Each can be added without breaking an extension written today.
 
-- **Permissions for writing to the library, reading audio files and converting audio.** No call needs them yet. A download's audio is fetched and joined by Songstress itself.
+- **Permissions for reading audio files and converting audio**, and a playlist's sharing (making one public) or a smart playlist's rules from an extension. No call needs them yet. A download's audio is fetched and joined by Songstress itself.
+- **A download action**: an extension's own file reaches a person through a route of its own (JSON) or a page.
 - **Signed-out routes.** Every route is for a signed-in member. Where on the server an extension's routes are served is the host's to say.
-- **Keyboard shortcuts**, a **command palette** of an extension's own commands, context keys an extension sets itself, and **more than one language** for a manifest's text.
+- **Keyboard shortcuts**, a **command palette** of an extension's own commands, an **activity bar, a side panel or a status strip** of an extension's own, and **more than one language** for a manifest's text.
 - **Notices kept for later.** A notice reaches the apps a member has open, and only those.
-- **A schedule by the clock.** A job runs every so often, not at a time of day.
-- **The API a view's own script uses**, with what it may reach. It belongs to the client runtime.
-- **The numbers behind the caps** on a tree, on storage and on requests. The hosts set them.
+- **Hooks in an in-app view's code**, and SVG in its markup. Client code hears the hooks and posts to its view (`ui.views.post`).
+- **Overlays and in-app views on the phones, and in Firefox.** Sidebar entries, badges, context keys and status from code are on every app.
+- **The numbers behind the caps** on storage and on requests. The hosts set them. A tree's are `UI_CAPS` (section 10).
 - **Anything on a watch, in a car or in a widget.**
+- **For components:** a canvas on the phones, keyboard input or focus inside a canvas, and a canvas that draws a member's file; the five screens written as components; a function handler in rows that come by `nextCursor` or nodes asked for by `node` (they belong to no mount); `useContext`, `useLayoutEffect`, `useId` and refs to nodes (there is no node to measure); text input in a table, sorting its columns, and dragging rows into an order; transitions between trees.
 - **IPv6 addresses as `network.local` targets.** Name the device by its host name instead.
 
 ## 16. Notes: what this follows

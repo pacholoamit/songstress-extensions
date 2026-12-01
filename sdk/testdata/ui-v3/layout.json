@@ -1,0 +1,296 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "page",
+  "readers": [
+    "apps",
+    "server"
+  ],
+  "trees": [
+    {
+      "type": "detail",
+      "children": [
+        {
+          "type": "stack",
+          "key": "stack-none",
+          "gap": "none",
+          "padding": "xsmall",
+          "align": "start",
+          "justify": "start",
+          "children": [
+            {
+              "type": "text",
+              "text": "Gap none"
+            },
+            {
+              "type": "text",
+              "text": "Beside it"
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "key": "stack-xsmall",
+          "gap": "xsmall",
+          "padding": "small",
+          "align": "center",
+          "justify": "center",
+          "children": [
+            {
+              "type": "text",
+              "text": "Gap xsmall"
+            },
+            {
+              "type": "text",
+              "text": "Beside it"
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "key": "stack-small",
+          "gap": "small",
+          "padding": "medium",
+          "align": "end",
+          "justify": "end",
+          "children": [
+            {
+              "type": "text",
+              "text": "Gap small"
+            },
+            {
+              "type": "text",
+              "text": "Beside it"
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "key": "stack-medium",
+          "gap": "medium",
+          "padding": "large",
+          "align": "stretch",
+          "justify": "between",
+          "children": [
+            {
+              "type": "text",
+              "text": "Gap medium"
+            },
+            {
+              "type": "text",
+              "text": "Beside it"
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "key": "stack-large",
+          "gap": "large",
+          "padding": "xlarge",
+          "align": "start",
+          "justify": "start",
+          "children": [
+            {
+              "type": "text",
+              "text": "Gap large"
+            },
+            {
+              "type": "text",
+              "text": "Beside it"
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "key": "stack-xlarge",
+          "gap": "xlarge",
+          "padding": "none",
+          "align": "center",
+          "justify": "center",
+          "children": [
+            {
+              "type": "text",
+              "text": "Gap xlarge"
+            },
+            {
+              "type": "text",
+              "text": "Beside it"
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "direction": "horizontal",
+          "wrap": false,
+          "gap": "small",
+          "align": "center",
+          "children": [
+            {
+              "type": "text",
+              "text": "Takes the room",
+              "grow": true
+            },
+            {
+              "type": "badge",
+              "text": "New",
+              "width": "hug"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "columns": "auto",
+          "children": [
+            {
+              "type": "text",
+              "text": "One"
+            },
+            {
+              "type": "text",
+              "text": "Two"
+            },
+            {
+              "type": "text",
+              "text": "Three"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "columns": 3,
+          "gap": "large",
+          "padding": "small",
+          "children": [
+            {
+              "type": "text",
+              "text": "A"
+            },
+            {
+              "type": "text",
+              "text": "B"
+            },
+            {
+              "type": "text",
+              "text": "C"
+            },
+            {
+              "type": "text",
+              "text": "D"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "text": "Plain"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "variant": "card",
+          "padding": "large",
+          "gap": "small",
+          "align": "center",
+          "children": [
+            {
+              "type": "text",
+              "text": "A card"
+            },
+            {
+              "type": "text",
+              "text": "Its second line"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "variant": "inset",
+          "align": "start",
+          "children": [
+            {
+              "type": "text",
+              "text": "Inset"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "A section",
+          "footer": "What it is for.",
+          "children": [
+            {
+              "type": "text",
+              "text": "Inside the section"
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "size": "large",
+          "grow": true
+        },
+        {
+          "type": "divider",
+          "key": "rule"
+        },
+        {
+          "type": "collapsible",
+          "title": "More",
+          "open": true,
+          "onChange": {
+            "type": "invoke",
+            "command": "fold",
+            "input": {
+              "id": "more"
+            }
+          },
+          "children": [
+            {
+              "type": "text",
+              "text": "Shown open"
+            }
+          ]
+        },
+        {
+          "type": "tabs",
+          "value": "week",
+          "onSelect": {
+            "type": "invoke",
+            "command": "tab"
+          },
+          "tabs": [
+            {
+              "id": "day",
+              "title": "Today",
+              "icon": "calendar",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Twelve plays"
+                }
+              ]
+            },
+            {
+              "id": "week",
+              "title": "This week",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Ninety plays"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Across its parent",
+          "width": "fill",
+          "key": "wide"
+        }
+      ]
+    }
+  ]
+}

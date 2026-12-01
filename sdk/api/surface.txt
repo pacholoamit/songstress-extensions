@@ -1,4 +1,4 @@
-# The public surface of songstress 0.1.10.
+# The public surface of songstress 0.1.16.
 # Written by "pnpm --dir packages/extensions api:record". Never edit it by hand.
 
 == songstress ==
@@ -8,13 +8,33 @@ export declare const API_PERMISSIONS: Readonly<{
     shared: Readonly<Record<string, Needs>>;
     server: Readonly<Record<string, Needs>>;
     client: Readonly<Record<string, Needs>>;
+    view: Readonly<Record<string, Needs>>;
 }>;
 
 API_VERSION:
-export declare const API_VERSION = "0.1.10";
+export declare const API_VERSION = "0.1.16";
+
+AcquireAsk:
+export interface AcquireAsk {
+    jobId: string;
+}
+
+AcquireFailedEvent:
+export interface AcquireFailedEvent {
+    userId?: string;
+    source?: string;
+    at: string;
+}
+
+AcquiredEvent:
+export interface AcquiredEvent {
+    userId?: string;
+    source?: string;
+    at: string;
+}
 
 Action:
-export type Action = InvokeAction | NavigateAction | PlayAction | QueueAction | OpenUrlAction | CopyAction | ShareAction | ToastAction | ConfirmAction | RefreshAction | PickAction | InputAction | NotifyAction;
+export type Action = InvokeAction | NavigateAction | PlayAction | QueueAction | OpenUrlAction | CopyAction | ShareAction | ToastAction | ConfirmAction | RefreshAction | PickAction | InputAction | NotifyAction | UploadAction;
 
 Album:
 export interface Album {
@@ -30,9 +50,15 @@ export interface Album {
 }
 
 AlbumCard:
-export interface AlbumCard {
+export interface AlbumCard extends Placed {
     type: 'album';
     albumId: string;
+}
+
+AlbumCover:
+export interface AlbumCover {
+    url: string;
+    credit?: Credit;
 }
 
 Artist:
@@ -48,10 +74,11 @@ export interface ArtistBiography {
     text: string;
     url?: string;
     language?: string;
+    credit?: Credit;
 }
 
 ArtistCard:
-export interface ArtistCard {
+export interface ArtistCard extends Placed {
     type: 'artist';
     artistId: string;
 }
@@ -67,6 +94,7 @@ export interface ArtistPhoto {
     large: string;
     medium?: string;
     small?: string;
+    credit?: Credit;
 }
 
 ArtistQuery:
@@ -84,7 +112,7 @@ export interface ArtworkProvider {
     albumCover?(album: {
         artist: string;
         title: string;
-    }, context: ProviderContext): Awaitable<string | null>;
+    }, context: ProviderContext): Awaitable<string | AlbumCover | null>;
 }
 
 AudioContainer:
@@ -102,14 +130,14 @@ Awaitable:
 export type Awaitable<Value> = Value | Promise<Value>;
 
 BadgeBlock:
-export interface BadgeBlock {
+export interface BadgeBlock extends Placed {
     type: 'badge';
     text: string;
     tone?: Tone;
 }
 
 BannerBlock:
-export interface BannerBlock {
+export interface BannerBlock extends Placed {
     type: 'banner';
     tone: 'info' | 'success' | 'warning' | 'danger';
     title: string;
@@ -121,20 +149,32 @@ export interface BannerBlock {
 }
 
 Block:
-export type Block = StackBlock | SectionBlock | TextBlock | IconBlock | ImageBlock | BadgeBlock | ProgressBlock | BannerBlock | DividerBlock | SpacerBlock | CollapsibleBlock | ButtonBlock | MenuBlock | ShelfBlock | SongRow | AlbumCard | ArtistCard | PlaylistCard;
+export type Block = StackBlock | SectionBlock | TextBlock | IconBlock | ImageBlock | BadgeBlock | ProgressBlock | BannerBlock | DividerBlock | SpacerBlock | CollapsibleBlock | ButtonBlock | MenuBlock | ShelfBlock | SongRow | AlbumCard | ArtistCard | PlaylistCard | GridBlock | BoxBlock | TabsBlock | ProseTextBlock | SpriteBlock | CoverBlock | EmptyBlock | SkeletonBlock | IconButtonBlock | SwitchBlock | CheckboxBlock | SliderBlock | SelectBlock | SegmentedBlock | TextFieldBlock | SearchFieldBlock | DatePickerBlock | ListBlock | TableBlock | TreeBlock | PlayButtonBlock | Card;
+
+BoxBlock:
+export interface BoxBlock extends Placed {
+    type: 'box';
+    variant?: 'plain' | 'card' | 'inset';
+    padding?: Space;
+    gap?: Space;
+    align?: 'start' | 'center' | 'end' | 'stretch';
+    children: Block[];
+}
 
 ButtonBlock:
-export interface ButtonBlock {
+export interface ButtonBlock extends Placed {
     type: 'button';
     title: string;
     action: Action;
     icon?: IconName;
     style?: 'primary' | 'secondary' | 'destructive';
+    emphasis?: Emphasis;
+    busy?: boolean;
     disabled?: boolean;
 }
 
 Card:
-export interface Card {
+export interface Card extends Placed {
     type: 'card';
     id: string;
     title: string;
@@ -225,6 +265,15 @@ export interface CatalogTrack {
 CatalogType:
 export type CatalogType = "track" | "album" | "artist" | "playlist";
 
+CatalogueSort:
+export type CatalogueSort = 'name' | 'artist' | 'recentlyAdded' | 'year' | 'songCount' | 'duration' | 'random';
+
+CheckboxBlock:
+export interface CheckboxBlock extends ControlBase {
+    type: 'checkbox';
+    value: boolean;
+}
+
 CheckboxField:
 export interface CheckboxField extends FieldBase {
     type: 'checkbox';
@@ -234,21 +283,32 @@ export interface CheckboxField extends FieldBase {
 ClientApi:
 export interface ClientApi extends SharedApi {
     hooks: ClientHooks;
+    storage: ClientStore;
     commands: ClientCommands;
     ui: ClientUi;
     player: Player;
     queue: Queue;
+    library: ClientLibrary;
+    listening: ClientListening;
 }
 
 ClientCapabilities:
 export interface ClientCapabilities {
     clientCode: boolean;
     views: boolean;
+    canvas?: boolean;
+    overlays?: boolean;
+    inAppViews?: boolean;
 }
 
 ClientCommands:
 export interface ClientCommands extends Commands {
     execute<Value = unknown>(id: string, input?: unknown): Promise<Value | undefined>;
+}
+
+ClientContextKeys:
+export interface ClientContextKeys {
+    set(key: string, value: ContextValue): Promise<void>;
 }
 
 ClientHooks:
@@ -260,6 +320,16 @@ export interface ClientHooks extends SharedHooks {
     onVolumeChange(listener: (volume: number) => Awaitable<void>): Disposable;
     onQueueChange(listener: (queue: QueueState) => Awaitable<void>): Disposable;
     onProgress(listener: (positionS: number, state: PlayerState) => Awaitable<void>): Disposable;
+    onMessage(listener: (message: JsonValue) => Awaitable<void>): Disposable;
+    onPlaybackState(listener: (state: PlaybackState, song: Song | null) => Awaitable<void>): Disposable;
+    onShuffleChange(listener: (shuffle: boolean) => Awaitable<void>): Disposable;
+    onRepeatChange(listener: (repeat: RepeatMode) => Awaitable<void>): Disposable;
+    onLyricsLine(listener: (line: SungLine | null, song: Song) => Awaitable<void>): Disposable;
+    onNavigate(listener: (place: Place) => Awaitable<void>): Disposable;
+    onAppearanceChange(listener: (look: Look) => Awaitable<void>): Disposable;
+    onVisibilityChange(listener: (visible: boolean) => Awaitable<void>): Disposable;
+    onConnectionChange(listener: (online: boolean) => Awaitable<void>): Disposable;
+    onFavorite(listener: (item: MarkedItem, event: FavoriteEvent) => Awaitable<void>): Disposable;
 }
 
 ClientInfo:
@@ -269,28 +339,82 @@ export interface ClientInfo {
     capabilities: ClientCapabilities;
 }
 
+ClientLibrary:
+export interface ClientLibrary {
+    listSongs(options?: ListOptions): Promise<ListPage<Song>>;
+    listAlbums(options?: ListOptions): Promise<ListPage<Album>>;
+    listArtists(options?: ListOptions): Promise<ListPage<Artist>>;
+    listGenres(options?: PageOptions): Promise<ListPage<Genre>>;
+    listPlaylists(options?: PageOptions): Promise<ListPage<Playlist>>;
+    getLyrics(songId: string): Promise<Lyrics | null>;
+}
+
+ClientListening:
+export interface ClientListening {
+    history(options?: HistoryOptions): Promise<PlayHistory>;
+    top(kind: TopItem['kind'], options?: TopOptions): Promise<TopItem[]>;
+    now(): Promise<NowListening | null>;
+}
+
+ClientOverlays:
+export interface ClientOverlays extends Overlays {
+    show(id: string): Promise<void>;
+    hide(id: string): Promise<void>;
+}
+
+ClientSidebar:
+export interface ClientSidebar {
+    setBadge(id: string, badge: SidebarBadge): Promise<void>;
+}
+
+ClientStatusItems:
+export interface ClientStatusItems extends StatusItems {
+    set(id: string, value: StatusContent | null): Promise<void>;
+}
+
+ClientStore:
+export interface ClientStore extends Store {
+    files: Files;
+    onChange(listener: (change: StorageChange) => Awaitable<void>): Disposable;
+}
+
 ClientUi:
 export interface ClientUi extends Ui {
+    status: ClientStatusItems;
+    overlays: ClientOverlays;
+    sidebar: ClientSidebar;
+    context: ClientContextKeys;
+    views: ClientViews;
     notify(notice: Notice): Promise<void>;
     refresh(target: RefreshTarget): Promise<void>;
+    navigate(to: Destination, options?: {
+        present?: 'page' | 'sheet';
+    }): Promise<void>;
+}
+
+ClientViews:
+export interface ClientViews {
+    post(view: string, message: unknown): Promise<boolean>;
 }
 
 CollapsibleBlock:
-export interface CollapsibleBlock {
+export interface CollapsibleBlock extends Placed {
     type: 'collapsible';
     title: string;
     open?: boolean;
+    onChange?: Action;
     children: Block[];
 }
 
 CommandContext:
 export interface CommandContext {
     userId: string;
-    source: 'menu' | 'action' | 'form' | 'settings' | 'pick' | 'input' | 'code';
+    source: 'menu' | 'action' | 'form' | 'settings' | 'pick' | 'input' | 'upload' | 'code';
     location?: MenuLocation;
     client?: ClientInfo;
     values?: FormValues;
     answer?: string | string[];
+    files?: StoredFile[];
 }
 
 CommandHandler:
@@ -317,14 +441,41 @@ export interface ConfirmAction {
     action: Action;
 }
 
+ContextValue:
+export type ContextValue = boolean | number | string | null;
+
 CopyAction:
 export interface CopyAction {
     type: 'copy';
     text: string;
 }
 
+CoverBlock:
+export interface CoverBlock extends Placed {
+    type: 'cover';
+    of: LibraryType;
+    id: string;
+    size?: Size;
+    description?: string;
+}
+
+Credit:
+export interface Credit {
+    text: string;
+    url?: string;
+    license?: string;
+}
+
 DateField:
 export interface DateField extends FieldBase {
+    type: 'date-picker';
+    value?: string;
+    minimum?: string;
+    maximum?: string;
+}
+
+DatePickerBlock:
+export interface DatePickerBlock extends ControlBase {
     type: 'date-picker';
     value?: string;
     minimum?: string;
@@ -355,7 +506,7 @@ export interface Disposable {
 }
 
 DividerBlock:
-export interface DividerBlock {
+export interface DividerBlock extends Placed {
     type: 'divider';
 }
 
@@ -388,6 +539,21 @@ export interface DownloadProvider {
     } | null>;
 }
 
+Emphasis:
+export type Emphasis = 'primary' | 'secondary' | 'quiet' | 'danger';
+
+EmptyBlock:
+export interface EmptyBlock extends Placed {
+    type: 'empty';
+    title: string;
+    text?: string;
+    icon?: IconName;
+    button?: {
+        title: string;
+        action: Action;
+    };
+}
+
 EmptyState:
 export interface EmptyState {
     title: string;
@@ -400,16 +566,7 @@ export interface EmptyState {
 }
 
 Favorite:
-export type Favorite = {
-    type: 'song';
-    song: Song;
-} | {
-    type: 'album';
-    album: Album;
-} | {
-    type: 'artist';
-    artist: Artist;
-};
+export type Favorite = MarkedItem;
 
 FavoriteEvent:
 export interface FavoriteEvent {
@@ -420,6 +577,21 @@ export interface FavoriteEvent {
 
 Field:
 export type Field = TextField | SwitchField | CheckboxField | SliderField | PickerField | DateField;
+
+FileContent:
+export type FileContent = {
+    text: string;
+} | {
+    base64: string;
+};
+
+Files:
+export interface Files {
+    list(prefix?: string): Promise<StoredFile[]>;
+    read(name: string): Promise<(StoredFile & FileContent) | null>;
+    write(name: string, content: FileContent): Promise<StoredFile>;
+    delete(name: string): Promise<void>;
+}
 
 ForUser:
 export interface ForUser {
@@ -444,6 +616,22 @@ export interface FormScreen {
 FormValues:
 export type FormValues = Record<string, string | number | boolean>;
 
+Genre:
+export interface Genre {
+    name: string;
+    songCount?: number;
+    albumCount?: number;
+}
+
+GridBlock:
+export interface GridBlock extends Placed {
+    type: 'grid';
+    columns?: 2 | 3 | 4 | 5 | 6 | 'auto';
+    gap?: Space;
+    padding?: Space;
+    children: Block[];
+}
+
 GridScreen:
 export interface GridScreen {
     type: 'grid';
@@ -456,6 +644,12 @@ export interface GridScreen {
     };
     empty?: EmptyState;
     nextCursor?: string;
+}
+
+HistoryOptions:
+export interface HistoryOptions {
+    before?: string;
+    limit?: number;
 }
 
 Host:
@@ -475,17 +669,29 @@ export interface HostInfo {
 }
 
 IconBlock:
-export interface IconBlock {
+export interface IconBlock extends Placed {
     type: 'icon';
     name: IconName;
     tone?: Tone;
+    size?: Size;
+}
+
+IconButtonBlock:
+export interface IconButtonBlock extends Placed {
+    type: 'icon-button';
+    icon: IconName;
+    label: string;
+    action: Action;
+    emphasis?: Emphasis;
+    disabled?: boolean;
+    busy?: boolean;
 }
 
 IconName:
-export type IconName = string;
+export type IconName = KnownIconName | (string & {});
 
 ImageBlock:
-export interface ImageBlock {
+export interface ImageBlock extends Placed {
     type: 'image';
     source: ImageSource;
     description: string;
@@ -498,6 +704,10 @@ export type ImageSource = {
     id: string;
 } | {
     url: string;
+} | {
+    asset: string;
+} | {
+    file: string;
 };
 
 InputAction:
@@ -522,6 +732,26 @@ export interface InvokeAction {
     input?: unknown;
 }
 
+ItemRef:
+export interface ItemRef {
+    type: 'song' | 'album' | 'artist';
+    id: string;
+}
+
+Jam:
+export interface Jam {
+    id: string;
+    memberIds: string[];
+    others: number;
+}
+
+JamChangeEvent:
+export interface JamChangeEvent {
+    change: 'started' | 'joined' | 'left' | 'ended';
+    userId?: string;
+    at: string;
+}
+
 JobHandler:
 export type JobHandler = (run: JobRun) => Awaitable<void>;
 
@@ -531,12 +761,19 @@ export interface JobRun {
     input?: JsonValue;
     userId?: string;
     progress(done: number, total?: number, note?: string): void;
+    again(after?: string): void;
+}
+
+JobStartOptions:
+export interface JobStartOptions {
+    after?: string;
+    userId?: string;
 }
 
 Jobs:
 export interface Jobs {
     register(id: string, handler: JobHandler): Disposable;
-    start(id: string, input?: unknown): Promise<string>;
+    start(id: string, input?: unknown, options?: JobStartOptions): Promise<string>;
 }
 
 JsonValue:
@@ -544,18 +781,41 @@ export type JsonValue = string | number | boolean | null | JsonValue[] | {
     [key: string]: JsonValue;
 };
 
+KnownIconName:
+export type KnownIconName = (typeof ICON_NAMES)[number];
+
 Library:
-export interface Library {
+export interface Library extends ClientLibrary {
     getSong(id: string): Promise<Song | null>;
     getAlbum(id: string): Promise<Album | null>;
     getArtist(id: string): Promise<Artist | null>;
-    getPlaylist(id: string): Promise<Playlist | null>;
+    getPlaylist(id: string, options?: ForUser): Promise<Playlist | null>;
     getAlbumSongs(albumId: string): Promise<Song[]>;
-    getPlaylistSongs(playlistId: string): Promise<Song[]>;
+    getPlaylistSongs(playlistId: string, options?: ForUser): Promise<Song[]>;
     search(text: string, options?: {
         types?: Exclude<LibraryType, 'playlist'>[];
         limit?: number;
     }): Promise<LibrarySearchResults>;
+    listSongs(options?: ListOptions & Partial<ForUser>): Promise<ListPage<Song>>;
+    listAlbums(options?: ListOptions & Partial<ForUser>): Promise<ListPage<Album>>;
+    listArtists(options?: ListOptions & Partial<ForUser>): Promise<ListPage<Artist>>;
+    listPlaylists(options?: PageOptions & Partial<ForUser>): Promise<ListPage<Playlist>>;
+    setFavorite(items: ItemRef[], favorite: boolean, user: ForUser): Promise<void>;
+    setRating(item: ItemRef, rating: 0 | 1 | 2 | 3 | 4 | 5, user: ForUser): Promise<void>;
+    createPlaylist(name: string, songIds: string[], user: ForUser): Promise<PlaylistEdit>;
+    updatePlaylist(id: string, change: {
+        name?: string;
+        description?: string;
+    }, user: ForUser): Promise<Playlist>;
+    addToPlaylist(id: string, songIds: string[], user: ForUser): Promise<PlaylistEdit>;
+    removeFromPlaylist(id: string, songIds: string[], user: ForUser): Promise<PlaylistEdit>;
+    movePlaylistSong(id: string, move: {
+        from: number;
+        to: number;
+        songId: string;
+    }, user: ForUser): Promise<void>;
+    deletePlaylist(id: string, user: ForUser): Promise<void>;
+    acquire(songs: WantedSong[], user: ForUser): Promise<AcquireAsk>;
 }
 
 LibraryChange:
@@ -563,6 +823,7 @@ export interface LibraryChange {
     added: string[];
     changed: string[];
     removed: string[];
+    overflow?: true;
 }
 
 LibrarySearchResults:
@@ -574,6 +835,12 @@ export interface LibrarySearchResults {
 
 LibraryType:
 export type LibraryType = 'song' | 'album' | 'artist' | 'playlist';
+
+LifecycleEvent:
+export interface LifecycleEvent {
+    version: string;
+    at: string;
+}
 
 LinkProvider:
 export interface LinkProvider {
@@ -595,6 +862,32 @@ export type LinkResult = {
     playlist: CatalogPlaylistDetail;
 };
 
+ListBlock:
+export interface ListBlock extends Placed {
+    type: 'list';
+    title?: string;
+    items: (Row | SongRow)[];
+    empty?: EmptyState;
+}
+
+ListOptions:
+export interface ListOptions extends PageOptions {
+    sort?: CatalogueSort | MemberSort;
+    order?: 'asc' | 'desc';
+    query?: string;
+    genre?: string;
+    fromYear?: number;
+    toYear?: number;
+    liked?: boolean;
+}
+
+ListPage:
+export interface ListPage<Item> {
+    items: Item[];
+    total: number;
+    nextOffset?: number;
+}
+
 ListScreen:
 export interface ListScreen {
     type: 'list';
@@ -609,12 +902,32 @@ export interface ListScreen {
     nextCursor?: string;
 }
 
+Listening:
+export interface Listening {
+    history(options: HistoryOptions & ForUser): Promise<PlayHistory>;
+    top(kind: TopItem['kind'], options: TopOptions & ForUser): Promise<TopItem[]>;
+    now(user: ForUser): Promise<NowListening | null>;
+}
+
+Look:
+export interface Look {
+    scheme: 'dark' | 'light';
+    theme: string;
+}
+
 LookupProvider:
 export interface LookupProvider {
     track?(id: string, context: ProviderContext): Awaitable<CatalogTrack | null>;
     album?(id: string, context: ProviderContext): Awaitable<CatalogAlbumDetail | null>;
     artist?(id: string, context: ProviderContext): Awaitable<CatalogArtistDetail | null>;
     playlist?(id: string, context: ProviderContext): Awaitable<CatalogPlaylistDetail | null>;
+}
+
+Lyrics:
+export interface Lyrics {
+    synced: boolean;
+    lang?: string;
+    lines: LyricsLine[];
 }
 
 LyricsLine:
@@ -639,8 +952,23 @@ export type LyricsResult = {
     status: 'none';
 };
 
+MarkedItem:
+export type MarkedItem = {
+    type: 'song';
+    song: Song;
+} | {
+    type: 'album';
+    album: Album;
+} | {
+    type: 'artist';
+    artist: Artist;
+};
+
+MemberSort:
+export type MemberSort = 'playCount' | 'lastPlayed' | 'rating' | 'starred';
+
 MenuBlock:
-export interface MenuBlock {
+export interface MenuBlock extends Placed {
     type: 'menu';
     title: string;
     icon?: IconName;
@@ -716,14 +1044,47 @@ export interface NotifyAction extends Notice {
     type: 'notify';
 }
 
+NowListening:
+export interface NowListening {
+    song: Song;
+    playing: boolean;
+    startedAt: string;
+    device: string;
+}
+
 OpenUrlAction:
 export interface OpenUrlAction {
     type: 'openUrl';
     url: string;
 }
 
+OverlayContext:
+export interface OverlayContext {
+    userId: string;
+    client: ClientInfo;
+    song?: Song;
+    size: {
+        width: number;
+        height: number;
+    };
+}
+
+OverlayRenderer:
+export type OverlayRenderer = (context: OverlayContext) => Awaitable<PanelContent | UiElement | null>;
+
+Overlays:
+export interface Overlays {
+    register(id: string, render: OverlayRenderer): Disposable;
+}
+
+PageOptions:
+export interface PageOptions {
+    offset?: number;
+    limit?: number;
+}
+
 PageRenderer:
-export type PageRenderer = (context: RenderContext) => Awaitable<Screen>;
+export type PageRenderer = (context: RenderContext) => Awaitable<Screen | UiElement>;
 
 Pages:
 export interface Pages {
@@ -742,11 +1103,11 @@ export interface PanelContext {
     song?: Song;
     artist?: Artist;
     album?: Album;
-    playlist?: Pick<Playlist, 'id'>;
+    playlist?: Playlist | Pick<Playlist, 'id'>;
 }
 
 PanelRenderer:
-export type PanelRenderer = (context: PanelContext) => Awaitable<PanelContent | null>;
+export type PanelRenderer = (context: PanelContext) => Awaitable<PanelContent | UiElement | null>;
 
 Panels:
 export interface Panels {
@@ -787,8 +1148,32 @@ export interface PickerField extends FieldBase {
     }[];
 }
 
+Place:
+export type Place = {
+    library: LibraryType | 'genre';
+    id: string;
+} | {
+    page: string;
+} | {
+    screen: 'home' | 'search' | 'library' | 'playlists' | 'stats' | 'nowPlaying' | 'settings' | 'other';
+};
+
+Placed:
+export interface Placed {
+    key?: string;
+    grow?: boolean;
+    width?: Width;
+}
+
 Platform:
 export type Platform = "web" | "desktop" | "ios" | "android";
+
+Play:
+export interface Play {
+    song: Song;
+    playedAt: string;
+    client?: string;
+}
 
 PlayAction:
 export interface PlayAction {
@@ -796,11 +1181,24 @@ export interface PlayAction {
     what: Playable;
 }
 
+PlayButtonBlock:
+export interface PlayButtonBlock extends Placed {
+    type: 'play-button';
+    what: Playable;
+    title?: string;
+}
+
 PlayEvent:
 export interface PlayEvent {
     userId: string;
     startedAt: string;
     client?: string;
+}
+
+PlayHistory:
+export interface PlayHistory {
+    plays: Play[];
+    next?: string;
 }
 
 PlayProvider:
@@ -819,6 +1217,9 @@ export type Playable = {
     playlistId: string;
 };
 
+PlaybackState:
+export type PlaybackState = 'waiting' | 'ended' | 'failed';
+
 Player:
 export interface Player {
     getState(): Promise<PlayerState>;
@@ -827,6 +1228,12 @@ export interface Player {
     next(): Promise<void>;
     previous(): Promise<void>;
     seek(positionS: number): Promise<void>;
+    setVolume(volume: number): Promise<void>;
+    setShuffle(on: boolean): Promise<void>;
+    setRepeat(mode: RepeatMode): Promise<void>;
+    playSongs(songIds: string[], options?: {
+        startIndex?: number;
+    }): Promise<void>;
 }
 
 PlayerState:
@@ -836,6 +1243,8 @@ export interface PlayerState {
     positionS: number;
     durationS: number;
     volume: number;
+    shuffle?: boolean;
+    repeat?: RepeatMode;
 }
 
 Playlist:
@@ -850,7 +1259,7 @@ export interface Playlist {
 }
 
 PlaylistCard:
-export interface PlaylistCard {
+export interface PlaylistCard extends Placed {
     type: 'playlist';
     playlistId: string;
 }
@@ -859,13 +1268,28 @@ PlaylistChangeEvent:
 export interface PlaylistChangeEvent {
     change: 'created' | 'updated' | 'deleted';
     at: string;
+    overflow?: true;
+}
+
+PlaylistEdit:
+export interface PlaylistEdit {
+    playlist: Playlist;
+    songs: number;
+    missing: string[];
 }
 
 ProgressBlock:
-export interface ProgressBlock {
+export interface ProgressBlock extends Placed {
     type: 'progress';
     value?: number;
     label?: string;
+    variant?: 'bar' | 'ring';
+}
+
+ProseTextBlock:
+export interface ProseTextBlock extends Placed {
+    type: 'prose';
+    blocks: string[];
 }
 
 ProviderContext:
@@ -916,6 +1340,9 @@ export interface Queue {
     add(songIds: string[], options?: {
         next?: boolean;
     }): Promise<void>;
+    remove(index: number, songId: string): Promise<void>;
+    move(from: number, to: number, songId: string): Promise<void>;
+    clear(): Promise<void>;
 }
 
 QueueAction:
@@ -929,6 +1356,13 @@ QueueState:
 export interface QueueState {
     songs: Song[];
     index: number;
+}
+
+RatingEvent:
+export interface RatingEvent {
+    userId: string;
+    rating: number;
+    at: string;
 }
 
 RecommendProvider:
@@ -973,6 +1407,8 @@ export type RefreshTarget = {
     panel: string;
 } | {
     status: string;
+} | {
+    overlay: string;
 };
 
 RenderContext:
@@ -984,6 +1420,9 @@ export interface RenderContext {
     cursor?: string;
     node?: string;
 }
+
+RepeatMode:
+export type RepeatMode = 'off' | 'all' | 'one';
 
 RouteHandler:
 export type RouteHandler = (request: RouteRequest) => Awaitable<RouteResponse>;
@@ -1019,6 +1458,10 @@ export interface Row {
     badge?: BadgeBlock;
     action?: Action;
     menu?: MenuEntry[];
+    key?: string;
+    leading?: IconBlock | ImageBlock | CoverBlock | SpriteBlock;
+    trailing?: TextBlock | BadgeBlock | IconBlock | ProgressBlock | SwitchBlock | IconButtonBlock | ButtonBlock;
+    disabled?: boolean;
 }
 
 ScanSummary:
@@ -1053,6 +1496,16 @@ export interface ScrobbleProvider {
     nowPlaying?(play: ScrobblePlay, context: ProviderContext): Awaitable<void>;
 }
 
+SearchFieldBlock:
+export interface SearchFieldBlock extends Placed {
+    type: 'search-field';
+    value: string;
+    label?: string;
+    placeholder?: string;
+    onChange?: Action;
+    onSubmit?: Action;
+}
+
 SearchProvider:
 export interface SearchProvider {
     search(query: SearchQuery, context: ProviderContext): Awaitable<SearchResults>;
@@ -1082,11 +1535,32 @@ export interface Secrets {
 }
 
 SectionBlock:
-export interface SectionBlock {
+export interface SectionBlock extends Placed {
     type: 'section';
     title?: string;
     footer?: string;
     children: Block[];
+}
+
+SegmentedBlock:
+export interface SegmentedBlock extends Omit<ControlBase, 'help'> {
+    type: 'segmented';
+    options: {
+        value: string;
+        title: string;
+    }[];
+    value: string;
+}
+
+SelectBlock:
+export interface SelectBlock extends ControlBase {
+    type: 'select';
+    options: {
+        value: string;
+        title: string;
+    }[];
+    value?: string;
+    placeholder?: string;
 }
 
 ServerApi:
@@ -1095,13 +1569,28 @@ export interface ServerApi extends SharedApi {
     ui: ServerUi;
     settings: ServerSettings;
     storage: ServerStore;
+    net: ServerNet;
     secrets: Secrets;
     providers: Providers;
     jobs: Jobs;
     routes: Routes;
     signIn: SignInRegistry;
     library: Library;
+    listening: Listening;
     users: Users;
+}
+
+ServerContextKeys:
+export interface ServerContextKeys {
+    set(key: string, value: ContextValue, who: SurfaceAudience): Promise<void>;
+}
+
+ServerFiles:
+export interface ServerFiles {
+    list(prefix: string, who: SurfaceAudience): Promise<StoredFile[]>;
+    read(name: string, who: SurfaceAudience): Promise<(StoredFile & FileContent) | null>;
+    write(name: string, content: FileContent, who: SurfaceAudience): Promise<StoredFile>;
+    delete(name: string, who: SurfaceAudience): Promise<void>;
 }
 
 ServerHooks:
@@ -1112,6 +1601,32 @@ export interface ServerHooks extends SharedHooks {
     onPlaylistChange(listener: (playlist: Playlist, event: PlaylistChangeEvent) => Awaitable<void>): Disposable;
     onLibraryChange(listener: (change: LibraryChange) => Awaitable<void>): Disposable;
     onScanComplete(listener: (scan: ScanSummary) => Awaitable<void>): Disposable;
+    onRating(listener: (item: MarkedItem, event: RatingEvent) => Awaitable<void>): Disposable;
+    onAcquired(listener: (song: Song, event: AcquiredEvent) => Awaitable<void>): Disposable;
+    onAcquireFailed(listener: (wanted: WantedSong, event: AcquireFailedEvent) => Awaitable<void>): Disposable;
+    onUserChange(listener: (user: User, event: UserChangeEvent) => Awaitable<void>): Disposable;
+    onJamChange(listener: (jam: Jam, event: JamChangeEvent) => Awaitable<void>): Disposable;
+    onInstall(listener: (event: LifecycleEvent) => Awaitable<void>): Disposable;
+    onUpdate(listener: (event: UpdateEvent) => Awaitable<void>): Disposable;
+    onEnable(listener: (event: LifecycleEvent) => Awaitable<void>): Disposable;
+    onDisable(listener: (event: LifecycleEvent) => Awaitable<void>): Disposable;
+    onUninstall(listener: (event: LifecycleEvent) => Awaitable<void>): Disposable;
+}
+
+ServerNet:
+export interface ServerNet extends Net {
+    sha256(data: string): Promise<string>;
+    hmacSha256(key: string | {
+        hex: string;
+    } | {
+        base64: string;
+    }, data: string): Promise<string>;
+}
+
+ServerOverlays:
+export interface ServerOverlays extends Overlays {
+    show(id: string, who: SurfaceAudience): Promise<void>;
+    hide(id: string, who: SurfaceAudience): Promise<void>;
 }
 
 ServerSettings:
@@ -1119,18 +1634,35 @@ export interface ServerSettings extends Settings {
     get<Value extends SettingValue = SettingValue>(key: string, user?: ForUser): Promise<Value | undefined>;
 }
 
+ServerSidebar:
+export interface ServerSidebar {
+    setBadge(id: string, badge: SidebarBadge, who: SurfaceAudience): Promise<void>;
+}
+
+ServerStatusItems:
+export interface ServerStatusItems extends StatusItems {
+    set(id: string, value: StatusContent | null, who: SurfaceAudience): Promise<void>;
+}
+
 ServerStore:
 export interface ServerStore extends Store {
     get<Value = unknown>(key: string, user?: ForUser): Promise<Value | undefined>;
-    set(key: string, value: unknown, user?: ForUser): Promise<void>;
+    read<Value = unknown>(key: string, user?: ForUser): Promise<StoredValue<Value>>;
+    set(key: string, value: unknown, user?: ForUser & StoreSetOptions): Promise<StoreWrite | undefined>;
     delete(key: string, user?: ForUser): Promise<void>;
     keys(prefix?: string, user?: ForUser): Promise<string[]>;
+    files: ServerFiles;
 }
 
 ServerUi:
 export interface ServerUi extends Ui {
+    status: ServerStatusItems;
+    overlays: ServerOverlays;
+    sidebar: ServerSidebar;
+    context: ServerContextKeys;
     notify(notice: Notice, user: ForUser): Promise<void>;
     refresh(target: RefreshTarget, user: ForUser): Promise<void>;
+    post(message: unknown, user: ForUser): Promise<void>;
 }
 
 SettingChange:
@@ -1171,10 +1703,11 @@ export interface SharedApi {
 SharedHooks:
 export interface SharedHooks {
     onPlay(listener: (song: Song) => Awaitable<void>): Disposable;
+    onFavorite(listener: (item: MarkedItem, event: FavoriteEvent) => Awaitable<void>): Disposable;
 }
 
 ShelfBlock:
-export interface ShelfBlock {
+export interface ShelfBlock extends Placed {
     type: 'shelf';
     title: string;
     items: (Card | SongRow | AlbumCard | ArtistCard | PlaylistCard)[];
@@ -1182,6 +1715,9 @@ export interface ShelfBlock {
 
 Side:
 export type Side = "server" | "client";
+
+SidebarBadge:
+export type SidebarBadge = number | 'dot' | null;
 
 SignInHandler:
 export interface SignInHandler {
@@ -1227,6 +1763,22 @@ export interface SignedIn {
 Size:
 export type Size = 'small' | 'medium' | 'large';
 
+SkeletonBlock:
+export interface SkeletonBlock extends Placed {
+    type: 'skeleton';
+    shape?: 'text' | 'row' | 'card' | 'image';
+    count?: number;
+}
+
+SliderBlock:
+export interface SliderBlock extends ControlBase {
+    type: 'slider';
+    value: number;
+    minimum: number;
+    maximum: number;
+    step?: number;
+}
+
 SliderField:
 export interface SliderField extends FieldBase {
     type: 'slider';
@@ -1254,7 +1806,7 @@ export interface Song {
 }
 
 SongRow:
-export interface SongRow {
+export interface SongRow extends Placed {
     type: 'song';
     songId: string;
 }
@@ -1269,18 +1821,54 @@ export declare class SongstressError extends Error {
 SongstressErrorCode:
 export type SongstressErrorCode = 'no-host' | 'permission-denied' | 'not-available' | 'limit-exceeded' | 'invalid' | 'failed';
 
+Space:
+export type Space = 'none' | 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge';
+
 SpacerBlock:
-export interface SpacerBlock {
+export interface SpacerBlock extends Placed {
     type: 'spacer';
     size?: Size;
 }
 
+SpriteAnimation:
+export interface SpriteAnimation {
+    row: number;
+    frames: number;
+    rate?: number;
+    durations?: number[];
+    loop?: boolean;
+}
+
+SpriteBlock:
+export interface SpriteBlock extends Placed {
+    type: 'sprite';
+    source: {
+        asset: string;
+    } | {
+        file: string;
+    };
+    frameWidth: number;
+    frameHeight: number;
+    frames: number;
+    row?: number;
+    rate?: number;
+    durations?: number[];
+    loop?: boolean;
+    then?: SpriteAnimation;
+    playing?: boolean;
+    size?: Size;
+    description?: string;
+}
+
 StackBlock:
-export interface StackBlock {
+export interface StackBlock extends Placed {
     type: 'stack';
     direction?: 'vertical' | 'horizontal';
-    gap?: Size;
-    align?: 'start' | 'center' | 'end';
+    gap?: Space;
+    padding?: Space;
+    align?: 'start' | 'center' | 'end' | 'stretch';
+    justify?: 'start' | 'center' | 'end' | 'between';
+    wrap?: boolean;
     children: Block[];
 }
 
@@ -1288,6 +1876,7 @@ StatusContent:
 export interface StatusContent {
     text?: string;
     icon?: IconName;
+    sprite?: SpriteBlock;
     tone?: Tone;
     tooltip?: string;
     progress?: number;
@@ -1308,14 +1897,53 @@ export interface StatusItems {
 }
 
 StatusRenderer:
-export type StatusRenderer = (context: StatusContext) => Awaitable<StatusContent | null>;
+export type StatusRenderer = (context: StatusContext) => Awaitable<StatusContent | UiElement | null>;
+
+StorageChange:
+export interface StorageChange {
+    key?: string;
+    revision?: number;
+}
 
 Store:
 export interface Store {
     get<Value = unknown>(key: string): Promise<Value | undefined>;
-    set(key: string, value: unknown): Promise<void>;
+    read<Value = unknown>(key: string): Promise<StoredValue<Value>>;
+    set(key: string, value: unknown, options?: StoreSetOptions): Promise<StoreWrite | undefined>;
     delete(key: string): Promise<void>;
     keys(prefix?: string): Promise<string[]>;
+}
+
+StoreSetOptions:
+export interface StoreSetOptions {
+    ifRevision?: number;
+}
+
+StoreWrite:
+export interface StoreWrite<Value = unknown> {
+    written: boolean;
+    revision: number;
+    value?: Value;
+}
+
+StoredFile:
+export interface StoredFile {
+    name: string;
+    type: StoredType;
+    size: number;
+    sha256: string;
+    updatedAt: string;
+    width?: number;
+    height?: number;
+}
+
+StoredType:
+export type StoredType = 'image/png' | 'image/jpeg' | 'image/webp' | 'application/json' | 'text/plain';
+
+StoredValue:
+export interface StoredValue<Value = unknown> {
+    value?: Value;
+    revision: number;
 }
 
 StreamLocation:
@@ -1325,18 +1953,83 @@ export interface StreamLocation {
     container: AudioContainer;
 }
 
+SungLine:
+export interface SungLine {
+    index: number;
+    text: string;
+    startS: number;
+}
+
+SurfaceAudience:
+export type SurfaceAudience = ForUser | {
+    everyone: true;
+};
+
+SwitchBlock:
+export interface SwitchBlock extends ControlBase {
+    type: 'switch';
+    value: boolean;
+}
+
 SwitchField:
 export interface SwitchField extends FieldBase {
     type: 'switch';
     value?: boolean;
 }
 
-TextBlock:
-export interface TextBlock {
+TableBlock:
+export interface TableBlock extends Placed {
+    type: 'table';
+    columns: {
+        id: string;
+        title: string;
+        align?: 'start' | 'end';
+    }[];
+    rows: {
+        id: string;
+        cells: TableCell[];
+        action?: Action;
+    }[];
+    empty?: EmptyState;
+}
+
+TableCell:
+export type TableCell = {
     type: 'text';
     text: string;
-    style?: 'title' | 'heading' | 'body' | 'caption';
     tone?: Tone;
+} | {
+    type: 'badge';
+    text: string;
+    tone?: Tone;
+} | {
+    type: 'progress';
+    value: number;
+} | {
+    type: 'time';
+    at: string;
+};
+
+TabsBlock:
+export interface TabsBlock extends Placed {
+    type: 'tabs';
+    tabs: {
+        id: string;
+        title: string;
+        icon?: IconName;
+        children: Block[];
+    }[];
+    value?: string;
+    onSelect?: Action;
+}
+
+TextBlock:
+export interface TextBlock extends Placed {
+    type: 'text';
+    text: string;
+    style?: 'title' | 'heading' | 'body' | 'caption' | 'label' | 'code';
+    tone?: Tone;
+    lines?: number;
 }
 
 TextField:
@@ -1349,6 +2042,16 @@ export interface TextField extends FieldBase {
     required?: boolean;
 }
 
+TextFieldBlock:
+export interface TextFieldBlock extends ControlBase {
+    type: 'text-field';
+    value: string;
+    placeholder?: string;
+    multiline?: boolean;
+    maxLength?: number;
+    onSubmit?: Action;
+}
+
 ToastAction:
 export interface ToastAction {
     type: 'toast';
@@ -1358,6 +2061,26 @@ export interface ToastAction {
 
 Tone:
 export type Tone = 'default' | 'muted' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
+
+TopItem:
+export interface TopItem {
+    kind: 'song' | 'artist' | 'album';
+    name: string;
+    artist?: string;
+    id?: string;
+    song?: Song;
+    plays: number;
+    minutes: number;
+}
+
+TopOptions:
+export interface TopOptions {
+    period?: TopPeriod;
+    limit?: number;
+}
+
+TopPeriod:
+export type TopPeriod = 'week' | 'month' | 'year' | 'all';
 
 TrackFacts:
 export interface TrackFacts {
@@ -1379,6 +2102,13 @@ export interface TrackQuery {
     ids?: CatalogIds;
 }
 
+TreeBlock:
+export interface TreeBlock extends Placed {
+    type: 'tree';
+    nodes: (TreeNode | SongRow)[];
+    onExpand?: Action;
+}
+
 TreeNode:
 export interface TreeNode {
     type: 'node';
@@ -1393,6 +2123,10 @@ export interface TreeNode {
     children?: (TreeNode | SongRow)[];
     expandable?: boolean;
     open?: boolean;
+    key?: string;
+    leading?: Row['leading'];
+    trailing?: Row['trailing'];
+    disabled?: boolean;
 }
 
 TreeScreen:
@@ -1406,19 +2140,47 @@ export interface TreeScreen {
 }
 
 UI_VERSION:
-export declare const UI_VERSION = 2;
+export declare const UI_VERSION = 3;
 
 Ui:
 export interface Ui {
     pages: Pages;
     panels: Panels;
     status: StatusItems;
+    overlays: Overlays;
 }
+
+UpdateEvent:
+export interface UpdateEvent {
+    version: string;
+    previousVersion: string;
+    at: string;
+}
+
+UploadAction:
+export interface UploadAction {
+    type: 'upload';
+    title?: string;
+    accept: UploadKind[];
+    folder?: string;
+    many?: boolean;
+    command: string;
+    input?: unknown;
+}
+
+UploadKind:
+export type UploadKind = 'image' | 'json' | 'text';
 
 User:
 export interface User {
     id: string;
     name: string;
+}
+
+UserChangeEvent:
+export interface UserChangeEvent {
+    change: 'joined' | 'updated' | 'left';
+    at: string;
 }
 
 Users:
@@ -1427,6 +2189,27 @@ export interface Users {
     list(): Promise<User[]>;
 }
 
+ViewApi:
+export interface ViewApi {
+    commands: Pick<ClientCommands, 'execute'>;
+    settings: Pick<Settings, 'get'>;
+    player: Pick<Player, 'getState'>;
+    ui: Pick<ClientUi, 'notify'>;
+    host: Host;
+}
+
+WantedSong:
+export interface WantedSong {
+    title: string;
+    artist: string;
+    album?: string;
+    isrc?: string;
+    musicBrainzId?: string;
+}
+
+Width:
+export type Width = 'fill' | 'hug';
+
 songstress:
 export declare const sharedApi: SharedApi;
 
@@ -1434,11 +2217,19 @@ export declare const sharedApi: SharedApi;
 
 API_VERSION: as above
 
+AcquireAsk: as above
+
+AcquireFailedEvent: as above
+
+AcquiredEvent: as above
+
 Action: as above
 
 Album: as above
 
 AlbumCard: as above
+
+AlbumCover: as above
 
 Artist: as above
 
@@ -1466,6 +2257,8 @@ BannerBlock: as above
 
 Block: as above
 
+BoxBlock: as above
+
 ButtonBlock: as above
 
 Card: as above
@@ -1492,6 +2285,10 @@ CatalogTrack: as above
 
 CatalogType: as above
 
+CatalogueSort: as above
+
+CheckboxBlock: as above
+
 CheckboxField: as above
 
 ClientApi: as above
@@ -1500,11 +2297,27 @@ ClientCapabilities: as above
 
 ClientCommands: as above
 
+ClientContextKeys: as above
+
 ClientHooks: as above
 
 ClientInfo: as above
 
+ClientLibrary: as above
+
+ClientListening: as above
+
+ClientOverlays: as above
+
+ClientSidebar: as above
+
+ClientStatusItems: as above
+
+ClientStore: as above
+
 ClientUi: as above
+
+ClientViews: as above
 
 CollapsibleBlock: as above
 
@@ -1518,9 +2331,17 @@ Commands: as above
 
 ConfirmAction: as above
 
+ContextValue: as above
+
 CopyAction: as above
 
+CoverBlock: as above
+
+Credit: as above
+
 DateField: as above
+
+DatePickerBlock: as above
 
 Destination: as above
 
@@ -1536,6 +2357,10 @@ DownloadLocation: as above
 
 DownloadProvider: as above
 
+Emphasis: as above
+
+EmptyBlock: as above
+
 EmptyState: as above
 
 Favorite: as above
@@ -1544,13 +2369,23 @@ FavoriteEvent: as above
 
 Field: as above
 
+FileContent: as above
+
+Files: as above
+
 ForUser: as above
 
 FormScreen: as above
 
 FormValues: as above
 
+Genre: as above
+
+GridBlock: as above
+
 GridScreen: as above
+
+HistoryOptions: as above
 
 Host: as above
 
@@ -1566,6 +2401,8 @@ export declare class HttpStatusError extends Error {
 
 IconBlock: as above
 
+IconButtonBlock: as above
+
 IconName: as above
 
 ImageBlock: as above
@@ -1576,9 +2413,17 @@ InputAction: as above
 
 InvokeAction: as above
 
+ItemRef: as above
+
+Jam: as above
+
+JamChangeEvent: as above
+
 JobHandler: as above
 
 JobRun: as above
+
+JobStartOptions: as above
 
 Jobs: as above
 
@@ -1599,6 +2444,8 @@ export declare class KeptValue<T> {
     }>): Promise<T>;
 }
 
+KnownIconName: as above
+
 Library: as above
 
 LibraryChange: as above
@@ -1607,19 +2454,35 @@ LibrarySearchResults: as above
 
 LibraryType: as above
 
+LifecycleEvent: as above
+
 LinkProvider: as above
 
 LinkResult: as above
 
+ListBlock: as above
+
+ListOptions: as above
+
+ListPage: as above
+
 ListScreen: as above
 
+Listening: as above
+
+Look: as above
+
 LookupProvider: as above
+
+Lyrics: as above
 
 LyricsLine: as above
 
 LyricsProvider: as above
 
 LyricsResult: as above
+
+MarkedItem: as above
 
 MatchTags:
 export interface MatchTags {
@@ -1629,6 +2492,8 @@ export interface MatchTags {
     durationS?: number;
     isrc?: string;
 }
+
+MemberSort: as above
 
 MenuBlock: as above
 
@@ -1650,7 +2515,17 @@ Notice: as above
 
 NotifyAction: as above
 
+NowListening: as above
+
 OpenUrlAction: as above
+
+OverlayContext: as above
+
+OverlayRenderer: as above
+
+Overlays: as above
+
+PageOptions: as above
 
 PageRenderer: as above
 
@@ -1680,15 +2555,27 @@ PickItem: as above
 
 PickerField: as above
 
+Place: as above
+
+Placed: as above
+
 Platform: as above
+
+Play: as above
 
 PlayAction: as above
 
+PlayButtonBlock: as above
+
 PlayEvent: as above
+
+PlayHistory: as above
 
 PlayProvider: as above
 
 Playable: as above
+
+PlaybackState: as above
 
 Player: as above
 
@@ -1700,7 +2587,11 @@ PlaylistCard: as above
 
 PlaylistChangeEvent: as above
 
+PlaylistEdit: as above
+
 ProgressBlock: as above
+
+ProseTextBlock: as above
 
 ProviderContext: as above
 
@@ -1720,6 +2611,8 @@ QueueAction: as above
 
 QueueState: as above
 
+RatingEvent: as above
+
 RecommendProvider: as above
 
 RecommendSeed: as above
@@ -1731,6 +2624,8 @@ RefreshAction: as above
 RefreshTarget: as above
 
 RenderContext: as above
+
+RepeatMode: as above
 
 RouteHandler: as above
 
@@ -1752,6 +2647,8 @@ ScrobblePlay: as above
 
 ScrobbleProvider: as above
 
+SearchFieldBlock: as above
+
 SearchProvider: as above
 
 SearchQuery: as above
@@ -1762,11 +2659,27 @@ Secrets: as above
 
 SectionBlock: as above
 
+SegmentedBlock: as above
+
+SelectBlock: as above
+
 ServerApi: as above
+
+ServerContextKeys: as above
+
+ServerFiles: as above
 
 ServerHooks: as above
 
+ServerNet: as above
+
+ServerOverlays: as above
+
 ServerSettings: as above
+
+ServerSidebar: as above
+
+ServerStatusItems: as above
 
 ServerStore: as above
 
@@ -1788,6 +2701,8 @@ ShelfBlock: as above
 
 Side: as above
 
+SidebarBadge: as above
+
 SignInHandler: as above
 
 SignInPage: as above
@@ -1804,6 +2719,10 @@ SignedIn: as above
 
 Size: as above
 
+SkeletonBlock: as above
+
+SliderBlock: as above
+
 SliderField: as above
 
 Song: as above
@@ -1814,7 +2733,13 @@ SongstressError: as above
 
 SongstressErrorCode: as above
 
+Space: as above
+
 SpacerBlock: as above
+
+SpriteAnimation: as above
+
+SpriteBlock: as above
 
 StackBlock: as above
 
@@ -1826,23 +2751,57 @@ StatusItems: as above
 
 StatusRenderer: as above
 
+StorageChange: as above
+
 Store: as above
+
+StoreSetOptions: as above
+
+StoreWrite: as above
+
+StoredFile: as above
+
+StoredType: as above
+
+StoredValue: as above
 
 StreamLocation: as above
 
+SungLine: as above
+
+SurfaceAudience: as above
+
+SwitchBlock: as above
+
 SwitchField: as above
+
+TableBlock: as above
+
+TableCell: as above
+
+TabsBlock: as above
 
 TextBlock: as above
 
 TextField: as above
 
+TextFieldBlock: as above
+
 ToastAction: as above
 
 Tone: as above
 
+TopItem: as above
+
+TopOptions: as above
+
+TopPeriod: as above
+
 TrackFacts: as above
 
 TrackQuery: as above
+
+TreeBlock: as above
 
 TreeNode: as above
 
@@ -1852,9 +2811,23 @@ UI_VERSION: as above
 
 Ui: as above
 
+UpdateEvent: as above
+
+UploadAction: as above
+
+UploadKind: as above
+
 User: as above
 
+UserChangeEvent: as above
+
 Users: as above
+
+ViewApi: as above
+
+WantedSong: as above
+
+Width: as above
 
 base64Bytes:
 export declare function base64Bytes(text: string): Uint8Array;
@@ -1920,11 +2893,19 @@ export declare function utf8Text(bytes: ArrayLike<number>): string;
 
 API_VERSION: as above
 
+AcquireAsk: as above
+
+AcquireFailedEvent: as above
+
+AcquiredEvent: as above
+
 Action: as above
 
 Album: as above
 
 AlbumCard: as above
+
+AlbumCover: as above
 
 Artist: as above
 
@@ -1952,6 +2933,8 @@ BannerBlock: as above
 
 Block: as above
 
+BoxBlock: as above
+
 ButtonBlock: as above
 
 Card: as above
@@ -1974,6 +2957,10 @@ CatalogTrack: as above
 
 CatalogType: as above
 
+CatalogueSort: as above
+
+CheckboxBlock: as above
+
 CheckboxField: as above
 
 ClientApi: as above
@@ -1982,11 +2969,27 @@ ClientCapabilities: as above
 
 ClientCommands: as above
 
+ClientContextKeys: as above
+
 ClientHooks: as above
 
 ClientInfo: as above
 
+ClientLibrary: as above
+
+ClientListening: as above
+
+ClientOverlays: as above
+
+ClientSidebar: as above
+
+ClientStatusItems: as above
+
+ClientStore: as above
+
 ClientUi: as above
+
+ClientViews: as above
 
 CollapsibleBlock: as above
 
@@ -2000,9 +3003,17 @@ Commands: as above
 
 ConfirmAction: as above
 
+ContextValue: as above
+
 CopyAction: as above
 
+CoverBlock: as above
+
+Credit: as above
+
 DateField: as above
+
+DatePickerBlock: as above
 
 Destination: as above
 
@@ -2018,6 +3029,10 @@ DownloadLocation: as above
 
 DownloadProvider: as above
 
+Emphasis: as above
+
+EmptyBlock: as above
+
 EmptyState: as above
 
 Favorite: as above
@@ -2026,19 +3041,31 @@ FavoriteEvent: as above
 
 Field: as above
 
+FileContent: as above
+
+Files: as above
+
 ForUser: as above
 
 FormScreen: as above
 
 FormValues: as above
 
+Genre: as above
+
+GridBlock: as above
+
 GridScreen: as above
+
+HistoryOptions: as above
 
 Host: as above
 
 HostInfo: as above
 
 IconBlock: as above
+
+IconButtonBlock: as above
 
 IconName: as above
 
@@ -2050,13 +3077,23 @@ InputAction: as above
 
 InvokeAction: as above
 
+ItemRef: as above
+
+Jam: as above
+
+JamChangeEvent: as above
+
 JobHandler: as above
 
 JobRun: as above
 
+JobStartOptions: as above
+
 Jobs: as above
 
 JsonValue: as above
+
+KnownIconName: as above
 
 Library: as above
 
@@ -2066,19 +3103,37 @@ LibrarySearchResults: as above
 
 LibraryType: as above
 
+LifecycleEvent: as above
+
 LinkProvider: as above
 
 LinkResult: as above
 
+ListBlock: as above
+
+ListOptions: as above
+
+ListPage: as above
+
 ListScreen: as above
 
+Listening: as above
+
+Look: as above
+
 LookupProvider: as above
+
+Lyrics: as above
 
 LyricsLine: as above
 
 LyricsProvider: as above
 
 LyricsResult: as above
+
+MarkedItem: as above
+
+MemberSort: as above
 
 MenuBlock: as above
 
@@ -2100,7 +3155,17 @@ Notice: as above
 
 NotifyAction: as above
 
+NowListening: as above
+
 OpenUrlAction: as above
+
+OverlayContext: as above
+
+OverlayRenderer: as above
+
+Overlays: as above
+
+PageOptions: as above
 
 PageRenderer: as above
 
@@ -2122,15 +3187,27 @@ PickItem: as above
 
 PickerField: as above
 
+Place: as above
+
+Placed: as above
+
 Platform: as above
+
+Play: as above
 
 PlayAction: as above
 
+PlayButtonBlock: as above
+
 PlayEvent: as above
+
+PlayHistory: as above
 
 PlayProvider: as above
 
 Playable: as above
+
+PlaybackState: as above
 
 Player: as above
 
@@ -2142,7 +3219,11 @@ PlaylistCard: as above
 
 PlaylistChangeEvent: as above
 
+PlaylistEdit: as above
+
 ProgressBlock: as above
+
+ProseTextBlock: as above
 
 ProviderContext: as above
 
@@ -2162,6 +3243,8 @@ QueueAction: as above
 
 QueueState: as above
 
+RatingEvent: as above
+
 RecommendProvider: as above
 
 RecommendSeed: as above
@@ -2173,6 +3256,8 @@ RefreshAction: as above
 RefreshTarget: as above
 
 RenderContext: as above
+
+RepeatMode: as above
 
 RouteHandler: as above
 
@@ -2194,6 +3279,8 @@ ScrobblePlay: as above
 
 ScrobbleProvider: as above
 
+SearchFieldBlock: as above
+
 SearchProvider: as above
 
 SearchQuery: as above
@@ -2204,11 +3291,27 @@ Secrets: as above
 
 SectionBlock: as above
 
+SegmentedBlock: as above
+
+SelectBlock: as above
+
 ServerApi: as above
+
+ServerContextKeys: as above
+
+ServerFiles: as above
 
 ServerHooks: as above
 
+ServerNet: as above
+
+ServerOverlays: as above
+
 ServerSettings: as above
+
+ServerSidebar: as above
+
+ServerStatusItems: as above
 
 ServerStore: as above
 
@@ -2230,6 +3333,8 @@ ShelfBlock: as above
 
 Side: as above
 
+SidebarBadge: as above
+
 SignInHandler: as above
 
 SignInPage: as above
@@ -2246,6 +3351,10 @@ SignedIn: as above
 
 Size: as above
 
+SkeletonBlock: as above
+
+SliderBlock: as above
+
 SliderField: as above
 
 Song: as above
@@ -2256,7 +3365,13 @@ SongstressError: as above
 
 SongstressErrorCode: as above
 
+Space: as above
+
 SpacerBlock: as above
+
+SpriteAnimation: as above
+
+SpriteBlock: as above
 
 StackBlock: as above
 
@@ -2268,23 +3383,57 @@ StatusItems: as above
 
 StatusRenderer: as above
 
+StorageChange: as above
+
 Store: as above
+
+StoreSetOptions: as above
+
+StoreWrite: as above
+
+StoredFile: as above
+
+StoredType: as above
+
+StoredValue: as above
 
 StreamLocation: as above
 
+SungLine: as above
+
+SurfaceAudience: as above
+
+SwitchBlock: as above
+
 SwitchField: as above
+
+TableBlock: as above
+
+TableCell: as above
+
+TabsBlock: as above
 
 TextBlock: as above
 
 TextField: as above
 
+TextFieldBlock: as above
+
 ToastAction: as above
 
 Tone: as above
 
+TopItem: as above
+
+TopOptions: as above
+
+TopPeriod: as above
+
 TrackFacts: as above
 
 TrackQuery: as above
+
+TreeBlock: as above
 
 TreeNode: as above
 
@@ -2294,12 +3443,141 @@ UI_VERSION: as above
 
 Ui: as above
 
+UpdateEvent: as above
+
+UploadAction: as above
+
+UploadKind: as above
+
 User: as above
+
+UserChangeEvent: as above
 
 Users: as above
 
+ViewApi: as above
+
+WantedSong: as above
+
+Width: as above
+
 songstress:
 export declare const clientApi: ClientApi;
+
+== songstress/view ==
+
+API_VERSION: as above
+
+ViewApi: as above
+
+ViewCanvasOptions:
+export interface ViewCanvasOptions {
+    context?: '2d' | 'webgl2';
+    motion?: 'decorative' | 'essential';
+    onPointer?: (pointer: CanvasPointer) => void;
+}
+
+ViewChange:
+export interface ViewChange {
+    text?: string;
+    class?: string;
+    hidden?: boolean;
+    value?: string | number | boolean;
+    image?: ViewImage | null;
+}
+
+ViewDraw:
+export type ViewDraw = (context: never, frame: CanvasFrame) => void;
+
+ViewEvent:
+export type ViewEvent = {
+    type: 'click';
+    id: string;
+    x: number;
+    y: number;
+} | {
+    type: 'input';
+    id: string;
+    value: string;
+    checked?: boolean;
+} | {
+    type: 'change';
+    id: string;
+    value: string;
+    checked?: boolean;
+} | {
+    type: 'submit';
+    id: string;
+} | {
+    type: 'key';
+    kind: 'down' | 'up';
+    id?: string;
+    key: string;
+    code: string;
+    alt: boolean;
+    ctrl: boolean;
+    meta: boolean;
+    shift: boolean;
+    repeat: boolean;
+} | ({
+    type: 'pointer';
+    id: string;
+} & CanvasPointer) | {
+    type: 'resize';
+    width: number;
+    height: number;
+} | {
+    type: 'theme';
+    theme: ViewTheme;
+} | {
+    type: 'motion';
+    reduced: boolean;
+} | {
+    type: 'message';
+    data: unknown;
+};
+
+ViewImage:
+export type ViewImage = {
+    cover: LibraryType;
+    id: string;
+} | {
+    asset: string;
+};
+
+ViewState:
+export interface ViewState {
+    view: string;
+    params: Readonly<Record<string, string>>;
+    size: {
+        width: number;
+        height: number;
+    };
+    theme: ViewTheme;
+    reducedMotion: boolean;
+    canvas: boolean;
+}
+
+ViewTheme:
+export interface ViewTheme {
+    mode: 'dark' | 'light';
+    tokens: Record<string, string>;
+}
+
+drawCanvas:
+export declare function drawCanvas<Context>(id: string, draw: (context: Context, frame: CanvasFrame) => void, options?: ViewCanvasOptions): Disposable;
+
+on:
+export declare function on<Type extends ViewEvent['type']>(type: Type, listener: (event: EventOf<Type>) => void): Disposable;
+
+songstress:
+export declare const viewApi: ViewApi;
+
+update:
+export declare function update(id: string, change: ViewChange): void;
+
+viewState:
+export declare function viewState(): ViewState;
 
 == songstress/prose ==
 
@@ -2335,6 +3613,1747 @@ export declare function proseSpans(line: string): ProseSpan[];
 proseToMarkdown:
 export declare function proseToMarkdown(blocks: readonly string[]): string;
 
+== songstress/ui ==
+
+ALIGNS:
+export declare const ALIGNS: readonly ('start' | 'center' | 'end' | 'stretch')[];
+
+AlbumItem:
+export declare const AlbumItem: import("./types").SdkComponent<LibraryItemProps>;
+
+ArtistItem:
+export declare const ArtistItem: import("./types").SdkComponent<LibraryItemProps>;
+
+AssetSize:
+export interface AssetSize {
+    path: string;
+    width: number;
+    height: number;
+}
+
+AsyncState:
+export interface AsyncState<Data> {
+    data: Data | undefined;
+    error: unknown;
+    loading: boolean;
+    reload: () => void;
+}
+
+Badge:
+export declare const Badge: import("./types").SdkComponent<BadgeProps>;
+
+BadgeProps:
+export interface BadgeProps extends Own<BadgeBlock, 'text'> {
+    text?: string;
+    children?: UiNode;
+}
+
+Box:
+export declare const Box: import("./types").SdkComponent<BoxProps>;
+
+BoxProps:
+export interface BoxProps extends Own<BoxBlock, 'children'> {
+    children?: UiNode;
+}
+
+Button:
+export declare const Button: import("./types").SdkComponent<ButtonProps>;
+
+ButtonProps:
+export interface ButtonProps extends Own<ButtonBlock, 'action' | 'style'> {
+    onPress: Handler;
+}
+
+Callout:
+export declare const Callout: import("./types").SdkComponent<CalloutProps>;
+
+CalloutProps:
+export interface CalloutProps extends Own<BannerBlock, 'button'> {
+    buttonTitle?: string;
+    onPress?: Handler;
+}
+
+Canvas:
+export declare const Canvas: import("./types").SdkComponent<CanvasProps>;
+
+CanvasFrame:
+export interface CanvasFrame {
+    width: number;
+    height: number;
+    pixelRatio: number;
+    time: number;
+}
+
+CanvasPointer:
+export interface CanvasPointer {
+    kind: 'down' | 'move' | 'up' | 'cancel' | 'enter' | 'leave';
+    x: number;
+    y: number;
+    buttons: number;
+    pointer: 'mouse' | 'touch' | 'pen';
+}
+
+CanvasProps:
+export type CanvasProps = (CanvasBase & {
+    context?: '2d';
+    draw: (context: OffscreenCanvasRenderingContext2D, frame: CanvasFrame) => void;
+}) | (CanvasBase & {
+    context: 'webgl2';
+    draw: (context: WebGL2RenderingContext, frame: CanvasFrame) => void;
+});
+
+Checkbox:
+export declare const Checkbox: import("./types").SdkComponent<CheckboxProps>;
+
+CheckboxProps:
+export interface CheckboxProps extends Own<CheckboxBlock, 'onChange'> {
+    onChange?: Handler<boolean>;
+}
+
+Collapsible:
+export declare const Collapsible: import("./types").SdkComponent<CollapsibleProps>;
+
+CollapsibleProps:
+export interface CollapsibleProps extends Own<CollapsibleBlock, 'children' | 'onChange'> {
+    onChange?: Handler<boolean>;
+    children?: UiNode;
+}
+
+Cover:
+export declare const Cover: import("./types").SdkComponent<CoverProps>;
+
+CoverProps:
+export type CoverProps = Own<CoverBlock>;
+
+DatePicker:
+export declare const DatePicker: import("./types").SdkComponent<DatePickerProps>;
+
+DatePickerProps:
+export interface DatePickerProps extends Own<DatePickerBlock, 'onChange'> {
+    onChange?: Handler<string>;
+}
+
+Divider:
+export declare const Divider: import("./types").SdkComponent<DividerProps>;
+
+DividerProps:
+export type DividerProps = Own<DividerBlock>;
+
+DrawnBanner:
+export type DrawnBanner = Omit<BannerBlock, 'button'> & {
+    button?: HandledButton;
+};
+
+DrawnBlock:
+export type DrawnBlock = DrawnStack | DrawnSection | DrawnCollapsible | DrawnShelf | TextBlock | IconBlock | ImageBlock | BadgeBlock | ProgressBlock | DrawnBanner | DividerBlock | SpacerBlock | DrawnButton | DrawnMenu | LibraryItem | DrawnGridBlock | DrawnBox | DrawnTabs | ProseTextBlock | SpriteBlock | CoverBlock | DrawnEmpty | SkeletonBlock | DrawnIconButton | DrawnSwitch | DrawnCheckbox | DrawnSlider | DrawnSelect | DrawnSegmented | DrawnTextField | DrawnSearchField | DrawnDatePicker | DrawnListBlock | DrawnTable | DrawnTreeBlock | PlayButtonBlock | DrawnMediaCard | DrawnCanvas | UnknownNode;
+
+DrawnBox:
+export type DrawnBox = Omit<BoxBlock, 'children'> & {
+    children: DrawnBlock[];
+};
+
+DrawnButton:
+export type DrawnButton = Drawn<ButtonBlock>;
+
+DrawnCanvas:
+export interface DrawnCanvas extends Omit<Placed, 'width'> {
+    type: 'canvas';
+    height: number;
+    width?: number;
+    context?: '2d' | 'webgl2';
+    motion?: 'decorative' | 'essential';
+    description: string;
+    draw: HandlerRef;
+    onPointer?: HandlerRef;
+}
+
+DrawnCard:
+export type DrawnCard = DrawnMediaCard | LibraryItem | UnknownNode;
+
+DrawnCheckbox:
+export type DrawnCheckbox = Drawn<CheckboxBlock>;
+
+DrawnCollapsible:
+export type DrawnCollapsible = Drawn<Omit<CollapsibleBlock, 'children'>> & {
+    children: DrawnBlock[];
+};
+
+DrawnDatePicker:
+export type DrawnDatePicker = Drawn<DatePickerBlock>;
+
+DrawnDetail:
+export interface DrawnDetail {
+    type: 'detail';
+    children: DrawnBlock[];
+}
+
+DrawnEmpty:
+export type DrawnEmpty = Omit<EmptyBlock, 'button'> & {
+    button?: HandledButton;
+};
+
+DrawnEmptyState:
+export type DrawnEmptyState = Omit<EmptyState, 'button'> & {
+    button?: HandledButton;
+};
+
+DrawnField:
+export type DrawnField = Field | UnknownNode;
+
+DrawnForm:
+export type DrawnForm = Omit<FormScreen, 'sections'> & {
+    sections: {
+        title?: string;
+        footer?: string;
+        fields: DrawnField[];
+    }[];
+};
+
+DrawnGrid:
+export type DrawnGrid = Omit<GridScreen, 'sections' | 'empty'> & {
+    sections: {
+        title?: string;
+        items: DrawnCard[];
+    }[];
+    empty?: DrawnEmptyState;
+};
+
+DrawnGridBlock:
+export type DrawnGridBlock = Omit<GridBlock, 'children'> & {
+    children: DrawnBlock[];
+};
+
+DrawnIconButton:
+export type DrawnIconButton = Drawn<IconButtonBlock>;
+
+DrawnLeading:
+export type DrawnLeading = IconBlock | ImageBlock | CoverBlock | SpriteBlock;
+
+DrawnList:
+export type DrawnList = Omit<ListScreen, 'sections' | 'empty'> & {
+    sections: {
+        title?: string;
+        items: DrawnRow[];
+    }[];
+    empty?: DrawnEmptyState;
+};
+
+DrawnListBlock:
+export type DrawnListBlock = Omit<ListBlock, 'items' | 'empty'> & {
+    items: DrawnRow[];
+    empty?: DrawnEmptyState;
+};
+
+DrawnListRow:
+export type DrawnListRow = Omit<Row, keyof DrawnRowParts> & DrawnRowParts;
+
+DrawnMediaCard:
+export type DrawnMediaCard = Omit<Card, 'action' | 'menu'> & {
+    action?: Handled;
+    menu?: DrawnMenuEntry[];
+};
+
+DrawnMenu:
+export type DrawnMenu = Omit<MenuBlock, 'items'> & {
+    items: DrawnMenuEntry[];
+};
+
+DrawnMenuEntry:
+export type DrawnMenuEntry = Drawn<MenuEntry>;
+
+DrawnNode:
+export type DrawnNode = Omit<TreeNode, 'children' | keyof DrawnRowParts> & DrawnRowParts & {
+    children?: DrawnTreeItem[];
+};
+
+DrawnPanel:
+export interface DrawnPanel {
+    children: DrawnBlock[];
+}
+
+DrawnRow:
+export type DrawnRow = DrawnListRow | SongRow | UnknownNode;
+
+DrawnScreen:
+export type DrawnScreen = DrawnList | DrawnGrid | DrawnDetail | DrawnForm | DrawnTree | UnknownNode;
+
+DrawnSearchField:
+export type DrawnSearchField = Drawn<SearchFieldBlock>;
+
+DrawnSection:
+export type DrawnSection = Omit<SectionBlock, 'children'> & {
+    children: DrawnBlock[];
+};
+
+DrawnSegmented:
+export type DrawnSegmented = Drawn<SegmentedBlock>;
+
+DrawnSelect:
+export type DrawnSelect = Drawn<SelectBlock>;
+
+DrawnShelf:
+export type DrawnShelf = Omit<ShelfBlock, 'items'> & {
+    items: DrawnCard[];
+};
+
+DrawnSlider:
+export type DrawnSlider = Drawn<SliderBlock>;
+
+DrawnStack:
+export type DrawnStack = Omit<StackBlock, 'children'> & {
+    children: DrawnBlock[];
+};
+
+DrawnStatus:
+export type DrawnStatus = Omit<StatusContent, 'action'> & {
+    action?: Handled;
+};
+
+DrawnSwitch:
+export type DrawnSwitch = Drawn<SwitchBlock>;
+
+DrawnTab:
+export type DrawnTab = Omit<TabsBlock['tabs'][number], 'children'> & {
+    children: DrawnBlock[];
+};
+
+DrawnTable:
+export type DrawnTable = Omit<TableBlock, 'rows' | 'empty'> & {
+    rows: DrawnTableRow[];
+    empty?: DrawnEmptyState;
+};
+
+DrawnTableRow:
+export type DrawnTableRow = Omit<TableBlock['rows'][number], 'action'> & {
+    action?: Handled;
+};
+
+DrawnTabs:
+export type DrawnTabs = Omit<TabsBlock, 'tabs' | 'onSelect'> & {
+    tabs: DrawnTab[];
+    onSelect?: Handled;
+};
+
+DrawnTextField:
+export type DrawnTextField = Drawn<TextFieldBlock>;
+
+DrawnTrailing:
+export type DrawnTrailing = TextBlock | BadgeBlock | IconBlock | ProgressBlock | DrawnSwitch | DrawnIconButton | DrawnButton;
+
+DrawnTree:
+export type DrawnTree = Omit<TreeScreen, 'nodes' | 'empty'> & {
+    nodes: DrawnTreeItem[];
+    empty?: DrawnEmptyState;
+};
+
+DrawnTreeBlock:
+export type DrawnTreeBlock = Omit<TreeBlock, 'nodes' | 'onExpand'> & {
+    nodes: DrawnTreeItem[];
+    onExpand?: Handled;
+};
+
+DrawnTreeItem:
+export type DrawnTreeItem = DrawnNode | SongRow | UnknownNode;
+
+EMPHASES:
+export declare const EMPHASES: readonly Emphasis[];
+
+Empty:
+export declare const Empty: import("./types").SdkComponent<EmptyProps>;
+
+EmptyProps:
+export interface EmptyProps extends Own<EmptyBlock, 'button'> {
+    buttonTitle?: string;
+    onPress?: Handler;
+}
+
+Glyph:
+export declare const Glyph: import("./types").SdkComponent<GlyphProps>;
+
+GlyphProps:
+export type GlyphProps = Own<IconBlock>;
+
+Grid:
+export declare const Grid: import("./types").SdkComponent<GridProps>;
+
+GridProps:
+export interface GridProps extends Own<GridBlock, 'children'> {
+    children?: UiNode;
+}
+
+HStack:
+export declare const HStack: import("./types").SdkComponent<StackProps>;
+
+Handled:
+export type Handled = Action | HandlerRef | HandledConfirm;
+
+HandledButton:
+export interface HandledButton {
+    title: string;
+    action: Handled;
+}
+
+HandledConfirm:
+export interface HandledConfirm extends Omit<ConfirmAction, 'action'> {
+    action: Handled;
+}
+
+Handler:
+export type Handler<Payload = void> = Action | HandlerFunction<Payload>;
+
+HandlerFunction:
+export type HandlerFunction<Payload = void> = (payload: Payload) => Awaitable<Action | void>;
+
+HandlerRef:
+export interface HandlerRef {
+    $handler: number;
+}
+
+ICON_NAMES:
+export declare const ICON_NAMES: readonly [
+    "add",
+    "album",
+    "artist",
+    "calendar",
+    "chart",
+    "check",
+    "clock",
+    "close",
+    "cloud",
+    "copy",
+    "download",
+    "edit",
+    "extension",
+    "external",
+    "filter",
+    "flame",
+    "folder",
+    "globe",
+    "headphones",
+    "heart",
+    "image",
+    "info",
+    "key",
+    "library",
+    "link",
+    "list",
+    "lock",
+    "lyrics",
+    "mic",
+    "music",
+    "notification",
+    "pause",
+    "people",
+    "person",
+    "play",
+    "playlist",
+    "queue",
+    "radio",
+    "refresh",
+    "remove",
+    "search",
+    "server",
+    "settings",
+    "share",
+    "shuffle",
+    "sparkles",
+    "star",
+    "sync",
+    "tag",
+    "timer",
+    "trash",
+    "warning"
+];
+
+IconButton:
+export declare const IconButton: import("./types").SdkComponent<IconButtonProps>;
+
+IconButtonProps:
+export interface IconButtonProps extends Own<IconButtonBlock, 'action'> {
+    onPress: Handler;
+}
+
+Image:
+export declare const Image: import("./types").SdkComponent<ImageProps>;
+
+ImageProps:
+export type ImageProps = Own<ImageBlock>;
+
+JUSTIFIES:
+export declare const JUSTIFIES: readonly ('start' | 'center' | 'end' | 'between')[];
+
+KnownIconName: as above
+
+LibraryItem:
+export type LibraryItem = SongRow | AlbumCard | ArtistCard | PlaylistCard;
+
+LibraryItemProps:
+export interface LibraryItemProps extends Placement {
+    id: string;
+}
+
+List:
+export declare const List: import("./types").SdkComponent<ListProps>;
+
+ListItem:
+export declare const ListItem: import("./types").SdkComponent<ListItemProps>;
+
+ListItemProps:
+export interface ListItemProps extends Own<Row, 'action' | 'menu' | 'leading' | 'trailing' | 'badge'>, ItemParts {
+}
+
+ListProps:
+export interface ListProps extends Own<ListBlock, 'items' | 'empty'> {
+    emptyTitle?: string;
+    emptyText?: string;
+    emptyIcon?: IconName;
+    children?: UiNode;
+}
+
+MOUNT_ID_LENGTH:
+export declare const MOUNT_ID_LENGTH = 80;
+
+MOUNT_INTERVAL:
+export declare const MOUNT_INTERVAL = 33;
+
+MOUNT_LIMIT:
+export declare const MOUNT_LIMIT = 16;
+
+MOUNT_PUSH:
+export declare const MOUNT_PUSH = "$ui.render";
+
+MediaCard:
+export declare const MediaCard: import("./types").SdkComponent<MediaCardProps>;
+
+MediaCardProps:
+export interface MediaCardProps extends Own<Card, 'action' | 'menu'> {
+    onPress?: Handler;
+    menu?: UiNode;
+}
+
+Menu:
+export declare const Menu: import("./types").SdkComponent<MenuProps>;
+
+MenuOption:
+export declare const MenuOption: import("./types").SdkComponent<MenuOptionProps>;
+
+MenuOptionProps:
+export interface MenuOptionProps extends Omit<MenuEntry, 'action'> {
+    onSelect: Handler;
+}
+
+MenuProps:
+export interface MenuProps extends Own<MenuBlock, 'items'> {
+    children?: UiNode;
+}
+
+MountError:
+export interface MountError {
+    message: string;
+    stack?: string;
+}
+
+MountSession:
+export type MountSession = {
+    mount: string;
+    op: 'mount' | 'context' | 'unmount';
+} | {
+    mount: string;
+    op: 'event';
+    handler: number;
+    payload: unknown;
+    seq: number;
+} | {
+    mount: string;
+    op: 'tick';
+    canvas: number;
+    tick: number;
+    frame: CanvasFrame;
+};
+
+MountUpdate:
+export type MountUpdate = {
+    kind: 'render';
+    mount?: string;
+    n: number;
+    ack: number;
+    tree: string;
+} | {
+    kind: 'ack';
+    mount?: string;
+    ack: number;
+} | {
+    kind: 'error';
+    mount?: string;
+    error: MountError;
+} | {
+    kind: 'handled';
+    handled: boolean;
+    action: Action | null;
+} | {
+    kind: 'gone';
+} | {
+    kind: 'done';
+} | {
+    kind: 'plain';
+    value: unknown;
+} | {
+    kind: 'refused';
+    reason: Refusal;
+};
+
+Placement:
+export type Placement = Omit<Placed, 'key'>;
+
+PlayButton:
+export declare const PlayButton: import("./types").SdkComponent<PlayButtonProps>;
+
+PlayButtonProps:
+export type PlayButtonProps = Own<PlayButtonBlock>;
+
+PlaylistItem:
+export declare const PlaylistItem: import("./types").SdkComponent<LibraryItemProps>;
+
+Progress:
+export declare const Progress: import("./types").SdkComponent<ProgressProps>;
+
+ProgressProps:
+export type ProgressProps = Own<ProgressBlock>;
+
+ProseText:
+export declare const ProseText: import("./types").SdkComponent<ProseTextProps>;
+
+ProseTextProps:
+export interface ProseTextProps extends Own<ProseTextBlock, 'blocks'> {
+    blocks?: string[];
+    children?: UiNode;
+}
+
+Refusal:
+export type Refusal = 'too-large' | 'unreadable';
+
+SIZES:
+export declare const SIZES: readonly Size[];
+
+SPACES:
+export declare const SPACES: readonly Space[];
+
+STORED_FILE_TYPES:
+export declare const STORED_FILE_TYPES: Readonly<Record<string, StoredType>>;
+
+SURFACE_CAPS:
+export declare const SURFACE_CAPS: {
+    readonly bytes: 16384;
+    readonly badge: 9999;
+    readonly contextText: 100;
+    readonly statusBytes: 4096;
+    readonly deviceWrites: 10;
+    readonly deviceBurst: 20;
+    readonly memberWrites: 10;
+    readonly memberBurst: 20;
+    readonly wideWrites: 1;
+    readonly wideBurst: 5;
+    readonly pushes: 4;
+};
+
+SdkComponent:
+export type SdkComponent<Props> = ((props: Props) => UiElement) & {
+    readonly [sdk]: true;
+};
+
+SearchField:
+export declare const SearchField: import("./types").SdkComponent<SearchFieldProps>;
+
+SearchFieldProps:
+export interface SearchFieldProps extends Own<SearchFieldBlock, 'onChange' | 'onSubmit'> {
+    onChange?: Handler<string>;
+    onSubmit?: Handler<string>;
+}
+
+Section:
+export declare const Section: import("./types").SdkComponent<SectionProps>;
+
+SectionProps:
+export interface SectionProps extends Own<SectionBlock, 'children'> {
+    children?: UiNode;
+}
+
+Segmented:
+export declare const Segmented: import("./types").SdkComponent<SegmentedProps>;
+
+SegmentedProps:
+export interface SegmentedProps extends Own<SegmentedBlock, 'onChange'> {
+    onChange?: Handler<string>;
+}
+
+Select:
+export declare const Select: import("./types").SdkComponent<SelectProps>;
+
+SelectProps:
+export interface SelectProps extends Own<SelectBlock, 'onChange'> {
+    onChange?: Handler<string>;
+}
+
+Shelf:
+export declare const Shelf: import("./types").SdkComponent<ShelfProps>;
+
+ShelfProps:
+export interface ShelfProps extends Own<ShelfBlock, 'items'> {
+    children?: UiNode;
+}
+
+SignedImage:
+export type SignedImage = ImageSource & {
+    sig?: string;
+    sha256?: string;
+};
+
+Skeleton:
+export declare const Skeleton: import("./types").SdkComponent<SkeletonProps>;
+
+SkeletonProps:
+export type SkeletonProps = Own<SkeletonBlock>;
+
+Slider:
+export declare const Slider: import("./types").SdkComponent<SliderProps>;
+
+SliderProps:
+export interface SliderProps extends Own<SliderBlock, 'onChange'> {
+    onChange?: Handler<number>;
+}
+
+SongItem:
+export declare const SongItem: import("./types").SdkComponent<LibraryItemProps>;
+
+Spacer:
+export declare const Spacer: import("./types").SdkComponent<SpacerProps>;
+
+SpacerProps:
+export type SpacerProps = Own<SpacerBlock>;
+
+Sprite:
+export declare const Sprite: import("./types").SdkComponent<SpriteProps>;
+
+SpriteProps:
+export type SpriteProps = Own<SpriteBlock>;
+
+SpriteRun:
+export interface SpriteRun {
+    columns: number;
+    rows: number;
+    row: number;
+    frames: number;
+    durationMs: number;
+    frameMs?: number[];
+    loop: boolean;
+}
+
+Stack:
+export declare const Stack: import("./types").SdkComponent<StackProps>;
+
+StackProps:
+export interface StackProps extends Own<StackBlock, 'children' | 'direction'> {
+    children?: UiNode;
+}
+
+StateStore:
+export interface StateStore<State> {
+    getState(): State;
+    getInitialState(): State;
+    setState(partial: State | Partial<State> | ((state: State) => State | Partial<State>), replace?: boolean): void;
+    subscribe(listener: (state: State, previous: State) => void): () => void;
+}
+
+StoreActions:
+export type StoreActions<Data, Actions> = (set: StateStore<Data>['setState'], get: () => Data) => Actions;
+
+StoreInitializer:
+export type StoreInitializer<State> = (set: StateStore<State>['setState'], get: () => State, store: StateStore<State>) => State;
+
+StoredStore:
+export interface StoredStore<State> extends StateStore<State> {
+    readonly key: string;
+    readonly persist: StoredStorePersist<State>;
+}
+
+StoredStoreOptions:
+export interface StoredStoreOptions<State, Kept extends JsonValue = JsonValue> {
+    partialize?: (state: State) => Kept;
+    version?: number;
+    migrate?: (kept: unknown, version: number) => Kept | Promise<Kept>;
+}
+
+StoredStorePersist:
+export interface StoredStorePersist<State> {
+    rehydrate(): Promise<void>;
+    hasHydrated(): boolean;
+    onHydrate(listener: (state: State) => void): () => void;
+    onFinishHydration(listener: (state: State) => void): () => void;
+}
+
+SurfaceDeclared:
+export interface SurfaceDeclared {
+    sidebar: readonly string[];
+    context: readonly {
+        key: string;
+        type: ContextKey['type'];
+    }[];
+    status: readonly string[];
+    overlays: readonly string[];
+    assets?: readonly AssetSize[];
+}
+
+SurfaceState:
+export interface SurfaceState {
+    badges: Record<string, number | 'dot'>;
+    context: Record<string, boolean | number | string>;
+    status: Record<string, DrawnStatus>;
+    overlays: Record<string, boolean>;
+}
+
+Switch:
+export declare const Switch: import("./types").SdkComponent<SwitchProps>;
+
+SwitchProps:
+export interface SwitchProps extends Own<SwitchBlock, 'onChange'> {
+    onChange?: Handler<boolean>;
+}
+
+TONES:
+export declare const TONES: readonly Tone[];
+
+Tab:
+export declare const Tab: import("./types").SdkComponent<TabProps>;
+
+TabProps:
+export interface TabProps {
+    id: string;
+    title: string;
+    icon?: IconName;
+    children?: UiNode;
+}
+
+Table:
+export declare const Table: import("./types").SdkComponent<TableProps>;
+
+TableProps:
+export interface TableProps extends Own<TableBlock, 'rows'> {
+    rows: TableRow[];
+}
+
+TableRow:
+export interface TableRow {
+    id: string;
+    cells: (TableCell | string | number)[];
+    onPress?: Handler;
+}
+
+Tabs:
+export declare const Tabs: import("./types").SdkComponent<TabsProps>;
+
+TabsProps:
+export interface TabsProps extends Own<TabsBlock, 'tabs' | 'onSelect'> {
+    onSelect?: Handler<string>;
+    children?: UiNode;
+}
+
+Text:
+export declare const Text: import("./types").SdkComponent<TextProps>;
+
+TextInput:
+export declare const TextInput: import("./types").SdkComponent<TextInputProps>;
+
+TextInputProps:
+export interface TextInputProps extends Own<TextFieldBlock, 'onChange' | 'onSubmit'> {
+    onChange?: Handler<string>;
+    onSubmit?: Handler<string>;
+}
+
+TextProps:
+export interface TextProps extends Own<TextBlock, 'text'> {
+    text?: string;
+    children?: UiNode;
+}
+
+Tree:
+export declare const Tree: import("./types").SdkComponent<TreeProps>;
+
+TreeItem:
+export declare const TreeItem: import("./types").SdkComponent<TreeItemProps>;
+
+TreeItemProps:
+export interface TreeItemProps extends Own<TreeNode, 'action' | 'menu' | 'leading' | 'trailing' | 'badge' | 'children'>, ItemParts {
+    children?: UiNode;
+}
+
+TreeProps:
+export interface TreeProps extends Own<TreeBlock, 'nodes' | 'onExpand'> {
+    onExpand?: Handler<{
+        id: string;
+        open: boolean;
+    }>;
+    children?: UiNode;
+}
+
+TreeRead:
+export type TreeRead<Tree> = {
+    ok: true;
+    tree: Tree;
+} | {
+    ok: false;
+    reason: Refusal;
+};
+
+UI_CAPS:
+export declare const UI_CAPS: {
+    readonly nodes: 1500;
+    readonly depth: 16;
+    readonly items: 200;
+    readonly sections: 30;
+    readonly menu: 10;
+    readonly fields: 50;
+    readonly options: 100;
+    readonly buttons: 2;
+    readonly status: 24;
+    readonly shelf: 30;
+    readonly title: 120;
+    readonly text: 2000;
+    readonly handlers: 300;
+    readonly bytes: 262144;
+    readonly tabs: 6;
+    readonly columns: 8;
+    readonly segments: 5;
+    readonly prose: 16;
+    readonly lines: 6;
+    readonly key: 64;
+    readonly canvases: 2;
+    readonly canvasSide: 720;
+    readonly spriteFrames: 64;
+    readonly spriteSide: 256;
+    readonly spriteRate: 30;
+    readonly spriteFrameMinMs: 16;
+    readonly spriteFrameMaxMs: 10000;
+    readonly overlayNodes: 60;
+};
+
+UI_VERSION: as above
+
+UiElement:
+export interface UiElement {
+    readonly [element]: true;
+}
+
+UiNode:
+export type UiNode = UiElement | Block | Row | Card | TreeNode | string | number | boolean | null | undefined | readonly UiNode[];
+
+UnknownNode:
+export interface UnknownNode {
+    type: 'unknown';
+    name: string;
+}
+
+VIEW_CAPS:
+export declare const VIEW_CAPS: {
+    readonly fileBytes: number;
+    readonly elements: 4000;
+    readonly styleChars: 131072;
+    readonly frames: 4;
+    readonly patchOps: 200;
+    readonly patchChars: 65536;
+    readonly patchesPerSecond: 120;
+    readonly textChars: 10000;
+    readonly classChars: 1000;
+    readonly pictures: 12;
+    readonly picturesPerSecond: 4;
+    readonly eventsPerSecond: 240;
+    readonly canvases: 4;
+    readonly canvasSide: 1440;
+    readonly canvasPixels: 1166400;
+    readonly canvasTicks: 60;
+    readonly viewTicks: 120;
+    readonly canvasFramesPerSecond: 130;
+    readonly canvasMessagesPerSecond: 20;
+    readonly postBytes: 16384;
+    readonly postsPerSecond: 30;
+    readonly slowFrameMs: 50;
+    readonly slowWindowMs: 2000;
+    readonly slowBudgetMs: 667;
+    readonly opensPerMinute: 4;
+};
+
+VIEW_IMAGE:
+export declare const VIEW_IMAGE: {
+    readonly covers: readonly [
+        "song",
+        "album",
+        "artist",
+        "playlist"
+    ];
+    readonly id: RegExp;
+    readonly asset: RegExp;
+    readonly assetChars: 200;
+};
+
+VIEW_MARKUP:
+export declare const VIEW_MARKUP: {
+    readonly elements: readonly [
+        "div",
+        "span",
+        "p",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "ul",
+        "ol",
+        "li",
+        "dl",
+        "dt",
+        "dd",
+        "section",
+        "article",
+        "header",
+        "footer",
+        "main",
+        "nav",
+        "aside",
+        "figure",
+        "figcaption",
+        "blockquote",
+        "pre",
+        "code",
+        "em",
+        "strong",
+        "b",
+        "i",
+        "u",
+        "s",
+        "small",
+        "sub",
+        "sup",
+        "mark",
+        "br",
+        "hr",
+        "table",
+        "caption",
+        "colgroup",
+        "col",
+        "thead",
+        "tbody",
+        "tfoot",
+        "tr",
+        "th",
+        "td",
+        "style",
+        "canvas",
+        "img",
+        "form",
+        "button",
+        "input",
+        "select",
+        "option",
+        "optgroup",
+        "textarea",
+        "label",
+        "fieldset",
+        "legend",
+        "progress",
+        "meter",
+        "output",
+        "details",
+        "summary"
+    ];
+    readonly attributes: readonly [
+        "id",
+        "class",
+        "style",
+        "title",
+        "lang",
+        "dir",
+        "hidden",
+        "tabindex",
+        "role",
+        "alt",
+        "width",
+        "height",
+        "for",
+        "name",
+        "type",
+        "value",
+        "placeholder",
+        "checked",
+        "disabled",
+        "readonly",
+        "required",
+        "min",
+        "max",
+        "step",
+        "multiple",
+        "selected",
+        "rows",
+        "cols",
+        "maxlength",
+        "minlength",
+        "open",
+        "colspan",
+        "rowspan",
+        "scope",
+        "src"
+    ];
+    readonly attributePrefixes: readonly [
+        "aria-",
+        "data-"
+    ];
+    readonly inputTypes: readonly [
+        "text",
+        "search",
+        "number",
+        "range",
+        "checkbox",
+        "radio",
+        "color",
+        "date",
+        "time",
+        "email",
+        "tel",
+        "url",
+        "button",
+        "submit",
+        "reset"
+    ];
+    readonly pictureTypes: readonly [
+        "image/png",
+        "image/jpeg",
+        "image/webp"
+    ];
+};
+
+VIEW_STYLE:
+export declare const VIEW_STYLE: {
+    readonly escape: RegExp;
+    readonly refused: RegExp;
+};
+
+VIEW_TOKENS:
+export declare const VIEW_TOKENS: readonly [
+    "--songstress-background",
+    "--songstress-surface",
+    "--songstress-surface-raised",
+    "--songstress-surface-hover",
+    "--songstress-border",
+    "--songstress-text",
+    "--songstress-text-muted",
+    "--songstress-text-faint",
+    "--songstress-accent",
+    "--songstress-accent-fill",
+    "--songstress-accent-fill-pressed",
+    "--songstress-accent-on-fill",
+    "--songstress-success",
+    "--songstress-warning",
+    "--songstress-danger",
+    "--songstress-info",
+    "--songstress-font",
+    "--songstress-font-mono",
+    "--songstress-radius",
+    "--songstress-focus"
+];
+
+ViewEvent: as above
+
+ViewFrameMessage:
+export type ViewFrameMessage = ViewStart | {
+    t: 'event';
+    event: ViewEvent;
+} | {
+    t: 'tick';
+    canvas: string;
+    tick: number;
+    frame: {
+        width: number;
+        height: number;
+        pixelRatio: number;
+        time: number;
+    };
+};
+
+ViewImage: as above
+
+ViewPatchOp:
+export type ViewPatchOp = [
+    id: string,
+    field: 'text' | 'class',
+    value: string
+] | [
+    id: string,
+    field: 'hidden',
+    value: boolean
+] | [
+    id: string,
+    field: 'value',
+    value: string | number | boolean
+] | [
+    id: string,
+    field: 'image',
+    value: ViewImage | null
+];
+
+ViewPatchRead:
+export type ViewPatchRead = {
+    ok: true;
+    ops: ViewPatchOp[];
+} | {
+    ok: false;
+    why: string;
+};
+
+ViewStart:
+export interface ViewStart {
+    t: 'view';
+    view: string;
+    params: Record<string, string>;
+    size: {
+        width: number;
+        height: number;
+    };
+    theme: ViewTheme;
+    reducedMotion: boolean;
+    canvas: boolean;
+}
+
+ViewTheme: as above
+
+ViewTreeNode:
+export interface ViewTreeNode {
+    readonly nodeName: string;
+    readonly tagName?: string;
+    readonly childNodes?: ArrayLike<ViewTreeNode>;
+    readonly nodeValue?: string | null;
+    readonly value?: unknown;
+    readonly attributes?: ArrayLike<{
+        readonly name: string;
+        readonly value: string;
+    }>;
+    readonly attrs?: ArrayLike<{
+        readonly name: string;
+        readonly value: string;
+    }>;
+}
+
+ViewWeight:
+export interface ViewWeight {
+    readonly elements: number;
+    readonly styleChars: number;
+    readonly passwordStyle: boolean;
+}
+
+ViewWorkerMessage:
+export type ViewWorkerMessage = {
+    t: 'patch';
+    ops: ViewPatchOp[];
+} | {
+    t: 'canvas';
+    id: string;
+    context: '2d' | 'webgl2';
+    motion: 'decorative' | 'essential';
+    pointer: boolean;
+} | {
+    t: 'canvas';
+    id: string;
+    off: true;
+} | {
+    t: 'frame';
+    canvas: string;
+    tick: number;
+    bitmap: unknown;
+};
+
+WIDTHS:
+export declare const WIDTHS: readonly Width[];
+
+confirmed:
+export declare function confirmed<Payload = void>(question: {
+    title: string;
+    message?: string;
+    confirm?: string;
+    destructive?: boolean;
+}, then: HandlerFunction<Payload>): Handler<Payload>;
+export declare function confirmed(question: {
+    title: string;
+    message?: string;
+    confirm?: string;
+    destructive?: boolean;
+}, then: Action): ConfirmAction;
+export declare function confirmed<Payload = void>(question: {
+    title: string;
+    message?: string;
+    confirm?: string;
+    destructive?: boolean;
+}, then: Handler<Payload>): Handler<Payload>;
+
+controlValue:
+export declare function controlValue<Value>(local: Value | undefined, tree: Value, lastSent: number, ack: number): Value;
+
+createStore:
+export declare function createStore<State extends object>(initializer: StoreInitializer<State>): StateStore<State>;
+export declare function createStore<Data extends object, Actions extends object = Record<never, never>>(initial: Data, actions?: StoreActions<Data, Actions>): StateStore<Data & Actions>;
+
+createStoredStore:
+export declare function createStoredStore<Data extends object, Actions extends object>(key: string, initial: Data, actions: StoreActions<Data, Actions>, options?: StoredStoreOptions<Data & Actions>): StoredStore<Data & Actions>;
+export declare function createStoredStore<State extends object>(key: string, initial: State | StoreInitializer<State>, options?: StoredStoreOptions<State>): StoredStore<State>;
+
+handledOf:
+export declare function handledOf(value: unknown): Handled | null;
+
+imageFileName:
+export declare function imageFileName(value: unknown): string;
+
+isKnownIcon:
+export declare function isKnownIcon(name: unknown): name is KnownIconName;
+
+isWebAddress:
+export declare function isWebAddress(value: unknown): value is string;
+
+listOf:
+export declare const listOf: (value: unknown) => unknown[];
+
+mergeSurfaceState:
+export declare function mergeSurfaceState(...layers: SurfaceState[]): SurfaceState;
+
+numberOf:
+export declare const numberOf: (value: unknown) => number | null;
+
+objectOf:
+export declare const objectOf: (value: unknown) => Record<string, unknown>;
+
+readAction:
+export declare function readAction(value: unknown): Action | null;
+
+readOverlay:
+export declare function readOverlay(value: unknown, assets?: readonly AssetSize[]): TreeRead<DrawnPanel | null>;
+
+readPanel:
+export declare function readPanel(value: unknown, assets?: readonly AssetSize[]): TreeRead<DrawnPanel | null>;
+
+readScreen:
+export declare function readScreen(value: unknown, assets?: readonly AssetSize[]): TreeRead<DrawnScreen>;
+
+readStatus:
+export declare function readStatus(value: unknown, assets?: readonly AssetSize[]): DrawnStatus | null;
+
+readSurfaceState:
+export declare function readSurfaceState(value: unknown, declared: SurfaceDeclared): SurfaceState;
+
+readUpdate:
+export declare function readUpdate(value: unknown): MountUpdate;
+
+readViewImage:
+export declare function readViewImage(value: unknown): ViewImage | null | undefined;
+
+readViewPatch:
+export declare function readViewPatch(value: unknown): ViewPatchRead;
+
+shallow:
+export declare function shallow<Value>(a: Value, b: Value): boolean;
+
+spriteRuns:
+export declare function spriteRuns(sprite: SpriteBlock, asset: {
+    width: number;
+    height: number;
+}): {
+    first: SpriteRun;
+    then?: SpriteRun;
+} | null;
+
+storedFileType:
+export declare function storedFileType(name: unknown): StoredType | null;
+
+stringsOf:
+export declare const stringsOf: (value: unknown) => string[];
+
+textOf:
+export declare const textOf: (value: unknown) => string;
+
+uploadFolder:
+export declare function uploadFolder(value: unknown): string | null;
+
+useAsync:
+export declare function useAsync<Data>(load: () => Promise<Data>, deps: readonly unknown[]): AsyncState<Data>;
+
+useCallback:
+export declare function useCallback<Fn extends (...args: never[]) => unknown>(fn: Fn, deps: readonly unknown[]): Fn;
+
+useEffect:
+export declare function useEffect(effect: () => void | (() => void), deps?: readonly unknown[]): void;
+
+useHydrated:
+export declare function useHydrated(store: StoredStore<unknown>): boolean;
+
+useMemo:
+export declare function useMemo<Value>(make: () => Value, deps: readonly unknown[]): Value;
+
+usePlayer:
+export declare function usePlayer(): PlayerState | undefined;
+
+useReducer:
+export declare function useReducer<State, Change>(reducer: (state: State, change: Change) => State, initial: State): [
+    State,
+    (change: Change) => void
+];
+
+useRef:
+export declare function useRef<Value>(initial: Value): {
+    current: Value;
+};
+
+useSetting:
+export declare function useSetting<Value extends SettingValue = SettingValue>(key: string): Value | undefined;
+
+useState:
+export declare function useState<State>(initial: State | (() => State)): [
+    State,
+    (next: State | ((was: State) => State)) => void
+];
+
+useStore:
+export declare function useStore<State>(store: StateStore<State>): State;
+export declare function useStore<State, Picked>(store: StateStore<State>, selector: (state: State) => Picked, equality?: (a: Picked, b: Picked) => boolean): Picked;
+
+useStored:
+export declare function useStored<Value = JsonValue>(key: string, initial: Value): [
+    value: Value,
+    set: (next: Value | ((was: Value) => Value)) => void,
+    loading: boolean
+];
+
+viewOpChars:
+export declare function viewOpChars(op: ViewPatchOp): number;
+
+viewStyleRefused:
+export declare function viewStyleRefused(css: string): boolean;
+
+viewStyleUnescaped:
+export declare function viewStyleUnescaped(css: string): string;
+
+viewWeight:
+export declare function viewWeight(document: ViewTreeNode): ViewWeight;
+
+withValue:
+export declare function withValue(action: Action, value: unknown): Action;
+
+== songstress/ui/reader ==
+
+ALIGNS: as above
+
+AssetSize: as above
+
+CanvasFrame: as above
+
+DrawnBanner: as above
+
+DrawnBlock: as above
+
+DrawnBox: as above
+
+DrawnButton: as above
+
+DrawnCanvas: as above
+
+DrawnCard: as above
+
+DrawnCheckbox: as above
+
+DrawnCollapsible: as above
+
+DrawnDatePicker: as above
+
+DrawnDetail: as above
+
+DrawnEmpty: as above
+
+DrawnEmptyState: as above
+
+DrawnField: as above
+
+DrawnForm: as above
+
+DrawnGrid: as above
+
+DrawnGridBlock: as above
+
+DrawnIconButton: as above
+
+DrawnLeading: as above
+
+DrawnList: as above
+
+DrawnListBlock: as above
+
+DrawnListRow: as above
+
+DrawnMediaCard: as above
+
+DrawnMenu: as above
+
+DrawnMenuEntry: as above
+
+DrawnNode: as above
+
+DrawnPanel: as above
+
+DrawnRow: as above
+
+DrawnScreen: as above
+
+DrawnSearchField: as above
+
+DrawnSection: as above
+
+DrawnSegmented: as above
+
+DrawnSelect: as above
+
+DrawnShelf: as above
+
+DrawnSlider: as above
+
+DrawnStack: as above
+
+DrawnStatus: as above
+
+DrawnSwitch: as above
+
+DrawnTab: as above
+
+DrawnTable: as above
+
+DrawnTableRow: as above
+
+DrawnTabs: as above
+
+DrawnTextField: as above
+
+DrawnTrailing: as above
+
+DrawnTree: as above
+
+DrawnTreeBlock: as above
+
+DrawnTreeItem: as above
+
+EMPHASES: as above
+
+Handled: as above
+
+HandledButton: as above
+
+HandledConfirm: as above
+
+HandlerRef: as above
+
+ICON_NAMES: as above
+
+JUSTIFIES: as above
+
+KnownIconName: as above
+
+LibraryItem: as above
+
+MOUNT_ID_LENGTH: as above
+
+MOUNT_INTERVAL: as above
+
+MOUNT_LIMIT: as above
+
+MOUNT_PUSH: as above
+
+MountError: as above
+
+MountSession: as above
+
+MountUpdate: as above
+
+Refusal: as above
+
+SIZES: as above
+
+SPACES: as above
+
+STORED_FILE_TYPES: as above
+
+SURFACE_CAPS: as above
+
+SignedImage: as above
+
+SpriteRun: as above
+
+SurfaceDeclared: as above
+
+SurfaceState: as above
+
+TONES: as above
+
+TreeRead: as above
+
+UI_CAPS: as above
+
+UI_VERSION: as above
+
+UnknownNode: as above
+
+VIEW_CAPS: as above
+
+VIEW_IMAGE: as above
+
+VIEW_MARKUP: as above
+
+VIEW_STYLE: as above
+
+VIEW_TOKENS: as above
+
+ViewEvent: as above
+
+ViewFrameMessage: as above
+
+ViewImage: as above
+
+ViewPatchOp: as above
+
+ViewPatchRead: as above
+
+ViewStart: as above
+
+ViewTheme: as above
+
+ViewTreeNode: as above
+
+ViewWeight: as above
+
+ViewWorkerMessage: as above
+
+WIDTHS: as above
+
+controlValue: as above
+
+handledOf: as above
+
+imageFileName: as above
+
+isKnownIcon: as above
+
+isWebAddress: as above
+
+listOf: as above
+
+mergeSurfaceState: as above
+
+numberOf: as above
+
+objectOf: as above
+
+readAction: as above
+
+readOverlay: as above
+
+readPanel: as above
+
+readScreen: as above
+
+readStatus: as above
+
+readSurfaceState: as above
+
+readUpdate: as above
+
+readViewImage: as above
+
+readViewPatch: as above
+
+spriteRuns: as above
+
+storedFileType: as above
+
+stringsOf: as above
+
+textOf: as above
+
+uploadFolder: as above
+
+viewOpChars: as above
+
+viewStyleRefused: as above
+
+viewStyleUnescaped: as above
+
+viewWeight: as above
+
+withValue: as above
+
+== songstress/ui/jsx-runtime ==
+
+Fragment:
+export declare const Fragment: (props: {
+    children?: UiNode;
+}) => UiElement;
+
+JSX:
+export declare namespace JSX {
+    type Element = UiElement;
+    type ElementType = (props: never) => UiNode | Screen | PanelContent | StatusContent;
+    interface ElementChildrenAttribute {
+        children: unknown;
+    }
+    interface IntrinsicAttributes {
+        key?: string | number;
+    }
+    interface IntrinsicElements {
+    }
+}
+
+jsx:
+export declare function jsx(type: unknown, props: Record<string, unknown> | null, key?: string | number): UiElement;
+
+jsxs:
+export declare const jsxs: typeof jsx;
+
+== songstress/ui/jsx-dev-runtime ==
+
+Fragment: as above
+
+JSX: as above
+
+jsxDEV:
+export declare function jsxDEV(type: unknown, props: Record<string, unknown> | null, key?: string | number): UiElement;
+
+== songstress/ui/server/jsx-runtime ==
+
+Fragment: as above
+
+JSX:
+export declare namespace JSX {
+    type Element = ClientJSX.Element;
+    type ElementType = ClientJSX.ElementType;
+    type ElementChildrenAttribute = ClientJSX.ElementChildrenAttribute;
+    type IntrinsicAttributes = ClientJSX.IntrinsicAttributes;
+    type IntrinsicElements = ClientJSX.IntrinsicElements;
+    type LibraryManagedAttributes<Component, Props> = Component extends SdkComponent<never> ? {
+        [Name in keyof Props]: Exclude<Props[Name], (...args: never[]) => unknown>;
+    } : Props;
+}
+
+jsx: as above
+
+jsxs: as above
+
+== songstress/ui/server/jsx-dev-runtime ==
+
+Fragment: as above
+
+JSX: as above
+
+jsxDEV: as above
+
 == songstress/manifest ==
 
 ArtistInfoSource:
@@ -2351,11 +5370,25 @@ export interface ArtworkSource {
     supports: ("artist-photo" | "album-cover")[];
 }
 
+Asset:
+export interface Asset {
+    path: string;
+    width: number;
+    height: number;
+}
+
 Banner:
 export interface Banner {
     path: string;
     width: number;
     height: number;
+}
+
+BooleanContextKey:
+export interface BooleanContextKey {
+    key: SettingKey;
+    type: "boolean";
+    default?: boolean;
 }
 
 BooleanSetting:
@@ -2381,7 +5414,7 @@ Category:
 export type Category = "sources" | "lyrics" | "metadata-artwork" | "scrobbling-stats" | "discovery" | "playback-audio" | "visualisers" | "themes" | "social-jam" | "library-tools" | "integrations" | "server-worker";
 
 ClientHook:
-export type ClientHook = "onPlay" | "onPause" | "onTrackChange" | "onSeek" | "onVolumeChange" | "onQueueChange" | "onProgress";
+export type ClientHook = "onPlay" | "onPause" | "onTrackChange" | "onSeek" | "onVolumeChange" | "onQueueChange" | "onProgress" | "onMessage" | "onPlaybackState" | "onShuffleChange" | "onRepeatChange" | "onLyricsLine" | "onNavigate" | "onAppearanceChange" | "onVisibilityChange" | "onConnectionChange" | "onFavorite";
 
 Command:
 export interface Command {
@@ -2392,15 +5425,22 @@ export interface Command {
     icon?: IconName;
 }
 
+ContextKey:
+export type ContextKey = BooleanContextKey | NumberContextKey | StringContextKey;
+
 Contributes:
 export interface Contributes {
     commands?: Command[];
     menus?: Menus;
     settings?: Setting[];
+    context?: ContextKey[];
     pages?: Page[];
     panels?: Panel[];
     status?: StatusItem[];
+    sidebar?: SidebarEntry[];
+    overlays?: Overlay[];
     views?: View[];
+    assets?: Asset[];
     themes?: Theme[];
     providers?: SourcesByKind;
     jobs?: Job[];
@@ -2431,7 +5471,7 @@ export type ExtensionId = string;
 
 HOOK_PERMISSIONS:
 export declare const HOOK_PERMISSIONS: {
-    readonly server: Readonly<Record<ServerHook, PermissionName>>;
+    readonly server: Readonly<Record<ServerHook, PermissionName | null>>;
     readonly client: Readonly<Record<ClientHook, PermissionName | null>>;
 };
 
@@ -2461,6 +5501,7 @@ export interface Job {
     id: LocalId;
     title: Title;
     every?: string;
+    at?: string;
 }
 
 KEYWORD_CODES:
@@ -2484,6 +5525,8 @@ export declare const KEYWORD_CODES: {
 
 Keyword:
 export type Keyword = string;
+
+KnownIconName: as above
 
 LISTING_FIELDS:
 export declare const LISTING_FIELDS: readonly [
@@ -2552,11 +5595,14 @@ export declare const MANIFEST_ERROR_CODES: {
     SCHEMA_PROPERTY_COUNT: string;
     TEXT_UNSAFE: string;
     ID_RESERVED: string;
+    NAME_RESERVED: string;
     VERSION_INVALID: string;
     ENGINE_RANGE_INVALID: string;
     ENGINE_UNSUPPORTED: string;
     PATH_OUTSIDE_PACKAGE: string;
     BANNER_NOT_16_9: string;
+    ASSET_TYPE: string;
+    ASSET_DUPLICATE: string;
     ENTRY_REQUIRED: string;
     ENTRY_UNUSED: string;
     PERMISSION_REQUIRED: string;
@@ -2564,7 +5610,10 @@ export declare const MANIFEST_ERROR_CODES: {
     NETWORK_LOCAL_NOT_PRIVATE: string;
     DUPLICATE_ID: string;
     MENU_COMMAND_UNKNOWN: string;
+    SIDEBAR_TARGET: string;
+    OVERLAY_CONTENT: string;
     ROUTE_DUPLICATE: string;
+    JOB_SCHEDULE: string;
     LINK_PATTERN_TOO_BROAD: string;
     PROVIDER_PLAY_NEEDS_SEARCH: string;
     PROVIDER_MISMATCH: string;
@@ -2681,6 +5730,9 @@ export interface Menus {
     "player/actions"?: MenuItems;
     sidebar?: MenuItems;
     "settings/actions"?: MenuItems;
+    "genre/context"?: MenuItems;
+    "search/result"?: MenuItems;
+    "overlay/menu"?: MenuItems;
 }
 
 MetadataSource:
@@ -2697,6 +5749,13 @@ export interface NetworkPermission {
     hosts: HostPattern[];
 }
 
+NumberContextKey:
+export interface NumberContextKey {
+    key: SettingKey;
+    type: "number";
+    default?: number;
+}
+
 NumberSetting:
 export interface NumberSetting {
     key: SettingKey;
@@ -2711,6 +5770,24 @@ export interface NumberSetting {
     maximum?: number;
     step?: number;
 }
+
+Overlay:
+export interface Overlay {
+    id: LocalId;
+    title: Title;
+    render?: Side;
+    view?: LocalId;
+    size: {
+        width: number;
+        height: number;
+    };
+    anchor?: OverlayAnchor;
+    interactive?: boolean;
+    when?: When;
+}
+
+OverlayAnchor:
+export type OverlayAnchor = "top-start" | "top-end" | "bottom-start" | "bottom-end";
 
 PANEL_LOCATIONS:
 export declare const PANEL_LOCATIONS: readonly PanelLocation[];
@@ -2760,6 +5837,10 @@ export interface Permissions {
     "library.read"?: Permission;
     "users.read"?: Permission;
     "listening.read"?: Permission;
+    "listening.playlists"?: Permission;
+    "listening.history"?: Permission;
+    "library.write"?: Permission;
+    "library.acquire"?: Permission;
     "player.control"?: Permission;
     providers?: Permission;
     routes?: Permission;
@@ -2861,7 +5942,7 @@ Sentence:
 export type Sentence = string;
 
 ServerHook:
-export type ServerHook = "onPlay" | "onScrobble" | "onFavorite" | "onPlaylistChange" | "onLibraryChange" | "onScanComplete";
+export type ServerHook = "onPlay" | "onScrobble" | "onFavorite" | "onPlaylistChange" | "onLibraryChange" | "onScanComplete" | "onRating" | "onAcquired" | "onAcquireFailed" | "onUserChange" | "onJamChange" | "onInstall" | "onUpdate" | "onEnable" | "onDisable" | "onUninstall";
 
 Setting:
 export type Setting = StringSetting | SecretSetting | NumberSetting | BooleanSetting | SelectSetting;
@@ -2882,6 +5963,18 @@ SettingSection:
 export type SettingSection = string;
 
 Side: as above
+
+SidebarEntry:
+export interface SidebarEntry {
+    id: LocalId;
+    title: Title;
+    icon?: IconName;
+    order?: number;
+    when?: When;
+    page?: LocalId;
+    view?: LocalId;
+    command?: LocalId;
+}
 
 SignIn:
 export interface SignIn {
@@ -2922,6 +6015,13 @@ export interface StatusItem {
     render: Side;
     icon?: IconName;
     when?: When;
+}
+
+StringContextKey:
+export interface StringContextKey {
+    key: SettingKey;
+    type: "string";
+    default?: string;
 }
 
 StringSetting:
@@ -3074,6 +6174,7 @@ export interface View {
     path: string;
     icon?: IconName;
     sidebar?: boolean;
+    inApp?: boolean;
 }
 
 When:
@@ -3124,11 +6225,32 @@ MockHost:
 export interface MockHost {
     readonly calls: readonly MockCall[];
     readonly requests: readonly MockRequest[];
+    readonly started: readonly MockStartedJob[];
+    readonly posts: readonly MockPost[];
+    surface(userId?: string): SurfaceState;
     emit<Name extends HookName>(hook: Name, ...args: HookArguments<Name>): Promise<void>;
+    setStored(key: string, value: JsonValue | undefined, options?: {
+        missed?: boolean;
+    }): Promise<void>;
+    reconnect(): Promise<void>;
     run(command: string, input?: unknown, context?: Partial<CommandContext>): Promise<CommandOutcome | undefined>;
     provider<Kind extends keyof Providers>(kind: Kind, id: string): ProviderOf<Kind>;
     registered<Handler = unknown>(member: string, id?: string): Handler;
+    render<Kind extends keyof Rendered>(kind: Kind, id: string, context?: Partial<RenderContexts[Kind]>): Promise<Rendered[Kind]>;
+    mount<Kind extends keyof Rendered>(kind: Kind, id: string, context?: Partial<RenderContexts[Kind]>): Promise<Mounted<Kind>>;
+    runJob(id: string, start?: MockJobStart): Promise<MockJobRun>;
+    request(route: string, request?: Partial<RouteRequest>): Promise<MockRouteAnswer>;
     remove(): void;
+    readonly library: MockLibraryState;
+    readonly player: MockPlayerState;
+    readonly navigated: readonly Destination[];
+    press(): void;
+    files(userId?: string): StoredFile[];
+    upload(command: string, files: readonly MockUpload[], options?: {
+        folder?: string;
+        input?: unknown;
+        userId?: string;
+    }): Promise<CommandOutcome | undefined>;
 }
 
 MockHostOptions:
@@ -3138,6 +6260,51 @@ export interface MockHostOptions {
     settings?: Record<string, SettingValue | undefined | ((userId: string | undefined) => SettingValue | undefined)>;
     fetch?: (url: string, request: NetRequest) => Awaitable<Partial<NetResponse>>;
     answers?: Record<string, (...args: never[]) => unknown>;
+    library?: MockLibrary;
+    player?: MockPlayer;
+}
+
+MockJobRun:
+export interface MockJobRun {
+    readonly runId: string;
+    readonly progress: readonly MockProgress[];
+    readonly again?: {
+        readonly after?: string;
+    };
+}
+
+MockJobStart:
+export interface MockJobStart {
+    input?: unknown;
+    userId?: string;
+}
+
+MockLibrary:
+export interface MockLibrary {
+    songs?: Song[];
+    albums?: Album[];
+    artists?: Artist[];
+    genres?: Genre[];
+    playlists?: MockPlaylist[];
+    lyrics?: Record<string, Lyrics>;
+    plays?: (Play & ForUser)[];
+    top?: Record<string, Partial<Record<TopItem['kind'], TopItem[]>>>;
+    now?: Record<string, NowListening | null>;
+    yes?: Record<string, PermissionName[]>;
+    privately?: string[];
+    dailyAdds?: number;
+}
+
+MockLibraryState:
+export interface MockLibraryState {
+    readonly favorites: Readonly<Record<string, readonly string[]>>;
+    readonly ratings: Readonly<Record<string, Readonly<Record<string, number>>>>;
+    readonly playlists: readonly MockPlaylist[];
+    readonly asked: readonly {
+        userId: string;
+        songs: WantedSong[];
+        jobId: string;
+    }[];
 }
 
 MockManifest:
@@ -3149,6 +6316,53 @@ export interface MockManifest {
         readonly client?: readonly string[];
     };
     readonly permissions?: object;
+    readonly contributes?: object;
+}
+
+MockPlayer:
+export interface MockPlayer {
+    queue?: Song[];
+    index?: number;
+    positionS?: number;
+    playing?: boolean;
+    volume?: number;
+    shuffle?: boolean;
+    repeat?: RepeatMode;
+    library?: Song[];
+    ended?: boolean;
+    follows?: boolean;
+    jam?: boolean;
+    elsewhere?: boolean;
+}
+
+MockPlayerState:
+export interface MockPlayerState {
+    readonly queue: readonly string[];
+    readonly song: string | null;
+    readonly positionS: number;
+    readonly playing: boolean;
+    readonly volume: number;
+    readonly shuffle: boolean;
+    readonly repeat: RepeatMode;
+}
+
+MockPlaylist:
+export interface MockPlaylist extends Playlist {
+    songIds?: string[];
+    smart?: boolean;
+}
+
+MockPost:
+export interface MockPost {
+    readonly userId: string;
+    readonly message: JsonValue;
+}
+
+MockProgress:
+export interface MockProgress {
+    readonly done: number;
+    readonly total?: number;
+    readonly note?: string;
 }
 
 MockRequest:
@@ -3157,11 +6371,110 @@ export interface MockRequest {
     readonly request: NetRequest;
 }
 
+MockRouteAnswer:
+export interface MockRouteAnswer {
+    readonly status: number;
+    readonly body?: JsonValue;
+}
+
+MockStartedJob:
+export interface MockStartedJob {
+    readonly job: string;
+    readonly runId: string;
+    readonly input?: JsonValue;
+    readonly after?: string;
+    readonly userId?: string;
+}
+
+MockUpload:
+export interface MockUpload {
+    name: string;
+    data: Uint8Array | string;
+}
+
+MountOptions:
+export interface MountOptions<Kind extends keyof Rendered = 'page'> {
+    kind?: Kind;
+    side?: 'client' | 'server';
+    client?: Partial<ClientInfo>;
+}
+
+Mounted:
+export interface Mounted<Kind extends keyof Rendered = 'page'> {
+    readonly tree: Rendered[Kind];
+    readonly renders: number;
+    readonly error: Error | undefined;
+    press(target: string): Promise<Action | undefined>;
+    change(target: string, value: string | number | boolean): Promise<Action | undefined>;
+    submit(target?: string): Promise<Action | undefined>;
+    draw(target: string, context: unknown, frame?: Partial<CanvasFrame>): void;
+    pointer(target: string, pointer: Partial<CanvasPointer> & Pick<CanvasPointer, 'kind'>): Promise<void>;
+    rerender(context?: Partial<RenderContexts[Kind]>): Promise<void>;
+    unmount(): Promise<void>;
+}
+
+OpenViewOptions:
+export interface OpenViewOptions {
+    html: string;
+    view?: string;
+    params?: Record<string, string>;
+    size?: {
+        width: number;
+        height: number;
+    };
+    theme?: ViewTheme;
+    reducedMotion?: boolean;
+    canvas?: boolean;
+}
+
+OpenedView:
+export interface OpenedView {
+    element(id: string): ViewElement;
+    readonly patches: readonly (readonly ViewPatchOp[])[];
+    readonly canvases: readonly string[];
+    click(id: string): Promise<void>;
+    type(id: string, value: string): Promise<void>;
+    send(event: ViewEvent): Promise<void>;
+    draw(canvas: string, context: unknown, frame?: Partial<CanvasFrame>): Promise<boolean>;
+    close(): void;
+}
+
 ProviderOf:
 export type ProviderOf<Kind extends keyof Providers> = Providers[Kind] extends ProviderRegistry<infer Provider> ? Provider : never;
 
+RenderContexts:
+export interface RenderContexts {
+    page: RenderContext;
+    panel: PanelContext;
+    status: StatusContext;
+    overlay: OverlayContext;
+}
+
+Rendered:
+export interface Rendered {
+    page: TreeRead<DrawnScreen>;
+    panel: TreeRead<DrawnPanel | null>;
+    status: DrawnStatus | null;
+    overlay: TreeRead<DrawnPanel | null>;
+}
+
+ViewElement:
+export interface ViewElement {
+    readonly text?: string;
+    readonly class?: string;
+    readonly hidden?: boolean;
+    readonly value?: string | number | boolean;
+    readonly image?: ViewImage | null;
+}
+
 createMockHost:
 export declare function createMockHost(options?: MockHostOptions): MockHost;
+
+mount:
+export declare function mount<Kind extends keyof Rendered = 'page'>(node: UiNode | (() => UiNode), options?: MountOptions<Kind>): Promise<Mounted<Kind>>;
+
+openView:
+export declare function openView(options: OpenViewOptions): OpenedView;
 
 == songstress/theme ==
 
@@ -3200,13 +6513,16 @@ export declare function parseColor(value: string): ParsedColor | undefined;
 == members ==
 
 shared hooks.onPlay needs listening.read
+shared hooks.onFavorite needs listening.read
 shared commands.register needs nothing
 shared ui.pages.register needs nothing
 shared ui.panels.register needs nothing
 shared ui.status.register needs nothing
+shared ui.overlays.register needs nothing
 shared settings.get needs nothing
 shared settings.onChange needs nothing
 shared storage.get needs storage
+shared storage.read needs storage
 shared storage.set needs storage
 shared storage.delete needs storage
 shared storage.keys needs storage
@@ -3218,19 +6534,43 @@ server hooks.onFavorite needs listening.read
 server hooks.onPlaylistChange needs library.read
 server hooks.onLibraryChange needs library.read
 server hooks.onScanComplete needs library.read
+server hooks.onRating needs listening.read
+server hooks.onAcquired needs library.read
+server hooks.onAcquireFailed needs library.read
+server hooks.onUserChange needs users.read
+server hooks.onJamChange needs users.read
+server hooks.onInstall needs nothing
+server hooks.onUpdate needs nothing
+server hooks.onEnable needs nothing
+server hooks.onDisable needs nothing
+server hooks.onUninstall needs nothing
 server commands.register needs nothing
 server ui.pages.register needs nothing
 server ui.panels.register needs nothing
 server ui.status.register needs nothing
+server ui.status.set needs nothing
+server ui.overlays.register needs nothing
+server ui.overlays.show needs nothing
+server ui.overlays.hide needs nothing
 server ui.notify needs nothing
 server ui.refresh needs nothing
+server ui.sidebar.setBadge needs nothing
+server ui.context.set needs nothing
+server ui.post needs nothing
 server settings.get needs nothing
 server settings.onChange needs nothing
 server storage.get needs storage
+server storage.read needs storage
 server storage.set needs storage
 server storage.delete needs storage
 server storage.keys needs storage
+server storage.files.list needs storage
+server storage.files.read needs storage
+server storage.files.write needs storage
+server storage.files.delete needs storage
 server net.fetch needs network
+server net.sha256 needs nothing
+server net.hmacSha256 needs nothing
 server host.info needs nothing
 server secrets.get needs secrets
 server secrets.set needs secrets
@@ -3257,6 +6597,24 @@ server library.getPlaylist needs library.read
 server library.getAlbumSongs needs library.read
 server library.getPlaylistSongs needs library.read
 server library.search needs library.read
+server library.listSongs needs library.read
+server library.listAlbums needs library.read
+server library.listArtists needs library.read
+server library.listGenres needs library.read
+server library.listPlaylists needs library.read
+server library.getLyrics needs library.read
+server library.setFavorite needs library.write
+server library.setRating needs library.write
+server library.createPlaylist needs library.write
+server library.updatePlaylist needs library.write
+server library.addToPlaylist needs library.write
+server library.removeFromPlaylist needs library.write
+server library.movePlaylistSong needs library.write
+server library.deletePlaylist needs library.write
+server library.acquire needs library.acquire
+server listening.history needs listening.history
+server listening.top needs listening.history
+server listening.now needs listening.read
 server users.get needs users.read
 server users.list needs users.read
 client hooks.onPlay needs listening.read
@@ -3264,21 +6622,45 @@ client hooks.onPause needs listening.read
 client hooks.onTrackChange needs listening.read
 client hooks.onSeek needs listening.read
 client hooks.onVolumeChange needs nothing
+client hooks.onMessage needs nothing
 client hooks.onQueueChange needs listening.read
 client hooks.onProgress needs listening.read
+client hooks.onPlaybackState needs listening.read
+client hooks.onShuffleChange needs listening.read
+client hooks.onRepeatChange needs listening.read
+client hooks.onLyricsLine needs listening.read
+client hooks.onNavigate needs listening.read
+client hooks.onAppearanceChange needs nothing
+client hooks.onVisibilityChange needs nothing
+client hooks.onConnectionChange needs nothing
+client hooks.onFavorite needs listening.read
 client commands.register needs nothing
 client commands.execute needs nothing
 client ui.pages.register needs nothing
 client ui.panels.register needs nothing
 client ui.status.register needs nothing
+client ui.status.set needs nothing
+client ui.overlays.register needs nothing
+client ui.overlays.show needs nothing
+client ui.overlays.hide needs nothing
 client ui.notify needs nothing
 client ui.refresh needs nothing
+client ui.sidebar.setBadge needs nothing
+client ui.context.set needs nothing
+client ui.views.post needs nothing
+client ui.navigate needs nothing
 client settings.get needs nothing
 client settings.onChange needs nothing
 client storage.get needs storage
+client storage.read needs storage
 client storage.set needs storage
 client storage.delete needs storage
 client storage.keys needs storage
+client storage.files.list needs storage
+client storage.files.read needs storage
+client storage.files.write needs storage
+client storage.files.delete needs storage
+client storage.onChange needs nothing
 client net.fetch needs network
 client host.info needs nothing
 client player.getState needs listening.read
@@ -3287,5 +6669,26 @@ client player.pause needs player.control
 client player.next needs player.control
 client player.previous needs player.control
 client player.seek needs player.control
+client player.setVolume needs player.control
+client player.setShuffle needs player.control
+client player.setRepeat needs player.control
+client player.playSongs needs player.control
 client queue.get needs listening.read
 client queue.add needs player.control
+client queue.remove needs player.control
+client queue.move needs player.control
+client queue.clear needs player.control
+client library.listSongs needs library.read
+client library.listAlbums needs library.read
+client library.listArtists needs library.read
+client library.listGenres needs library.read
+client library.listPlaylists needs library.read
+client library.getLyrics needs library.read
+client listening.history needs listening.history
+client listening.top needs listening.history
+client listening.now needs listening.read
+view commands.execute needs nothing
+view settings.get needs nothing
+view player.getState needs listening.read
+view ui.notify needs nothing
+view host.info needs nothing

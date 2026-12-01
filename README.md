@@ -274,7 +274,8 @@ Besides the releases, it says what three files on `main` say, each changed throu
 ```sh
 SONGSTRESS=../songstress   # the Songstress checkout to take the SDK from
 rsync -a --delete --exclude node_modules --exclude dist --exclude .vitest-cache --exclude .turbo \
-  "$SONGSTRESS/packages/extensions/" sdk/
+  --exclude src/fixtures.test.ts "$SONGSTRESS/packages/extensions/" sdk/
+rsync -a --delete "$SONGSTRESS/packages/theme/src/" theme/src/
 node -e '
 const fs = require("node:fs")
 const pkg = JSON.parse(fs.readFileSync("sdk/package.json", "utf8"))
@@ -287,6 +288,8 @@ fs.writeFileSync("sdk/tsconfig.json", JSON.stringify(config, null, 2) + "\n")
 '
 pnpm install && pnpm verify
 ```
+
+`theme/` is the theme engine the SDK's `check` carries (`@songstress/theme`): its sources come with the SDK's. `src/fixtures.test.ts` stays in Songstress: it holds the files Songstress's own server tests read, written from Songstress's layout (a bundle that names `../../node_modules`, the starter's view beside the SDK), so it can only pass there.
 
 Those are the copy's only differences from Songstress's: `git diff --stat sdk` should show the SDK's own changes and nothing else. Commit `sdk/` on its own, naming the Songstress commit it came from. Once `songstress` is on npm, `sdk/` goes, and the root's `songstress` devDependency names the published version instead.
 

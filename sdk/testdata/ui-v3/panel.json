@@ -1,0 +1,65 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "panel",
+  "readers": [
+    "apps",
+    "server"
+  ],
+  "trees": [
+    {
+      "children": [
+        {
+          "type": "box",
+          "variant": "card",
+          "gap": "small",
+          "children": [
+            {
+              "type": "text",
+              "text": "Played 12 times this week"
+            },
+            {
+              "type": "progress",
+              "value": 0.6,
+              "variant": "ring"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "type": "row",
+              "id": "p1",
+              "title": "Similar: So What",
+              "leading": {
+                "type": "cover",
+                "of": "song",
+                "id": "so-2",
+                "size": "small"
+              }
+            }
+          ]
+        },
+        {
+          "type": "segmented",
+          "label": "Show",
+          "value": "plays",
+          "options": [
+            {
+              "value": "plays",
+              "title": "Plays"
+            },
+            {
+              "value": "loves",
+              "title": "Loves"
+            }
+          ],
+          "onChange": {
+            "type": "invoke",
+            "command": "show"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@ export type Validate = (
 export interface CheckedManifest {
   id: string
   version: string
+  engines: { songstress: string }
   contributes?: { themes?: readonly CheckedTheme[] }
 }
 

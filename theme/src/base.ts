@@ -12,6 +12,13 @@ import type { ThemeAppearance, ThemeColors, ThemeVariant } from './tokens'
  * (packages/app index.css `--color-info`) on dark, and the same hue at a
  * tone that reads on light. When the phones fill a look from this package,
  * a test there holds ui/theme.ts to these.
+ *
+ * The light look is every app's Songstress Light, the web's and the
+ * desktop's too (packages/app index.css `:root`, held to it by its
+ * lookVars.test.ts). Its third voice and its two quality colours read as
+ * words on white, on the grouped grey and under the web's ambient glows at
+ * their peak (5.3:1 or more; iOS's #8e8e93 gave 2.9:1 there, its system green
+ * and orange 2.0:1).
  */
 
 const DARK: ThemeColors = {
@@ -23,7 +30,7 @@ const DARK: ThemeColors = {
   'surface.hover': '#ffffff14',
   border: '#27272a',
   'text.muted': '#a1a1aa',
-  'text.faint': '#71717a',
+  'text.faint': '#888891',
   accent: '#ff464a',
   'accent.fill': '#e50043',
   'accent.fill.pressed': '#c10037',
@@ -43,13 +50,13 @@ const LIGHT: ThemeColors = {
   'surface.hover': '#3c3c431a',
   border: '#d1d1d6',
   'text.muted': '#3c3c43',
-  'text.faint': '#8e8e93',
+  'text.faint': '#636366',
   accent: '#e50043',
   'accent.fill': '#e50043',
   'accent.fill.pressed': '#c10037',
   'accent.onFill': '#ffffff',
-  success: '#34c759',
-  warning: '#ff9500',
+  success: '#007044',
+  warning: '#8b5511',
   danger: '#d70015',
   info: '#007399',
 }

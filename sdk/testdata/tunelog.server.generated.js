@@ -18,7 +18,17 @@
 			onFavorite: "listening.read",
 			onPlaylistChange: "library.read",
 			onLibraryChange: "library.read",
-			onScanComplete: "library.read"
+			onScanComplete: "library.read",
+			onRating: "listening.read",
+			onAcquired: "library.read",
+			onAcquireFailed: "library.read",
+			onUserChange: "users.read",
+			onJamChange: "users.read",
+			onInstall: null,
+			onUpdate: null,
+			onEnable: null,
+			onDisable: null,
+			onUninstall: null
 		},
 		client: {
 			onPlay: "listening.read",
@@ -26,14 +36,31 @@
 			onTrackChange: "listening.read",
 			onSeek: "listening.read",
 			onVolumeChange: null,
+			onMessage: null,
 			onQueueChange: "listening.read",
-			onProgress: "listening.read"
+			onProgress: "listening.read",
+			onPlaybackState: "listening.read",
+			onShuffleChange: "listening.read",
+			onRepeatChange: "listening.read",
+			onLyricsLine: "listening.read",
+			onNavigate: "listening.read",
+			onAppearanceChange: null,
+			onVisibilityChange: null,
+			onConnectionChange: null,
+			onFavorite: "listening.read"
 		}
 	};
 	address(10, 0, 0, 0), address(172, 16, 0, 0), address(192, 168, 0, 0), address(127, 0, 0, 0);
 	function address(a, b, c, d) {
 		return (a << 24 | b << 16 | c << 8 | d) >>> 0;
 	}
+	// src/ui/protocol.ts
+	const UI_RUNTIME = Symbol.for("songstress.ui");
+	const uiRuntimes = () => {
+		const found = globalThis[UI_RUNTIME];
+		return Array.isArray(found) ? found : [];
+	};
+	const madeBy = (value) => value !== null && typeof value === "object" ? value[UI_RUNTIME] : void 0;
 	// src/host.ts
 	const HOST_KEY = Symbol.for("songstress.host");
 	function bridge() {
@@ -44,12 +71,16 @@
 	const REGISTER = { register: null };
 	const PROVIDER = { register: "providers" };
 	const SHARED = {
-		hooks: { onPlay: HOOK_PERMISSIONS.server.onPlay },
+		hooks: {
+			onPlay: HOOK_PERMISSIONS.server.onPlay,
+			onFavorite: HOOK_PERMISSIONS.server.onFavorite
+		},
 		commands: { register: null },
 		ui: {
 			pages: REGISTER,
 			panels: REGISTER,
-			status: REGISTER
+			status: REGISTER,
+			overlays: REGISTER
 		},
 		settings: {
 			get: null,
@@ -57,6 +88,7 @@
 		},
 		storage: {
 			get: "storage",
+			read: "storage",
 			set: "storage",
 			delete: "storage",
 			keys: "storage"
@@ -67,12 +99,60 @@
 	const UI_TOLD = {
 		...SHARED.ui,
 		notify: null,
-		refresh: null
+		refresh: null,
+		status: {
+			register: null,
+			set: null
+		},
+		overlays: {
+			register: null,
+			show: null,
+			hide: null
+		},
+		sidebar: { setBadge: null },
+		context: { set: null }
+	};
+	const SERVER_UI = {
+		...UI_TOLD,
+		post: null
+	};
+	const CLIENT_UI = {
+		...UI_TOLD,
+		views: { post: null },
+		navigate: null
+	};
+	const LIBRARY_READS = {
+		listSongs: "library.read",
+		listAlbums: "library.read",
+		listArtists: "library.read",
+		listGenres: "library.read",
+		listPlaylists: "library.read",
+		getLyrics: "library.read"
+	};
+	const LISTENING = {
+		history: "listening.history",
+		top: "listening.history",
+		now: "listening.read"
+	};
+	const STORAGE = {
+		...SHARED.storage,
+		files: {
+			list: "storage",
+			read: "storage",
+			write: "storage",
+			delete: "storage"
+		}
 	};
 	const SERVER = {
 		...SHARED,
+		storage: STORAGE,
 		hooks: HOOK_PERMISSIONS.server,
-		ui: UI_TOLD,
+		ui: SERVER_UI,
+		net: {
+			...SHARED.net,
+			sha256: null,
+			hmacSha256: null
+		},
 		secrets: {
 			get: "secrets",
 			set: "secrets",
@@ -104,8 +184,19 @@
 			getPlaylist: "library.read",
 			getAlbumSongs: "library.read",
 			getPlaylistSongs: "library.read",
-			search: "library.read"
+			search: "library.read",
+			...LIBRARY_READS,
+			setFavorite: "library.write",
+			setRating: "library.write",
+			createPlaylist: "library.write",
+			updatePlaylist: "library.write",
+			addToPlaylist: "library.write",
+			removeFromPlaylist: "library.write",
+			movePlaylistSong: "library.write",
+			deletePlaylist: "library.write",
+			acquire: "library.acquire"
 		},
+		listening: LISTENING,
 		users: {
 			get: "users.read",
 			list: "users.read"
@@ -113,31 +204,96 @@
 	};
 	const CLIENT = {
 		...SHARED,
+		storage: {
+			...STORAGE,
+			onChange: null
+		},
 		hooks: HOOK_PERMISSIONS.client,
 		commands: {
 			register: null,
 			execute: null
 		},
-		ui: UI_TOLD,
+		ui: CLIENT_UI,
 		player: {
 			getState: "listening.read",
 			play: "player.control",
 			pause: "player.control",
 			next: "player.control",
 			previous: "player.control",
-			seek: "player.control"
+			seek: "player.control",
+			setVolume: "player.control",
+			setShuffle: "player.control",
+			setRepeat: "player.control",
+			playSongs: "player.control"
 		},
 		queue: {
 			get: "listening.read",
-			add: "player.control"
-		}
+			add: "player.control",
+			remove: "player.control",
+			move: "player.control",
+			clear: "player.control"
+		},
+		library: LIBRARY_READS,
+		listening: LISTENING
+	};
+	const VIEW = {
+		commands: { execute: null },
+		settings: { get: null },
+		player: { getState: "listening.read" },
+		ui: { notify: null },
+		host: { info: null }
 	};
 	const isTable = (entry) => typeof entry === "object" && entry !== null;
-	function build(table, path = []) {
+	const RENDERS = new Map([
+		["ui.pages.register", "page"],
+		["ui.panels.register", "panel"],
+		["ui.status.register", "status"],
+		["ui.overlays.register", "overlay"]
+	]);
+	const opOf = (session) => session !== null && typeof session === "object" ? session.op : void 0;
+	async function dispatched(target, session) {
+		let answer = null;
+		for (const ui of uiRuntimes()) {
+			answer = await ui.dispatch(target, session);
+			if (!answer?.gone) return answer;
+		}
+		return answer;
+	}
+	function presented(member, side, args) {
+		const kind = RENDERS.get(member);
+		const [id, render, ...rest] = args;
+		if (!kind || typeof render !== "function") return args;
+		return [
+			id,
+			presentedRenderer({
+				kind,
+				id: String(id),
+				side
+			}, render),
+			...rest
+		];
+	}
+	function presentedRenderer(target, render) {
+		return async (context, session) => {
+			const op = opOf(session);
+			const asked = session !== void 0 && session !== null;
+			if (asked && op !== "mount" && op !== "context") return dispatched(target, session);
+			const answer = await render(context);
+			const ui = madeBy(answer) ?? uiRuntimes().at(-1);
+			if (ui?.isElement(answer)) return ui.present(target, answer, context, session);
+			if (asked) dispatched(target, {
+				mount: session.mount,
+				op: "unmount"
+			}).catch(() => void 0);
+			return answer;
+		};
+	}
+	function build(table, side, path = []) {
 		const members = Object.entries(table).map(([name, entry]) => {
 			const member = [...path, name];
-			const call = (...args) => bridge().call(member.join("."), args);
-			return [name, isTable(entry) ? build(entry, member) : call];
+			const full = member.join(".");
+			const call = (...args) => bridge().call(full, presented(full, side, args));
+			return [name, isTable(entry) ? build(entry, side, member) : call];
 		});
 		return Object.freeze(Object.fromEntries(members));
 	}
@@ -145,13 +301,15 @@
 		return Object.entries(table).flatMap(([name, entry]) => isTable(entry) ? flatten(entry, [...path, name]) : [[[...path, name].join("."), entry]]);
 	}
 	const permissions = (table) => Object.freeze(Object.fromEntries(flatten(table)));
-	build(SHARED);
-	const serverApi = build(SERVER);
-	build(CLIENT);
+	build(SHARED, "shared");
+	const serverApi = build(SERVER, "server");
+	build(CLIENT, "client");
+	build(VIEW, "client");
 	Object.freeze({
 		shared: permissions(SHARED),
 		server: permissions(SERVER),
-		client: permissions(CLIENT)
+		client: permissions(CLIENT),
+		view: permissions(VIEW)
 	});
 	// examples/tunelog/src/server.ts
 	const tunelog = {

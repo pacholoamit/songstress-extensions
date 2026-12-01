@@ -8,7 +8,8 @@ reference, <https://songstress.app/docs/develop/reference/songstress/> (`…/ref
 
 - [Providers](#providers): lyrics, artwork, metadata, artist info, search, lookup, links, scrobble, recommend
 - [Hooks](#hooks): reacting to plays, likes and library changes
-- [Interface](#interface): commands, menus, settings, pages, panels, status items, views
+- [Interface](#interface): commands, menus, settings, pages, panels, status items, views (drawn from components:
+  [components.md](components.md))
 - [Jobs, routes and sign-in](#jobs-routes-and-sign-in)
 - [Themes](#themes)
 - [Server or client entry](#server-or-client-entry)
@@ -79,11 +80,25 @@ same id with `songstress.providers.<kind>.register(id, provider)`, and ask for `
 ## Hooks
 
 SPEC §7. A hook says what happened: a play started (`onPlay`, live, may be missed), a play counted (`onScrobble`,
-reliable, arrives later for offline plays), a like, a playlist or library change, a scan done. List each hook the
-entry listens to under `hooks.server` (or `hooks.client`) and ask for the permission the SPEC's §8 table names:
-`listening.read` for a member's plays and likes, granted by each member; `library.read` for the library's changes.
+reliable, arrives later for offline plays), a like or a rating, a playlist or library change, a scan done, a song
+acquired or not found, a member or a Jam that changed, and the extension's own lifecycle (`onInstall`, `onUpdate`,
+`onEnable`, `onDisable`, `onUninstall`: no permission). List each hook the entry listens to under `hooks.server` (or
+`hooks.client`) and ask for the permission the SPEC's §8 table names: `listening.read` for a member's plays, likes and
+ratings, granted by each member; `library.read` for the library's changes and acquisitions; `users.read` for the
+members and Jams. Every server hook but `onPlay` and `onScrobble` is carried out from API 0.1.11:
+`"songstress": "^0.1.11"`.
 
 - Count and record from `onScrobble`, not `onPlay`.
+- Every server hook but `onPlay`, `onDisable` and `onUninstall` is told at least once, so take an event you already
+  saw as done; `onPlaylistChange` and `onLibraryChange` say `overflow` when changes were lost: read again.
+- An extension hears its events one at a time, in order: a listener may read what it keeps, await, and write it
+  again without losing an event.
+- `onDisable` and `onUninstall` get ten seconds before the code stops; after `onUninstall` the store goes too.
+- To signal the extension's own interface that background work did something, the server entry calls
+  `ui.post(message, { userId })` and the client entry listens with `hooks.onMessage` (list it under
+  `hooks.client`): JSON, 16 KiB, sixty a minute, heard only by apps that are open and running the code then. It is
+  a signal, never state: what a surface shows goes in the member's store (`storage.set(key, value, { userId })`),
+  which `useStored` and a stored store follow by themselves (0.1.16).
 - Hooks cannot refuse, delay or change anything: they observe.
 - Client hooks follow one device's player while its app is open; what must not be missed belongs in a server hook.
 
@@ -98,26 +113,47 @@ extension never paints over Songstress.
   `songstress.settings.get`. Pick the `scope`: `server` (the admin sets it), `user` (each member's own) or `device`
   (one device's, client code only). A secret setting is never logged.
 - **A screen of its own**: a `page` (a tree its entry renders, shown in every app when the server renders it).
-  A `panel` sits in a place Songstress gives; a `status` item is a small live label.
-- **An HTML page of its own**: a `view`, opened apart from the app with no `songstress` API. Phone builds cannot
-  open views (SPEC §6): offer a page for them.
+  A `panel` sits in a place Songstress gives; a `status` item is a small live label. Write the tree in JSX of
+  `songstress/ui`'s components; in client code they keep state and take functions as handlers
+  ([components.md](components.md)).
+- **An HTML page of its own**: a `view`, opened in the browser apart from the app, with no `songstress` API; with
+  `inApp` (API 0.1.13), drawn inside the web app in Chromium on a computer, its code in a worker
+  ([surfaces.md](surfaces.md)). A phone build from a store opens no view (SPEC §6): offer a page for what must work
+  everywhere.
+- **Drawn again**: an app draws a page, a panel, a status item or an overlay when it shows, on a `refresh` action, and
+  on `songstress.ui.refresh(target)` (the server entry names the member, `{ userId }`), once every five seconds at
+  most a target: an ask inside them is drawn once when they end. A server status item that follows plays is
+  refreshed from a hook; what must move at once is a mounted component of client code ([components.md](components.md)).
 - Conditions (`when`) show a menu item or a part of a page only when they hold (SPEC §10, Conditions).
+- **What the apps draw** of a tree is what `songstress/ui`'s readers keep of it (`readScreen`, `readPanel`,
+  `readStatus`, `readAction`): a component an app does not know shows as "needs a newer app", a tree over
+  `UI_CAPS` (1,500 nodes, 200 rows an answer, and the rest) is not drawn. The mock host's `render` reads through
+  them, so a test that renders a page sees what every app draws. Icons are `ICON_NAMES`, from the same entry.
+- The starter's `--template page` is a page in the sidebar, `--template client` a status item from code in each
+  app, `components` a page with state, `overlay` a box above the app, and `view` an in-app view.
 
 ## Jobs, routes and sign-in
 
 SPEC §5 and §9.
 
-- **Work on a schedule or in the background**: a `job` with an optional `every` (`15m`, `6h`, `1d`), shown in
-  Activity while it runs. Needs `jobs`.
-- **An HTTP endpoint for signed-in callers**: a `route` under the extension's own prefix, JSON in and out. Needs
-  `routes`.
+- **Work on a schedule or in the background**: a `job` with an optional `every` (`15m`, `6h`, `1d`) or `at`
+  (`03:00`, the server's clock; never both), shown in Activity while it runs. Needs `jobs`. A run is a slice of
+  28 seconds: keep your place in `storage` and call `run.again()` to go on; `jobs.start(id, input, { after, userId })`
+  queues one later or for a member (SPEC §9, Jobs). Test it with the mock host's `runJob(id, { input, userId })`,
+  which hands back each progress and whether it asked to go on; what the code queued with `jobs.start` is in the
+  mock host's `started`.
+- **An HTTP endpoint for signed-in callers**: a `route` under the extension's own prefix, JSON in and out, the
+  member named by `request.userId`. Needs `routes`. Test it with `request(id, { params, query, body, userId })`,
+  which answers what Songstress passes on (a redirect is refused).
+- Hosts run jobs and serve routes from API 0.1.11: ask for `"songstress": "^0.1.11"` to use either, or `at`,
+  `after`, `userId` or `run.again`. The starter's `--template full` has one of each.
 - **Signing the server in to a service** (OAuth and the like): one `signIn`, started by a person in Songstress; the
   server entry registers its handler (SPEC §9, Signing in). The tokens it gets are the extension's own secrets, so
   it needs `secrets`. Check which API version its `scope` options came with before using them.
 
 ## Themes
 
-SPEC §12. `npm create songstress-extension@latest -- --theme` starts one. A theme is data: colours for the apps'
+SPEC §12. `npm create songstress-extension@latest -- --template theme` (or `--theme`) starts one. A theme is data: colours for the apps'
 tokens, a dark look, a light look or both, in the manifest or in a theme file. It needs no entry and no permission,
 so there is nothing to build or test; `npm run check` and `npm run package` are the whole loop. Write colours for
 the tokens the SPEC lists and keep text readable against its background in each look. Some things keep
@@ -128,5 +164,13 @@ pages): the SPEC's "What no theme reaches" lists them, so do not promise to rest
 
 SPEC §1 and §6. Use **`entry.server`** unless the extension must follow one device's player live or react at once
 in that app: server code reaches every app, phones included, and runs while no app is open. Client code runs in one
-app's sandbox while it is open, phone store builds leave it out, and it is stopped in the background. An entry is
-one bundled script; `songstress build` makes it from `src/server.ts` or `src/client.ts`.
+app's sandbox while it is open, phone store builds and the Windows and Linux desktops leave it out, it is stopped in
+the background, and the app may start it again at any time: it reads what it shows each time it starts
+([components.md](components.md), "Following the player"). An entry is one bundled script; `songstress build` makes it
+from `src/server.ts` or `src/client.ts`.
+
+Many extensions use both. The server entry renders what every app shows (a page, a status item), since a store's
+phone build runs no client code and no phone draws an overlay; client code adds what follows this device live (an
+overlay, a canvas, a component reading `usePlayer()`). The two share the member's store: what the server keeps with
+`{ userId }` is what that member's client code reads, and `useStored` and a stored store follow each write by
+themselves (0.1.16): no message needed.

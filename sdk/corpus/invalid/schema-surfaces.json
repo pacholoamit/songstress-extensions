@@ -1,0 +1,88 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.example",
+  "name": "Example",
+  "version": "1.0.0",
+  "description": "An example extension.",
+  "engines": {
+    "songstress": "^0.1.0"
+  },
+  "contributes": {
+    "views": [
+      {
+        "id": "scope",
+        "title": "Scope",
+        "path": "dist/views/scope.html",
+        "inApp": true
+      }
+    ],
+    "sidebar": [
+      {
+        "id": "e0",
+        "title": "Entry 0",
+        "view": "scope"
+      },
+      {
+        "id": "e1",
+        "title": "Entry 1",
+        "view": "scope"
+      },
+      {
+        "id": "e2",
+        "title": "Entry 2",
+        "view": "scope"
+      },
+      {
+        "id": "e3",
+        "title": "Entry 3",
+        "view": "scope"
+      },
+      {
+        "id": "e4",
+        "title": "Entry 4",
+        "view": "scope"
+      },
+      {
+        "id": "e5",
+        "title": "Entry 5",
+        "view": "scope"
+      }
+    ],
+    "overlays": [
+      {
+        "id": "small",
+        "title": "Small",
+        "view": "scope",
+        "size": {
+          "width": 95,
+          "height": 361
+        },
+        "anchor": "middle"
+      },
+      {
+        "id": "order",
+        "title": "Order",
+        "view": "scope",
+        "size": {
+          "width": 96
+        }
+      }
+    ],
+    "context": [
+      {
+        "key": "asleep",
+        "type": "boolean",
+        "default": 1
+      },
+      {
+        "key": "mood",
+        "type": "string",
+        "default": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      {
+        "key": "what",
+        "type": "date"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.example",
+  "name": "Example",
+  "version": "1.0.0",
+  "description": "An example extension.",
+  "engines": {
+    "songstress": "^0.1.0"
+  },
+  "contributes": {
+    "views": [
+      {
+        "id": "wall",
+        "title": "Wall",
+        "path": "views/wall.html"
+      }
+    ],
+    "overlays": [
+      {
+        "id": "wall",
+        "title": "Wall",
+        "view": "wall",
+        "size": {
+          "width": 160,
+          "height": 160
+        }
+      },
+      {
+        "id": "away",
+        "title": "Away",
+        "view": "away",
+        "size": {
+          "width": 160,
+          "height": 160
+        }
+      }
+    ]
+  }
+}

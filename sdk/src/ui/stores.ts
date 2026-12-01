@@ -1,0 +1,582 @@
+import type { JsonValue } from '../api/common'
+import type { StorageChange } from '../api/data'
+import { callHost } from './runtime/bridge'
+import { sandbox } from './runtime/globals'
+import { hooks as preact } from './runtime/preact'
+import { createVanillaStore as createVanilla, shallowEqual, type VanillaStore } from './runtime/zustand'
+
+// State shared beyond one component (SPEC.md section 10, "State"), on
+// zustand's vanilla store and its persist middleware, bundled into the SDK:
+// `createStore` for the components of one surface, `createStoredStore` for
+// state kept in the member's part of the store and live on every surface of
+// the extension, in every app of theirs, and after a write by its server code;
+// `useStore` reads either in a component. The host announces a change to a
+// member's key (`storage.onChange`, API 0.1.16) with the server's order of
+// that write, and a stored store reads it again unless it already holds that
+// order or a newer write of its own. A host that announces nothing leaves it
+// as `useStored` always was: read when a component shows it.
+
+/** A store: state outside any one component, which every component that
+ * reads it with `useStore` follows. zustand's vanilla store. */
+export interface StateStore<State> {
+  /** The state now. */
+  getState(): State
+  /** The state the initializer made. */
+  getInitialState(): State
+  /** Changes the state: an object is merged into it (a function of the state
+   * may answer one), `replace` puts it in place of the state. Every
+   * component that reads a part that changed renders again. */
+  setState(partial: State | Partial<State> | ((state: State) => State | Partial<State>), replace?: boolean): void
+  /** Hears each change; answers what stops it. */
+  subscribe(listener: (state: State, previous: State) => void): () => void
+}
+
+/** What makes a store's first state: given how to set it, read it, and the
+ * store itself (zustand's state creator). */
+export type StoreInitializer<State> = (set: StateStore<State>['setState'], get: () => State, store: StateStore<State>) => State
+
+/** A store kept in the member's part of the extension's store, and live. */
+export interface StoredStore<State> extends StateStore<State> {
+  /** The key it is kept under. */
+  readonly key: string
+  /** Its reads of what is kept (zustand's `persist`): `rehydrate()` reads it
+   * again now, `hasHydrated()` says whether a first read has answered. */
+  readonly persist: StoredStorePersist<State>
+}
+
+/** How a stored store reads what is kept. */
+export interface StoredStorePersist<State> {
+  /** Reads what is kept again, now: after a read on its way that started earlier, once more. */
+  rehydrate(): Promise<void>
+  /** Whether a first read has answered (or failed, and said so); it stays so through later reads. */
+  hasHydrated(): boolean
+  /** Hears each read start; answers what stops it. */
+  onHydrate(listener: (state: State) => void): () => void
+  /** Hears each read end; answers what stops it. */
+  onFinishHydration(listener: (state: State) => void): () => void
+}
+
+/** How a stored store keeps its state. */
+export interface StoredStoreOptions<State, Kept extends JsonValue = JsonValue> {
+  /** What of the state is kept: by default every field that is no function. */
+  partialize?: (state: State) => Kept
+  /** The shape of what is kept, a whole number from 1: a value of an older one
+   * is handed to `migrate` and kept again in the new shape. Noted in the value
+   * itself, as its field `$version`, so the value and its version are written
+   * and read as one (an object state only; a value with none is version 0, so
+   * server code that writes a versioned key writes `$version` too). */
+  version?: number
+  /** Makes what was kept in an older `version` (0: none noted) the new shape. If
+   * it throws, the store shows its first state and writes nothing over what is kept. */
+  migrate?: (kept: unknown, version: number) => Kept | Promise<Kept>
+}
+
+/** The actions a store's state carries beside its data: functions made from
+ * how to set the data and read it (zustand's `combine`), so the state's type
+ * is the data's and the actions', inferred with no annotation. */
+export type StoreActions<Data, Actions> = (set: StateStore<Data>['setState'], get: () => Data) => Actions
+
+/**
+ * A store of state shared by the components of one surface, or of every
+ * surface the client entry draws (zustand's vanilla store, inside the SDK).
+ * Defined once, at the module's top level; read with `useStore`, written with
+ * `setState` or the actions it carries. Its type is inferred from `initial`
+ * and the actions; zustand's own form, a function of `set`, `get` and the
+ * store, is taken too (name its type: `createStore<State>((set) => ...)`).
+ * @param initial - The first state: its data.
+ * @param actions - The functions its state carries beside the data, made from `set` and `get`.
+ * @example
+ * ```tsx
+ * import { Button, Text, Stack, createStore, useStore } from 'songstress/ui'
+ *
+ * const counter = createStore({ count: 0 }, (set) => ({ add: () => set((state) => ({ count: state.count + 1 })) }))
+ *
+ * export function Counter() {
+ *   const count = useStore(counter, (state) => state.count)
+ *   return (
+ *     <Stack>
+ *       <Text>{`Pressed ${count} times`}</Text>
+ *       <Button title="Add" onPress={() => counter.getState().add()} />
+ *     </Stack>
+ *   )
+ * }
+ * ```
+ */
+export function createStore<State extends object>(initializer: StoreInitializer<State>): StateStore<State>
+export function createStore<Data extends object, Actions extends object = Record<never, never>>(initial: Data, actions?: StoreActions<Data, Actions>): StateStore<Data & Actions>
+export function createStore(initial: object, actions?: StoreActions<object, object>): StateStore<object> {
+  return createVanilla<object>(initializerOf(initial, actions)) as StateStore<object>
+}
+
+/** The initializer zustand is given: the author's own, or the data with its actions. */
+function initializerOf<State>(initial: unknown, actions?: StoreActions<object, object>): StoreInitializer<State> {
+  if (typeof initial === 'function') return initial as StoreInitializer<State>
+  return (set, get) => ({ ...(initial as object), ...actions?.(set as never, get as never) }) as State
+}
+
+/** Every field of the state that is no function: what a stored store keeps by default. */
+function dataOf(state: unknown): JsonValue {
+  if (state === null || typeof state !== 'object' || Array.isArray(state)) return state as JsonValue
+  return Object.fromEntries(Object.entries(state).filter(([, value]) => typeof value !== 'function')) as JsonValue
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** Where a versioned stored store notes the shape of what it keeps: a field of the value itself, so the value and
+ * its version are written and read as one (API 0.1.16). */
+const VERSION_FIELD = '$version'
+
+/** The stored stores of this bundle by key, each with the host it was made under: what an announcement reaches. */
+const stores = new Map<string, Set<Announced>>()
+
+/** One stored store as an announcement, or a write of another store of its key, reaches it. */
+interface Announced {
+  host: unknown
+  heard(revision: number | undefined): void
+}
+
+/** The host the bundle listens to for announcements, and that ask: made once for each host, before a store's first
+ * read, so no change is missed between a read and the listening. Answers whether the host speaks API 0.1.16 (reads
+ * with revisions, writes on condition, announcements). A sandbox has one host for its life; a test puts a new mock
+ * host in place. */
+let listeningTo: unknown = null
+let listened: Promise<boolean> = Promise.resolve(false)
+
+/** The host in place now (the bridge's own slot). */
+const hostNow = (): unknown => (globalThis as Record<symbol, unknown>)[Symbol.for('songstress.host')]
+
+/** The API version a host says it speaks, as three numbers. */
+const versionOf = (text: unknown): number[] => (typeof text === 'string' ? text.split('.').map((part) => Number.parseInt(part, 10) || 0) : [0, 0, 0])
+
+/** Whether `have` is `need` or later. */
+function atLeast(have: number[], need: number[]): boolean {
+  for (let at = 0; at < need.length; at++) {
+    if ((have[at] ?? 0) !== need[at]) return (have[at] ?? 0) > (need[at] ?? 0)
+  }
+  return true
+}
+
+/** The first API whose hosts read with revisions, write on condition and announce a change to a member's key. */
+const ANNOUNCED_FROM = [0, 1, 16]
+
+/** Listens to the host's announcements, once for each host, when it makes them: an older host makes none, and the
+ * stores read when a component shows them. */
+function listen(): Promise<boolean> {
+  const host = hostNow()
+  if (listeningTo === host) return listened
+  listeningTo = host
+  listened = callHost('host.info', [])
+    .then(async (info) => {
+      if (!atLeast(versionOf((info as { apiVersion?: unknown } | null)?.apiVersion), ANNOUNCED_FROM)) return false
+      await callHost('storage.onChange', [heard])
+      return true
+    })
+    .catch(() => false)
+  return listened
+}
+
+/** An announcement: one key's stores, or every store when the app may have missed some (it reconnected). A store
+ * made under another host (an earlier test's) hears nothing. */
+function heard(change: StorageChange): void {
+  const keyed = typeof change?.key === 'string'
+  const revision = keyed && typeof change.revision === 'number' ? change.revision : undefined
+  const reached = keyed ? [...(stores.get(change.key!) ?? [])] : [...stores.values()].flatMap((set) => [...set])
+  for (const store of reached) if (store.host === hostNow()) store.heard(revision)
+}
+
+/** Says in the log what went wrong with a store's key, and what it does now. */
+const says = (who: string, what: string, error: unknown) => sandbox.console.warn(`${who}: ${what}: ${error instanceof Error ? error.message : String(error)}`)
+
+/** A write's answer, from a host of 0.1.16; undefined from an older one. */
+interface Kept {
+  written?: boolean
+  revision?: number
+  value?: JsonValue
+}
+
+const revisionIn = (answer: Kept | undefined): number => (typeof answer?.revision === 'number' && Number.isFinite(answer.revision) ? answer.revision : 0)
+
+/** One change made here: what `setState` was given. Kept until a write that holds it is answered, and made again on
+ * top of a newer value the server holds, so two writers of different fields both land, in the server's order. */
+interface Change {
+  partial: unknown
+  replace?: boolean
+}
+
+/** A state with a change made on it, as zustand's `setState` makes it. */
+function applied<State>(state: State, change: Change): State {
+  const next = typeof change.partial === 'function' ? (change.partial as (state: State) => unknown)(state) : change.partial
+  return (change.replace || !isObject(next) ? next : Object.assign({}, state, next)) as State
+}
+
+/** How a stored store's state and what it keeps meet. */
+interface Shape<State> {
+  /** The state from what is kept (undefined: nothing kept) over the first state. */
+  from(kept: JsonValue | undefined, first: State): State
+  /** What is kept of a state. */
+  keep(state: State): JsonValue
+}
+
+/**
+ * A store kept in the signed-in member's part of the extension's store under
+ * `key`, and live: every surface of the extension that reads it (a page, a
+ * panel, an overlay, a status item), the member's other apps, and the
+ * extension's server code (`storage.set(key, value, { userId })`) change it
+ * for all of them, with no message of the extension's own. Defined once, at
+ * the module's top level; read with `useStore`, written with `setState`. What
+ * is kept is plain JSON under the key, which the server's code and
+ * `useStored` read as it is. It reads what is kept when a component first
+ * shows it (`useHydrated` says when that answered; a write made meanwhile
+ * wins), and again when the app announces a change or reconnects. It needs
+ * the `storage` permission, and runs in client code.
+ * @param key - Where it is kept.
+ * @param initial - The first state, its data: what it holds until it is read, and while nothing is kept.
+ * @param actions - The functions its state carries beside the data, made from `set` and `get` (optional).
+ * @param options - What of it is kept, and its shape's version.
+ * @example
+ * ```tsx
+ * import { Button, Text, Stack, createStoredStore, useStore } from 'songstress/ui'
+ *
+ * export const prefs = createStoredStore('prefs', { pet: 'prince', shown: true })
+ *
+ * // A page sets it; an overlay that reads it follows at once, in every app of the member's.
+ * export function Chooser() {
+ *   const pet = useStore(prefs, (state) => state.pet)
+ *   return (
+ *     <Stack>
+ *       <Text>{`With you: ${pet}`}</Text>
+ *       <Button title="Choose Reyna" onPress={() => prefs.setState({ pet: 'reyna' })} />
+ *     </Stack>
+ *   )
+ * }
+ * ```
+ */
+export function createStoredStore<Data extends object, Actions extends object>(
+  key: string,
+  initial: Data,
+  actions: StoreActions<Data, Actions>,
+  options?: StoredStoreOptions<Data & Actions>,
+): StoredStore<Data & Actions>
+export function createStoredStore<State extends object>(key: string, initial: State | StoreInitializer<State>, options?: StoredStoreOptions<State>): StoredStore<State>
+export function createStoredStore(
+  key: string,
+  initial: object,
+  actionsOrOptions?: StoreActions<object, object> | StoredStoreOptions<object>,
+  options?: StoredStoreOptions<object>,
+): StoredStore<object> {
+  const actions = typeof actionsOrOptions === 'function' ? actionsOrOptions : undefined
+  const given = (typeof actionsOrOptions === 'function' ? options : actionsOrOptions) ?? {}
+  const who = `createStoredStore("${key}")`
+  let warned = false
+  const shape: Shape<object> = {
+    from: (kept, first) => (isObject(kept) ? { ...first, ...Object.fromEntries(Object.entries(kept).filter(([name]) => name !== VERSION_FIELD)) } : first),
+    keep: (state) => {
+      const kept = given.partialize ? given.partialize(state) : dataOf(state)
+      if (!isObject(kept) && !warned) {
+        warned = true
+        sandbox.console.warn(`${who}: partialize answered what is no object, which is kept but never read back: answer an object of the fields to keep.`)
+      }
+      return given.version && isObject(kept) ? { ...kept, [VERSION_FIELD]: given.version } : kept
+    },
+  }
+  return storedStore(key, initializerOf<object>(initial, actions), given, shape, who)
+}
+
+/** A stored store: zustand's vanilla store, whose `setState` keeps each change until a write that holds it is
+ * answered. What it shows is the first state, under what is kept (`base`, at `revision`), under the changes made here
+ * and not yet answered, in order. A write waits for a first read that answered; it is made on condition of the
+ * revision it was based on, and refused, the store takes what is kept now and makes its changes again on top. A read
+ * runs whenever it is asked, even while writes are on their way: what it brings is taken when the write on its way is
+ * answered, the newest revision winning. Nothing here waits on a clock: a read is asked by a component showing the
+ * store, an announcement, a reconnect or a change made before any read answered; a write by a change. */
+function storedStore<State extends object>(key: string, initializer: StoreInitializer<State>, options: StoredStoreOptions<State>, shape: Shape<State>, who: string): StoredStore<State> {
+  const version = options.version ?? 0
+  let raw: StateStore<State>['setState'] = () => undefined
+  let first: State
+  let base: JsonValue | undefined
+  let revision = 0
+  /** A read answered (or a write's refusal told the value): a write may be made. */
+  let known = false
+  /** A first read answered, or failed and said so: what `useHydrated` follows. */
+  let answered = false
+  /** A migration threw: nothing is written over what is kept. */
+  let blocked = false
+  /** What is kept was migrated here, and is kept again in the new shape with the next write. */
+  let migratedHere = false
+  let held = 0
+  let pending: Change[] = []
+  let writing: Promise<void> | null = null
+  let failed = false
+  let taken: { value: JsonValue | undefined; revision: number } | null = null
+  let refused: { value: JsonValue | undefined; revision: number } | null = null
+  /** The newest revision an announcement asked this store to read. */
+  let asked = 0
+  let reading: Promise<void> | null = null
+  let again = false
+  let conditional = false
+  const starting = new Set<(state: State) => void>()
+  const finishing = new Set<(state: State) => void>()
+  const shown = (): State => pending.reduce(applied, shape.from(base, first))
+  const redraw = () => raw(shown(), true)
+  const set: StateStore<State>['setState'] = (partial, replace) => {
+    const change: Change = { partial, replace }
+    raw(applied(vanilla.getState(), change), true)
+    pending = [...pending, change]
+    failed = false
+    flush()
+  }
+  const vanilla = createVanilla<State>((rawSet, get, api) => {
+    raw = rawSet as StateStore<State>['setState']
+    first = initializer(set, get, { ...api, setState: set } as StateStore<State>)
+    return first
+  })
+  vanilla.setState = set as VanillaStore<State>['setState']
+  /** What is kept now, at `at`, becomes the base, and what waits is written. A read's answer and a refusal say what
+   * the server holds now; one that came while a write was on its way (`waited`) is passed over when the write
+   * answered with a newer revision. A value of an older shape is migrated, and kept again in the new one with the
+   * next write. */
+  const take = async (value: JsonValue | undefined, at: number, waited = false): Promise<void> => {
+    if (writing) {
+      if (!taken || at >= taken.revision) taken = { value, revision: at }
+      return
+    }
+    if (waited && known && at < revision) {
+      flush()
+      return
+    }
+    let kept = value
+    const noted = isObject(value) && typeof value[VERSION_FIELD] === 'number' ? (value[VERSION_FIELD] as number) : 0
+    if (version > 0 && value !== undefined && noted < version && options.migrate) {
+      try {
+        kept = (await options.migrate(isObject(value) ? Object.fromEntries(Object.entries(value).filter(([name]) => name !== VERSION_FIELD)) : value, noted)) as JsonValue
+        migratedHere = true
+      } catch (error) {
+        says(who, `its migrate threw on a version ${noted} value (it shows its first state, and what is kept stays as it was)`, error)
+        blocked = true
+        return
+      }
+    }
+    base = kept
+    revision = at
+    known = true
+    redraw()
+    flush()
+  }
+  /** Writes what it shows, on condition of the revision it is based on, when a change waits and a read has answered. */
+  const flush = (): void => {
+    if (writing || blocked || failed) return
+    if (!known) {
+      void read(false)
+      return
+    }
+    if (pending.length === 0 && !migratedHere) return
+    const upTo = pending.length
+    const value = shape.keep(shown())
+    migratedHere = false
+    const args: unknown[] = conditional ? [key, value, { ifRevision: revision }] : [key, value]
+    writing = callHost('storage.set', args).then(
+      (answer) => {
+        const kept = answer as Kept | undefined
+        if (kept?.written === false) {
+          // The key moved on: take it (a refusal says what is kept now), and make the changes again on top of it.
+          refused = { value: kept.value, revision: revisionIn(kept) }
+          return
+        }
+        pending = pending.slice(upTo)
+        const at = revisionIn(kept)
+        base = value
+        revision = at || revision
+        held = Math.max(held, at)
+        // Another store of this key in this bundle reads what was written.
+        for (const other of stores.get(key) ?? []) if (other !== announced && other.host === hostNow()) other.heard(at || undefined)
+      },
+      (error: unknown) => {
+        says(who, 'it could not be kept (it shows what was set, and is kept with the next change, show or announcement)', error)
+        failed = true
+      },
+    )
+    void writing.then(() => {
+      writing = null
+      if (refused) {
+        const now = refused
+        refused = null
+        taken = null
+        void take(now.value, now.revision)
+        return
+      }
+      const next = taken
+      taken = null
+      if (next) void take(next.value, next.revision, true)
+      else flush()
+    })
+  }
+  /** Reads what is kept. A read on its way is the read, unless `after` asks for one that starts now: then one more
+   * follows it, for every such ask meanwhile together. A read that fails holds nothing: the next ask reads again. */
+  const read = (after: boolean): Promise<void> => {
+    if (reading) {
+      again ||= after
+      return reading
+    }
+    failed = false
+    for (const listener of starting) listener(vanilla.getState())
+    const prompted = asked
+    reading = (async () => {
+      conditional = await listen()
+      try {
+        const answer = (conditional ? await callHost('storage.read', [key]) : { value: await callHost('storage.get', [key]), revision: 0 }) as Kept
+        await take(answer?.value, revisionIn(answer))
+        // Only a read that answered holds what an announcement told: one that failed is read again on the next ask.
+        held = Math.max(held, prompted, revisionIn(answer))
+      } catch (error) {
+        says(who, 'it could not be read (it shows its state as it is; a change made here waits, and it reads again when it is next shown or told of a change)', error)
+      }
+      answered = true
+      for (const listener of finishing) listener(vanilla.getState())
+    })().finally(() => {
+      reading = null
+      if (again) {
+        again = false
+        void read(false)
+      }
+    })
+    return reading
+  }
+  const announced: Announced = {
+    host: hostNow(),
+    heard(at) {
+      if (at !== undefined && at <= held) return
+      if (at !== undefined) asked = Math.max(asked, at)
+      void read(true)
+    },
+  }
+  const set_ = [...(stores.get(key) ?? [])].filter((other) => other.host === announced.host)
+  stores.set(key, new Set([...set_, announced]))
+  const store = vanilla as unknown as StoredStore<State>
+  Object.defineProperty(store, 'key', { value: key, enumerable: true })
+  Object.defineProperty(store, 'persist', {
+    value: Object.freeze({
+      rehydrate: () => read(true),
+      hasHydrated: () => answered,
+      onHydrate: (listener: (state: State) => void) => {
+        starting.add(listener)
+        return () => void starting.delete(listener)
+      },
+      onFinishHydration: (listener: (state: State) => void) => {
+        finishing.add(listener)
+        return () => void finishing.delete(listener)
+      },
+    }),
+  })
+  return store
+}
+
+/** The stores `useStored` keeps, one for each key in this bundle and host: two components of one key agree at once.
+ * `value` is undefined while nothing is kept (each component then shows its own initial value). */
+const valueStores = new Map<string, StoredStore<{ value: JsonValue | undefined }>>()
+let valuesOf: unknown = null
+
+/** The stored store of one key's value, made when first asked for. A new host (a test's next mock host) starts them
+ * afresh. */
+export function valueStore(key: string): StoredStore<{ value: JsonValue | undefined }> {
+  if (valuesOf !== hostNow()) {
+    valueStores.clear()
+    valuesOf = hostNow()
+  }
+  const made = valueStores.get(key)
+  if (made) return made
+  const shape: Shape<{ value: JsonValue | undefined }> = { from: (kept) => ({ value: kept }), keep: (state) => state.value as JsonValue }
+  const store = storedStore<{ value: JsonValue | undefined }>(key, () => ({ value: undefined }), {}, shape, `useStored("${key}")`)
+  valueStores.set(key, store)
+  return store
+}
+
+/** Whether `store` keeps what it holds (a stored store). */
+const isStored = (store: StateStore<unknown>): store is StoredStore<unknown> => typeof (store as Partial<StoredStore<unknown>>).persist?.rehydrate === 'function'
+
+/**
+ * A store's state, or the part of it a selector picks, kept current: the
+ * component renders again when that part changes (`Object.is`, or the
+ * equality given; `shallow` for a picked object or list). A stored store is
+ * read when a component first shows it, and again whenever another component
+ * mounts it, so one shown later reads what is kept now.
+ * @param store - A store from `createStore` or `createStoredStore`.
+ * @param selector - Picks the part the component shows; the whole state by default.
+ * @param equality - When two picks are the same; `Object.is` by default.
+ * @example
+ * ```tsx
+ * import { Text, createStoredStore, shallow, useStore } from 'songstress/ui'
+ *
+ * const prefs = createStoredStore('prefs', { pet: 'prince', size: 'medium' })
+ *
+ * export function Pet() {
+ *   const { pet, size } = useStore(prefs, (state) => ({ pet: state.pet, size: state.size }), shallow)
+ *   return <Text>{`${pet}, ${size}`}</Text>
+ * }
+ * ```
+ */
+export function useStore<State>(store: StateStore<State>): State
+export function useStore<State, Picked>(store: StateStore<State>, selector: (state: State) => Picked, equality?: (a: Picked, b: Picked) => boolean): Picked
+export function useStore<State, Picked>(store: StateStore<State>, selector?: (state: State) => Picked, equality: (a: Picked, b: Picked) => boolean = Object.is): Picked {
+  const pick = selector ?? ((state: State) => state as unknown as Picked)
+  const [, render] = preact.useReducer((count: number) => count + 1, 0)
+  const picked = pick(store.getState())
+  const latest = preact.useRef({ pick, equality, picked })
+  latest.current = { pick, equality, picked }
+  preact.useEffect(() => {
+    const changed = () => {
+      const { pick: now, equality: same, picked: shown } = latest.current
+      if (!same(shown, now(store.getState()))) render(undefined as never)
+    }
+    const stop = store.subscribe(changed)
+    // A change between the render and this effect.
+    changed()
+    if (isStored(store as StateStore<unknown>)) void (store as unknown as StoredStore<State>).persist.rehydrate()
+    return stop
+  }, [store])
+  return picked
+}
+
+/**
+ * Whether a stored store's first read has answered: false while it shows its
+ * first state, true once it shows what is kept (or the read failed, and said
+ * so in the log).
+ * @param store - A store from `createStoredStore`.
+ * @example
+ * ```tsx
+ * import { Skeleton, Text, createStoredStore, useHydrated, useStore } from 'songstress/ui'
+ *
+ * const prefs = createStoredStore('prefs', { pet: 'prince' })
+ *
+ * export function Pet() {
+ *   const pet = useStore(prefs, (state) => state.pet)
+ *   if (!useHydrated(prefs)) return <Skeleton />
+ *   return <Text>{pet}</Text>
+ * }
+ * ```
+ */
+export function useHydrated(store: StoredStore<unknown>): boolean {
+  // Another store (useStored's key changed) starts from its own word, before its effect runs.
+  const [seen, setSeen] = preact.useState(() => ({ store, hydrated: store.persist.hasHydrated() }))
+  preact.useEffect(() => {
+    setSeen({ store, hydrated: store.persist.hasHydrated() })
+    return store.persist.onFinishHydration(() => setSeen({ store, hydrated: true }))
+  }, [store])
+  return seen.store === store ? seen.hydrated : store.persist.hasHydrated()
+}
+
+/**
+ * Whether two values are the same at their first level: the same entries of
+ * an object, a list, a Map or a Set (zustand's `shallow`). `useStore`'s
+ * equality for a selector that picks an object or a list.
+ * @param a - One value.
+ * @param b - The other.
+ * @example
+ * ```ts
+ * import { shallow } from 'songstress/ui'
+ *
+ * shallow({ pet: 'reyna' }, { pet: 'reyna' }) // true
+ * ```
+ */
+export function shallow<Value>(a: Value, b: Value): boolean {
+  return shallowEqual(a, b)
+}

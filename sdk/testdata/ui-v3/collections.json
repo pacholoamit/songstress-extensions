@@ -1,0 +1,384 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "page",
+  "readers": [
+    "apps",
+    "server"
+  ],
+  "assets": [
+    {
+      "path": "assets/pet.webp",
+      "width": 1536,
+      "height": 1872
+    }
+  ],
+  "trees": [
+    {
+      "type": "detail",
+      "children": [
+        {
+          "type": "list",
+          "title": "Loved lately",
+          "empty": {
+            "title": "Nothing loved yet",
+            "icon": "heart"
+          },
+          "items": [
+            {
+              "type": "row",
+              "id": "r1",
+              "key": "row-r1",
+              "title": "Blue in Green",
+              "subtitle": "Miles Davis",
+              "leading": {
+                "type": "cover",
+                "of": "album",
+                "id": "al-1",
+                "size": "small"
+              },
+              "trailing": {
+                "type": "switch",
+                "label": "Loved",
+                "value": true,
+                "onChange": {
+                  "type": "invoke",
+                  "command": "love",
+                  "input": {
+                    "id": "r1"
+                  }
+                }
+              },
+              "badge": {
+                "type": "badge",
+                "text": "Top",
+                "tone": "accent"
+              },
+              "action": {
+                "type": "navigate",
+                "to": {
+                  "page": "song",
+                  "params": {
+                    "id": "r1"
+                  }
+                }
+              },
+              "menu": [
+                {
+                  "title": "Queue",
+                  "action": {
+                    "type": "queue",
+                    "what": {
+                      "songIds": [
+                        "so-1"
+                      ]
+                    },
+                    "next": true
+                  }
+                }
+              ]
+            },
+            {
+              "type": "row",
+              "id": "r2",
+              "title": "So What",
+              "leading": {
+                "type": "icon",
+                "name": "music"
+              },
+              "trailing": {
+                "type": "text",
+                "text": "9:22",
+                "tone": "muted"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r3",
+              "title": "Waiting",
+              "disabled": true,
+              "leading": {
+                "type": "sprite",
+                "source": {
+                  "asset": "assets/pet.webp"
+                },
+                "frameWidth": 192,
+                "frameHeight": 208,
+                "frames": 4
+              },
+              "trailing": {
+                "type": "progress",
+                "value": 0.5
+              }
+            },
+            {
+              "type": "row",
+              "id": "r4",
+              "title": "Freddie Freeloader",
+              "leading": {
+                "type": "image",
+                "source": {
+                  "cover": "song",
+                  "id": "so-2"
+                },
+                "description": ""
+              },
+              "trailing": {
+                "type": "icon-button",
+                "icon": "play",
+                "label": "Play",
+                "action": {
+                  "type": "play",
+                  "what": {
+                    "songIds": [
+                      "so-2"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "row",
+              "id": "r5",
+              "title": "Flamenco Sketches",
+              "trailing": {
+                "type": "button",
+                "title": "Send",
+                "action": {
+                  "type": "invoke",
+                  "command": "send",
+                  "input": {
+                    "id": "r5"
+                  }
+                }
+              }
+            },
+            {
+              "type": "row",
+              "id": "r6",
+              "title": "All Blues",
+              "trailing": {
+                "type": "badge",
+                "text": "New"
+              },
+              "leading": {
+                "type": "icon",
+                "name": "star",
+                "tone": "warning"
+              }
+            },
+            {
+              "type": "song",
+              "songId": "so-3",
+              "key": "song-3"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            {
+              "id": "song",
+              "title": "Song"
+            },
+            {
+              "id": "state",
+              "title": "State"
+            },
+            {
+              "id": "done",
+              "title": "Done",
+              "align": "end"
+            },
+            {
+              "id": "at",
+              "title": "When",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            {
+              "id": "t1",
+              "cells": [
+                {
+                  "type": "text",
+                  "text": "Blue in Green"
+                },
+                {
+                  "type": "badge",
+                  "text": "Sent",
+                  "tone": "success"
+                },
+                {
+                  "type": "progress",
+                  "value": 1
+                },
+                {
+                  "type": "time",
+                  "at": "2026-11-27T08:30:00Z"
+                }
+              ],
+              "action": {
+                "type": "invoke",
+                "command": "open",
+                "input": {
+                  "id": "t1"
+                }
+              }
+            },
+            {
+              "id": "t2",
+              "cells": [
+                {
+                  "type": "text",
+                  "text": "So What",
+                  "tone": "muted"
+                },
+                {
+                  "type": "badge",
+                  "text": "Waiting"
+                },
+                {
+                  "type": "progress",
+                  "value": 0.25
+                },
+                {
+                  "type": "time",
+                  "at": "2026-11-26T22:05:30+08:00"
+                }
+              ]
+            }
+          ],
+          "empty": {
+            "title": "Nothing sent yet"
+          }
+        },
+        {
+          "type": "tree",
+          "onExpand": {
+            "type": "invoke",
+            "command": "expand"
+          },
+          "nodes": [
+            {
+              "type": "node",
+              "id": "n1",
+              "key": "year-2026",
+              "title": "2026",
+              "open": true,
+              "children": [
+                {
+                  "type": "node",
+                  "id": "n1-1",
+                  "title": "November",
+                  "expandable": true
+                },
+                {
+                  "type": "song",
+                  "songId": "so-1"
+                }
+              ]
+            },
+            {
+              "type": "node",
+              "id": "n2",
+              "title": "2025",
+              "expandable": true,
+              "trailing": {
+                "type": "badge",
+                "text": "312"
+              }
+            }
+          ]
+        },
+        {
+          "type": "shelf",
+          "title": "For you",
+          "items": [
+            {
+              "type": "card",
+              "id": "c1",
+              "key": "card-c1",
+              "title": "This week",
+              "subtitle": "42 plays"
+            },
+            {
+              "type": "album",
+              "albumId": "al-1"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "columns": 2,
+          "children": [
+            {
+              "type": "card",
+              "id": "c2",
+              "title": "Charts",
+              "image": {
+                "cover": "playlist",
+                "id": "pl-1"
+              },
+              "action": {
+                "type": "invoke",
+                "command": "charts"
+              },
+              "menu": [
+                {
+                  "title": "Hide",
+                  "action": {
+                    "type": "invoke",
+                    "command": "hide",
+                    "input": {
+                      "id": "c2"
+                    }
+                  }
+                }
+              ],
+              "grow": true
+            },
+            {
+              "type": "card",
+              "id": "c3",
+              "title": "Mixes",
+              "width": "fill"
+            }
+          ]
+        },
+        {
+          "type": "play-button",
+          "what": {
+            "albumId": "al-1"
+          }
+        },
+        {
+          "type": "play-button",
+          "what": {
+            "songIds": [
+              "so-1",
+              "so-2"
+            ]
+          },
+          "title": "Play both"
+        },
+        {
+          "type": "song",
+          "songId": "so-1"
+        },
+        {
+          "type": "album",
+          "albumId": "al-1"
+        },
+        {
+          "type": "artist",
+          "artistId": "ar-1",
+          "key": "artist"
+        },
+        {
+          "type": "playlist",
+          "playlistId": "pl-1"
+        }
+      ]
+    }
+  ]
+}

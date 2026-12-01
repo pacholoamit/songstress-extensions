@@ -1,0 +1,375 @@
+{
+  "note": "onNavigate's place (SPEC.md section 7; design-data.md section 9, case 9): the page an app shows, as the extension `extension` is told it. Web paths are the web and desktop app's addresses; phone paths are a phone's route path with its tab's group first, as its router names it. Never what a person typed, never another extension's page. The SDK's golden table (packages/extensions/testdata/data/), written by hand, held by the SDK's own tests and read in place by the apps' ui/place.test.ts.",
+  "extension": "acme.notes",
+  "cases": [
+    {
+      "app": "web",
+      "path": "/",
+      "place": {
+        "screen": "home"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/home",
+      "place": {
+        "screen": "home"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/search",
+      "place": {
+        "screen": "search"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/search?q=letters%20to%20my%20ex&src=library",
+      "place": {
+        "screen": "search"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/library",
+      "place": {
+        "screen": "library"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/albums",
+      "place": {
+        "screen": "library"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/albums/al-7",
+      "place": {
+        "library": "album",
+        "id": "al-7"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/artists/ar-3",
+      "place": {
+        "library": "artist",
+        "id": "ar-3"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/genres/Dream%20Pop",
+      "place": {
+        "library": "genre",
+        "id": "Dream Pop"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/years/1999",
+      "place": {
+        "screen": "library"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/playlists",
+      "place": {
+        "screen": "playlists"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/playlists/pl-9",
+      "place": {
+        "library": "playlist",
+        "id": "pl-9"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/playlists/pl-9/history",
+      "place": {
+        "library": "playlist",
+        "id": "pl-9"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/playlists/lb/0f5a",
+      "place": {
+        "screen": "playlists"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/playlists/imported/im-1",
+      "place": {
+        "screen": "playlists"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/jam",
+      "place": {
+        "screen": "stats"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/jam/people/u-2",
+      "place": {
+        "screen": "stats"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/settings/privacy",
+      "place": {
+        "screen": "settings"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/manage/extensions",
+      "place": {
+        "screen": "other"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/extensions/acme/notes/recent",
+      "place": {
+        "page": "recent"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/extensions/acme/notes/recent?tab=week",
+      "place": {
+        "page": "recent"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/extensions/rival/diary/secrets",
+      "place": {
+        "screen": "other"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/extensions/acme/notes/view/board",
+      "place": {
+        "screen": "other"
+      }
+    },
+    {
+      "app": "web",
+      "path": "/albums/%E0%A4%A",
+      "place": {
+        "screen": "other"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(home)",
+      "place": {
+        "screen": "home"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(library)",
+      "place": {
+        "screen": "library"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(search)",
+      "place": {
+        "screen": "search"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(search)/results/songs?q=letters",
+      "place": {
+        "screen": "search"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(library)/search-library?q=letters",
+      "place": {
+        "screen": "search"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(search)/discovery/album/spotify/x1",
+      "place": {
+        "screen": "search"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(playlists)",
+      "place": {
+        "screen": "playlists"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(playlists)/pl-9",
+      "place": {
+        "library": "playlist",
+        "id": "pl-9"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(playlists)/pl-9/history",
+      "place": {
+        "library": "playlist",
+        "id": "pl-9"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(playlists)/imported/im-1",
+      "place": {
+        "screen": "playlists"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(playlists)/shared",
+      "place": {
+        "screen": "playlists"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(jam)",
+      "place": {
+        "screen": "stats"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(jam)/playlist/pl-4",
+      "place": {
+        "library": "playlist",
+        "id": "pl-4"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(library)/albums",
+      "place": {
+        "screen": "library"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(home)/albums/al-7",
+      "place": {
+        "library": "album",
+        "id": "al-7"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(search)/artists/ar-3",
+      "place": {
+        "library": "artist",
+        "id": "ar-3"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(library)/genres/Dream%20Pop",
+      "place": {
+        "library": "genre",
+        "id": "Dream Pop"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(library)/downloads/album/al-7",
+      "place": {
+        "screen": "library"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(home)/extensions/acme.notes/recent",
+      "place": {
+        "page": "recent"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/(tabs)/(home)/extensions/rival.diary/secrets",
+      "place": {
+        "screen": "other"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/sheets/extension-page?extension=acme.notes&page=recent",
+      "place": {
+        "page": "recent"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/sheets/extension-page?extension=rival.diary&page=secrets",
+      "place": {
+        "screen": "other"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/sheets/song-info?songId=s-1",
+      "place": {
+        "library": "song",
+        "id": "s-1"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/sheets/add-to-playlist?songIds=s-1",
+      "place": {
+        "screen": "other"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/player",
+      "place": {
+        "screen": "nowPlaying"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/settings/privacy",
+      "place": {
+        "screen": "settings"
+      }
+    },
+    {
+      "app": "phone",
+      "path": "/login",
+      "place": {
+        "screen": "other"
+      }
+    }
+  ]
+}

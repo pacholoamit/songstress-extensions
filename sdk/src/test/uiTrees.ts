@@ -3,13 +3,17 @@
 // this package's own types (ui.ts), so a shape that changes fails here when
 // it compiles. uiTrees.test.ts keeps them as testdata/ui-trees.json, which
 // the Go server's reader (apps/pocketbase/internal/extensions, ui_tree.go)
-// and the apps' (packages/app, features/extensions/ui/tree.ts) each read in
-// place: what either reads of a tree here must be the tree itself.
+// and the apps' (songstress/ui, src/ui/tree.ts) each read in place: what
+// either reads of a tree here must be the tree itself. Beside it,
+// testdata/ui-caps.json holds the caps both readers hold a tree to (UI_CAPS),
+// which the Go server's test reads against its own.
 
 import { fileURLToPath } from 'node:url'
 import type { DetailScreen, FormScreen, GridScreen, ListScreen, PanelContent, StatusContent, TreeScreen } from '../api/ui'
+import { UI_CAPS } from '../ui/caps'
 
 export const UI_TREES_FILE = fileURLToPath(new URL('../../testdata/ui-trees.json', import.meta.url))
+export const UI_CAPS_FILE = fileURLToPath(new URL('../../testdata/ui-caps.json', import.meta.url))
 
 const list: ListScreen = {
   type: 'list',
@@ -267,4 +271,10 @@ const UI_TREES = { screens: { list, grid, detail, form, tree }, panel, status }
 export function uiTreesFixture(): string {
   const note = 'Written by "pnpm --dir packages/extensions ui-trees:record" from src/test/uiTrees.ts. Never edit it by hand.'
   return `${JSON.stringify({ note, ...UI_TREES }, null, 2)}\n`
+}
+
+/** The caps as their file keeps them. */
+export function uiCapsFixture(): string {
+  const note = 'Written by "pnpm --dir packages/extensions ui-trees:record" from src/ui/caps.ts. Never edit it by hand.'
+  return `${JSON.stringify({ note, caps: UI_CAPS }, null, 2)}\n`
 }

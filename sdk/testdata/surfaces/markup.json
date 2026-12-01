@@ -1,0 +1,66 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/surfaces.ts. Never edit it by hand.",
+  "cases": [
+    {
+      "name": "a view as songstress build makes it",
+      "html": "<!doctype html><html><head><style>.big{font-size:2em}</style></head><body><main id=\"app\"><h1 id=\"title\" class=\"big\">Scope</h1><canvas id=\"scope\" width=\"320\" height=\"160\"></canvas><button id=\"go\" type=\"button\">Go</button><input id=\"name\" type=\"text\" placeholder=\"Name\"><img id=\"pet\" alt=\"Prince\" src=\"data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==\"></main><script type=\"songstress/view\">self.postMessage(\"hi\")</script><script>window.top.location = \"https://example.com\"</script></body></html>",
+      "kept": [
+        "id=\"title\"",
+        "class=\"big\"",
+        "<canvas",
+        "id=\"go\"",
+        "placeholder=\"Name\"",
+        "autocomplete=\"off\"",
+        ".big{font-size:2em}",
+        "data:image/webp"
+      ],
+      "gone": [
+        "<script",
+        "postMessage",
+        "window.top"
+      ]
+    },
+    {
+      "name": "hostile markup",
+      "html": "<div id=\"a\" onclick=\"steal()\" onmouseover=\"steal()\">x</div><a href=\"javascript:steal()\" ping=\"https://canary.example\">y</a><link rel=\"dns-prefetch\" href=\"https://canary.example\"><link rel=\"preconnect\" href=\"https://canary.example\"><meta http-equiv=\"refresh\" content=\"0;url=https://canary.example\"><base href=\"https://canary.example/\"><form action=\"https://canary.example\" id=\"f\"><input type=\"password\" id=\"p\"><input type=\"file\" id=\"u\"><input type=\"image\" src=\"https://canary.example/i.png\"></form><iframe src=\"https://canary.example\"></iframe><object data=\"https://canary.example\"></object><embed src=\"https://canary.example\"><img src=\"https://canary.example/a.png\" srcset=\"https://canary.example/b.png 2x\"><img src=\"data:image/gif;base64,R0lGODlhAQABAAAAACw=\"><svg><use href=\"https://canary.example/s.svg#a\"></use></svg><input id=\"q\" autofocus>",
+      "kept": [
+        "id=\"a\"",
+        "id=\"f\"",
+        "id=\"q\""
+      ],
+      "gone": [
+        "onclick",
+        "onmouseover",
+        "javascript:",
+        "ping=",
+        "<link",
+        "<meta",
+        "<base",
+        "action=",
+        "type=\"password\"",
+        "type=\"file\"",
+        "type=\"image\"",
+        "<iframe",
+        "<object",
+        "<embed",
+        "canary.example",
+        "srcset",
+        "image/gif",
+        "<svg",
+        "<use",
+        "autofocus"
+      ]
+    },
+    {
+      "name": "style that reaches out is kept as CSS: the frame’s policy loads none of it",
+      "html": "<style>@import url(https://canary.example/a.css); body { background: url(https://canary.example/b.png) } @font-face { font-family: x; src: url(https://canary.example/f.woff) }</style><p id=\"t\" style=\"background:url(https://canary.example/c.png)\">t</p>",
+      "kept": [
+        "id=\"t\"",
+        "<style"
+      ],
+      "gone": [
+        "<script"
+      ]
+    }
+  ]
+}

@@ -60,11 +60,12 @@ describe('the table', () => {
     }
   })
 
-  it('has a case for every code but the one no file is kept for, and the one only a theme file earns', () => {
+  it('has a case for every code but the one no file is kept for, the one only a theme file earns, and the one no rule raises', () => {
     const pinned = new Set(CASES.flatMap((entry) => entry.errors.map((error) => error.code)))
     const unpinned = (Object.keys(MANIFEST_ERROR_CODES) as ManifestErrorCode[]).filter((code) => !pinned.has(code))
-    // A theme file's size limit is held in themes.test.ts, with no file kept for it either.
-    expect(unpinned).toEqual(['MANIFEST_TOO_LARGE', 'THEME_FILE_TOO_LARGE'])
+    // A theme file's size limit is held in themes.test.ts, with no file kept for it either. NAME_RESERVED is kept for
+    // the answers of older versions: an extension may have any name (valid/name-*.json).
+    expect(unpinned).toEqual(['MANIFEST_TOO_LARGE', 'THEME_FILE_TOO_LARGE', 'NAME_RESERVED'])
   })
 
   it('says of each case what it shows, and agrees with itself', () => {

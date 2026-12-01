@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs'
-import ts from 'typescript'
 import { expect, it } from 'vitest'
+import { valueImportsOf } from '../test/imports'
 import { parseProse, proseSpans, proseToMarkdown } from './prose'
 
 it('reads a line as its runs: code, bold, emphasis and links, and plain text between them', () => {
@@ -64,19 +63,8 @@ it('writes the blocks as Markdown: a blank line between blocks, a list on lines 
   expect(proseToMarkdown([])).toBe('')
 })
 
-/** The modules a file's statements import or re-export from, as TypeScript parses it (a doc comment's example is no import). */
-function importsOf(file: string): string[] {
-  const source = ts.createSourceFile(file, readFileSync(new URL(file, import.meta.url), 'utf8'), ts.ScriptTarget.ES2022)
-  const modules = source.statements.flatMap((statement) =>
-    (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) && statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier)
-      ? [statement.moduleSpecifier.text]
-      : [],
-  )
-  return [...new Set(modules)]
-}
-
 it('is an entry of its own, songstress/prose, that reaches nothing but this reader', () => {
   // An app's bundler that does not tree-shake (Metro) takes whatever the entry imports.
-  expect(importsOf('../prose.ts')).toEqual(['./manifest/prose'])
-  expect(importsOf('./prose.ts')).toEqual([])
+  expect(valueImportsOf(new URL('../prose.ts', import.meta.url))).toEqual(['./manifest/prose'])
+  expect(valueImportsOf(new URL('./prose.ts', import.meta.url))).toEqual([])
 })

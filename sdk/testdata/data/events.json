@@ -1,0 +1,79 @@
+{
+  "note": "The app's events for client code (SPEC.md section 7, API 0.1.14; design-data.md section 4 and section 9, case 8): the pace an app holds each new client hook to (a number: over it the newest value wins, told when the window opens; `perSecond` and `kept`: told as events, in order, `kept` waiting at most, then dropped), and what a change of this device's player tells. The SDK's golden table (packages/extensions/testdata/data/), the one copy, written by hand: held by the SDK's own tests and the apps' sandbox/appEvents.test.ts. A transition's `before` and `after` patch `player`; `told` is every hook told, in order, with its arguments (a song by id).",
+  "paces": {
+    "onPlaybackState": { "perSecond": 4, "kept": 8 },
+    "onShuffleChange": 4,
+    "onRepeatChange": 4,
+    "onLyricsLine": 4,
+    "onNavigate": 2,
+    "onAppearanceChange": 4,
+    "onVisibilityChange": 4,
+    "onConnectionChange": 1,
+    "onFavorite": { "perSecond": 10, "kept": 20 }
+  },
+  "queue": [
+    { "id": "s1", "title": "Triad", "artist": "Nils", "durationS": 200 },
+    { "id": "s2", "title": "First Light", "artist": "Nils", "durationS": 180 }
+  ],
+  "player": { "index": 0, "isPlaying": true, "positionS": 10, "durationS": 200, "volume": 1, "muted": false, "shuffle": false, "shuffledOrder": [], "repeat": "off", "buffering": false, "endedSeq": 0, "deadIds": [] },
+  "transitions": [
+    {
+      "name": "the song played to its end and the next starts: ended first, then the next song",
+      "before": { "positionS": 199.8 },
+      "after": { "index": 1, "positionS": 0, "endedSeq": 1 },
+      "told": [
+        ["onPlaybackState", ["ended", "s1"]],
+        ["onTrackChange", ["s2"]],
+        ["onPlay", ["s2"]]
+      ]
+    },
+    {
+      "name": "repeat one: the song ended and plays again",
+      "before": { "positionS": 199.8, "repeat": "one" },
+      "after": { "positionS": 0, "endedSeq": 1, "repeat": "one" },
+      "told": [
+        ["onPlaybackState", ["ended", "s1"]],
+        ["onSeek", [0]]
+      ]
+    },
+    {
+      "name": "wanted playing while its audio loads",
+      "before": {},
+      "after": { "buffering": true },
+      "told": [["onPlaybackState", ["waiting", "s1"]]]
+    },
+    {
+      "name": "loading while paused is no waiting",
+      "before": { "isPlaying": false },
+      "after": { "isPlaying": false, "buffering": true },
+      "told": []
+    },
+    {
+      "name": "a song that could not be played",
+      "before": {},
+      "after": { "deadIds": ["s2"] },
+      "told": [["onPlaybackState", ["failed", "s2"]]]
+    },
+    {
+      "name": "shuffle on, the play order as it was",
+      "before": {},
+      "after": { "shuffle": true, "shuffledOrder": [0, 1] },
+      "told": [["onShuffleChange", [true]]]
+    },
+    {
+      "name": "shuffle on, the play order another: the queue is told in it",
+      "before": { "index": 1 },
+      "after": { "index": 1, "shuffle": true, "shuffledOrder": [1, 0] },
+      "told": [
+        ["onQueueChange", [{ "songs": [{ "id": "s2", "title": "First Light", "artist": "Nils", "durationS": 180 }, { "id": "s1", "title": "Triad", "artist": "Nils", "durationS": 200 }], "index": 0 }]],
+        ["onShuffleChange", [true]]
+      ]
+    },
+    {
+      "name": "repeat the queue",
+      "before": {},
+      "after": { "repeat": "all" },
+      "told": [["onRepeatChange", ["all"]]]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "note": "The server entry's hooks, as Songstress publishes them (apps/pocketbase/internal/extensions/events.go): each hook, the SDK's types of its listener's arguments (src/api/hooks.ts), the permission it needs, whose yes it needs besides (member: the member whose listening it tells, from before it happened; named: none to be told, but a member it names, who did something, is named only with their yes to the extension's listening.read from before it happened, and left out otherwise, a Jam's others counted; none) and how it is delivered (live: at most once, never kept; reliable: at least once, in the order published, a week kept; gathered: gathered in memory first, then kept as reliable, a loss told as an overflow on the hook's payload). The lifecycle hooks need no permission and are told to their own extension alone: onDisable and onUninstall live, before its code stops. Every subscriber hears its events one at a time, in order. A test on each side holds the server's catalogue and the SDK's declarations to this file: an event is one row here, one publish and one type.",
+  "events": [
+    { "hook": "onPlay", "args": ["Song", "PlayEvent"], "permission": "listening.read", "consent": "member", "delivery": "live" },
+    { "hook": "onScrobble", "args": ["Song", "ScrobbleEvent"], "permission": "listening.read", "consent": "member", "delivery": "reliable" },
+    { "hook": "onFavorite", "args": ["Favorite", "FavoriteEvent"], "permission": "listening.read", "consent": "member", "delivery": "reliable" },
+    { "hook": "onPlaylistChange", "args": ["Playlist", "PlaylistChangeEvent"], "permission": "library.read", "consent": "none", "delivery": "gathered" },
+    { "hook": "onLibraryChange", "args": ["LibraryChange"], "permission": "library.read", "consent": "none", "delivery": "gathered" },
+    { "hook": "onScanComplete", "args": ["ScanSummary"], "permission": "library.read", "consent": "none", "delivery": "reliable" },
+    { "hook": "onRating", "args": ["MarkedItem", "RatingEvent"], "permission": "listening.read", "consent": "member", "delivery": "reliable" },
+    { "hook": "onAcquired", "args": ["Song", "AcquiredEvent"], "permission": "library.read", "consent": "named", "delivery": "reliable" },
+    { "hook": "onAcquireFailed", "args": ["WantedSong", "AcquireFailedEvent"], "permission": "library.read", "consent": "named", "delivery": "reliable" },
+    { "hook": "onUserChange", "args": ["User", "UserChangeEvent"], "permission": "users.read", "consent": "none", "delivery": "reliable" },
+    { "hook": "onJamChange", "args": ["Jam", "JamChangeEvent"], "permission": "users.read", "consent": "named", "delivery": "reliable" },
+    { "hook": "onInstall", "args": ["LifecycleEvent"], "permission": null, "consent": "none", "delivery": "reliable" },
+    { "hook": "onUpdate", "args": ["UpdateEvent"], "permission": null, "consent": "none", "delivery": "reliable" },
+    { "hook": "onEnable", "args": ["LifecycleEvent"], "permission": null, "consent": "none", "delivery": "reliable" },
+    { "hook": "onDisable", "args": ["LifecycleEvent"], "permission": null, "consent": "none", "delivery": "live" },
+    { "hook": "onUninstall", "args": ["LifecycleEvent"], "permission": null, "consent": "none", "delivery": "live" }
+  ]
+}

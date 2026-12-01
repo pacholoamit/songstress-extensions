@@ -1,5 +1,6 @@
 // What a package holds, taken from an extension's folder: songstress.json,
-// every file it names (the entries, the images, the theme files, the views),
+// every file it names (the entries, the images, the theme files, the views,
+// the assets),
 // and the documents at its root (README, LICENSE, NOTICE, CHANGELOG and the
 // like). Nothing else: no source, no node_modules, no lockfile. The server
 // checks the manifest and every file (SPEC.md, sections 3 and 12); this
@@ -28,7 +29,7 @@ export interface Manifest {
   readonly icon?: Named
   readonly banner?: Named
   readonly screenshots?: readonly Named[]
-  readonly contributes?: { readonly themes?: readonly Named[]; readonly views?: readonly Named[] }
+  readonly contributes?: { readonly themes?: readonly Named[]; readonly views?: readonly Named[]; readonly assets?: readonly Named[] }
 }
 
 /** Why a package could not be made: a sentence for the person making it. */
@@ -60,6 +61,7 @@ function namedPaths(manifest: Manifest): string[] {
     ...paths(manifest.screenshots),
     ...paths(manifest.contributes?.themes),
     ...paths(manifest.contributes?.views),
+    ...paths(manifest.contributes?.assets),
   ]
 }
 

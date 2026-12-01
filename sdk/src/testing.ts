@@ -7,14 +7,22 @@
 //   host.remove()
 //
 // It keeps what the entry registers and lets a test call it as Songstress
-// does, answers the store, the secrets and the settings from memory, and
-// hands the network to a function of the test's. Given the manifest it also
-// refuses what a real host refuses for the same reason: a call whose
-// permission the manifest does not ask for, a request to a host it does not
-// name, a hook it does not list. It runs no sandbox: limits, deadlines and
+// does (a hook, a command, a page, panel or status item rendered and read as
+// every app reads it, or mounted with its state as an app shows it, a job's
+// run, a route's request), answers the store, the
+// secrets and the settings from memory, and hands the network to a function
+// of the test's. Given the manifest it also refuses what a real host refuses
+// for the same reason: a call whose permission the manifest does not ask for,
+// a request to a host it does not name, a hook it does not list, and a page,
+// job or route it does not declare. It runs no sandbox: limits, deadlines and
 // what a member granted are a real server's to show (`songstress dev`).
 
 export { createMockHost } from './testing/host'
+export { mount } from './testing/mounting'
+export { openView } from './testing/views'
+export type { OpenedView, OpenViewOptions, ViewElement } from './testing/views'
+export type { MountOptions } from './testing/mounting'
+export type { Mounted } from './testing/mounted'
 export type {
   HookArguments,
   HookName,
@@ -25,3 +33,8 @@ export type {
   MockRequest,
   ProviderOf,
 } from './testing/host'
+export type { MockJobRun, MockJobStart, MockProgress, MockRouteAnswer, Rendered, RenderContexts } from './testing/work'
+export type { MockPost, MockStartedJob } from './testing/sent'
+export type { MockLibrary, MockLibraryState, MockPlaylist } from './testing/library'
+export type { MockPlayer, MockPlayerState } from './testing/player'
+export type { MockUpload } from './testing/files'

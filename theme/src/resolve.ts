@@ -1,5 +1,5 @@
-import { contrast, mix, withAlpha } from './color'
-import { PARTS, playerShortfalls, pressedFill, shortfalls } from './rules'
+import { contrast, luminance, mix, withAlpha } from './color'
+import { PARTS, playerShortfalls, PRESSED_SHADE, pressedFill, shortfalls, WORDS } from './rules'
 import { apart, nearestTone, seedRoots } from './seed'
 import {
   THEME_TOKENS,
@@ -33,9 +33,11 @@ import {
  * its colour, as the yellow is on white. That is the resolver's own care: a
  * fill the file writes is held to its label alone (rules.ts).
  *
- * Its press (`accent.fill.pressed`) is the fill 16% toward black where the
- * file names none (rules.ts), moved, like any colour filled in, until a label
- * reads on it.
+ * Its press (`accent.fill.pressed`), where the file names none, is the fill
+ * moved 16% (rules.ts) away from the label it carries: toward black under a
+ * light label, toward white under a dark one, so the label reads better
+ * pressed than at rest. Where it still would not read with room (5:1, not
+ * the rules' 4.5:1 by a hair), it moves on along its tone until it does.
  *
  * What the resolver filled in itself it also fits to the contrast rules
  * (rules.ts): a quieter text, an accent, a filled accent or a status colour
@@ -64,8 +66,20 @@ const seenOn = (fill: string, ground: string) => contrast(fill, ground) >= PARTS
 const labelOn = (fill: string, pressed: string): string =>
   labelContrast(LABELS[0], fill, pressed) >= labelContrast(LABELS[1], fill, pressed) ? LABELS[0] : LABELS[1]
 
-/** A fill's press: the look's own, else the fill darkened (rules.ts). */
-const pressOf = (own: Own, fill: string): string => own['accent.fill.pressed'] ?? pressedFill(fill)
+/** The room a press the resolver makes keeps for its label past the rules'
+ * 4.5:1: a press is pressed again and again, and its words must never read by
+ * a hair (the owner's rule of 2026-11-21). */
+const PRESS_ROOM = 0.5
+
+/** The label a fill carries: the look's own, else whichever reads best on the fill itself. */
+const labelFor = (own: Own, fill: string): string => own['accent.onFill'] ?? labelOn(fill, fill)
+
+/** A press the resolver makes: the fill moved 16% away from its label. */
+const pressAway = (own: Own, fill: string): string =>
+  luminance(labelFor(own, fill)) > 0.5 ? pressedFill(fill) : mix(fill, '#ffffff', PRESSED_SHADE)
+
+/** A fill's press: the look's own, else one moved away from its label. */
+const pressOf = (own: Own, fill: string): string => own['accent.fill.pressed'] ?? pressAway(own, fill)
 
 /** A token's colour from the file's own colours, or undefined. */
 const DERIVE: Partial<Record<ThemeToken, Derive>> = {
@@ -76,7 +90,7 @@ const DERIVE: Partial<Record<ThemeToken, Derive>> = {
   border: (own, base) => own.surface && mix(own.surface, own.text ?? base.text, 0.12),
   'text.muted': (own, base) => own.text && mix(own.text, own.background ?? base.background, 0.3),
   'text.faint': (own, base) => own.text && mix(own.text, own.background ?? base.background, 0.5),
-  'accent.fill.pressed': (own) => own['accent.fill'] && pressedFill(own['accent.fill']),
+  'accent.fill.pressed': (own) => own['accent.fill'] && pressAway(own, own['accent.fill']),
   'accent.onFill': (own) => own['accent.fill'] && labelOn(own['accent.fill'], pressOf(own, own['accent.fill'])),
 }
 
@@ -106,11 +120,17 @@ function fitted(token: ThemeToken, color: string, colors: ThemeColors, named: Ow
   if (token === 'accent.fill') {
     // A fill passes where it is seen on the stage and a label reads on it, at rest and under its press.
     const seen = (fill: string) => seenOn(fill, colors.background) && seenOn(fill, colors.surface)
-    const pressed = (fill: string) => named['accent.fill.pressed'] ?? pressedFill(fill)
+    const pressed = (fill: string) => pressOf(named, fill)
     return nearestTone(color, (candidate) => seen(candidate) && labelled({ 'accent.fill': candidate, 'accent.fill.pressed': pressed(candidate) }))
   }
-  // A press passes where a label reads on it (and on the fill it presses).
-  if (token === 'accent.fill.pressed') return nearestTone(color, (candidate) => labelled({ 'accent.fill.pressed': candidate }))
+  // A press passes where a label reads on it (and on the fill it presses), its
+  // own label with room: the nearest tone where that label holds 5:1, never
+  // the first where it scrapes 4.5:1.
+  if (token === 'accent.fill.pressed') {
+    const label = labelFor(named, colors['accent.fill'])
+    const roomy = (candidate: string) => contrast(label, candidate) >= WORDS + PRESS_ROOM
+    return nearestTone(color, (candidate) => roomy(candidate) && labelled({ 'accent.fill.pressed': candidate }))
+  }
   return nearestTone(color, (candidate) => passes(token, { [token]: candidate }))
 }
 

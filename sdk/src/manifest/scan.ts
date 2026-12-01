@@ -63,7 +63,7 @@ const unitBytes = (unit: number) => (unit < 0x80 ? 1 : unit < 0x800 ? 2 : 3)
 
 /** The bytes of UTF-8 that `text` takes, counted without encoding it. A
  * surrogate pair is one character of four bytes. */
-function utf8Length(text: string): number {
+export function utf8Length(text: string): number {
   let bytes = 0
   for (let index = 0; index < text.length; index += 1) {
     const unit = text.charCodeAt(index)
