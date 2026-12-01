@@ -45,10 +45,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   feedback: ['Progress', 'Callout', 'Empty', 'Skeleton'],
 
   // Controls and forms
-  buttons: ['Button', 'IconButton', 'confirmed', 'EMPHASES'],
-  toggles: ['Switch', 'Checkbox'],
-  slider: ['Slider'],
-  choices: ['Select', 'Segmented', 'Menu', 'MenuOption'],
   'text-input': ['TextInput', 'SearchField'],
   dates: ['DatePicker'],
   handlers: ['withValue', 'action:invoke'],

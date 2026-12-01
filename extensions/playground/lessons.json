@@ -7,5 +7,41 @@
       "/docs/develop",
       "/docs/develop/manifest"
     ]
+  },
+  {
+    "id": "buttons",
+    "track": "controls",
+    "title": "Buttons",
+    "docs": [
+      "/docs/develop/components/controls#button",
+      "/docs/develop/interface#asking"
+    ]
+  },
+  {
+    "id": "toggles",
+    "track": "controls",
+    "title": "Switches and checkboxes",
+    "docs": [
+      "/docs/develop/components/controls#switch",
+      "/docs/develop/components/controls#checkbox"
+    ]
+  },
+  {
+    "id": "slider",
+    "track": "controls",
+    "title": "Sliders",
+    "docs": [
+      "/docs/develop/components/controls#slider"
+    ]
+  },
+  {
+    "id": "choices",
+    "track": "controls",
+    "title": "Choosing",
+    "docs": [
+      "/docs/develop/components/controls#select",
+      "/docs/develop/components/controls#segmented",
+      "/docs/develop/components/controls#menu"
+    ]
   }
 ]
