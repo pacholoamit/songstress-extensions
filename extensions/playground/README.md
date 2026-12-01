@@ -27,14 +27,14 @@ A lesson is a folder, `src/lessons/<id>/`, its id one of `tracks.ts`'s. `src/les
 
 1. **`lesson.ts`**: `export const lesson: LessonMeta`, data only (no JSX, so the generator reads it with Node): its title, what it `covers` (the names `test/coverage.test.ts` gives), the permissions it `needs`, where it `runs`, its `explain` paragraphs, its `do` rows, the `code` tabs it shows, its `docs` pages and its `test` steps.
 2. **`example.tsx`**: the code the lesson shows, between `// #region example` and `// #endregion`. It is the code that runs: the page shows the file itself, never a copy. At most 45 lines, 80 columns and 2,000 characters.
-3. **`practice.tsx`**: `export function Practice(props: PracticeProps)`, the live part: the example in `<TryIt>`, its knobs, and what notices each row done. Call `props.meet(row)` when a row is done and return what it answers from the handler (the "Lesson done" toast); `props.note(row, text)` says what is left.
+3. **`practice.tsx`**: `export function Practice(props: PracticeProps)`, the live part: the example in `<TryIt>` (set in a card; `<TryIt plain>` for an example that draws a card itself, as a card never holds a card), its knobs, and what notices each row done. Call `props.meet(row)` when a row is done and return what it answers from the handler (the "Lesson done" toast); `props.note(row, text)` says what is left.
 4. **`piece.json`** (if it adds to the manifest): its permissions, hooks and contributions, as a manifest writes them.
 5. **`server.ts`** (if it runs on the server): what it registers there.
 6. **`lesson.test.tsx`**: `walk(page, lesson.test)` on the mock host, as `welcome`'s does.
 7. Move its entry of `src/pending.ts` into its `covers`, and delete the entry.
 8. `pnpm manifest:playground`, then `pnpm verify`.
 
-The words follow the course's rules, which `test/words.test.ts` holds: plain, sentence case, no em or en dashes, no exclamation marks; a title of one to three words; at most three paragraphs and 90 words; a row of ten words at most.
+The words follow the course's rules, which `test/words.test.ts` holds: plain, sentence case, no em or en dashes, no exclamation marks; a title of one to three words; at most three paragraphs and 90 words; a row of ten words at most. A code tab is titled by the file it shows (`songstress.json`, `server.ts`) or in words ("Component").
 
 ## Licence
 

@@ -78,6 +78,12 @@ function wordsOf(lesson: (typeof LESSONS)[number]): [string, string][] {
   ]
 }
 
+/** A code tab may be titled by the file it shows: a name with an extension the lessons' files have. */
+const FILE_NAME = /^[\w.-]+\.(json|ts|tsx|css|html)$/
+
+/** A code tab's title: the file's name, or words in sentence case. */
+const tabTitle = (tab: string) => FILE_NAME.test(tab) || sentenceCase(tab)
+
 /** Sentence case: each sentence starts with a capital, then lower case but for proper names, API names and quoted titles. */
 function sentenceCase(text: string): boolean {
   return text.split(/(?<=[.:?])\s+/).every((sentence) => {
@@ -109,11 +115,17 @@ describe('the words', () => {
 
   it('are in sentence case: titles, rows, tabs, tracks and the pages', () => {
     const titled = [
-      ...LESSONS.flatMap((lesson) => [lesson.title, ...lesson.do.map((row) => row.text), ...lesson.code.map((part) => part.tab), ...lesson.docs.map((link) => link.title)]),
+      ...LESSONS.flatMap((lesson) => [lesson.title, ...lesson.do.map((row) => row.text), ...lesson.docs.map((link) => link.title)]),
       ...TRACKS.map((track) => track.title),
       ...shared,
     ]
     expect(titled.filter((text) => !sentenceCase(text))).toEqual([])
+  })
+
+  it('title a code tab by the file it shows, or in sentence case', () => {
+    expect(LESSONS.flatMap((lesson) => lesson.code.map((part) => part.tab)).filter((tab) => !tabTitle(tab))).toEqual([])
+    expect(['songstress.json', 'server.ts', 'Component'].every(tabTitle)).toBe(true)
+    expect(['songstress json', 'the component'].some(tabTitle)).toBe(false)
   })
 })
 
