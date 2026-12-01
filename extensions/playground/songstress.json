@@ -27,6 +27,7 @@
     "android"
   ],
   "entry": {
+    "server": "dist/server.js",
     "client": "dist/client.js"
   },
   "permissions": {
@@ -90,6 +91,13 @@
         "path": "assets/sprite.webp",
         "width": 1536,
         "height": 1872
+      }
+    ],
+    "commands": [
+      {
+        "id": "debugging-write",
+        "title": "Write a line in Playground's log",
+        "run": "server"
       }
     ]
   }

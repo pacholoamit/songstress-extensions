@@ -10,10 +10,6 @@ const hooks = (...names: string[]) => names.flatMap((name) => [`hooks.${name}`, 
 
 export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Start here
-  permissions: ['API_PERMISSIONS', 'PERMISSIONS', 'HOOK_PERMISSIONS', 'manifest:permissions'],
-  sandbox: ['UI_CAPS', 'SURFACE_CAPS'],
-  errors: ['SongstressError', 'ProviderFailure'],
-  debugging: [],
 
   // Components
   jsx: ['jsx', 'jsxs', 'jsxDEV', 'Fragment', 'JSX'],

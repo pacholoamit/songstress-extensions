@@ -34,5 +34,41 @@
       "/docs/develop#where-each-part-works",
       "/docs/develop/manifest#code"
     ]
+  },
+  {
+    "id": "permissions",
+    "track": "start",
+    "title": "Permissions",
+    "docs": [
+      "/docs/develop/permissions",
+      "/docs/develop/api#every-call-and-its-permission"
+    ]
+  },
+  {
+    "id": "sandbox",
+    "track": "start",
+    "title": "The sandbox",
+    "docs": [
+      "/docs/develop#the-sandbox",
+      "/docs/develop/api#limits"
+    ]
+  },
+  {
+    "id": "errors",
+    "track": "start",
+    "title": "Errors",
+    "docs": [
+      "/docs/develop/api#rules-for-every-call",
+      "/docs/develop/api#limits"
+    ]
+  },
+  {
+    "id": "debugging",
+    "track": "start",
+    "title": "Logs",
+    "docs": [
+      "/docs/develop/testing#debug-on-your-own-server",
+      "/docs/develop/cli"
+    ]
   }
 ]
