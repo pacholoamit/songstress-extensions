@@ -7,5 +7,50 @@
       "/docs/develop",
       "/docs/develop/manifest"
     ]
+  },
+  {
+    "id": "jsx",
+    "track": "components",
+    "title": "Components and JSX",
+    "docs": [
+      "/docs/develop/components",
+      "/docs/develop/components#set-up"
+    ]
+  },
+  {
+    "id": "stacks",
+    "track": "components",
+    "title": "Stacks",
+    "docs": [
+      "/docs/develop/components/layout#stack",
+      "/docs/develop/components/layout#spacer"
+    ]
+  },
+  {
+    "id": "boxes",
+    "track": "components",
+    "title": "Grids and boxes",
+    "docs": [
+      "/docs/develop/components/layout#grid",
+      "/docs/develop/components/layout#box"
+    ]
+  },
+  {
+    "id": "tabs",
+    "track": "components",
+    "title": "Tabs and collapsibles",
+    "docs": [
+      "/docs/develop/components/layout#tabs",
+      "/docs/develop/components/layout#collapsible"
+    ]
+  },
+  {
+    "id": "text",
+    "track": "components",
+    "title": "Text",
+    "docs": [
+      "/docs/develop/components/content#text",
+      "/docs/develop/components/content#prosetext"
+    ]
   }
 ]

@@ -34,11 +34,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   debugging: [],
 
   // Components
-  jsx: ['jsx', 'jsxs', 'jsxDEV', 'Fragment', 'JSX'],
-  stacks: ['Stack', 'HStack', 'Spacer', 'Divider', 'SPACES', 'ALIGNS', 'JUSTIFIES', 'WIDTHS'],
-  boxes: ['Grid', 'Box', 'Section'],
-  tabs: ['Tabs', 'Tab', 'Collapsible'],
-  text: ['Text', 'ProseText', 'TONES'],
   glyphs: ['Glyph', 'Badge', 'ICON_NAMES', 'isKnownIcon', 'SIZES'],
   images: ['Image', 'Cover', 'contributes:assets'],
   sprites: ['Sprite', 'spriteRuns', 'contributes:assets'],
