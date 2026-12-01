@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'controls',
   title: 'Handlers',
   covers: ['withValue', 'action:invoke'],
+  since: '0.1.12',
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     'A handler is a function or an action. A function, in client code, is called with the value the person chose and may answer an action, a toast say. An action is data, so it works in a server page too.',

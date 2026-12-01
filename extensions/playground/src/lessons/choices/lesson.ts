@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'controls',
   title: 'Choosing',
   covers: ['Select', 'Segmented', 'Menu', 'MenuOption'],
+  since: '0.1.12',
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     '`Segmented` shows two to five choices side by side: right for a few that change the view at once. `Select` folds up to 100 into a menu, with a `placeholder` while nothing is chosen. Both tell `onChange` the `value` chosen.',

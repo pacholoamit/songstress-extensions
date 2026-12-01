@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'controls',
   title: 'Switches and checkboxes',
   covers: ['Switch', 'Checkbox'],
+  since: '0.1.12',
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     'A `Switch` turns something on or off at once, as a setting does. A `Checkbox` ticks one choice among several, or agrees to something before it happens.',

@@ -77,5 +77,37 @@
     "docs": [
       "/docs/develop/interface#pages"
     ]
+  },
+  {
+    "id": "use-state",
+    "track": "state",
+    "title": "A component's state",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "effects",
+    "track": "state",
+    "title": "Effects",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "async",
+    "track": "state",
+    "title": "Waiting on promises",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "stores",
+    "track": "state",
+    "title": "Shared state",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
   }
 ]

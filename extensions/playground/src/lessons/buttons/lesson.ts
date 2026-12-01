@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'controls',
   title: 'Buttons',
   covers: ['Button', 'IconButton', 'confirmed', 'EMPHASES'],
+  since: '0.1.12',
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     "A button runs something when it is pressed. You say what it does and how much it stands out; Songstress draws it in the app's own look on every platform.",

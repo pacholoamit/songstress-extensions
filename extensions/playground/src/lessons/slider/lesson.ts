@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'controls',
   title: 'Sliders',
   covers: ['Slider'],
+  since: '0.1.12',
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     'A `Slider` picks a number between `minimum` and `maximum`, and tells your `onChange` where it stands as the person slides. `step` is how far one move goes; left out, the app picks one. A few steps show a tick each.',

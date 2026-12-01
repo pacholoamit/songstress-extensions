@@ -21,6 +21,14 @@ import handlersCode2 from './handlers/piece.json'
 import { lesson as formsLesson } from './forms/lesson'
 import { Practice as formsPractice } from './forms/practice'
 import formsCode2 from './forms/piece.json'
+import { lesson as useStateLesson } from './use-state/lesson'
+import { Practice as useStatePractice } from './use-state/practice'
+import { lesson as effectsLesson } from './effects/lesson'
+import { Practice as effectsPractice } from './effects/practice'
+import { lesson as asyncLesson } from './async/lesson'
+import { Practice as asyncPractice } from './async/practice'
+import { lesson as storesLesson } from './stores/lesson'
+import { Practice as storesPractice } from './stores/practice'
 
 /** Every written lesson, in course order. */
 export const LESSONS: readonly Lesson[] = [
@@ -33,4 +41,8 @@ export const LESSONS: readonly Lesson[] = [
   { ...datesLesson, Practice: datesPractice, sources: { 'example.tsx': null } },
   { ...handlersLesson, Practice: handlersPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(handlersCode2, null, 2)}\n` } },
   { ...formsLesson, Practice: formsPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(formsCode2, null, 2)}\n` } },
+  { ...useStateLesson, Practice: useStatePractice, sources: { 'example.tsx': null } },
+  { ...effectsLesson, Practice: effectsPractice, sources: { 'example.tsx': null } },
+  { ...asyncLesson, Practice: asyncPractice, sources: { 'example.tsx': null } },
+  { ...storesLesson, Practice: storesPractice, sources: { 'example.tsx': null, 'store.ts': null } },
 ]

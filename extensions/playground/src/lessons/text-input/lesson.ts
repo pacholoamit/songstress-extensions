@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'controls',
   title: 'Text fields',
   covers: ['TextInput', 'SearchField'],
+  since: '0.1.12',
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     "`TextInput` tells `onChange` what it holds as the person types, and `onSubmit` when they press Return. With `multiline`, Return starts a new line, so give a button that keeps it. `maxLength` stops typing at its count, up to 2,000.",

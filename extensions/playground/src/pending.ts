@@ -54,10 +54,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   'library-items': ['SongItem', 'AlbumItem', 'ArtistItem', 'PlaylistItem', 'PlayButton', 'action:play', 'action:queue'],
 
   // State
-  'use-state': ['useState', 'useReducer', 'useRef'],
-  effects: ['useEffect', 'useMemo', 'useCallback', 'MOUNT_LIMIT', 'MOUNT_INTERVAL'],
-  async: ['useAsync'],
-  stores: ['createStore', 'useStore', 'shallow'],
   stored: ['createStoredStore', 'useHydrated', 'useStored'],
   storage: ['storage.get', 'storage.read', 'storage.set', 'storage.delete', 'storage.keys', 'storage.onChange', 'permission:storage'],
   'server-once': [],

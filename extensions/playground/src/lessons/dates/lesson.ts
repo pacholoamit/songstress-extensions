@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'controls',
   title: 'Dates',
   covers: ['DatePicker'],
+  since: '0.1.12',
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     'A `DatePicker` picks a day, and a day is text: `YYYY-MM-DD`, with no time of day and no time zone, so it means the same day on every device. `onChange` is told the day chosen.',
