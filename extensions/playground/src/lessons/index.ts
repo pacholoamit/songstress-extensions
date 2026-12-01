@@ -11,6 +11,16 @@ import { lesson as sliderLesson } from './slider/lesson'
 import { Practice as sliderPractice } from './slider/practice'
 import { lesson as choicesLesson } from './choices/lesson'
 import { Practice as choicesPractice } from './choices/practice'
+import { lesson as textInputLesson } from './text-input/lesson'
+import { Practice as textInputPractice } from './text-input/practice'
+import { lesson as datesLesson } from './dates/lesson'
+import { Practice as datesPractice } from './dates/practice'
+import { lesson as handlersLesson } from './handlers/lesson'
+import { Practice as handlersPractice } from './handlers/practice'
+import handlersCode2 from './handlers/piece.json'
+import { lesson as formsLesson } from './forms/lesson'
+import { Practice as formsPractice } from './forms/practice'
+import formsCode2 from './forms/piece.json'
 
 /** Every written lesson, in course order. */
 export const LESSONS: readonly Lesson[] = [
@@ -19,4 +29,8 @@ export const LESSONS: readonly Lesson[] = [
   { ...togglesLesson, Practice: togglesPractice, sources: { 'example.tsx': null } },
   { ...sliderLesson, Practice: sliderPractice, sources: { 'example.tsx': null } },
   { ...choicesLesson, Practice: choicesPractice, sources: { 'example.tsx': null } },
+  { ...textInputLesson, Practice: textInputPractice, sources: { 'example.tsx': null } },
+  { ...datesLesson, Practice: datesPractice, sources: { 'example.tsx': null } },
+  { ...handlersLesson, Practice: handlersPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(handlersCode2, null, 2)}\n` } },
+  { ...formsLesson, Practice: formsPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(formsCode2, null, 2)}\n` } },
 ]

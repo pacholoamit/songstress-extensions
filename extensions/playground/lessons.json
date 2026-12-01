@@ -43,5 +43,39 @@
       "/docs/develop/components/controls#segmented",
       "/docs/develop/components/controls#menu"
     ]
+  },
+  {
+    "id": "text-input",
+    "track": "controls",
+    "title": "Text fields",
+    "docs": [
+      "/docs/develop/components/controls#textinput",
+      "/docs/develop/components/controls#searchfield"
+    ]
+  },
+  {
+    "id": "dates",
+    "track": "controls",
+    "title": "Dates",
+    "docs": [
+      "/docs/develop/components/controls#datepicker"
+    ]
+  },
+  {
+    "id": "handlers",
+    "track": "controls",
+    "title": "Handlers",
+    "docs": [
+      "/docs/develop/state#handlers",
+      "/docs/develop/interface#actions"
+    ]
+  },
+  {
+    "id": "forms",
+    "track": "controls",
+    "title": "Form screens",
+    "docs": [
+      "/docs/develop/interface#pages"
+    ]
   }
 ]

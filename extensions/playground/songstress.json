@@ -27,6 +27,7 @@
     "android"
   ],
   "entry": {
+    "server": "dist/server.js",
     "client": "dist/client.js"
   },
   "permissions": {
@@ -47,6 +48,12 @@
         "title": "Playground",
         "render": "client",
         "icon": "extension"
+      },
+      {
+        "id": "form",
+        "title": "Practice form",
+        "render": "server",
+        "icon": "edit"
       }
     ],
     "sidebar": [
@@ -90,6 +97,18 @@
         "path": "assets/sprite.webp",
         "width": 1536,
         "height": 1872
+      }
+    ],
+    "commands": [
+      {
+        "id": "handlers-echo",
+        "title": "Say what a switch handed over",
+        "run": "server"
+      },
+      {
+        "id": "form-done",
+        "title": "Send the practice form",
+        "run": "server"
       }
     ]
   }

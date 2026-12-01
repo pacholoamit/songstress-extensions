@@ -1,0 +1,5 @@
+{
+  "contributes": {
+    "commands": [{ "id": "handlers-echo", "title": "Say what a switch handed over", "run": "server" }]
+  }
+}
