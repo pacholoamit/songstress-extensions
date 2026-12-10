@@ -54,6 +54,17 @@ it('is told of a member’s real plays only while they have the lesson on', asyn
   expect(await radio.artistRadio?.({ artist: SCALE.artist }, 3, {})).toEqual([])
 })
 
+it('keeps a play only for the member who ran it, whatever member the call names', async () => {
+  vi.resetModules()
+  host = await serverHost()
+  // The mock runs a command as "member". A play with no playedAt, one with it, and one that names another member deeper.
+  await host.run('provider-run', { part: 'scrobble', method: 'scrobble', args: [{ song: SCALE, userId: 'other' }] })
+  await host.run('provider-run', { part: 'scrobble', method: 'scrobble', args: [{ ...PLAY, userId: 'other' }] })
+  await host.run('provider-run', { part: 'scrobble', method: 'scrobble', args: [{ ...PLAY, song: { ...SCALE, userId: 'other' } }] })
+  expect(await songstress.storage.get(HEARD, { userId: 'other' })).toBeUndefined()
+  expect(await songstress.storage.get(HEARD, { userId: 'member' })).toHaveLength(3)
+})
+
 async function lessonPage(client = lessonContext('provider-scrobble')) {
   vi.resetModules()
   const recorded = await onServer('provider-run', HEARD, RUNS)

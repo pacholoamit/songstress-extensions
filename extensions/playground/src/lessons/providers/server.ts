@@ -17,13 +17,12 @@ export interface InPlace {
 export type Ran = { readonly answer: unknown } | { readonly failure: { readonly code: string; readonly message: string; readonly retryAfterS?: number } }
 
 songstress.commands.register<InPlace>('provider-run', async ({ part, method, args = [] }, { userId }) => {
-  const provider = inPlace[part] as Record<string, unknown> | undefined
-  const call = provider?.[method]
+  // Only a practice part's own methods: never one an object inherits.
+  const provider = Object.hasOwn(inPlace, part) ? (inPlace[part] as Record<string, unknown>) : undefined
+  const call = provider && Object.hasOwn(provider, method) ? provider[method] : undefined
   if (typeof call !== 'function') throw new Error(`Playground has no practice ${part} that answers ${method}`)
   try {
-    // A play is the member's own, as Songstress hands one to a scrobble source: the runner names them.
-    const asked = args.map((arg) => (isPlay(arg) ? { ...arg, userId } : arg))
-    const value: Ran = { answer: (await call.apply(provider, [...asked, { userId }])) ?? null }
+    const value: Ran = { answer: (await call.apply(provider, [...asCaller(args, userId), { userId }])) ?? null }
     return { value }
   } catch (error) {
     // A failure is read by its code, never by its class (the Errors lesson).
@@ -33,4 +32,13 @@ songstress.commands.register<InPlace>('provider-run', async ({ part, method, arg
   }
 })
 
-const isPlay = (arg: unknown): arg is object => typeof arg === 'object' && arg !== null && 'song' in arg && 'playedAt' in arg
+/** What the page sent, with every `userId` in it, at any depth, made the caller's: the runner names the member
+ * itself, so a call can never name another (a play kept in their part, say). */
+function asCaller(args: readonly unknown[], userId: string): unknown[] {
+  const named = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(named)
+    if (typeof value !== 'object' || value === null) return value
+    return Object.fromEntries(Object.entries(value).map(([key, one]) => [key, key === 'userId' ? userId : named(one)]))
+  }
+  return args.map(named)
+}

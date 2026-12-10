@@ -2,7 +2,7 @@ import { PROVIDER_KINDS } from 'songstress/manifest'
 import { createMockHost, type MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import manifest from '../../../songstress.json'
-import { clientHost, lessonContext, PHONE } from '../../kit/testing'
+import { clientHost, lessonContext, PHONE, serverHost } from '../../kit/testing'
 import { liveWordsOf, named, showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { declared, KINDS } from './kinds'
@@ -61,4 +61,12 @@ it('lets every other lesson’s server code run where the admin did not grant pr
   expect(() => host?.provider('search', 'playground')).toThrow()
   // The secrets lesson comes after the Providers track in the entry.
   expect(host.registered('commands.register', 'secrets-forget')).toBeTypeOf('function')
+})
+
+it('runs only a practice part’s own methods, never one an object inherits', async () => {
+  vi.resetModules()
+  host = await serverHost()
+  for (const [part, method] of [['catalogue', 'toString'], ['__proto__', 'valueOf'], ['constructor', 'call'], ['scrobble', 'hasOwnProperty']]) {
+    await expect(host.run('provider-run', { part, method, args: [] })).rejects.toThrow('Playground has no practice')
+  }
 })

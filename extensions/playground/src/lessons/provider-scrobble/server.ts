@@ -12,7 +12,9 @@ const { storage } = songstress
 export const scrobble: ScrobbleProvider = {
   // A play the member finished, theirs alone: a real source would send
   // it on to their account there. This one keeps the last five.
-  async scrobble({ song, userId }) {
+  async scrobble({ song }, { userId }) {
+    // The member Songstress hands over, never one a caller's play names.
+    if (!userId) return
     const heard = (await storage.get<Heard[]>(HEARD, { userId })) ?? []
     const play = { title: song.title, artist: song.artist }
     await storage.set(HEARD, [play, ...heard].slice(0, 5), { userId })
