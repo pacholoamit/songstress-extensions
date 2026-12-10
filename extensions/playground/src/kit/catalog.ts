@@ -6,9 +6,6 @@ import type { ClientInfo } from 'songstress/client'
 import { LESSONS } from '../lessons/index'
 import type { LessonMeta } from './types'
 
-/** The written lessons, in course order, with their live parts. */
-export { LESSONS }
-
 /** A lesson by its id. */
 export const lessonOf = (id: string | undefined) => LESSONS.find((lesson) => lesson.id === id)
 
