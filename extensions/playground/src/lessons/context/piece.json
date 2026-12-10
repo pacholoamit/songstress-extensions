@@ -1,0 +1,15 @@
+{
+  "contributes": {
+    "context": [
+      { "key": "practice", "type": "boolean" },
+      { "key": "panels", "type": "boolean" },
+      { "key": "status", "type": "boolean" },
+      { "key": "menus", "type": "boolean" },
+      { "key": "overlay", "type": "boolean" }
+    ],
+    "pages": [{ "id": "practice", "title": "Playground practice", "render": "server", "icon": "sparkles" }],
+    "sidebar": [
+      { "id": "practice", "title": "Playground practice", "icon": "sparkles", "page": "practice", "when": "ctx.practice", "order": 1 }
+    ]
+  }
+}

@@ -344,6 +344,33 @@
     ]
   },
   {
+    "id": "sidebar",
+    "track": "surfaces",
+    "title": "Sidebar and badges",
+    "docs": [
+      "/docs/develop/sidebar",
+      "/docs/develop/status-and-context"
+    ]
+  },
+  {
+    "id": "menus",
+    "track": "surfaces",
+    "title": "Menus",
+    "docs": [
+      "/docs/develop/commands#menus",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
+    "id": "context",
+    "track": "surfaces",
+    "title": "Context and conditions",
+    "docs": [
+      "/docs/develop/status-and-context",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
     "id": "notices",
     "track": "surfaces",
     "title": "Notices",
@@ -359,6 +386,15 @@
     "docs": [
       "/docs/develop/interface#asking",
       "/docs/develop/commands"
+    ]
+  },
+  {
+    "id": "live",
+    "track": "surfaces",
+    "title": "Live",
+    "docs": [
+      "/docs/develop/interface#live",
+      "/docs/develop/state"
     ]
   },
   {

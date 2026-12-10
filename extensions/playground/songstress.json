@@ -90,6 +90,18 @@
         "title": "Practice screen",
         "render": "server",
         "icon": "list"
+      },
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "render": "server",
+        "icon": "sparkles"
+      },
+      {
+        "id": "live",
+        "title": "Live practice",
+        "render": "server",
+        "icon": "refresh"
       }
     ],
     "sidebar": [
@@ -100,6 +112,14 @@
         "page": "home",
         "when": "clientCode",
         "order": 0
+      },
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "icon": "sparkles",
+        "page": "practice",
+        "when": "ctx.practice",
+        "order": 1
       }
     ],
     "settings": [
@@ -209,6 +229,11 @@
         "run": "server"
       },
       {
+        "id": "menus-try",
+        "title": "Try it in Playground",
+        "run": "server"
+      },
+      {
         "id": "notices-answer",
         "title": "Answer the practice notice",
         "run": "server"
@@ -231,6 +256,11 @@
       {
         "id": "asking-uploaded",
         "title": "Keep the practice picture",
+        "run": "server"
+      },
+      {
+        "id": "live-post",
+        "title": "Post a practice message",
         "run": "server"
       },
       {
@@ -300,6 +330,70 @@
         "run": "server"
       }
     ],
+    "menus": {
+      "song/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "album/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "queue/item": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "search/result": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus && kind == 'song'"
+        }
+      ],
+      "player/actions": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus && favorite"
+        }
+      ],
+      "settings/actions": [
+        {
+          "command": "settings-say",
+          "when": "setting.greeting"
+        },
+        {
+          "command": "sign-in-check",
+          "when": "signedIn"
+        }
+      ]
+    },
+    "context": [
+      {
+        "key": "practice",
+        "type": "boolean"
+      },
+      {
+        "key": "panels",
+        "type": "boolean"
+      },
+      {
+        "key": "status",
+        "type": "boolean"
+      },
+      {
+        "key": "menus",
+        "type": "boolean"
+      },
+      {
+        "key": "overlay",
+        "type": "boolean"
+      }
+    ],
     "jobs": [
       {
         "id": "tidy",
@@ -331,18 +425,6 @@
         "path": "src/lessons/themes/playground.json"
       }
     ],
-    "menus": {
-      "settings/actions": [
-        {
-          "command": "settings-say",
-          "when": "setting.greeting"
-        },
-        {
-          "command": "sign-in-check",
-          "when": "signedIn"
-        }
-      ]
-    },
     "signIn": {
       "scope": "user",
       "title": "Playground practice service"
@@ -352,6 +434,7 @@
     "client": [
       "onTrackChange",
       "onQueueChange",
+      "onMessage",
       "onAppearanceChange"
     ],
     "server": [

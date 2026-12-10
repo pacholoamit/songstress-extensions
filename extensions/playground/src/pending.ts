@@ -12,23 +12,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Surfaces
   panels: ['ui.panels.register', 'PANEL_LOCATIONS', 'panel:home', 'panel:now-playing', 'panel:album', 'panel:artist', 'panel:playlist', 'contributes:panels'],
   status: ['ui.status.register', 'ui.status.set', 'contributes:status'],
-  sidebar: ['ui.sidebar.setBadge', 'contributes:sidebar'],
-  menus: [
-    'MENU_LOCATIONS',
-    'menu:song/context',
-    'menu:album/context',
-    'menu:artist/context',
-    'menu:playlist/context',
-    'menu:queue/item',
-    'menu:player/actions',
-    'menu:genre/context',
-    'menu:search/result',
-    'menu:sidebar',
-    'contributes:menus',
-    'when:favorite',
-    'when:kind',
-  ],
-  context: ['ui.context.set', 'contributes:context', 'when:platform', 'when:clientCode', 'when:views', 'when:admin', 'when:playing', 'when:ctx.<key>'],
   overlays: ['ui.overlays.register', 'ui.overlays.show', 'ui.overlays.hide', 'readOverlay', 'menu:overlay/menu', 'contributes:overlays', 'when:overlay'],
   canvas: ['Canvas'],
   // A view's test (`openView` and what it answers) is taught with the views it tests.
@@ -49,7 +32,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
     'openView',
     ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'close'].map((member) => `testing:OpenedView.${member}`),
   ],
-  live: ['ui.refresh', 'ui.post', ...hooks('onMessage'), 'action:refresh'],
 
   // Songstress's data
   library: [

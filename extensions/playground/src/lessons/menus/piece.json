@@ -1,0 +1,12 @@
+{
+  "contributes": {
+    "commands": [{ "id": "menus-try", "title": "Try it in Playground", "run": "server" }],
+    "menus": {
+      "song/context": [{ "command": "menus-try", "when": "ctx.menus" }],
+      "album/context": [{ "command": "menus-try", "when": "ctx.menus" }],
+      "queue/item": [{ "command": "menus-try", "when": "ctx.menus" }],
+      "search/result": [{ "command": "menus-try", "when": "ctx.menus && kind == 'song'" }],
+      "player/actions": [{ "command": "menus-try", "when": "ctx.menus && favorite" }]
+    }
+  }
+}
