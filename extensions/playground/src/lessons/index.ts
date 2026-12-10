@@ -140,6 +140,18 @@ import networkCode2 from './network/piece.json'
 import { lesson as helpersLesson } from './helpers/lesson'
 import { Practice as helpersPractice } from './helpers/practice'
 import helpersCode2 from './helpers/piece.json'
+import { lesson as libraryLesson } from './library/lesson'
+import { Practice as libraryPractice } from './library/practice'
+import libraryCode2 from './library/piece.json'
+import { lesson as listeningLesson } from './listening/lesson'
+import { Practice as listeningPractice } from './listening/practice'
+import listeningCode1 from './listening/piece.json'
+import { lesson as lyricsLesson } from './lyrics/lesson'
+import { Practice as lyricsPractice } from './lyrics/practice'
+import lyricsCode1 from './lyrics/piece.json'
+import { lesson as libraryWriteLesson } from './library-write/lesson'
+import { Practice as libraryWritePractice } from './library-write/practice'
+import libraryWriteCode3 from './library-write/piece.json'
 import { lesson as themesLesson } from './themes/lesson'
 import { Practice as themesPractice } from './themes/practice'
 import themesCode0 from './themes/playground.json'
@@ -231,6 +243,10 @@ export const LESSONS: readonly Lesson[] = [
   { ...routesLesson, Practice: routesPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(routesCode2, null, 2)}\n` } },
   { ...networkLesson, Practice: networkPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(networkCode2, null, 2)}\n` } },
   { ...helpersLesson, Practice: helpersPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(helpersCode2, null, 2)}\n` } },
+  { ...libraryLesson, Practice: libraryPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(libraryCode2, null, 2)}\n` } },
+  { ...listeningLesson, Practice: listeningPractice, sources: { 'example.tsx': null, 'piece.json': `${JSON.stringify(listeningCode1, null, 2)}\n` } },
+  { ...lyricsLesson, Practice: lyricsPractice, sources: { 'example.tsx': null, 'piece.json': `${JSON.stringify(lyricsCode1, null, 2)}\n` } },
+  { ...libraryWriteLesson, Practice: libraryWritePractice, sources: { 'server.ts': null, 'marks.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(libraryWriteCode3, null, 2)}\n` } },
   { ...themesLesson, Practice: themesPractice, sources: { 'playground.json': `${JSON.stringify(themesCode0, null, 2)}\n`, 'example.tsx': null, 'file.tsx': null, 'piece.json': `${JSON.stringify(themesCode3, null, 2)}\n` } },
   { ...coloursLesson, Practice: coloursPractice, sources: { 'example.tsx': null } },
   { ...settingsLesson, Practice: settingsPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(settingsCode2, null, 2)}\n` } },

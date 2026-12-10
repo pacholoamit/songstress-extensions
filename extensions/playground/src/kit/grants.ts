@@ -40,8 +40,17 @@ export function lacking(needs: readonly PermissionName[] | undefined, grants: Gr
   return undefined
 }
 
+/** The permissions each member says yes to for themselves, once the admin allowed them; the admin grants the rest. */
+const MEMBERS_OWN: readonly PermissionName[] = ['listening.read', 'listening.history', 'listening.playlists', 'library.write', 'library.acquire']
+
+/** Who allows a permission: the member, for themselves, or the server's admin. */
+export const whoGrants = (name: PermissionName): 'member' | 'admin' => (MEMBERS_OWN.includes(name) ? 'member' : 'admin')
+
+/** Whether a call was refused for a permission Playground may not use now (`error.code`, never `instanceof`). */
+export const refusedFor = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === 'permission-denied'
+
 /** Why Playground asks for a permission, as the member read it when asked. */
-function reasonOf(name: PermissionName): string {
+export function reasonOf(name: PermissionName): string {
   const asked = (manifest.permissions as Record<string, { reason?: string } | undefined>)[name]
   return asked?.reason ?? ''
 }

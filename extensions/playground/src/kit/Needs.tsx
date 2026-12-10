@@ -4,7 +4,7 @@
 
 import type { PermissionName } from 'songstress/client'
 import { Callout, useAsync } from 'songstress/ui'
-import { lacking, OPEN_MANAGE, OPEN_SETTINGS, readGrants } from './grants'
+import { lacking, OPEN_MANAGE, OPEN_SETTINGS, readGrants, reasonOf, whoGrants } from './grants'
 import type { Lesson } from './types'
 import { elsewhereWords, NEEDS } from './words'
 
@@ -20,6 +20,16 @@ export function Needs({ needs }: { needs: readonly PermissionName[] | undefined 
 }
 
 const buttonOf = (title: string, action: typeof OPEN_SETTINGS) => (action ? { buttonTitle: title, onPress: action } : {})
+
+/** The same callout, in a lesson's live part, for a permission a call of it was refused for (`permission-denied`):
+ * where the app cannot say beforehand what Playground may do (API 0.1.16), the refusal says it. */
+export function Refused({ name }: { name: PermissionName }) {
+  const reason = reasonOf(name)
+  if (whoGrants(name) === 'member') {
+    return <Callout key="refused" tone="warning" title={NEEDS.memberTitle} text={NEEDS.memberText(reason)} {...buttonOf(NEEDS.openSettings, OPEN_SETTINGS)} />
+  }
+  return <Callout key="refused" tone="warning" title={NEEDS.adminTitle} text={NEEDS.adminText(reason)} {...buttonOf(NEEDS.openManage, OPEN_MANAGE)} />
+}
 
 /** Where the lesson runs, said in the place of its live part. */
 export function Elsewhere({ lesson }: { lesson: Lesson }) {

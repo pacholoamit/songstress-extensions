@@ -12,35 +12,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Surfaces
 
   // Songstress's data
-  library: [
-    'library.getSong',
-    'library.getAlbum',
-    'library.getArtist',
-    'library.getPlaylist',
-    'library.getAlbumSongs',
-    'library.getPlaylistSongs',
-    'library.search',
-    'library.listSongs',
-    'library.listAlbums',
-    'library.listArtists',
-    'library.listGenres',
-    'library.listPlaylists',
-    'permission:library.read',
-    'permission:listening.playlists',
-  ],
-  listening: ['listening.history', 'listening.top', 'listening.now', 'permission:listening.history'],
-  lyrics: ['library.getLyrics', ...hooks('onLyricsLine')],
-  'library-write': [
-    'library.createPlaylist',
-    'library.updatePlaylist',
-    'library.addToPlaylist',
-    'library.removeFromPlaylist',
-    'library.movePlaylistSong',
-    'library.deletePlaylist',
-    'library.setFavorite',
-    'library.setRating',
-    'permission:library.write',
-  ],
   acquire: ['library.acquire', 'permission:library.acquire'],
   files: ['storage.files.list', 'storage.files.read', 'storage.files.write', 'storage.files.delete', 'STORED_FILE_TYPES', 'storedFileType', 'imageFileName', 'uploadFolder', 'action:upload'],
   'player-read': [

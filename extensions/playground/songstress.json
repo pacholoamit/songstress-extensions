@@ -55,6 +55,15 @@
         "songstress.app"
       ]
     },
+    "listening.playlists": {
+      "reason": "Show your own playlists, private ones too, in the Library lesson and its playlist panel."
+    },
+    "listening.history": {
+      "reason": "Show your own top artists and recent plays in the Listening lesson."
+    },
+    "library.write": {
+      "reason": "Make, change and delete one practice playlist of your own. Nothing else of yours is changed."
+    },
     "secrets": {
       "reason": "Keep the token of the Sign-in lesson's practice account and the Secrets lesson's practice token, sealed, until you sign out or forget it."
     }
@@ -314,6 +323,21 @@
         "run": "server"
       },
       {
+        "id": "library-open",
+        "title": "Open an item of the library on the server",
+        "run": "server"
+      },
+      {
+        "id": "library-search",
+        "title": "Search the library on the server",
+        "run": "server"
+      },
+      {
+        "id": "library-write",
+        "title": "Change Playground's practice playlist in your name",
+        "run": "server"
+      },
+      {
         "id": "settings-say",
         "title": "Say my greeting",
         "run": "server"
@@ -548,6 +572,11 @@
       "onTrackChange",
       "onQueueChange",
       "onMessage",
+      "onLyricsLine",
+      "onPlay",
+      "onPause",
+      "onSeek",
+      "onProgress",
       "onAppearanceChange"
     ],
     "server": [

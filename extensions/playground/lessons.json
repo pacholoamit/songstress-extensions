@@ -501,6 +501,41 @@
     ]
   },
   {
+    "id": "library",
+    "track": "data",
+    "title": "The library",
+    "docs": [
+      "/docs/develop/data#reading-more-on-either-side",
+      "/docs/develop/api#the-library-and-members"
+    ]
+  },
+  {
+    "id": "listening",
+    "track": "data",
+    "title": "Your listening",
+    "docs": [
+      "/docs/develop/data#reading-more-on-either-side",
+      "/docs/develop/data#listening-privately"
+    ]
+  },
+  {
+    "id": "lyrics",
+    "track": "data",
+    "title": "Lyrics",
+    "docs": [
+      "/docs/develop/data#reading-more-on-either-side",
+      "/docs/develop/hooks#client-hooks"
+    ]
+  },
+  {
+    "id": "library-write",
+    "track": "data",
+    "title": "In your name",
+    "docs": [
+      "/docs/develop/data#a-members-library-in-their-name"
+    ]
+  },
+  {
     "id": "themes",
     "track": "themes",
     "title": "Themes",
