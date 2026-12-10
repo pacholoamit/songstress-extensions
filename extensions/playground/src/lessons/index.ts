@@ -104,6 +104,15 @@ import networkCode2 from './network/piece.json'
 import { lesson as helpersLesson } from './helpers/lesson'
 import { Practice as helpersPractice } from './helpers/practice'
 import helpersCode2 from './helpers/piece.json'
+import { lesson as settingsLesson } from './settings/lesson'
+import { Practice as settingsPractice } from './settings/practice'
+import settingsCode2 from './settings/piece.json'
+import { lesson as signInLesson } from './sign-in/lesson'
+import { Practice as signInPractice } from './sign-in/practice'
+import signInCode2 from './sign-in/piece.json'
+import { lesson as secretsLesson } from './secrets/lesson'
+import { Practice as secretsPractice } from './secrets/practice'
+import secretsCode2 from './secrets/piece.json'
 import { lesson as mockHostLesson } from './mock-host/lesson'
 import { Practice as mockHostPractice } from './mock-host/practice'
 import { lesson as mountLesson } from './mount/lesson'
@@ -167,6 +176,9 @@ export const LESSONS: readonly Lesson[] = [
   { ...routesLesson, Practice: routesPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(routesCode2, null, 2)}\n` } },
   { ...networkLesson, Practice: networkPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(networkCode2, null, 2)}\n` } },
   { ...helpersLesson, Practice: helpersPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(helpersCode2, null, 2)}\n` } },
+  { ...settingsLesson, Practice: settingsPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(settingsCode2, null, 2)}\n` } },
+  { ...signInLesson, Practice: signInPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(signInCode2, null, 2)}\n` } },
+  { ...secretsLesson, Practice: secretsPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(secretsCode2, null, 2)}\n` } },
   { ...mockHostLesson, Practice: mockHostPractice, sources: { 'greet.test.ts': null, 'server.ts': null, 'example.tsx': null } },
   { ...mountLesson, Practice: mountPractice, sources: { 'counter.test.tsx': null, 'counter.tsx': null } },
   { ...testServerLesson, Practice: testServerPractice, sources: { 'server.test.ts': null } },

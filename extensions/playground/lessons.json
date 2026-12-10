@@ -385,6 +385,31 @@
     ]
   },
   {
+    "id": "settings",
+    "track": "settings",
+    "title": "Settings",
+    "docs": [
+      "/docs/develop/commands#settings",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
+    "id": "sign-in",
+    "track": "settings",
+    "title": "Sign-in",
+    "docs": [
+      "/docs/develop/api#sign-in"
+    ]
+  },
+  {
+    "id": "secrets",
+    "track": "settings",
+    "title": "Secrets",
+    "docs": [
+      "/docs/develop/api#storage-and-secrets"
+    ]
+  },
+  {
     "id": "mock-host",
     "track": "shipping",
     "title": "The mock host",

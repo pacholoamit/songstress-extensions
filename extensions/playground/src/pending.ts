@@ -133,24 +133,5 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   themes: ['THEME_APPEARANCES', 'THEME_FILE_SCHEMA', 'THEME_FILE_SCHEMA_ID', 'MAX_THEME_FILE_BYTES', 'parseThemeFile', 'normalizeLook', 'contributes:themes', 'hooks.onAppearanceChange'],
   colours: ['THEME_TOKENS', 'ThemeToken', 'TRANSLUCENT_TOKENS', 'MAX_COLOR_LENGTH', 'parseColor', 'normalizeColor'],
 
-  // Settings and sign-in
-  settings: [
-    'settings.get',
-    'settings.onChange',
-    'useSetting',
-    'contributes:settings',
-    'setting:string',
-    'setting:number',
-    'setting:boolean',
-    'setting:select',
-    'scope:server',
-    'scope:user',
-    'scope:device',
-    'menu:settings/actions',
-    'when:setting.<key>',
-  ],
-  'sign-in': ['signIn.register', 'contributes:signIn', 'when:signedIn'],
-  secrets: ['secrets.get', 'secrets.set', 'secrets.delete', 'permission:secrets', 'setting:secret'],
-
   // Testing and shipping
 }

@@ -19,7 +19,7 @@ it('scores a remaster as the same song, and another title as another', async () 
   const [same, other] = await onServer('helpers-score', 'lesson/helpers', [pair('So What (2009 Remaster)'), pair('Freddie Freeloader')])
   expect(same?.outcome).toMatchObject({ value: { kept: true, folded: ['so what', 'so what 2009 remaster'] } })
   expect(other?.outcome).toMatchObject({ value: { kept: false } })
-  const scoreOf = (run: typeof same) => (run?.outcome?.value as { score: number }).score
+  const scoreOf = (run: typeof same) => (run?.outcome?.value as { score: number } | undefined)?.score ?? -1
   expect(scoreOf(same)).toBeGreaterThanOrEqual(65)
   expect(scoreOf(other)).toBeLessThan(65)
 })

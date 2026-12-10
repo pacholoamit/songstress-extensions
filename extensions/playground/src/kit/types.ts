@@ -78,8 +78,23 @@ export type Step =
   | { readonly api: 'GET' | 'POST'; readonly path: string; readonly has: string }
 
 /** What a person does in Songstress itself, outside Playground: a test on the
- * mock host plays it through the lesson test's own `app` answers. */
-export type AppStep = 'play' | 'pause' | 'skip' | 'open album' | 'appearance light' | 'appearance dark' | 'heart song'
+ * mock host plays it through the lesson test's own `app` answers. Those of
+ * Playground's settings page (Settings ▸ Extensions ▸ Playground): change the
+ * Greeting setting, press its "Say my greeting" button, sign in to the
+ * practice service and out, and set the Practice secret setting. */
+export type AppStep =
+  | 'play'
+  | 'pause'
+  | 'skip'
+  | 'open album'
+  | 'appearance light'
+  | 'appearance dark'
+  | 'heart song'
+  | 'change greeting'
+  | 'say greeting'
+  | 'sign in'
+  | 'sign out'
+  | 'set secret'
 
 /** A lesson's words and facts: lesson.ts, data only. */
 export interface LessonMeta {

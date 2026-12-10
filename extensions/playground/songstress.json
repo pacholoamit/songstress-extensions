@@ -54,6 +54,9 @@
       "hosts": [
         "songstress.app"
       ]
+    },
+    "secrets": {
+      "reason": "Keep the token of the Sign-in lesson's practice account and the Secrets lesson's practice token, sealed, until you sign out or forget it."
     }
   },
   "contributes": {
@@ -117,6 +120,38 @@
         "title": "A line for every member at the top of Playground",
         "scope": "server",
         "maxLength": 200
+      },
+      {
+        "key": "greeting",
+        "type": "string",
+        "title": "Greeting",
+        "scope": "user",
+        "section": "Practice",
+        "default": "Hello"
+      },
+      {
+        "key": "times",
+        "type": "number",
+        "title": "Times to say it",
+        "scope": "user",
+        "section": "Practice",
+        "default": 1,
+        "maximum": 3
+      },
+      {
+        "key": "loud",
+        "type": "boolean",
+        "title": "Say it in capitals",
+        "scope": "user",
+        "section": "Practice"
+      },
+      {
+        "key": "practiceSecret",
+        "type": "secret",
+        "title": "Practice secret",
+        "scope": "user",
+        "section": "Practice",
+        "placeholder": "Anything: it is never shown again"
       }
     ],
     "assets": [
@@ -203,6 +238,32 @@
         "run": "server"
       },
       {
+        "id": "settings-say",
+        "title": "Say my greeting",
+        "run": "server"
+      },
+      {
+        "id": "sign-in-check",
+        "title": "Check my practice account",
+        "run": "server",
+        "icon": "key"
+      },
+      {
+        "id": "secrets-keep",
+        "title": "Keep a practice token",
+        "run": "server"
+      },
+      {
+        "id": "secrets-ask",
+        "title": "Say how long the practice secrets are",
+        "run": "server"
+      },
+      {
+        "id": "secrets-forget",
+        "title": "Forget the practice token",
+        "run": "server"
+      },
+      {
         "id": "mock-host-greet",
         "title": "Greet with the server's welcome line",
         "run": "server"
@@ -230,7 +291,23 @@
         "method": "GET",
         "path": "/progress"
       }
-    ]
+    ],
+    "menus": {
+      "settings/actions": [
+        {
+          "command": "settings-say",
+          "when": "setting.greeting"
+        },
+        {
+          "command": "sign-in-check",
+          "when": "signedIn"
+        }
+      ]
+    },
+    "signIn": {
+      "scope": "user",
+      "title": "Playground practice service"
+    }
   },
   "hooks": {
     "client": [

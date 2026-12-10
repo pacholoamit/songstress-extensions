@@ -7,7 +7,7 @@
 // mock host is there at a time, and what the server kept for the member
 // reaches the page by `setStored`.
 
-import type { ClientInfo, CommandContext, CommandOutcome, JsonValue } from 'songstress/client'
+import type { ClientInfo, CommandContext, CommandOutcome, JsonValue, SettingChange, SettingValue } from 'songstress/client'
 import { songstress } from 'songstress/server'
 import { createMockHost, type MockHost, type MockHostOptions } from 'songstress/testing'
 import manifest from '../../songstress.json'
@@ -82,4 +82,28 @@ export function standIn(app: MockHost, command: string, key: string, recorded: r
     await app.setStored(key, run.kept)
     return run.outcome
   })
+}
+
+/** Settings a test changes while code runs, as a member changes them in Settings: the mock host's options that
+ * answer them, and `change`, which tells every `settings.onChange` listener (`useSetting`'s too). The mock host
+ * hands a test only the last listener (`registered`); an app tells them all. */
+export function liveSettings(initial: Readonly<Record<string, SettingValue | undefined>>) {
+  const values: Record<string, SettingValue | undefined> = { ...initial }
+  const listeners = new Set<(change: SettingChange) => unknown>()
+  const options: Omit<MockHostOptions, 'manifest' | 'side'> = {
+    settings: Object.fromEntries(Object.keys(values).map((key) => [key, () => values[key]])),
+    answers: {
+      'settings.onChange': (listener: (change: SettingChange) => unknown) => {
+        listeners.add(listener)
+        return { dispose: () => listeners.delete(listener) }
+      },
+    },
+  }
+  return {
+    options,
+    async change(key: string, value: SettingValue | undefined): Promise<void> {
+      values[key] = value
+      for (const listener of [...listeners]) await listener({ key, value })
+    },
+  }
 }

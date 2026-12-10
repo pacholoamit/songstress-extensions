@@ -3,7 +3,7 @@
     "reason": "Keep your progress through the lessons and what you make in them, until you reset it or remove Playground."
   },
   "secrets": {
-    "reason": "Keep the practice account of the Sign-in lesson and your practice secret, sealed, until you sign out."
+    "reason": "Keep the token of the Sign-in lesson's practice account and the Secrets lesson's practice token, sealed, until you sign out or forget it."
   },
   "library.read": {
     "reason": "Show songs, albums and playlists from your library in the library lessons."
