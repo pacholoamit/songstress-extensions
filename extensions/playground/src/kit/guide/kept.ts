@@ -7,7 +7,7 @@
 import type { Platform } from 'songstress'
 import { songstress } from 'songstress/server'
 import { meeting, type ProgressData, START } from '../met'
-import { forgetEvery, forgetLesson, type MemberStore } from '../scratch'
+import { forgetEvery, forgetLesson, type MemberStore, scratchKey } from '../scratch'
 import type { LessonMeta } from '../types'
 
 const KEY = 'progress'
@@ -18,6 +18,9 @@ const partOf = (userId: string): MemberStore => ({
   keys: (prefix) => songstress.storage.keys(prefix, { userId }),
   delete: (key) => songstress.storage.delete(key, { userId }),
 })
+
+/** What a lesson keeps for the member under its own key (kit/scratch.ts), for its live part in the guide. */
+export const readKept = <Value>(id: string, userId: string) => songstress.storage.get<Value>(scratchKey(id), { userId })
 
 /** The member's progress, as kept. */
 export async function readProgress(userId: string): Promise<ProgressData> {

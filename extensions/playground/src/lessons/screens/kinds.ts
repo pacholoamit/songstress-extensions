@@ -9,9 +9,9 @@ import { foldersScreen } from '../trees/screen'
 // write these three, and the Pages lesson the detail.
 export function kindScreen(context: RenderContext): Screen {
   const lesson = context.params.lesson ?? 'screens'
-  const back: Action = {
+  const back: Action = { // The guide opens it with params.back.
     type: 'navigate',
-    to: { page: 'lesson', params: { lesson } },
+    to: { page: context.params.back ?? 'lesson', params: { lesson } },
   }
   const title = 'Back to the lesson'
   if (context.params.kind === 'grid') {

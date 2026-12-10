@@ -26,7 +26,9 @@ function told({ params, client }: RenderContext): Screen {
       ? { type: 'text', tone: 'muted', text: 'Close this sheet to go back.' }
       : { type: 'button', title: 'Back to the lesson', action: {
         type: 'navigate',
-        to: { page: 'lesson', params: { lesson: params.lesson ?? 'pages' } },
+        // The guide opens it with params.back: its own lesson page.
+        to: { page: params.back ?? 'lesson',
+          params: { lesson: params.lesson ?? 'pages' } },
       } },
   ]
   return { type: 'detail', children }

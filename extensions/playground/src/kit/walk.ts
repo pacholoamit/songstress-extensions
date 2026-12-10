@@ -82,10 +82,11 @@ async function press(state: Walking, name: string): Promise<void> {
 }
 
 /** What the app does next with what a step answered: a notice is shown, an `invoke` is run, as on a server page,
- * and the page drawn again. */
+ * and the page drawn again; a `refresh` draws it again. */
 async function settle(state: Walking, action: Action | undefined): Promise<void> {
   state.last = action
   if (action?.type === 'notify') state.notice = action
+  if (action?.type === 'refresh') return state.page.rerender()
   if (action?.type !== 'invoke' || !state.options.host) return
   await state.options.host.run(action.command, action.input, { source: 'action' })
   await state.page.rerender()

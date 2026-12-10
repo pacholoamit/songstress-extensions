@@ -7,6 +7,7 @@ import { Segmented, Text, useEffect, useState, useStored } from 'songstress/ui'
 import { scratchKey } from '../../kit/reset'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
+import { type Answered, answeredLine } from './answered'
 import { Example, type Tone } from './example'
 
 const TONES: { value: Tone; title: string }[] = [
@@ -15,11 +16,6 @@ const TONES: { value: Tone; title: string }[] = [
   { value: 'warning', title: 'Warning' },
   { value: 'danger', title: 'Danger' },
 ]
-
-interface Answered {
-  tone: Tone
-  source: string
-}
 
 export function Practice({ meet }: PracticeProps) {
   const [tone, setTone] = useState<Tone>('info')
@@ -31,7 +27,7 @@ export function Practice({ meet }: PracticeProps) {
   return (
     <TryIt knobs={knobs}>
       <Example tone={tone} onTold={() => meet(1)} />
-      <Text tone="muted">{answered ? `Answered a ${answered.tone} notice, by an ${answered.source}` : 'No notice answered yet'}</Text>
+      <Text tone="muted">{answeredLine(answered)}</Text>
     </TryIt>
   )
 }

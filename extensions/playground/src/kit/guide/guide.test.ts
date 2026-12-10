@@ -158,6 +158,14 @@ describe('the guide', () => {
     expect(await kept(MEMBER, 'progress')).toBeUndefined()
   })
 
+  it('meets a press\'s row for the member who pressed alone, and answers what the press does', async () => {
+    await start()
+    const outcome = await host.run('guide-do', { lesson: 'server-once', press: 'open' }, { userId: 'ana', source: 'action', client: STORE })
+    expect(outcome?.action).toEqual({ type: 'navigate', to: { page: 'server-once' }, present: 'sheet' })
+    expect(await kept('ana', 'progress')).toMatchObject({ $version: 1, met: { 'server-once': [0] } })
+    expect(await kept(MEMBER, 'progress')).toBeUndefined()
+  })
+
   it('forgets a lesson for the member who asked alone, and nothing for an id no lesson has', async () => {
     await start()
     const [first, second] = COURSE

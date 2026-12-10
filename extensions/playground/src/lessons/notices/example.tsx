@@ -6,7 +6,7 @@ export type Tone = NonNullable<Notice['tone']>
 
 // A notice stays until it is closed: a title, a message, a tone, and up to
 // two buttons, each with an action.
-const notice = (tone: Tone): Action => ({
+export const notice = (tone: Tone): Action => ({
   type: 'notify',
   tone,
   title: 'A notice from Playground',

@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'surfaces',
   title: 'Notices',
   covers: ['ui.notify', 'action:openUrl', 'action:copy', 'action:share', 'action:toast', 'action:notify'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, mac: true, phone: true, store: true },
   since: '0.1.4',
   explain: [
     'A `toast` is a few words that go by themselves. A notice, the `notify` action, stays until it is closed: a title, a message, a `tone`, and up to two buttons, each with its own action. The app shows it with the extension’s name.',

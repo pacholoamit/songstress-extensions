@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'surfaces',
   title: 'Asking',
   covers: ['action:confirm', 'action:pick', 'action:input', 'action:upload'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, mac: true, phone: true, store: true },
   explain: [
     'A `pick`, an `input` and a `confirm` ask in Songstress’s own way, then carry on. A pick hands the id chosen to its command as `CommandContext.answer`, an input hands the text, and a confirm carries out its action on yes. An `upload` keeps a file of the device in the extension’s files.',
     'A command may answer with the next question, but two in a row is the most: a third is no action at all. `CommandContext.source` says which one asked.',
