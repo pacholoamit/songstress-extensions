@@ -416,6 +416,23 @@
     ]
   },
   {
+    "id": "canvas",
+    "track": "surfaces",
+    "title": "Canvas",
+    "docs": [
+      "/docs/develop/canvas"
+    ]
+  },
+  {
+    "id": "views",
+    "track": "surfaces",
+    "title": "In-app views",
+    "docs": [
+      "/docs/develop/views",
+      "/docs/develop/testing"
+    ]
+  },
+  {
     "id": "live",
     "track": "surfaces",
     "title": "Live",

@@ -269,6 +269,11 @@
         "run": "server"
       },
       {
+        "id": "views-ping",
+        "title": "Tell Playground from the view",
+        "run": "server"
+      },
+      {
         "id": "live-post",
         "title": "Post a practice message",
         "run": "server"
@@ -468,6 +473,14 @@
         "anchor": "bottom-end",
         "interactive": true,
         "when": "ctx.overlay"
+      }
+    ],
+    "views": [
+      {
+        "id": "scope",
+        "title": "Playground scope",
+        "path": "dist/lessons/views/scope.html",
+        "inApp": true
       }
     ],
     "jobs": [

@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2023",
     "lib": ["ES2023"],
-    "types": ["songstress/sandbox"],
+    "types": ["songstress/sandbox", "songstress/sandbox/canvas"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "resolveJsonModule": true,

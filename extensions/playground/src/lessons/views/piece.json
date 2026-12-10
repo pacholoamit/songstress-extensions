@@ -1,0 +1,6 @@
+{
+  "contributes": {
+    "views": [{ "id": "scope", "title": "Playground scope", "path": "dist/lessons/views/scope.html", "inApp": true }],
+    "commands": [{ "id": "views-ping", "title": "Tell Playground from the view", "run": "server" }]
+  }
+}

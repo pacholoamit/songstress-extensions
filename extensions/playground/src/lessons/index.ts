@@ -111,6 +111,11 @@ import askingCode2 from './asking/piece.json'
 import { lesson as overlaysLesson } from './overlays/lesson'
 import { Practice as overlaysPractice } from './overlays/practice'
 import overlaysCode3 from './overlays/piece.json'
+import { lesson as canvasLesson } from './canvas/lesson'
+import { Practice as canvasPractice } from './canvas/practice'
+import { lesson as viewsLesson } from './views/lesson'
+import { Practice as viewsPractice } from './views/practice'
+import viewsCode5 from './views/piece.json'
 import { lesson as liveLesson } from './live/lesson'
 import { Practice as livePractice } from './live/practice'
 import liveCode2 from './live/piece.json'
@@ -216,6 +221,8 @@ export const LESSONS: readonly Lesson[] = [
   { ...noticesLesson, Practice: noticesPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(noticesCode2, null, 2)}\n` } },
   { ...askingLesson, Practice: askingPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(askingCode2, null, 2)}\n` } },
   { ...overlaysLesson, Practice: overlaysPractice, sources: { 'server.ts': null, 'example.tsx': null, 'overlay.test.ts': null, 'piece.json': `${JSON.stringify(overlaysCode3, null, 2)}\n` } },
+  { ...canvasLesson, Practice: canvasPractice, sources: { 'example.tsx': null, 'webgl.tsx': null } },
+  { ...viewsLesson, Practice: viewsPractice, sources: { 'example.tsx': null, 'scope.ts': null, 'scope.html': null, 'scope.test.ts': null, 'weigh.ts': null, 'piece.json': `${JSON.stringify(viewsCode5, null, 2)}\n` } },
   { ...liveLesson, Practice: livePractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(liveCode2, null, 2)}\n` } },
   { ...commandsLesson, Practice: commandsPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(commandsCode2, null, 2)}\n` } },
   { ...serverHooksLesson, Practice: serverHooksPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(serverHooksCode2, null, 2)}\n` } },

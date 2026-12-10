@@ -10,25 +10,6 @@ const hooks = (...names: string[]) => names.flatMap((name) => [`hooks.${name}`, 
 
 export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Surfaces
-  canvas: ['Canvas'],
-  // A view's test (`openView` and what it answers) is taught with the views it tests.
-  views: [
-    'update',
-    'on',
-    'drawCanvas',
-    'ViewDraw',
-    'viewState',
-    'VIEW_CAPS',
-    'VIEW_MARKUP',
-    'VIEW_STYLE',
-    'VIEW_TOKENS',
-    'viewWeight',
-    'viewStyleRefused',
-    'ui.views.post',
-    'contributes:views',
-    'openView',
-    ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'close'].map((member) => `testing:OpenedView.${member}`),
-  ],
 
   // Songstress's data
   library: [
