@@ -3,3 +3,6 @@
 import './debugging/server'
 import './handlers/server'
 import './forms/server'
+import './commands/server'
+import './jobs/server'
+import './routes/server'

@@ -4,7 +4,7 @@
 // in the apps, so the three never drift.
 
 import type { Action, CommandContext } from 'songstress/client'
-import type { MockHost, MockUpload, Mounted } from 'songstress/testing'
+import type { MockHost, MockRouteAnswer, MockUpload, Mounted } from 'songstress/testing'
 import { liveWordsOf, named, showsDone } from './tree'
 import type { AppStep, Step } from './types'
 
@@ -22,6 +22,9 @@ export interface WalkOptions {
   readonly sidebar?: (title: string) => Promise<Mounted>
   /** How long a `wait` or an `expect` keeps looking, at most, in milliseconds; a `wait` gives its own. */
   readonly patience?: number
+  /** Calls a route as a program outside the app does (a terminal): the test's stand-in for the server's route,
+   * given the step's method and path. Left out, an `api` step calls the route on the mock host. */
+  readonly route?: (method: 'GET' | 'POST', path: string) => Promise<MockRouteAnswer>
 }
 
 /** Walks the steps in order; answers the page shown at the end. Throws, naming the step, at the first that fails. */
@@ -118,10 +121,12 @@ async function open(state: Walking, step: Extract<Step, { open: string }>): Prom
   await state.page.rerender()
 }
 
-/** Calls a route as the member, and finds the lesson's id in what it answers. */
+/** Calls a route as the member, and finds what the step says in what it answers. */
 async function api(state: Walking, step: Extract<Step, { api: string }>): Promise<void> {
   const route = step.path.replace(/^\//, '').split('/')[0] ?? ''
-  const answer = await needed(state.options.host, 'a route needs the mock host').request(route, { method: step.api })
+  const { options } = state
+  const answer = options.route ? await options.route(step.api, step.path) : await needed(options.host, 'a route needs the mock host').request(route, { method: step.api })
+  await state.page.rerender()
   if (answer.status !== 200 || !JSON.stringify(answer.body).includes(step.has)) {
     throw new Error(`${step.api} ${step.path} answered ${answer.status} without "${step.has}"`)
   }

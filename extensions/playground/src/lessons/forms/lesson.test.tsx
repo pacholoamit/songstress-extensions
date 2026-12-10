@@ -1,9 +1,8 @@
 import type { FormValues } from 'songstress'
 import { songstress } from 'songstress/server'
-import { createMockHost, type MockHost } from 'songstress/testing'
+import type { MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
-import manifest from '../../../songstress.json'
-import { clientHost, lessonContext } from '../../kit/testing'
+import { clientHost, lessonContext, serverHost } from '../../kit/testing'
 import { nodesOf, showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
@@ -23,9 +22,8 @@ const SEND = at({ press: 'Send' })
 
 /** On the server: the form's page walked to its Send, then the command run with what the person filled in. */
 async function sentOnTheServer(values: FormValues): Promise<unknown> {
-  host = createMockHost({ manifest, side: 'server' })
   vi.resetModules()
-  await import('../../server')
+  host = await serverHost()
   const form = await host.mount('page', 'form')
   await walk(form, steps.slice(1, SEND), { host })
   const outcome = await host.run('form-done', undefined, { source: 'form', values })
@@ -36,9 +34,8 @@ async function sentOnTheServer(values: FormValues): Promise<unknown> {
 }
 
 it('draws a form of the six kinds of field and one button that sends them', async () => {
-  host = createMockHost({ manifest, side: 'server' })
   vi.resetModules()
-  await import('../../server')
+  host = await serverHost()
   const form = await host.mount('page', 'form')
   const screen = form.tree as { ok: boolean; tree: { type: string; submit: { command: string } } }
   expect(screen.tree).toMatchObject({ type: 'form', submit: { command: 'form-done' } })

@@ -1,8 +1,7 @@
 import { songstress } from 'songstress/server'
-import { createMockHost, type MockHost } from 'songstress/testing'
+import type { MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
-import manifest from '../../../songstress.json'
-import { clientHost, lessonContext } from '../../kit/testing'
+import { clientHost, lessonContext, serverHost } from '../../kit/testing'
 import { showsDone, wordsOf } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
@@ -17,9 +16,8 @@ afterEach(() => host?.remove())
 
 /** What the server's command keeps for the member, and answers, for an input. */
 async function onTheServer(input: { knob: string; value: boolean }) {
-  host = createMockHost({ manifest, side: 'server' })
   vi.resetModules()
-  await import('../../server')
+  host = await serverHost()
   const outcome = await host.run('handlers-echo', input, { source: 'action' })
   const kept = await songstress.storage.get('lesson/handlers', { userId: 'member' })
   host.remove()

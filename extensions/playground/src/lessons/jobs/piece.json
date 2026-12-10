@@ -1,0 +1,7 @@
+{
+  "permissions": { "jobs": {} },
+  "contributes": {
+    "jobs": [{ "id": "jobs-practice", "title": "Playground practice" }],
+    "commands": [{ "id": "jobs-start", "title": "Start the practice job", "run": "server" }]
+  }
+}

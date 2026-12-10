@@ -2,10 +2,18 @@
 // Playground's own manifest, and the lesson page mounted in a web app or a
 // phone. A test calls `vi.resetModules()` and imports the entry
 // (`await import('../../client')`) after making the host, as the starter's do.
+// A lesson with a server part runs it first on a mock server (`serverHost`,
+// after `vi.resetModules()` too), takes that away, then makes the app's: one
+// mock host is there at a time, and what the server kept for the member
+// reaches the page by `setStored`.
 
-import type { ClientInfo } from 'songstress/client'
-import { createMockHost, type MockHostOptions } from 'songstress/testing'
+import type { ClientInfo, CommandContext, CommandOutcome, JsonValue } from 'songstress/client'
+import { songstress } from 'songstress/server'
+import { createMockHost, type MockHost, type MockHostOptions } from 'songstress/testing'
 import manifest from '../../songstress.json'
+
+/** The member a mock host runs code for. */
+const MEMBER = 'member'
 
 /** The web app: it draws everything. */
 export const WEB: ClientInfo = { platform: 'web', ui: 3, capabilities: { clientCode: true, views: true, canvas: true, overlays: true, inAppViews: true } }
@@ -21,3 +29,52 @@ export const clientHost = (options: Omit<MockHostOptions, 'manifest' | 'side'> =
 
 /** What a page is mounted with to open a lesson in an app. */
 export const lessonContext = (id: string, client: ClientInfo = WEB) => ({ params: { lesson: id }, client })
+
+/** A mock server, as Playground's manifest asks, with Playground's server entry loaded on it: the test calls
+ * `vi.resetModules()` first, so the entry runs again and registers on this host. */
+export async function serverHost(options: Omit<MockHostOptions, 'manifest' | 'side'> = {}): Promise<MockHost> {
+  const host = createMockHost({ ...options, manifest, side: 'server' })
+  await import('../server')
+  return host
+}
+
+/** One run of a server command, as the app would make it. */
+export interface ServerRun {
+  readonly input?: unknown
+  readonly context?: Partial<CommandContext>
+}
+
+/** What a server command did in one run: what it answered, and what it then kept under the lesson's key for the member. */
+export interface Recorded {
+  readonly outcome: CommandOutcome | undefined
+  readonly kept: JsonValue | undefined
+}
+
+/** Runs a server command on a mock server (`serverHost`, after `vi.resetModules()`), once for each run given, and
+ * records what each did. */
+export async function onServer(command: string, key: string, runs: readonly ServerRun[]): Promise<Recorded[]> {
+  const host = await serverHost()
+  try {
+    const recorded: Recorded[] = []
+    for (const run of runs) {
+      const outcome = await host.run(command, run.input, run.context)
+      recorded.push({ outcome, kept: await songstress.storage.get<JsonValue>(key, { userId: MEMBER }) })
+    }
+    return recorded
+  } finally {
+    host.remove()
+  }
+}
+
+/** Stands in, in the app, for a server command: its runs answer what the server's did, in order, and what the server
+ * kept reaches the page, as a write of server code's does. */
+export function standIn(app: MockHost, command: string, key: string, recorded: readonly Recorded[]): void {
+  let at = 0
+  songstress.commands.register(command, async () => {
+    const run = recorded[at]
+    at += 1
+    if (!run) throw new Error(`${command} ran ${at} times; the server's runs recorded ${recorded.length}`)
+    await app.setStored(key, run.kept)
+    return run.outcome
+  })
+}

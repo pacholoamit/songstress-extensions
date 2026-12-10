@@ -39,6 +39,12 @@
     },
     "library.read": {
       "reason": "Show songs, albums and playlists from your library in the library lessons."
+    },
+    "jobs": {
+      "reason": "Run the short practice job of the Jobs lesson, and tidy Playground's own notes once a day."
+    },
+    "routes": {
+      "reason": "Answer the practice routes of the Routes lesson, for members who are signed in."
     }
   },
   "contributes": {
@@ -125,6 +131,34 @@
         "id": "form-done",
         "title": "Send the practice form",
         "run": "server"
+      },
+      {
+        "id": "commands-add",
+        "title": "Add two numbers on the server",
+        "run": "server"
+      },
+      {
+        "id": "jobs-start",
+        "title": "Start the practice job",
+        "run": "server"
+      }
+    ],
+    "jobs": [
+      {
+        "id": "jobs-practice",
+        "title": "Playground practice"
+      }
+    ],
+    "routes": [
+      {
+        "id": "hello",
+        "method": "GET",
+        "path": "/hello/:name"
+      },
+      {
+        "id": "progress",
+        "method": "GET",
+        "path": "/progress"
       }
     ]
   },

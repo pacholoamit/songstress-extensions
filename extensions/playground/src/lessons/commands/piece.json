@@ -1,0 +1,5 @@
+{
+  "contributes": {
+    "commands": [{ "id": "commands-add", "title": "Add two numbers on the server", "run": "server" }]
+  }
+}

@@ -301,6 +301,33 @@
     ]
   },
   {
+    "id": "commands",
+    "track": "server",
+    "title": "Commands",
+    "docs": [
+      "/docs/develop/commands",
+      "/docs/develop/interface#actions"
+    ]
+  },
+  {
+    "id": "jobs",
+    "track": "server",
+    "title": "Jobs",
+    "docs": [
+      "/docs/develop/jobs-and-routes#long-work-in-slices",
+      "/docs/develop/jobs-and-routes#jobs"
+    ]
+  },
+  {
+    "id": "routes",
+    "track": "server",
+    "title": "Routes",
+    "docs": [
+      "/docs/develop/jobs-and-routes#routes",
+      "/docs/develop/cli"
+    ]
+  },
+  {
     "id": "check",
     "track": "shipping",
     "title": "The check",

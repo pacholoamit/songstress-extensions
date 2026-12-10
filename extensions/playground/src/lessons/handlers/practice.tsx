@@ -3,10 +3,10 @@
 // the lesson is open, the second.
 
 import { useStored } from 'songstress/ui'
+import { useArrived } from '../../kit/arrived'
 import { scratchKey } from '../../kit/reset'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
-import { useArrived } from '../forms/arrived'
 import { Example, type Heard } from './example'
 
 export function Practice({ meet }: PracticeProps) {

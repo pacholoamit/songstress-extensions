@@ -74,6 +74,15 @@ import { lesson as asyncLesson } from './async/lesson'
 import { Practice as asyncPractice } from './async/practice'
 import { lesson as storesLesson } from './stores/lesson'
 import { Practice as storesPractice } from './stores/practice'
+import { lesson as commandsLesson } from './commands/lesson'
+import { Practice as commandsPractice } from './commands/practice'
+import commandsCode2 from './commands/piece.json'
+import { lesson as jobsLesson } from './jobs/lesson'
+import { Practice as jobsPractice } from './jobs/practice'
+import jobsCode2 from './jobs/piece.json'
+import { lesson as routesLesson } from './routes/lesson'
+import { Practice as routesPractice } from './routes/practice'
+import routesCode2 from './routes/piece.json'
 import { lesson as checkLesson } from './check/lesson'
 import { Practice as checkPractice } from './check/practice'
 import { lesson as versionsLesson } from './versions/lesson'
@@ -121,6 +130,9 @@ export const LESSONS: readonly Lesson[] = [
   { ...effectsLesson, Practice: effectsPractice, sources: { 'example.tsx': null } },
   { ...asyncLesson, Practice: asyncPractice, sources: { 'example.tsx': null } },
   { ...storesLesson, Practice: storesPractice, sources: { 'example.tsx': null, 'store.ts': null } },
+  { ...commandsLesson, Practice: commandsPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(commandsCode2, null, 2)}\n` } },
+  { ...jobsLesson, Practice: jobsPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(jobsCode2, null, 2)}\n` } },
+  { ...routesLesson, Practice: routesPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(routesCode2, null, 2)}\n` } },
   { ...checkLesson, Practice: checkPractice, sources: { 'example.tsx': null } },
   { ...versionsLesson, Practice: versionsPractice, sources: { 'example.tsx': null } },
   { ...devPackLesson, Practice: devPackPractice, sources: { 'example.tsx': null } },

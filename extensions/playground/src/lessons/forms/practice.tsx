@@ -3,10 +3,10 @@
 // a form sent while the lesson is open, the second.
 
 import { useStored } from 'songstress/ui'
+import { useArrived } from '../../kit/arrived'
 import { scratchKey } from '../../kit/reset'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
-import { useArrived } from './arrived'
 import { Example, type Sent } from './example'
 
 export function Practice({ meet }: PracticeProps) {
