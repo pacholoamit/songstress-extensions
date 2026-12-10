@@ -1,6 +1,6 @@
 // Three lessons over two tracks, for the kit's own tests: they stand in for
-// src/lessons/index.ts (vi.mock) so the pager, the contents, the search and
-// the hero are tried on more than the one lesson written first.
+// src/lessons/index.ts and src/lessons/course.ts (vi.mock) so the pager, the
+// contents, the search and the hero are tried on a course of known shape.
 
 import { Button } from 'songstress/ui'
 import type { Lesson, PracticeProps } from './types'

@@ -8,6 +8,7 @@ import { named, nodesOf, wordsOf } from './tree'
 // starting again.
 
 vi.mock('../lessons/index', async () => ({ LESSONS: (await import('./fixture')).FIXTURE }))
+vi.mock('../lessons/course', async () => ({ COURSE: (await import('./fixture')).FIXTURE }))
 
 let host: MockHost
 

@@ -25,6 +25,12 @@ export const MAC: ClientInfo = { platform: 'desktop', ui: 3, capabilities: { cli
 /** A phone that runs client code: no canvas, overlay or in-app view. */
 export const PHONE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: true, views: true, canvas: false, overlays: false, inAppViews: false } }
 
+/** A phone's build from a store: it runs no client code, so the sidebar opens the guide, drawn by the server. */
+export const STORE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: false, views: false, canvas: false, overlays: false, inAppViews: false } }
+
+/** What the guide's lesson page is mounted with, in an app that runs no client code. */
+export const guideContext = (id: string, client: ClientInfo = STORE) => ({ params: { lesson: id }, client })
+
 /** A mock host of the client side, as Playground's manifest asks. */
 export const clientHost = (options: Omit<MockHostOptions, 'manifest' | 'side'> = {}) => createMockHost({ ...options, manifest, side: 'client' })
 

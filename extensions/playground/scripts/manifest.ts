@@ -4,8 +4,12 @@
 //   songstress.json         manifest/base.json, then each lesson's piece.json in
 //                           course order; a permission's reason from
 //                           manifest/permissions.json (what the person reads)
-//   src/lessons/index.ts    every written lesson in course order, its words,
-//                           its live part and the text of its code
+//   src/lessons/course.ts   every written lesson in course order: its words
+//                           and the text of its code, which both entries hold
+//   src/lessons/index.ts    the same lessons with their live parts, for the
+//                           client entry alone
+//   src/lessons/guides.ts   each lesson's live part in the server guide
+//                           (guide.tsx), for the server entry
 //   src/lessons/server.ts   every lesson's server.ts, for the server entry
 //                           (src/server.ts), once a lesson has one
 //   src/lessons/client.ts   every lesson's client.tsx, for the client entry
@@ -46,6 +50,8 @@ interface Folder {
   readonly server: string | undefined
   /** Its client.ts(x): what it registers at the top level of client code. */
   readonly client: string | undefined
+  /** Whether it has a live part in the server guide (guide.tsx). */
+  readonly guide: boolean
 }
 
 const HEADER = '// Written by "pnpm manifest:playground" from each lesson\'s folder. Never edit it by hand.\n'
@@ -56,6 +62,7 @@ export async function generate(root = ROOT): Promise<Record<string, string>> {
   const lessons = folders.map((folder) => folder.meta)
   const files: Record<string, string> = {
     'songstress.json': `${JSON.stringify(manifestOf(root, folders), null, 2)}\n`,
+    'src/lessons/course.ts': courseIndex(folders),
     'src/lessons/index.ts': clientIndex(folders),
     'lessons.json': `${JSON.stringify(
       lessons.map(({ id, track, title, docs }) => ({ id, track, title, docs: docs.map((link) => link.path) })),
@@ -69,6 +76,8 @@ export async function generate(root = ROOT): Promise<Record<string, string>> {
     }
     files['src/lessons/server.ts'] = entryIndex(folders, 'server')
   }
+  // The server entry's guide reads it, a live part or none.
+  files['src/lessons/guides.ts'] = guideIndex(folders)
   if (folders.some((folder) => folder.client)) {
     if (!readFileSync(join(root, 'src/client.tsx'), 'utf8').includes("import './lessons/client'")) {
       throw new Error("A lesson has client code of its own: the client entry, src/client.tsx, must import './lessons/client'")
@@ -101,7 +110,10 @@ async function lessonsOf(root: string): Promise<Folder[]> {
     const piecePath = join(folder, 'piece.json')
     const piece = existsSync(piecePath) ? (JSON.parse(readFileSync(piecePath, 'utf8')) as JsonObject) : undefined
     const [server, client] = (['server', 'client'] as const).map((side) => [`${side}.ts`, `${side}.tsx`].find((name) => existsSync(join(folder, name))))
-    folders.push({ meta: lesson, piece, server, client })
+    // runs.store says the guide runs it live: so it does exactly when it has a guide part.
+    const guide = existsSync(join(folder, 'guide.tsx'))
+    if (lesson.runs.store !== guide) throw new Error(`${id}: runs.store is ${lesson.runs.store}, but it ${guide ? 'has' : 'has no'} guide.tsx`)
+    folders.push({ meta: lesson, piece, server, client, guide })
   }
   return folders
 }
@@ -180,14 +192,16 @@ function joinList(where: string, kept: readonly Json[], added: readonly Json[]):
 /** A lesson's id as part of a name in code: text-input is textInput. */
 const nameOf = (id: string) => id.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
 
-/** src/lessons/index.ts: every lesson with its live part and the text of its code. */
-function clientIndex(folders: readonly Folder[]): string {
-  const imports = ["import type { Lesson } from '../kit/types'"]
+/** A lesson's id as a key of an object in code: quoted when it is no name. */
+const keyOf = (id: string) => (/^[a-z][a-z0-9]*$/i.test(id) ? id : `'${id}'`)
+
+/** src/lessons/course.ts: every lesson's words and the text of its code. */
+function courseIndex(folders: readonly Folder[]): string {
+  const imports = ["import type { LessonData } from '../kit/types'"]
   const entries: string[] = []
   for (const { meta } of folders) {
     const name = nameOf(meta.id)
     imports.push(`import { lesson as ${name}Lesson } from './${meta.id}/lesson'`)
-    imports.push(`import { Practice as ${name}Practice } from './${meta.id}/practice'`)
     // A file shown in parts (a manifest piece's tabs) is read once.
     const files = [...new Set(meta.code.map((part) => part.file))]
     const sources = files.map((file, index) => {
@@ -200,9 +214,30 @@ function clientIndex(folders: readonly Folder[]): string {
       imports.push(`import ${local} from './${meta.id}/${file}?raw'`)
       return `'${file}': ${local}`
     })
-    entries.push(`  { ...${name}Lesson, Practice: ${name}Practice, sources: { ${sources.join(', ')} } },`)
+    entries.push(`  { ...${name}Lesson, sources: { ${sources.join(', ')} } },`)
   }
-  return `${HEADER}\n${imports.join('\n')}\n\n/** Every written lesson, in course order. */\nexport const LESSONS: readonly Lesson[] = [\n${entries.join('\n')}\n]\n`
+  return `${HEADER}\n${imports.join('\n')}\n\n/** Every written lesson's words, facts and code, in course order: what both entries hold. */\nexport const COURSE: readonly LessonData[] = [\n${entries.join('\n')}\n]\n`
+}
+
+/** src/lessons/index.ts: every lesson with its live part, for the client entry. */
+function clientIndex(folders: readonly Folder[]): string {
+  const imports = ["import { withPractice } from '../kit/course'", "import { COURSE } from './course'"]
+  const entries = folders.map(({ meta }) => {
+    imports.push(`import { Practice as ${nameOf(meta.id)}Practice } from './${meta.id}/practice'`)
+    return `  ${keyOf(meta.id)}: ${nameOf(meta.id)}Practice,`
+  })
+  return `${HEADER}\n${imports.join('\n')}\n\n/** Every written lesson, in course order, with its live part. */\nexport const LESSONS = withPractice(COURSE, {\n${entries.join('\n')}\n})\n`
+}
+
+/** src/lessons/guides.ts: each lesson's live part in the server guide, by id, for the server entry. */
+function guideIndex(folders: readonly Folder[]): string {
+  const imports = ["import type { GuidePart } from '../kit/types'"]
+  const entries = folders.flatMap(({ meta, guide }) => {
+    if (!guide) return []
+    imports.push(`import { guide as ${nameOf(meta.id)}Guide } from './${meta.id}/guide'`)
+    return [`  ${keyOf(meta.id)}: ${nameOf(meta.id)}Guide,`]
+  })
+  return `${HEADER}\n${imports.join('\n')}\n\n/** Each lesson's live part in the server guide, by id. */\nexport const GUIDES: Readonly<Record<string, GuidePart>> = ${entries.length === 0 ? '{}' : `{\n${entries.join('\n')}\n}`}\n`
 }
 
 /** src/lessons/server.ts or client.ts: what each lesson registers on that side, loaded by that side's entry. */

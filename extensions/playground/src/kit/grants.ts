@@ -27,12 +27,15 @@ export async function readGrants(): Promise<Grants | undefined> {
  */
 export async function readRefused(): Promise<Grants | undefined> {
   try {
-    const refused = await songstress.commands.execute<PermissionName[]>('grants-refused')
-    return Object.fromEntries((refused ?? []).map((name) => [name, 'ask-admin'] as const))
+    return refusedGrants((await songstress.commands.execute<PermissionName[]>('grants-refused')) ?? [])
   } catch {
     return undefined
   }
 }
+
+/** The permissions the server's own registers were refused for, each the admin's to allow: the client asks the
+ * server for them (readRefused), the guide's server code has them at hand (kit/guards.ts `refusedHere`). */
+export const refusedGrants = (refused: readonly PermissionName[]): Grants => Object.fromEntries(refused.map((name) => [name, 'ask-admin'] as const))
 
 /**
  * SEAM G2 (API 0.1.17): a Destination for the extension's own pages,

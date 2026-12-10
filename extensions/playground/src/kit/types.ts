@@ -152,12 +152,56 @@ export interface PracticeProps {
 /** A lesson's live part: practice.tsx's `Practice`. */
 export type Practice = (props: PracticeProps) => UiElement
 
-/** A lesson as the pages use it: its meta, its live part, and the text of its code. */
-export interface Lesson extends LessonMeta {
-  readonly Practice: Practice
+/** A lesson as both entries hold it (src/lessons/course.ts): its meta and the
+ * text of its code, and no live part, so the server entry carries the words of
+ * every lesson and none of their client code. */
+export interface LessonData extends LessonMeta {
   /** The text of each file its `code` names, by file name; null until
-   * `songstress build` reads a file's text (kit/sources.ts). */
+   * `songstress build` reads a file's text (scripts/manifest.ts, G3). */
   readonly sources: Readonly<Record<string, string | null>>
+}
+
+/** A lesson as the app's pages use it: its data and its live part. */
+export interface Lesson extends LessonData {
+  readonly Practice: Practice
+}
+
+/** What the guide's own command (guide-do) does for one press of a lesson's
+ * guide part: the row it meets for the member who pressed, and the action the
+ * app carries out next, given what the person wrote when an `input` asked. */
+export interface GuidePress {
+  readonly row: number
+  then(answer: string | undefined): Action
+}
+
+/** A step of a guide part's walk: a step on the guide's lesson page, or a
+ * visit to the page a press there opens (a `navigate`, answered by the press
+ * or by guide-do): its steps are taken there, then the lesson is shown again.
+ * `more` asks the visited list for its next rows first, as the app does when
+ * the person reaches its end. */
+export type GuideStep = Step | { readonly visit: string; readonly more?: boolean; readonly steps: readonly Step[] }
+
+/**
+ * A lesson's live part in the server guide (guide.tsx's `guide`), drawn by the
+ * server where client code does not run: every handler is an action, and the
+ * rows it meets are read from what the lesson keeps, each time the page is
+ * drawn. It runs the lesson's own commands and opens its own pages; it never
+ * does in a second way what the lesson does.
+ */
+export interface GuidePart<Kept = unknown> {
+  /** The rows of "Do this" the guide can meet; the others say where they run. */
+  readonly rows: readonly number[]
+  /** Reads what the lesson kept for the member: its own keys only. */
+  read(userId: string): Promise<Kept>
+  /** The rows met, by what is kept. */
+  met(kept: Kept): readonly number[]
+  /** The live part, drawn once a render. */
+  Try(props: { readonly kept: Kept }): UiElement
+  /** The presses guide-do answers, by name. */
+  readonly presses?: Readonly<Record<string, GuidePress>>
+  /** The walk the guide's test takes, ending with the lesson done (or, where
+   * the guide cannot meet every row it needs, with the rows it can). */
+  readonly walk: readonly GuideStep[]
 }
 
 /** A track: its title, its icon and its lessons in order, written or not yet. */

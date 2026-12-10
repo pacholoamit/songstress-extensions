@@ -1,26 +1,20 @@
-// Starting again: forgetting what the member did in Playground. Each lesson
-// keeps what it makes under "lesson/<id>" (and the Storage lesson under
-// "sandbox/"), so one prefix finds it all.
+// Starting again in the app's pages: forgetting what the member did in
+// Playground, their progress and what the lessons made (kit/scratch.ts).
 
 import { songstress } from 'songstress/client'
 import { progress } from './progress'
+import { forgetEvery, forgetLesson } from './scratch'
 
-/** Where a lesson keeps what the member made in it. */
-export const scratchKey = (id: string) => `lesson/${id}`
+export { scratchKey } from './scratch'
 
 /** Forgets one lesson: its rows, its Done and its own keys. */
 export async function startAgain(id: string): Promise<void> {
   progress.getState().again(id)
-  await forget([scratchKey(id), ...(await songstress.storage.keys(`${scratchKey(id)}/`))])
+  await forgetLesson(songstress.storage, id)
 }
 
 /** Forgets every lesson. */
 export async function resetAll(): Promise<void> {
   progress.getState().reset()
-  const keys = [...(await songstress.storage.keys('lesson/')), ...(await songstress.storage.keys('sandbox/'))]
-  await forget(keys)
-}
-
-async function forget(keys: readonly string[]): Promise<void> {
-  for (const key of keys) await songstress.storage.delete(key)
+  await forgetEvery(songstress.storage)
 }

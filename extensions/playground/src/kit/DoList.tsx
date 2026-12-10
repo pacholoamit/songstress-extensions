@@ -1,22 +1,22 @@
-// "Do this": one to three rows, each checked when the lesson's own code sees
-// it done. A row's subtitle says what is left. "Do it again" forgets the
-// lesson's rows and its Done, and starts its live part afresh.
+// "Do this": one to three rows, each checked once it is met. A row's subtitle
+// says what is left, or where it runs when it cannot run here. Below them,
+// what the page offers for the rows: "Do it again", which forgets the
+// lesson's rows and its Done and starts its live part afresh.
 
-import { Button, Glyph, List, ListItem, Section, Stack } from 'songstress/ui'
-import type { Lesson } from './types'
-import { elsewhereWords, WORDS } from './words'
+import { Glyph, List, ListItem, Section, Stack, type UiElement } from 'songstress/ui'
+import type { LessonMeta } from './types'
+import { WORDS } from './words'
 
 export interface DoListProps {
-  readonly lesson: Lesson
+  readonly lesson: Pick<LessonMeta, 'do'>
   readonly met: readonly number[]
-  readonly notes: Readonly<Record<number, string>>
-  /** Whether the live part runs in this app. */
-  readonly here: boolean
-  readonly onAgain: () => void
+  /** What a row says under it, by its index. */
+  subtitleOf(row: number): string | undefined
+  /** Below the rows. */
+  readonly footer?: UiElement | null
 }
 
-export function DoList({ lesson, met, notes, here, onAgain }: DoListProps) {
-  const away = lesson.elsewhere ? undefined : elsewhereWords(lesson.runs).row
+export function DoList({ lesson, met, subtitleOf, footer }: DoListProps) {
   return (
     <Section title={WORDS.doThis}>
       <Stack gap="small">
@@ -26,12 +26,12 @@ export function DoList({ lesson, met, notes, here, onAgain }: DoListProps) {
               key={`do-${index + 1}`}
               id={`do-${index + 1}`}
               title={row.text}
-              subtitle={here ? notes[index] : away}
+              subtitle={subtitleOf(index)}
               leading={<Glyph name="check" tone={met.includes(index) ? 'success' : 'muted'} />}
             />
           ))}
         </List>
-        {here && met.length > 0 ? <Button key="again" title={WORDS.doItAgain} emphasis="quiet" onPress={onAgain} /> : null}
+        {footer ?? null}
       </Stack>
     </Section>
   )

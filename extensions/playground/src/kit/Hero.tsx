@@ -4,8 +4,8 @@
 // extension of your own).
 
 import { Box, Button, HStack, IconButton, Progress, Sprite, Stack, Text } from 'songstress/ui'
-import { LESSONS, nextUnfinished, openLesson, trackOf } from './catalog'
-import type { Finished } from './progress'
+import { COURSE, nextUnfinished, openLesson, type Place, trackOf } from './course'
+import type { Finished } from './met'
 import { PLAYGROUND_DOCS, WORDS } from './words'
 
 /** The practice sprite (assets/sprite.webp): a row of frames a move, 192 by 208 each. */
@@ -13,9 +13,9 @@ const SPRITE = { source: { asset: 'assets/sprite.webp' }, frameWidth: 192, frame
 const WAVING = { row: 3, frames: 4, rate: 5.7 }
 const IDLE = { row: 0, frames: 6, rate: 5.5 }
 
-export function Hero({ done }: { done: Readonly<Record<string, Finished>> }) {
-  const count = LESSONS.length
-  const finished = LESSONS.filter((lesson) => done[lesson.id]).length
+export function Hero({ done, place = 'app' }: { done: Readonly<Record<string, Finished>>; place?: Place }) {
+  const count = COURSE.length
+  const finished = COURSE.filter((lesson) => done[lesson.id]).length
   const next = nextUnfinished(done)
   if (!next) return <Finish />
   if (finished === 0) {
@@ -24,10 +24,10 @@ export function Hero({ done }: { done: Readonly<Record<string, Finished>> }) {
         <Stack gap="medium">
           <Stack gap="small">
             <Text style="title">{WORDS.heroTitle}</Text>
-            <Text>{WORDS.heroText(count)}</Text>
+            <Text>{place === 'guide' ? WORDS.guideHeroText(count) : WORDS.heroText(count)}</Text>
           </Stack>
           <HStack>
-            <Button key="start" title={WORDS.startFirst} emphasis="primary" onPress={openLesson(next)} />
+            <Button key="start" title={WORDS.startFirst} emphasis="primary" onPress={openLesson(next, place)} />
           </HStack>
         </Stack>
       </Box>
@@ -46,7 +46,7 @@ export function Hero({ done }: { done: Readonly<Record<string, Finished>> }) {
             {trackOf(next).title}
           </Text>
         </Stack>
-        <Button key="continue" title={WORDS.continue} emphasis="primary" onPress={openLesson(next)} />
+        <Button key="continue" title={WORDS.continue} emphasis="primary" onPress={openLesson(next, place)} />
       </HStack>
     </Box>
   )

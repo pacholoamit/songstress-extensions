@@ -1,13 +1,14 @@
-// Home: the admin's line for every member (when set), the hero, the search,
-// the contents, and at the foot starting again and Playground's page of the
-// docs. No marketing, no version line, no labels over headings.
+// Home in the app's pages: drawn by client code, live as progress changes on
+// any device, its search answering as the person types. Its order is
+// HomeLayout's, which the guide's home shares.
 
-import { Button, confirmed, HStack, SearchField, Skeleton, Stack, Text, useHydrated, useSetting, useState, useStore } from 'songstress/ui'
+import { confirmed, SearchField, Skeleton, useHydrated, useSetting, useState, useStore } from 'songstress/ui'
 import { Contents, Found } from './Contents'
 import { Hero } from './Hero'
+import { HomeLayout, RESET_QUESTION } from './HomeLayout'
 import { progress } from './progress'
 import { resetAll } from './reset'
-import { PLAYGROUND_DOCS, WORDS } from './words'
+import { WORDS } from './words'
 
 export function HomePage() {
   const ready = useHydrated(progress)
@@ -15,22 +16,12 @@ export function HomePage() {
   const welcome = useSetting<string>('welcome')
   const [query, setQuery] = useState('')
   return (
-    <Stack gap="large">
-      {welcome ? <Text tone="muted">{welcome}</Text> : null}
-      {ready ? <Hero done={done} /> : <Skeleton key="hero" shape="card" />}
-      <Stack gap="medium">
-        <SearchField key="find" label={WORDS.findLabel} placeholder={WORDS.findPlaceholder} value={query} onChange={setQuery} />
-        {query.trim() === '' ? <Contents done={done} /> : <Found query={query} done={done} />}
-      </Stack>
-      <HStack gap="small" wrap>
-        <Button
-          key="reset"
-          title={WORDS.reset}
-          emphasis="quiet"
-          onPress={confirmed({ title: WORDS.resetTitle, message: WORDS.resetMessage, confirm: WORDS.resetConfirm, destructive: true }, () => resetAll())}
-        />
-        <Button key="in-docs" title={WORDS.inTheDocs} emphasis="quiet" onPress={{ type: 'openUrl', url: PLAYGROUND_DOCS }} />
-      </HStack>
-    </Stack>
+    <HomeLayout
+      welcome={welcome}
+      hero={ready ? <Hero done={done} /> : <Skeleton key="hero" shape="card" />}
+      find={<SearchField key="find" label={WORDS.findLabel} placeholder={WORDS.findPlaceholder} value={query} onChange={setQuery} />}
+      shown={query.trim() === '' ? <Contents done={done} /> : <Found query={query} done={done} />}
+      onReset={confirmed(RESET_QUESTION, () => resetAll())}
+    />
   )
 }

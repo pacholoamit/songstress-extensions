@@ -28,6 +28,7 @@ export const WORDS = {
   openContents: 'Open the contents',
   heroTitle: 'Learn to build Songstress extensions',
   heroText: (count: number) => `${lessonsCount(count)}. Each runs here, shows its code, and checks itself when you do it.`,
+  guideHeroText: (count: number) => `${lessonsCount(count)}, each with its code. Those that run here check themselves when you do them.`,
   startFirst: 'Start the first lesson',
   next: 'Next',
   continue: 'Continue',
@@ -45,6 +46,7 @@ export const WORDS = {
   resetConfirm: 'Start again',
   inTheDocs: 'Playground in the docs',
   spriteDescription: 'A small dog waves once, then waits',
+  refresh: 'Refresh',
 } as const
 
 /** "Controls and forms · 1 of 8". */

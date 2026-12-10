@@ -89,6 +89,18 @@
         "icon": "extension"
       },
       {
+        "id": "guide",
+        "title": "Playground",
+        "render": "server",
+        "icon": "extension"
+      },
+      {
+        "id": "guide-lesson",
+        "title": "Playground",
+        "render": "server",
+        "icon": "extension"
+      },
+      {
         "id": "form",
         "title": "Practice form",
         "render": "server",
@@ -123,6 +135,26 @@
       {
         "id": "grants-refused",
         "title": "Read what this server refused Playground",
+        "run": "server"
+      },
+      {
+        "id": "guide-find",
+        "title": "Find a lesson in Playground's guide",
+        "run": "server"
+      },
+      {
+        "id": "guide-do",
+        "title": "Take a step of a lesson in Playground's guide",
+        "run": "server"
+      },
+      {
+        "id": "guide-again",
+        "title": "Start a lesson of Playground's guide again",
+        "run": "server"
+      },
+      {
+        "id": "guide-reset",
+        "title": "Start Playground's guide again",
         "run": "server"
       },
       {
@@ -314,6 +346,14 @@
         "icon": "extension",
         "page": "home",
         "when": "clientCode",
+        "order": 0
+      },
+      {
+        "id": "guide",
+        "title": "Playground",
+        "icon": "extension",
+        "page": "guide",
+        "when": "!clientCode",
         "order": 0
       },
       {

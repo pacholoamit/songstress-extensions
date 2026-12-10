@@ -3,13 +3,19 @@
 // open. A search shows what it finds in their place.
 
 import { Badge, Empty, Glyph, List, ListItem, Tree, TreeItem } from 'songstress/ui'
-import { nextUnfinished, openLesson, search, trackOf, tracksWritten } from './catalog'
-import type { Finished } from './progress'
+import { nextUnfinished, openLesson, type Place, search, trackOf, tracksWritten } from './course'
+import type { Finished } from './met'
 import { doneLine, WORDS } from './words'
 
 type Done = Readonly<Record<string, Finished>>
 
-export function Contents({ done }: { done: Done }) {
+/** What the contents and a search are drawn from: what is done, and whose pages a lesson opens in. */
+interface ContentsProps {
+  readonly done: Done
+  readonly place?: Place
+}
+
+export function Contents({ done, place = 'app' }: ContentsProps) {
   const next = nextUnfinished(done)
   return (
     <Tree key="contents">
@@ -28,7 +34,7 @@ export function Contents({ done }: { done: Done }) {
               id={lesson.id}
               title={lesson.title}
               leading={<Glyph name="check" tone={done[lesson.id] ? 'success' : 'muted'} />}
-              onPress={openLesson(lesson)}
+              onPress={openLesson(lesson, place)}
             />
           ))}
         </TreeItem>
@@ -38,7 +44,7 @@ export function Contents({ done }: { done: Done }) {
 }
 
 /** What a search finds: each lesson with its track, Done where done. */
-export function Found({ query, done }: { query: string; done: Done }) {
+export function Found({ query, done, place = 'app' }: ContentsProps & { readonly query: string }) {
   const found = search(query)
   if (found.length === 0) return <Empty key="found" title={WORDS.nothingFound} icon="search" />
   return (
@@ -50,7 +56,7 @@ export function Found({ query, done }: { query: string; done: Done }) {
           title={lesson.title}
           subtitle={trackOf(lesson).title}
           trailing={done[lesson.id] ? <Badge text={WORDS.done} tone="success" /> : undefined}
-          onPress={openLesson(lesson)}
+          onPress={openLesson(lesson, place)}
         />
       ))}
     </List>

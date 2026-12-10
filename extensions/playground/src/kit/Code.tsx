@@ -6,13 +6,13 @@
 import { Box, HStack, IconButton, Section, Skeleton, Spacer, Stack, Tab, Tabs, Text } from 'songstress/ui'
 import { shownOf, tabId } from './region'
 import { CODE_KEY } from './tree'
-import type { CodePart, Lesson } from './types'
+import type { CodePart, LessonData } from './types'
 import { WORDS } from './words'
 
 /** Where the lessons' files are, in the official extensions repository. */
 const FOLDER = 'extensions/playground/src/lessons'
 
-export function Code({ lesson }: { lesson: Lesson }) {
+export function Code({ lesson }: { lesson: LessonData }) {
   const [only] = lesson.code
   return (
     <Section key={CODE_KEY} title={WORDS.theCode}>
@@ -32,7 +32,7 @@ export function Code({ lesson }: { lesson: Lesson }) {
 }
 
 /** One file: its shown part, where it is, and Copy. */
-export function CodeBlock({ lesson, part }: { lesson: Lesson; part: CodePart }) {
+export function CodeBlock({ lesson, part }: { lesson: LessonData; part: CodePart }) {
   const source = lesson.sources[part.file]
   const shown = typeof source === 'string' ? shownOf(part, source) : undefined
   return (

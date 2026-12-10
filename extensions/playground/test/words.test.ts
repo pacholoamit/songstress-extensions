@@ -98,6 +98,7 @@ function sentenceCase(text: string): boolean {
 const shared: string[] = [
   ...[...Object.values(WORDS), ...Object.values(NEEDS)].flatMap((value) => (typeof value === 'string' && value !== WORDS.createCommand ? [value] : [])),
   WORDS.heroText(87),
+  WORDS.guideHeroText(87),
   NEEDS.memberText('A reason.'),
   NEEDS.adminText('A reason.'),
 ]

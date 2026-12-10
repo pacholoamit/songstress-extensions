@@ -8,6 +8,7 @@ import { walk } from './walk'
 // later, and a wait that read it would pass before the example drew it.
 
 vi.mock('../lessons/index', async () => ({ LESSONS: (await import('./fixture')).FIXTURE }))
+vi.mock('../lessons/course', async () => ({ COURSE: (await import('./fixture')).FIXTURE }))
 
 let host: MockHost
 

@@ -8,6 +8,7 @@ import { named, nodesOf, showsDone, wordsOf } from './tree'
 // tracks (kit/fixture.tsx), mounted as an app mounts it.
 
 vi.mock('../lessons/index', async () => ({ LESSONS: (await import('./fixture')).FIXTURE }))
+vi.mock('../lessons/course', async () => ({ COURSE: (await import('./fixture')).FIXTURE }))
 
 let host: MockHost
 
