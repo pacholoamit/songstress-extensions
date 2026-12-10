@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>More music. Your colours. Your code.</b><br />
-  The official extensions for <a href="https://songstress.app">Songstress</a>: more places to find music, and thirteen themes.<br />
+  The official extensions for <a href="https://songstress.app">Songstress</a>: more places to find music, thirteen themes, and a pet.<br />
   Nothing here is built in. Your server installs what you choose, and you can build your own.
 </p>
 
@@ -22,6 +22,7 @@
   <a href="#install-an-extension">Install</a> &nbsp;•&nbsp;
   <a href="#music-sources">Music sources</a> &nbsp;•&nbsp;
   <a href="#themes">Themes</a> &nbsp;•&nbsp;
+  <a href="#codex-pets">Codex Pets</a> &nbsp;•&nbsp;
   <a href="#build-your-own">Build your own</a> &nbsp;•&nbsp;
   <a href="#working-in-this-repository">Contribute</a>
 </p>
@@ -105,6 +106,14 @@ Each picture is Songstress's Home with the theme installed, its looks side by si
 </table>
 
 Each theme's README lists any colour moved off its palette so that it reads where the apps draw it, and why.
+
+## Codex Pets
+
+| | Extension | What it adds | Licence |
+|:-:|---|---|---|
+| <img src="extensions/codex-pets/assets/icon.png" width="44" height="44" alt="" /> | **Codex Pets**<br /><sub>`songstress.codex-pets`</sub> | A small dog above the web and desktop app that plays what your music does: it runs while a song plays, waves at a new one, and jumps when you like one. Prince and Reyna come with it, or add a pet of your own in the Codex pet format. Its Pets page is in every app. | MIT |
+
+It began as `pacholoamit.codex-pets` in a repository of its own. To a server that's a different extension: remove it, install this one, and choose your pet again.
 
 ## Build your own
 
@@ -302,7 +311,7 @@ This repository has no single licence. Each part carries its own:
 | Part | Licence |
 |---|---|
 | Apple Music, Spotify Web, SoundCloud and JioSaavn | LGPL-3.0-only, ported from Songstress's earlier extension system (each folder's `COPYING`, `LICENSE` and `NOTICE`) |
-| Genie Music | MIT (`LICENSE`) |
+| Genie Music and Codex Pets | MIT (`LICENSE`) |
 | The themes | MIT (`LICENSE`), with each palette's own licence in its `NOTICE` |
 | `sdk/` and `theme/` | MIT (their `LICENSE`) |
 | `index/` | MIT |

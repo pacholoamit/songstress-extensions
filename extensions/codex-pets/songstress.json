@@ -4,7 +4,7 @@
   "id": "songstress.codex-pets",
   "name": "Codex Pets",
   "version": "1.0.0",
-  "description": "A pet in the Codex pet format lives above the app and reacts to the music: Prince, Reyna, or a pet of your own.",
+  "description": "A small dog above the web and desktop app that plays what your music does: Prince, Reyna, or a Codex pet of your own.",
   "engines": {
     "songstress": "^0.1.16"
   },
@@ -14,11 +14,24 @@
   "categories": ["visualisers"],
   "keywords": ["pets", "codex", "sprite", "overlay", "dogs"],
   "about": [
-    "A small dog keeps you company while you listen. It runs while a song plays, waves at each new song, jumps when you like the song playing, waits while a song loads, and rests when you pause.",
+    "Codex Pets puts a small dog above Songstress that plays what your music does. It runs while a song plays, waves at each new song, jumps when you like the song playing, waits while a song loads, and rests when you pause.",
     "Two pets come with it, **Prince** and **Reyna**, and you can add your own: any pet in the Codex pet format, its `spritesheet.webp` and its `pet.json`.",
-    "On the web and the desktop apps the pet walks above the pages, where you can move it by its name tag, and sits in the player. In every app the **Pets** page lets you choose it, size it, hide it and add your own.",
+    "In the web and desktop apps the pet floats above the pages, where you move it by its name tag, and idles in the player beside the controls. In every app the **Pets** page lets you choose it, size it, hide it and add your own. On a phone that page is all there is.",
     "Not affiliated with OpenAI. The pet format is the one Codex uses."
   ],
+  "useCases": [
+    "Keep a small companion on screen while you listen at your desk.",
+    "See at a glance whether a song is playing, loading or paused.",
+    "Bring a pet you made in the Codex pet format into Songstress."
+  ],
+  "howItWorks": [
+    "The pet runs in each of your web and desktop apps, in a sandbox beside the app, and follows that app's player: a song playing, a pause, a new song, a like, a song loading or failing. That is what it asks `listening.read` for.",
+    "Your choice of pet, its size, whether it shows, and the pets you add are kept in your own part of its storage on your server, so they follow you to each of your devices and other members choose their own. That is what it asks `storage` for.",
+    "It asks for no network: nothing leaves your server. While you listen privately Songstress tells it nothing, and your pet rests.",
+    "A pet you add is two files: its sheet, a WebP of 1536 by 1872 pixels (8 columns by 9 rows), and its `pet.json`. A sheet in another format or size is refused, with what is wrong."
+  ],
+  "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
+  "banner": { "path": "assets/banner.webp", "width": 1600, "height": 900 },
   "entry": {
     "server": "dist/server.js",
     "client": "dist/client.js"
