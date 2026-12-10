@@ -181,6 +181,15 @@ import providerSearchCode1 from './provider-search/piece.json'
 import { lesson as providerLyricsLesson } from './provider-lyrics/lesson'
 import { Practice as providerLyricsPractice } from './provider-lyrics/practice'
 import providerLyricsCode1 from './provider-lyrics/piece.json'
+import { lesson as providerMetadataLesson } from './provider-metadata/lesson'
+import { Practice as providerMetadataPractice } from './provider-metadata/practice'
+import providerMetadataCode1 from './provider-metadata/piece.json'
+import { lesson as providerScrobbleLesson } from './provider-scrobble/lesson'
+import { Practice as providerScrobblePractice } from './provider-scrobble/practice'
+import providerScrobbleCode1 from './provider-scrobble/piece.json'
+import { lesson as providerPlayLesson } from './provider-play/lesson'
+import { Practice as providerPlayPractice } from './provider-play/practice'
+import providerPlayCode1 from './provider-play/piece.json'
 import { lesson as themesLesson } from './themes/lesson'
 import { Practice as themesPractice } from './themes/practice'
 import themesCode0 from './themes/playground.json'
@@ -286,6 +295,9 @@ export const LESSONS: readonly Lesson[] = [
   { ...providersLesson, Practice: providersPractice, sources: { 'example.tsx': null, 'source.ts': null, 'piece.json': `${JSON.stringify(providersCode2, null, 2)}\n` } },
   { ...providerSearchLesson, Practice: providerSearchPractice, sources: { 'server.ts': null, 'piece.json': `${JSON.stringify(providerSearchCode1, null, 2)}\n` } },
   { ...providerLyricsLesson, Practice: providerLyricsPractice, sources: { 'server.ts': null, 'piece.json': `${JSON.stringify(providerLyricsCode1, null, 2)}\n` } },
+  { ...providerMetadataLesson, Practice: providerMetadataPractice, sources: { 'server.ts': null, 'piece.json': `${JSON.stringify(providerMetadataCode1, null, 2)}\n` } },
+  { ...providerScrobbleLesson, Practice: providerScrobblePractice, sources: { 'server.ts': null, 'piece.json': `${JSON.stringify(providerScrobbleCode1, null, 2)}\n` } },
+  { ...providerPlayLesson, Practice: providerPlayPractice, sources: { 'server.ts': null, 'piece.json': `${JSON.stringify(providerPlayCode1, null, 2)}\n` } },
   { ...themesLesson, Practice: themesPractice, sources: { 'playground.json': `${JSON.stringify(themesCode0, null, 2)}\n`, 'client.ts': null, 'example.tsx': null, 'file.tsx': null, 'piece.json': `${JSON.stringify(themesCode4, null, 2)}\n` } },
   { ...coloursLesson, Practice: coloursPractice, sources: { 'example.tsx': null } },
   { ...settingsLesson, Practice: settingsPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(settingsCode2, null, 2)}\n` } },

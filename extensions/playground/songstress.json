@@ -35,7 +35,7 @@
       "reason": "Keep your progress through the lessons and what you make in them, until you reset it or remove Playground."
     },
     "listening.read": {
-      "reason": "Follow what you play and which page you have open, so a lesson knows when you have done its step."
+      "reason": "Follow what you play and which page you have open, so a lesson knows when you have done its step, and tell the practice scrobble source of your plays while you turn its lesson on."
     },
     "library.read": {
       "reason": "Show songs, albums and playlists from your library in the library lessons."
@@ -68,7 +68,7 @@
       "reason": "Play practice songs only into an empty player, pause or skip only those, add songs to play next and take out only those, and set shuffle or repeat when you ask. Your music never stops."
     },
     "providers": {
-      "reason": "Answer as a practice source in the Providers lessons, with made-up songs: in your search, only while you turn its lesson on. Nothing of yours changes."
+      "reason": "Answer as a practice source in the Providers lessons, with made-up songs: in your search, and told of your plays, only while you turn a lesson on. Nothing of yours changes."
     },
     "secrets": {
       "reason": "Keep the token of the Sign-in lesson's practice account and the Secrets lesson's practice token, sealed, until you sign out or forget it."
@@ -611,6 +611,75 @@
         {
           "id": "playground",
           "name": "Playground practice"
+        }
+      ],
+      "metadata": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "supports": [
+            "discography",
+            "enrich"
+          ]
+        }
+      ],
+      "artwork": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "supports": [
+            "artist-photo",
+            "album-cover"
+          ]
+        }
+      ],
+      "artistInfo": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "supports": [
+            "biography",
+            "similar"
+          ]
+        }
+      ],
+      "scrobble": [
+        {
+          "id": "playground",
+          "name": "Playground practice"
+        }
+      ],
+      "recommend": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "modes": [
+            "track",
+            "artist"
+          ]
+        }
+      ],
+      "play": [
+        {
+          "id": "playground",
+          "name": "Playground practice"
+        }
+      ],
+      "download": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "qualities": [
+            {
+              "id": "lossless",
+              "title": "Lossless",
+              "lossless": true
+            },
+            {
+              "id": "high",
+              "title": "High"
+            }
+          ]
         }
       ]
     },

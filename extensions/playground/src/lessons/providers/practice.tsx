@@ -46,9 +46,7 @@ export function Practice({ meet, note }: PracticeProps) {
           <Text>{`Code answers ${facts.answers}.`}</Text>
           <Text tone="muted">{`${facts.asked}.`}</Text>
           <Text style="code">{declared(kind)}</Text>
-          {facts.lesson ? (
-            <Button title={`Run it in ${facts.lesson.title}`} icon="play" emphasis="secondary" onPress={{ type: 'navigate', to: { page: 'lesson', params: { lesson: facts.lesson.id } } }} />
-          ) : null}
+          <Button title={`Run it in ${facts.lesson.title}`} icon="play" emphasis="secondary" onPress={{ type: 'navigate', to: { page: 'lesson', params: { lesson: facts.lesson.id } } }} />
         </Stack>
         {code ? <Failure key={`failure-${code}`} code={code} /> : <Text key="no-failure" tone="muted">Pick a failure code to make one and read it.</Text>}
       </Stack>

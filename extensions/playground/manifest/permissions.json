@@ -25,7 +25,7 @@
     "hosts": ["songstress.app"]
   },
   "listening.read": {
-    "reason": "Follow what you play and which page you have open, so a lesson knows when you have done its step."
+    "reason": "Follow what you play and which page you have open, so a lesson knows when you have done its step, and tell the practice scrobble source of your plays while you turn its lesson on."
   },
   "listening.history": {
     "reason": "Show your own top artists and recent plays in the Listening lesson."
@@ -37,6 +37,6 @@
     "reason": "Make, change and delete one practice playlist of your own. Nothing else of yours is changed."
   },
   "providers": {
-    "reason": "Answer as a practice source in the Providers lessons, with made-up songs: in your search, only while you turn its lesson on. Nothing of yours changes."
+    "reason": "Answer as a practice source in the Providers lessons, with made-up songs: in your search, and told of your plays, only while you turn a lesson on. Nothing of yours changes."
   }
 }

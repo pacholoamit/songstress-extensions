@@ -1,0 +1,9 @@
+{
+  "contributes": {
+    "providers": {
+      "metadata": [{ "id": "playground", "name": "Playground practice", "supports": ["discography", "enrich"] }],
+      "artwork": [{ "id": "playground", "name": "Playground practice", "supports": ["artist-photo", "album-cover"] }],
+      "artistInfo": [{ "id": "playground", "name": "Playground practice", "supports": ["biography", "similar"] }]
+    }
+  }
+}

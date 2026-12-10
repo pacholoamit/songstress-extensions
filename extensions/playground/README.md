@@ -17,7 +17,7 @@ Open it from the sidebar (on a phone, Library ▸ Extensions). Reset it from Hom
 | `src/lessons/<id>/` | One lesson, whole |
 | `src/lessons/index.ts` | Generated: every written lesson in course order |
 | `src/lessons/client.ts`, `server.ts` | Generated: each lesson's `client.ts` for the client entry, its `server.ts` for the server entry |
-| `src/pending.ts` | The lessons not written yet, with what each will teach |
+| `src/pending.ts` | The lessons not written yet, with what each will teach: empty, as all 87 are written; a lesson the curriculum gains waits here first |
 | `src/notHere.ts` | What the SDK has that no lesson teaches, and why |
 | `test/` | The coverage test, the words test, and the generated files' test |
 | `lessons.json` | Generated: each lesson's id, track, title and docs pages, for the docs site |

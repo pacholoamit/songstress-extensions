@@ -1,8 +1,10 @@
+import { PROVIDER_KINDS } from 'songstress/manifest'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext, PHONE } from '../../kit/testing'
 import { liveWordsOf, named, showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
+import { declared, KINDS } from './kinds'
 import { lesson } from './lesson'
 
 // The lesson walked as a person takes it, on a mock app: each kind as the
@@ -40,4 +42,11 @@ it('opens the lesson that runs a kind, and makes a failure to read, on a phone t
   expect(liveWordsOf(page.tree).join('\n')).toContain('retryAfterS: not given')
   expect(named(page.tree, 'Kind')?.options).toHaveLength(11)
   await page.unmount()
+})
+
+it('declares one practice source under every kind, each run in place by a lesson of this track', () => {
+  for (const kind of PROVIDER_KINDS) {
+    expect(JSON.parse(declared(kind))[kind]).toMatchObject([{ id: 'playground', name: 'Playground practice' }])
+    expect(KINDS[kind].lesson.track).toBe('providers')
+  }
 })

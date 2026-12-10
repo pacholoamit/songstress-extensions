@@ -627,6 +627,34 @@
     ]
   },
   {
+    "id": "provider-metadata",
+    "track": "providers",
+    "title": "Facts and pictures",
+    "docs": [
+      "/docs/develop/providers#metadata",
+      "/docs/develop/providers#artwork",
+      "/docs/develop/providers#artistinfo"
+    ]
+  },
+  {
+    "id": "provider-scrobble",
+    "track": "providers",
+    "title": "Scrobbles and radio",
+    "docs": [
+      "/docs/develop/providers#scrobble",
+      "/docs/develop/providers#recommend"
+    ]
+  },
+  {
+    "id": "provider-play",
+    "track": "providers",
+    "title": "Play and download",
+    "docs": [
+      "/docs/develop/providers#play",
+      "/docs/develop/providers#download"
+    ]
+  },
+  {
     "id": "themes",
     "track": "themes",
     "title": "Themes",

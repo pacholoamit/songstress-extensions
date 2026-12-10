@@ -7,8 +7,4 @@
 // logs, the agent's skill) waits here with nothing.
 
 export const PENDING: Readonly<Record<string, readonly string[]>> = {
-  // Providers
-  'provider-metadata': ['providers.metadata.register', 'providers.artwork.register', 'providers.artistInfo.register'],
-  'provider-scrobble': ['providers.scrobble.register', 'providers.recommend.register'],
-  'provider-play': ['providers.play.register', 'providers.download.register'],
 }
