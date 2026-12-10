@@ -1,6 +1,7 @@
 import { type LyricsProvider, songstress } from 'songstress/server'
 import { LYRICS, SOURCE, trackNamed } from '../providers/catalogue'
-import { practiceOnly, whereGranted } from '../providers/source'
+import { whereGranted } from '../../kit/guards'
+import { practiceOnly } from '../providers/source'
 
 // #region example
 export const lyrics: LyricsProvider = {
@@ -17,6 +18,6 @@ export const lyrics: LyricsProvider = {
 // Registered for real, it answers the server's nightly pass with "none":
 // that pass asks for every member at once, and writes what it is told
 // into the library. So it runs in place, in this lesson, alone.
-whereGranted(() => songstress.providers.lyrics.register(SOURCE,
+whereGranted('providers', () => songstress.providers.lyrics.register(SOURCE,
   practiceOnly('lyrics', lyrics)))
 // #endregion

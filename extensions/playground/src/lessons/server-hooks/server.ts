@@ -1,3 +1,4 @@
+import { whereGranted } from '../../kit/guards'
 // #region example
 import { songstress } from 'songstress/server'
 import type { MarkedItem } from 'songstress/server'
@@ -76,10 +77,11 @@ songstress.commands.register('server-hooks-arm', async (_input, { userId }) => {
   await songstress.storage.patch(KEY, { [userId]: until })
 })
 
-// Once a day by the server's clock: forget whose 30 minutes ended.
-songstress.jobs.register('tidy', async (run) => {
+// Once a day by the server's clock: forget whose 30 minutes ended. Left out
+// where the admin did not grant jobs, so the lessons after this one still run.
+whereGranted('jobs', () => songstress.jobs.register('tidy', async (run) => {
   const armed = (await songstress.storage.get<Record<string, string>>(KEY)) ?? {}
   const ended = Object.keys(armed).filter((userId) => (armed[userId] ?? '') < now())
   if (ended.length > 0) await songstress.storage.patch(KEY, Object.fromEntries(ended.map((userId) => [userId, null])))
   run.progress(1, 1, ended.length === 1 ? 'Forgot 1 member' : `Forgot ${ended.length} members`)
-})
+}))

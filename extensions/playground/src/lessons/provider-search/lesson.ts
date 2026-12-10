@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'providers',
   title: 'Catalogue sources',
   covers: ['registerCatalog', 'providers.search.register', 'providers.lookup.register', 'providers.links.register'],
+  needs: ['providers'],
   runs: { web: true, mac: true, phone: true, store: false },
   since: '0.1.10',
   explain: [

@@ -27,6 +27,17 @@ const OTHERS = { id: 'p9', name: 'Road trip', ownerId: 'member', songIds: ['s1',
 const LIBRARY: MockHostOptions['library'] = { songs: SONGS, playlists: [OTHERS] }
 const steps = (...names: Step[]) => names.map((step) => ({ input: { step } }))
 
+it('refuses a step it does not have, never running a name every object inherits', async () => {
+  vi.resetModules()
+  const server = await serverHost({ library: LIBRARY })
+  host = server
+  for (const step of ['constructor', '__proto__', 'toString']) {
+    await expect(server.run('library-write', { step })).rejects.toThrow(`library-write has no step ${step}`)
+  }
+  expect(await songstress.storage.get('lesson/library-write')).toBeUndefined()
+  expect(await songstress.storage.get('playlists')).toBeUndefined()
+})
+
 it('changes only the playlist it makes, and deletes it', async () => {
   vi.resetModules()
   const server = await serverHost({ library: LIBRARY })

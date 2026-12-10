@@ -1,4 +1,5 @@
 import { type ForUser, songstress } from 'songstress/server'
+import { isOwnKey } from '../../kit/guards'
 
 /** A song of the practice playlist, in its order. */
 export interface Placed {
@@ -97,6 +98,8 @@ async function written(step: Step, user: ForUser): Promise<Written> {
 }
 
 songstress.commands.register<{ step: Step }>('library-write', async ({ step }, { userId }) => {
+  // A step this lesson has, never a name every object inherits (`constructor`).
+  if (step !== 'make' && !isOwnKey(WRITES, step)) throw new Error(`library-write has no step ${String(step)}`)
   const user = { userId }
   let now: Written
   try {

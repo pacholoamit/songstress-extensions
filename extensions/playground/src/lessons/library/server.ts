@@ -1,4 +1,5 @@
 import { type ForUser, songstress } from 'songstress/server'
+import { isOwnKey } from '../../kit/guards'
 import type { Kind } from './example'
 
 /** What opening an item found: its title and a few lines under it. */
@@ -13,6 +14,7 @@ const { library } = songstress
 const titles = (songs: { title: string }[]) =>
   songs.slice(0, 5).map((song) => song.title)
 
+// The page's command (library-open) runs one, for the kind picked.
 const OPEN: Record<Kind, (id: string, user: ForUser) =>
   Promise<Opened | null>> = {
   songs: async (id) => {
@@ -41,10 +43,6 @@ const OPEN: Record<Kind, (id: string, user: ForUser) =>
     (await library.listSongs({ genre: name, limit: 5 })).items) }),
 }
 
-songstress.commands.register<{ kind: Kind; id: string }>('library-open',
-  async ({ kind, id }, { userId }) => ({
-    value: await OPEN[kind](id, { userId }) }))
-
 // Songs, albums and artists by text: `limit` is for each kind.
 songstress.commands.register<{ text: string }>('library-search',
   async ({ text }) => {
@@ -54,3 +52,9 @@ songstress.commands.register<{ text: string }>('library-search',
       ...found.artists.map((artist) => artist.name)] }
   })
 // #endregion
+
+// A kind of the table's own, never a name every object inherits (`__proto__`).
+songstress.commands.register<{ kind: Kind; id: string }>('library-open', async ({ kind, id }, { userId }) => {
+  if (!isOwnKey(OPEN, kind)) throw new Error(`library-open has no kind ${String(kind)}`)
+  return { value: await OPEN[kind](id, { userId }) }
+})

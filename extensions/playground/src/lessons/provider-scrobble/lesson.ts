@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'providers',
   title: 'Scrobbles and radio',
   covers: ['providers.scrobble.register', 'providers.recommend.register'],
+  needs: ['providers'],
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     'A `scrobble` source is told of each play a member finishes, and may hear `nowPlaying` too. It needs `listening.read`, and hears only the members who said yes to it.',

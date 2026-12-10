@@ -1,6 +1,7 @@
 import { type CatalogProvider, ProviderFailure, registerCatalog } from 'songstress/server'
 import { ALBUMS, albumOf, ARTISTS, artistOf, SOURCE, TRACKS } from '../providers/catalogue'
-import { practiceOnly, whereGranted } from '../providers/source'
+import { whereGranted } from '../../kit/guards'
+import { practiceOnly } from '../providers/source'
 
 // #region example
 // A catalogue answers a search, a thing by its own id, and a link.
@@ -44,6 +45,6 @@ export const catalogue: CatalogProvider = {
 // Registered for real where the admin granted `providers` (a register
 // refused throws at once), it answers only a member who turned this
 // lesson on (source.ts, in Providers).
-whereGranted(() => registerCatalog(SOURCE,
+whereGranted('providers', () => registerCatalog(SOURCE,
   practiceOnly('catalogue', catalogue)))
 // #endregion

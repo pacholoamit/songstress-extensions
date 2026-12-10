@@ -119,95 +119,12 @@
         "icon": "refresh"
       }
     ],
-    "sidebar": [
-      {
-        "id": "playground",
-        "title": "Playground",
-        "icon": "extension",
-        "page": "home",
-        "when": "clientCode",
-        "order": 0
-      },
-      {
-        "id": "practice",
-        "title": "Playground practice",
-        "icon": "sparkles",
-        "page": "practice",
-        "when": "ctx.practice",
-        "order": 1
-      }
-    ],
-    "settings": [
-      {
-        "key": "explain",
-        "type": "select",
-        "title": "How much each lesson says",
-        "scope": "device",
-        "default": "full",
-        "options": [
-          {
-            "value": "full",
-            "title": "Every paragraph"
-          },
-          {
-            "value": "short",
-            "title": "The first paragraph"
-          }
-        ]
-      },
-      {
-        "key": "welcome",
-        "type": "string",
-        "title": "A line for every member at the top of Playground",
-        "scope": "server",
-        "maxLength": 200
-      },
-      {
-        "key": "greeting",
-        "type": "string",
-        "title": "Greeting",
-        "scope": "user",
-        "section": "Practice",
-        "default": "Hello"
-      },
-      {
-        "key": "times",
-        "type": "number",
-        "title": "Times to say it",
-        "scope": "user",
-        "section": "Practice",
-        "default": 1,
-        "maximum": 3
-      },
-      {
-        "key": "loud",
-        "type": "boolean",
-        "title": "Say it in capitals",
-        "scope": "user",
-        "section": "Practice"
-      },
-      {
-        "key": "practiceSecret",
-        "type": "secret",
-        "title": "Practice secret",
-        "scope": "user",
-        "section": "Practice",
-        "placeholder": "Anything: it is never shown again"
-      }
-    ],
-    "assets": [
-      {
-        "path": "assets/sprite.webp",
-        "width": 1536,
-        "height": 1872
-      },
-      {
-        "path": "src/lessons/images/glass.webp",
-        "width": 1500,
-        "height": 500
-      }
-    ],
     "commands": [
+      {
+        "id": "grants-refused",
+        "title": "Read what this server refused Playground",
+        "run": "server"
+      },
       {
         "id": "debugging-write",
         "title": "Write a line in Playground's log",
@@ -388,6 +305,94 @@
         "id": "mock-host-greet",
         "title": "Greet with the server's welcome line",
         "run": "server"
+      }
+    ],
+    "sidebar": [
+      {
+        "id": "playground",
+        "title": "Playground",
+        "icon": "extension",
+        "page": "home",
+        "when": "clientCode",
+        "order": 0
+      },
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "icon": "sparkles",
+        "page": "practice",
+        "when": "ctx.practice",
+        "order": 1
+      }
+    ],
+    "settings": [
+      {
+        "key": "explain",
+        "type": "select",
+        "title": "How much each lesson says",
+        "scope": "device",
+        "default": "full",
+        "options": [
+          {
+            "value": "full",
+            "title": "Every paragraph"
+          },
+          {
+            "value": "short",
+            "title": "The first paragraph"
+          }
+        ]
+      },
+      {
+        "key": "welcome",
+        "type": "string",
+        "title": "A line for every member at the top of Playground",
+        "scope": "server",
+        "maxLength": 200
+      },
+      {
+        "key": "greeting",
+        "type": "string",
+        "title": "Greeting",
+        "scope": "user",
+        "section": "Practice",
+        "default": "Hello"
+      },
+      {
+        "key": "times",
+        "type": "number",
+        "title": "Times to say it",
+        "scope": "user",
+        "section": "Practice",
+        "default": 1,
+        "maximum": 3
+      },
+      {
+        "key": "loud",
+        "type": "boolean",
+        "title": "Say it in capitals",
+        "scope": "user",
+        "section": "Practice"
+      },
+      {
+        "key": "practiceSecret",
+        "type": "secret",
+        "title": "Practice secret",
+        "scope": "user",
+        "section": "Practice",
+        "placeholder": "Anything: it is never shown again"
+      }
+    ],
+    "assets": [
+      {
+        "path": "assets/sprite.webp",
+        "width": 1536,
+        "height": 1872
+      },
+      {
+        "path": "src/lessons/images/glass.webp",
+        "width": 1500,
+        "height": 500
       }
     ],
     "panels": [

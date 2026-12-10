@@ -24,6 +24,7 @@
       { "id": "home", "title": "Playground", "render": "client", "icon": "extension" },
       { "id": "lesson", "title": "Playground", "render": "client", "icon": "extension" }
     ],
+    "commands": [{ "id": "grants-refused", "title": "Read what this server refused Playground", "run": "server" }],
     "sidebar": [
       { "id": "playground", "title": "Playground", "icon": "extension", "page": "home", "when": "clientCode", "order": 0 }
     ],

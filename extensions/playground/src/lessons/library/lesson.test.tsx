@@ -1,7 +1,7 @@
 import type { Album, Song } from 'songstress/client'
 import type { MockHost, MockHostOptions } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
-import { clientHost, lessonContext, onServer, PHONE, standIn } from '../../kit/testing'
+import { clientHost, lessonContext, onServer, PHONE, serverHost, standIn } from '../../kit/testing'
 import { showsDone, wordsOf } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
@@ -70,6 +70,14 @@ it('opens an album, a song and a genre on the server, and searches there', async
   vi.resetModules()
   const [found] = await onServer('library-search', 'lesson/library', [{ input: { text: 'Blue' } }], { answers: READS })
   expect(found?.outcome).toEqual({ value: ['Blue in Green'] })
+})
+
+it('opens only a kind it has, never a name every object inherits', async () => {
+  vi.resetModules()
+  host = await serverHost({ library: LIBRARY, answers: READS })
+  for (const kind of ['constructor', '__proto__', 'toString']) {
+    await expect(host.run('library-open', { kind, id: 'al1' })).rejects.toThrow(`library-open has no kind ${kind}`)
+  }
 })
 
 it('is done once a second page loaded and an item opened on the server', async () => {

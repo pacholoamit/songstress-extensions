@@ -1,7 +1,7 @@
 // What Playground may do for the member now, so a lesson whose permission is
 // missing says so and how to allow it, never an error.
 
-import type { Action, PermissionName } from 'songstress/client'
+import { type Action, type PermissionName, songstress } from 'songstress/client'
 import manifest from '../../songstress.json'
 
 /** Where a permission stands for the member: allowed, waiting for their yes, or for the admin's. */
@@ -18,6 +18,20 @@ export type Grants = Partial<Record<PermissionName, Grant>>
  */
 export async function readGrants(): Promise<Grants | undefined> {
   return undefined
+}
+
+/**
+ * Until G1, what the server itself met: the permissions its own registers were
+ * refused for (providers, jobs, routes), each the admin's to allow, from the
+ * command grants-refused (kit/refused.ts). Nothing when it cannot be asked.
+ */
+export async function readRefused(): Promise<Grants | undefined> {
+  try {
+    const refused = await songstress.commands.execute<PermissionName[]>('grants-refused')
+    return Object.fromEntries((refused ?? []).map((name) => [name, 'ask-admin'] as const))
+  } catch {
+    return undefined
+  }
 }
 
 /**

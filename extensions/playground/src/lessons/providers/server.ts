@@ -4,6 +4,7 @@
 // lyrics, pictures, radio or downloads this way.
 
 import { songstress } from 'songstress/server'
+import { isOwnKey } from '../../kit/guards'
 import { inPlace } from './source'
 
 /** One call: the practice part (`catalogue`, or a kind), the method, and what it is given before its context. */
@@ -18,8 +19,8 @@ export type Ran = { readonly answer: unknown } | { readonly failure: { readonly 
 
 songstress.commands.register<InPlace>('provider-run', async ({ part, method, args = [] }, { userId }) => {
   // Only a practice part's own methods: never one an object inherits.
-  const provider = Object.hasOwn(inPlace, part) ? (inPlace[part] as Record<string, unknown>) : undefined
-  const call = provider && Object.hasOwn(provider, method) ? provider[method] : undefined
+  const provider = isOwnKey(inPlace, part) ? (inPlace[part] as Record<string, unknown>) : undefined
+  const call = provider && isOwnKey(provider, method) ? provider[method] : undefined
   if (typeof call !== 'function') throw new Error(`Playground has no practice ${part} that answers ${method}`)
   try {
     const value: Ran = { answer: (await call.apply(provider, [...asCaller(args, userId), { userId }])) ?? null }

@@ -1,6 +1,7 @@
 import { type ArtistInfoProvider, type ArtworkProvider, type MetadataProvider, songstress } from 'songstress/server'
 import { ALBUMS, ARTISTS, PAGE, SOURCE, TRACKS, trackNamed } from '../providers/catalogue'
-import { practiceOnly, whereGranted } from '../providers/source'
+import { whereGranted } from '../../kit/guards'
+import { practiceOnly } from '../providers/source'
 
 const artistNamed = (name: string) => ARTISTS.find((one) => one.name.toLowerCase() === name.trim().toLowerCase())
 const albumNamed = (title: string) => ALBUMS.find((one) => one.title.toLowerCase() === title.trim().toLowerCase())
@@ -46,7 +47,7 @@ export const artistInfo: ArtistInfoProvider = {
 // Registered for real, each answers Songstress with nothing: what they
 // answer would reach every member. So they run in place, here alone.
 const { providers } = songstress
-whereGranted(() => {
+whereGranted('providers', () => {
   providers.metadata.register(SOURCE, practiceOnly('metadata', metadata))
   providers.artwork.register(SOURCE, practiceOnly('artwork', artwork))
   providers.artistInfo.register(SOURCE,

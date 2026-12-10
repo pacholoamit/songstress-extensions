@@ -4,13 +4,14 @@
 
 import type { PermissionName } from 'songstress/client'
 import { Callout, useAsync } from 'songstress/ui'
-import { lacking, OPEN_MANAGE, OPEN_SETTINGS, readGrants, reasonOf, whoGrants } from './grants'
+import { lacking, OPEN_MANAGE, OPEN_SETTINGS, readGrants, readRefused, reasonOf, whoGrants } from './grants'
 import type { Lesson } from './types'
 import { elsewhereWords, NEEDS } from './words'
 
 /** The callout of a missing permission, read again each time the lesson shows; nothing while all is allowed. */
 export function Needs({ needs }: { needs: readonly PermissionName[] | undefined }) {
-  const grants = useAsync(readGrants, [])
+  // A lesson that needs nothing asks nothing; G1's answer first, else what the server met.
+  const grants = useAsync(async () => (needs?.length ? ((await readGrants()) ?? (await readRefused())) : undefined), [needs?.join()])
   const missing = lacking(needs, grants.data)
   if (!missing) return null
   if (missing.who === 'member') {
