@@ -1,12 +1,13 @@
 import type { JsonValue } from '../api/common'
 import type { StorageChange } from '../api/data'
+import { asJson, diffPatch, mergePatch } from '../mergePatch'
 import { callHost } from './runtime/bridge'
 import { sandbox } from './runtime/globals'
 import { hooks as preact } from './runtime/preact'
 import { createVanillaStore as createVanilla, shallowEqual, type VanillaStore } from './runtime/zustand'
 
 // State shared beyond one component (SPEC.md section 10, "State"), on
-// zustand's vanilla store and its persist middleware, bundled into the SDK:
+// zustand's vanilla store, bundled into the SDK:
 // `createStore` for the components of one surface, `createStoredStore` for
 // state kept in the member's part of the store and live on every surface of
 // the extension, in every app of theirs, and after a write by its server code;
@@ -114,17 +115,18 @@ function initializerOf<State>(initial: unknown, actions?: StoreActions<object, o
   return (set, get) => ({ ...(initial as object), ...actions?.(set as never, get as never) }) as State
 }
 
-/** Every field of the state that is no function: what a stored store keeps by default. */
-function dataOf(state: unknown): JsonValue {
-  if (state === null || typeof state !== 'object' || Array.isArray(state)) return state as JsonValue
-  return Object.fromEntries(Object.entries(state).filter(([, value]) => typeof value !== 'function')) as JsonValue
-}
-
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /** Where a versioned stored store notes the shape of what it keeps: a field of the value itself, so the value and
  * its version are written and read as one (API 0.1.16). */
 const VERSION_FIELD = '$version'
+
+/** The version a kept value notes: 0 for none. */
+const notedIn = (value: JsonValue | undefined): number => (isObject(value) && typeof value[VERSION_FIELD] === 'number' ? value[VERSION_FIELD] : 0)
+
+/** A kept object without its `$version`. */
+const withoutVersion = (value: Record<string, unknown>): Record<string, JsonValue> =>
+  Object.fromEntries(Object.entries(value).filter(([name]) => name !== VERSION_FIELD)) as Record<string, JsonValue>
 
 /** The stored stores of this bundle by key, each with the host it was made under: what an announcement reaches. */
 const stores = new Map<string, Set<Announced>>()
@@ -187,34 +189,45 @@ function heard(change: StorageChange): void {
 /** Says in the log what went wrong with a store's key, and what it does now. */
 const says = (who: string, what: string, error: unknown) => sandbox.console.warn(`${who}: ${what}: ${error instanceof Error ? error.message : String(error)}`)
 
-/** A write's answer, from a host of 0.1.16; undefined from an older one. */
-interface Kept {
-  written?: boolean
-  revision?: number
+/** What a read or a patch answers on a host of 0.1.16: the value kept, with its revision. */
+interface Answered {
   value?: JsonValue
+  revision?: number
 }
 
-const revisionIn = (answer: Kept | undefined): number => (typeof answer?.revision === 'number' && Number.isFinite(answer.revision) ? answer.revision : 0)
+const revisionIn = (answer: Answered | undefined): number => (typeof answer?.revision === 'number' && Number.isFinite(answer.revision) ? answer.revision : 0)
 
-/** One change made here: what `setState` was given. Kept until a write that holds it is answered, and made again on
- * top of a newer value the server holds, so two writers of different fields both land, in the server's order. */
-interface Change {
-  partial: unknown
-  replace?: boolean
+/** A state with a change made on it, as zustand's `setState` makes it: an updater runs here once. */
+function applied<State>(state: State, partial: unknown, replace?: boolean): State {
+  const next = typeof partial === 'function' ? (partial as (state: State) => unknown)(state) : partial
+  return (replace || !isObject(next) ? next : Object.assign({}, state, next)) as State
 }
 
-/** A state with a change made on it, as zustand's `setState` makes it. */
-function applied<State>(state: State, change: Change): State {
-  const next = typeof change.partial === 'function' ? (change.partial as (state: State) => unknown)(state) : change.partial
-  return (change.replace || !isObject(next) ? next : Object.assign({}, state, next)) as State
+/** Whether each host's server merges patches (`storage.patch`): learnt from its own answer, never assumed. A
+ * server before 0.1.16 answers not-available, and the stores of that host keep as `useStored` did before. */
+const patching = new WeakMap<object, boolean>()
+
+const serverPatches = (): boolean => {
+  const host = hostNow()
+  return typeof host === 'object' && host !== null ? patching.get(host) !== false : true
 }
+
+const notPatching = () => {
+  const host = hostNow()
+  if (typeof host === 'object' && host !== null) patching.set(host, false)
+}
+
+/** Whether a call failed because the server has no such call (an older server). */
+const notAvailable = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === 'not-available'
 
 /** How a stored store's state and what it keeps meet. */
 interface Shape<State> {
-  /** The state from what is kept (undefined: nothing kept) over the first state. */
-  from(kept: JsonValue | undefined, first: State): State
-  /** What is kept of a state. */
-  keep(state: State): JsonValue
+  /** The state from what is kept (undefined: nothing kept), over the state as it is and its first state. */
+  from(kept: JsonValue | undefined, current: State, first: State): State
+  /** What is kept of a state, as JSON keeps it (asJson): a field that holds undefined is none. */
+  keep(state: State): JsonValue | undefined
+  /** Its value is one value, written whole (`useStored`): a patch would drop a field it holds as null. */
+  whole?: boolean
 }
 
 /**
@@ -267,61 +280,73 @@ export function createStoredStore(
   const actions = typeof actionsOrOptions === 'function' ? actionsOrOptions : undefined
   const given = (typeof actionsOrOptions === 'function' ? options : actionsOrOptions) ?? {}
   const who = `createStoredStore("${key}")`
-  let warned = false
+  const version = given.version ?? 0
+  // Every field that is no function by default; as JSON keeps it, so a field set to undefined is one removed.
+  const kept = (state: object): JsonValue | undefined => asJson(given.partialize ? given.partialize(state) : state)
+  // `$version` is the store's own field, never the state's (a value an earlier versioned build kept carries one).
+  const unversioned = (value: JsonValue | undefined): Record<string, unknown> => (isObject(value) ? withoutVersion(value) : {})
   const shape: Shape<object> = {
-    from: (kept, first) => (isObject(kept) ? { ...first, ...Object.fromEntries(Object.entries(kept).filter(([name]) => name !== VERSION_FIELD)) } : first),
+    // What is kept over the state as it is: its kept fields at their first values first (a field gone from what
+    // is kept goes back to its first value), the fields it does not keep (actions, what partialize leaves out) as
+    // they are.
+    from: (value, current, first) => ({ ...current, ...unversioned(kept(first)), ...unversioned(value) }),
     keep: (state) => {
-      const kept = given.partialize ? given.partialize(state) : dataOf(state)
-      if (!isObject(kept) && !warned) {
-        warned = true
-        sandbox.console.warn(`${who}: partialize answered what is no object, which is kept but never read back: answer an object of the fields to keep.`)
-      }
-      return given.version && isObject(kept) ? { ...kept, [VERSION_FIELD]: given.version } : kept
+      const value = kept(state)
+      return version && isObject(value) ? { ...value, [VERSION_FIELD]: version } : value
     },
   }
   return storedStore(key, initializerOf<object>(initial, actions), given, shape, who)
 }
 
-/** A stored store: zustand's vanilla store, whose `setState` keeps each change until a write that holds it is
- * answered. What it shows is the first state, under what is kept (`base`, at `revision`), under the changes made here
- * and not yet answered, in order. A write waits for a first read that answered; it is made on condition of the
- * revision it was based on, and refused, the store takes what is kept now and makes its changes again on top. A read
- * runs whenever it is asked, even while writes are on their way: what it brings is taken when the write on its way is
- * answered, the newest revision winning. Nothing here waits on a clock: a read is asked by a component showing the
- * store, an announcement, a reconnect or a change made before any read answered; a write by a change. */
+/** A stored store: zustand's vanilla store, whose every change is sent to the server as data, a JSON Merge Patch
+ * (RFC 7396): the difference between what it kept before the change and after, an updater run once, here. What it
+ * shows is the server's value (`base`, at `revision`) with what it changed and has not had answered merged on top
+ * (`local`): pure, it cannot throw. The server merges a patch into what is kept and answers the merged value, which
+ * becomes the base; a patch whose answer was lost is sent again as it is, and gives the same value. Nothing here
+ * waits on a clock: a read is asked by a component showing the store, an announcement, a reconnect or a change; a
+ * send by a change, and after a failure by the next of those. On a server before 0.1.16 (it answers storage.patch
+ * not-available) and in an app before 0.1.16 (its host.info says so: it would end the code for a call it does not
+ * know), the store keeps as `useStored` did before: it reads, then writes the whole value. */
 function storedStore<State extends object>(key: string, initializer: StoreInitializer<State>, options: StoredStoreOptions<State>, shape: Shape<State>, who: string): StoredStore<State> {
   const version = options.version ?? 0
   let raw: StateStore<State>['setState'] = () => undefined
   let first: State
   let base: JsonValue | undefined
   let revision = 0
-  /** A read answered (or a write's refusal told the value): a write may be made. */
+  /** A read, or an answer, told what the server holds. */
   let known = false
   /** A first read answered, or failed and said so: what `useHydrated` follows. */
   let answered = false
+  /** What it shows of what is kept: the base with its own changes, not yet answered, on top. */
+  let local: JsonValue | undefined
+  /** The next send writes the whole value (a `replace`, or a migration) rather than a patch. */
+  let whole = false
   /** A migration threw: nothing is written over what is kept. */
   let blocked = false
-  /** What is kept was migrated here, and is kept again in the new shape with the next write. */
-  let migratedHere = false
-  let held = 0
-  let pending: Change[] = []
-  let writing: Promise<void> | null = null
+  /** Its value was set to nothing (useStored set to undefined): the key is deleted, even before a read answered. */
+  let removing = false
+  let sending = false
   let failed = false
-  let taken: { value: JsonValue | undefined; revision: number } | null = null
-  let refused: { value: JsonValue | undefined; revision: number } | null = null
-  /** The newest revision an announcement asked this store to read. */
-  let asked = 0
+  const said = { read: false, write: false }
   let reading: Promise<void> | null = null
   let again = false
-  let conditional = false
+  /** The newest revision an announcement named; one heard while a send is on its way waits for its answer. */
+  let asked = 0
+  let heardWhileSending = 0
   const starting = new Set<(state: State) => void>()
   const finishing = new Set<(state: State) => void>()
-  const shown = (): State => pending.reduce(applied, shape.from(base, first))
-  const redraw = () => raw(shown(), true)
+  const show = (value: JsonValue | undefined) => {
+    local = value
+    raw(shape.from(value, vanilla.getState(), first), true)
+  }
   const set: StateStore<State>['setState'] = (partial, replace) => {
-    const change: Change = { partial, replace }
-    raw(applied(vanilla.getState(), change), true)
-    pending = [...pending, change]
+    // The updater runs once, here; one that throws changes nothing. What shows is what is kept: a field set to
+    // undefined is removed, as one set to null is, and shows what a read of it shows.
+    const after = applied(vanilla.getState(), partial, replace)
+    local = shape.keep(after)
+    removing = local === undefined
+    raw(first === undefined ? after : shape.from(local, after, first), true)
+    whole ||= replace === true
     failed = false
     flush()
   }
@@ -331,104 +356,144 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
     return first
   })
   vanilla.setState = set as VanillaStore<State>['setState']
-  /** What is kept now, at `at`, becomes the base, and what waits is written. A read's answer and a refusal say what
-   * the server holds now; one that came while a write was on its way (`waited`) is passed over when the write
-   * answered with a newer revision. A value of an older shape is migrated, and kept again in the new one with the
-   * next write. */
-  const take = async (value: JsonValue | undefined, at: number, waited = false): Promise<void> => {
-    if (writing) {
-      if (!taken || at >= taken.revision) taken = { value, revision: at }
-      return
+  if (version && !isObject(shape.keep(first!))) {
+    throw new Error(`${who}: a version is noted in what is kept, as its field "$version", so partialize must answer an object: answer an object of the fields to keep, or leave version out.`)
+  }
+  local = shape.keep(first!)
+  /** What it holds as the server's, or its first state while nothing is known or kept: what a change is the
+   * difference from, so a field the person never changed is never sent over one kept elsewhere. */
+  const from = (): JsonValue | undefined => (known && base !== undefined ? base : shape.keep(first))
+  /** What it holds as kept: the server's once known (undefined: nothing is kept), else its first state. Showing
+   * nothing of what is kept is a removal only when this holds something. */
+  const held = (): JsonValue | undefined => (known ? base : shape.keep(first))
+  /** A value of an older shape made the new one, once; null when the migration threw (nothing is written then). */
+  const migrated = async (value: JsonValue | undefined): Promise<{ value: JsonValue | undefined } | null> => {
+    const noted = notedIn(value)
+    if (!version || value === undefined || noted >= version || !options.migrate) return { value }
+    try {
+      const plain = isObject(value) ? withoutVersion(value) : value
+      const shaped = (await options.migrate(plain, noted)) as JsonValue
+      // A migration is kept as a whole value, so every app finds it done.
+      whole = true
+      return { value: isObject(shaped) ? { ...shaped, [VERSION_FIELD]: version } : shaped }
+    } catch (error) {
+      says(who, `its migrate threw on a version ${noted} value (it shows its first state, and what is kept stays as it was)`, error)
+      blocked = true
+      return null
     }
-    if (waited && known && at < revision) {
-      flush()
-      return
-    }
-    let kept = value
-    const noted = isObject(value) && typeof value[VERSION_FIELD] === 'number' ? (value[VERSION_FIELD] as number) : 0
-    if (version > 0 && value !== undefined && noted < version && options.migrate) {
-      try {
-        kept = (await options.migrate(isObject(value) ? Object.fromEntries(Object.entries(value).filter(([name]) => name !== VERSION_FIELD)) : value, noted)) as JsonValue
-        migratedHere = true
-      } catch (error) {
-        says(who, `its migrate threw on a version ${noted} value (it shows its first state, and what is kept stays as it was)`, error)
-        blocked = true
-        return
-      }
-    }
-    base = kept
+  }
+  /** What the server holds now, at `at`, becomes the base, and its own changes not yet answered go on top of it:
+   * since what was sent when a send answered, else since the base it had. One older than the base tells nothing
+   * new. */
+  const take = async (value: JsonValue | undefined, at: number, sent?: { value: JsonValue | undefined }): Promise<void> => {
+    if (known && at < revision) return flush()
+    const shaped = await migrated(value)
+    if (!shaped) return
+    if (known && at < revision) return flush()
+    // Its own changes are read after a migration's wait: one made meanwhile is among them.
+    const since = sent ? sent.value : from()
+    const removal = removing || (sent ? sent.value : held()) !== undefined
+    base = shaped.value
     revision = at
     known = true
-    redraw()
+    failed = false
+    show(over(since, removal))
     flush()
   }
-  /** Writes what it shows, on condition of the revision it is based on, when a change waits and a read has answered. */
+  /** What shows over the base: its own changes since `since` merged on top; nothing when it removed what was held. A
+   * whole value it changed stays as it is (a merge would drop a field it holds as null). */
+  const over = (since: JsonValue | undefined, removal: boolean): JsonValue | undefined => {
+    if (local === undefined) return removal ? undefined : base
+    const mine = diffPatch(since, local)
+    return mine === undefined ? base : shape.whole ? local : mergePatch(base, mine)
+  }
+  /** What a change sends as a patch: its difference from what is held, undefined when there is none. A versioned
+   * value's names its version, so a key first kept by a patch is never taken as version 0, and never one lower
+   * than what is kept notes: an older build of the extension leaves a newer shape's version as it is. */
+  const patchOf = (value: JsonValue): JsonValue | undefined => {
+    const change = diffPatch(from(), value)
+    if (!version || !isObject(change)) return change
+    const fields = withoutVersion(change)
+    if (Object.keys(fields).length === 0) return undefined
+    return notedIn(from()) > version ? fields : { ...fields, [VERSION_FIELD]: version }
+  }
+  /** A whole value to write: with no version lower than what is kept notes, which it keeps (on a server before
+   * 0.1.16 too, which carries none). */
+  const wholeOf = (value: JsonValue): JsonValue => (version && isObject(value) && notedIn(from()) > version ? { ...value, [VERSION_FIELD]: notedIn(from()) } : value)
+  /** Sends what it changed and has not had answered: a patch, or the whole value on a replace, a migration or a
+   * server before 0.1.16 (which needs a read first). One send at a time. */
   const flush = (): void => {
-    if (writing || blocked || failed) return
-    if (!known) {
-      void read(false)
-      return
-    }
-    if (pending.length === 0 && !migratedHere) return
-    const upTo = pending.length
-    const value = shape.keep(shown())
-    migratedHere = false
-    const args: unknown[] = conditional ? [key, value, { ifRevision: revision }] : [key, value]
-    writing = callHost('storage.set', args).then(
-      (answer) => {
-        const kept = answer as Kept | undefined
-        if (kept?.written === false) {
-          // The key moved on: take it (a refusal says what is kept now), and make the changes again on top of it.
-          refused = { value: kept.value, revision: revisionIn(kept) }
-          return
-        }
-        pending = pending.slice(upTo)
-        const at = revisionIn(kept)
-        base = value
-        revision = at || revision
-        held = Math.max(held, at)
-        // Another store of this key in this bundle reads what was written.
-        for (const other of stores.get(key) ?? []) if (other !== announced && other.host === hostNow()) other.heard(at || undefined)
-      },
-      (error: unknown) => {
-        says(who, 'it could not be kept (it shows what was set, and is kept with the next change, show or announcement)', error)
-        failed = true
-      },
-    )
-    void writing.then(() => {
-      writing = null
-      if (refused) {
-        const now = refused
-        refused = null
-        taken = null
-        void take(now.value, now.revision)
-        return
-      }
-      const next = taken
-      taken = null
-      if (next) void take(next.value, next.revision, true)
-      else flush()
+    if (sending || blocked || failed) return
+    const value = local
+    // Nothing kept of it (useStored set to undefined): the key is deleted.
+    const removes = value === undefined
+    if (removes ? !removing && held() === undefined : !whole && patchOf(value) === undefined) return
+    void listen().then((speaks) => {
+      if (sending || blocked || failed) return
+      const patches = speaks && serverPatches()
+      // A versioned store sends nothing before a read answered: what is kept may be of an older shape, which the read
+      // migrates first; an older server takes only whole values, after a read.
+      if (!known && (version || !patches)) return void read(false)
+      const writesWhole = whole || !patches || shape.whole === true
+      whole = false
+      sending = true
+      const call = removes
+        ? callHost('storage.delete', [key])
+        : writesWhole
+          ? callHost('storage.set', [key, wholeOf(value)])
+          : callHost('storage.patch', [key, patchOf(value) ?? {}])
+      void call.then(
+        (answer) => {
+          sending = false
+          said.write = false
+          removing &&= !removes
+          const kept = answer as Answered | undefined
+          // A delete answers nothing: it is no older than what was held, and its announcement names its order.
+          const at = removes ? revision : revisionIn(kept)
+          void take(removes || writesWhole ? value : kept?.value, at, { value }).then(() => {
+            for (const other of stores.get(key) ?? []) if (other !== announced && other.host === hostNow()) other.heard(revisionIn(kept) || undefined)
+            // An announcement that came while it was sent: read only when it names a newer write than its own.
+            const waited = heardWhileSending
+            heardWhileSending = 0
+            if (waited > revision) void read(true)
+          })
+        },
+        (error: unknown) => {
+          sending = false
+          whole ||= writesWhole && patches
+          if (!writesWhole && notAvailable(error)) {
+            notPatching()
+            return flush()
+          }
+          failed = true
+          if (!said.write) says(who, 'it could not be kept (it shows what was set, and sends it again with the next change, show, announcement or reconnect)', error)
+          said.write = true
+        },
+      )
     })
   }
   /** Reads what is kept. A read on its way is the read, unless `after` asks for one that starts now: then one more
-   * follows it, for every such ask meanwhile together. A read that fails holds nothing: the next ask reads again. */
+   * follows it, for every such ask meanwhile together. A read that fails holds nothing, says so once, and is read
+   * again on the next show, announcement, reconnect or change. */
   const read = (after: boolean): Promise<void> => {
     if (reading) {
       again ||= after
       return reading
     }
-    failed = false
     for (const listener of starting) listener(vanilla.getState())
+    const since = revision
     const prompted = asked
     reading = (async () => {
-      conditional = await listen()
       try {
-        const answer = (conditional ? await callHost('storage.read', [key]) : { value: await callHost('storage.get', [key]), revision: 0 }) as Kept
-        await take(answer?.value, revisionIn(answer))
-        // Only a read that answered holds what an announcement told: one that failed is read again on the next ask.
-        held = Math.max(held, prompted, revisionIn(answer))
+        const answer = await readKept(key)
+        // Nothing kept is a delete made elsewhere: at the announcement's order when one told it, else no older than
+        // what it held (a missing key has no revision), unless something newer was taken while it was read.
+        const at = revisionIn(answer) || (prompted > since ? prompted : answer.value === undefined && revision === since ? revision : 0)
+        await take(answer.value, at)
+        said.read = false
       } catch (error) {
-        says(who, 'it could not be read (it shows its state as it is; a change made here waits, and it reads again when it is next shown or told of a change)', error)
+        if (!said.read) says(who, 'it could not be read (it shows its state as it is, and reads again when it is next shown, told of a change, or changed)', error)
+        said.read = true
       }
       answered = true
       for (const listener of finishing) listener(vanilla.getState())
@@ -444,8 +509,13 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
   const announced: Announced = {
     host: hostNow(),
     heard(at) {
-      if (at !== undefined && at <= held) return
+      if (at !== undefined && at <= revision) return
       if (at !== undefined) asked = Math.max(asked, at)
+      if (sending && at !== undefined) {
+        heardWhileSending = Math.max(heardWhileSending, at)
+        return
+      }
+      failed = false
       void read(true)
     },
   }
@@ -470,6 +540,20 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
   return store
 }
 
+/** What is kept under `key`, with its revision: `storage.read` where the app and the server speak 0.1.16, else
+ * `storage.get` at no revision. */
+async function readKept(key: string): Promise<Answered> {
+  if ((await listen()) && serverPatches()) {
+    try {
+      return ((await callHost('storage.read', [key])) ?? {}) as Answered
+    } catch (error) {
+      if (!notAvailable(error)) throw error
+      notPatching()
+    }
+  }
+  return { value: (await callHost('storage.get', [key])) as JsonValue | undefined, revision: 0 }
+}
+
 /** The stores `useStored` keeps, one for each key in this bundle and host: two components of one key agree at once.
  * `value` is undefined while nothing is kept (each component then shows its own initial value). */
 const valueStores = new Map<string, StoredStore<{ value: JsonValue | undefined }>>()
@@ -484,7 +568,7 @@ export function valueStore(key: string): StoredStore<{ value: JsonValue | undefi
   }
   const made = valueStores.get(key)
   if (made) return made
-  const shape: Shape<{ value: JsonValue | undefined }> = { from: (kept) => ({ value: kept }), keep: (state) => state.value as JsonValue }
+  const shape: Shape<{ value: JsonValue | undefined }> = { from: (kept) => ({ value: kept }), keep: (state) => asJson(state.value), whole: true }
   const store = storedStore<{ value: JsonValue | undefined }>(key, () => ({ value: undefined }), {}, shape, `useStored("${key}")`)
   valueStores.set(key, store)
   return store

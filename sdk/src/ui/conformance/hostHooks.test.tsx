@@ -83,8 +83,8 @@ describe('the hooks that need a host', () => {
     await vi.waitFor(() => expect(said(page.tree)).toContain('count 4'))
     await page.press('Add')
     expect(said(page.tree)).toContain('count 5')
-    // Made on the revision it read (API 0.1.16): nothing was kept, revision 0.
-    expect(host.calls.filter((call) => call.member === 'storage.set').map((call) => call.args)).toEqual([['count', 5, { ifRevision: 0 }]])
+    // useStored's value is one value, written whole.
+    expect(host.calls.filter((call) => call.member === 'storage.set').map((call) => call.args)).toEqual([['count', 5]])
     await page.unmount()
   })
 

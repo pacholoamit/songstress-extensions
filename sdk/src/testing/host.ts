@@ -26,6 +26,7 @@ import type {
 } from '../api/index'
 import { SongstressError } from '../api/common'
 import { API_PERMISSIONS, HOST_KEY, type HostBridge, type Needs } from '../host'
+import { mergePatch } from '../mergePatch'
 import { API_VERSION } from '../version'
 import { hmacSha256, sha256 } from './digests'
 import { createFiles, type MockUpload } from './files'
@@ -91,6 +92,14 @@ export interface MockHostOptions {
   /** Answers for any other member, by its full name ("library.getSong"), or
    * in place of the mock host's own ("storage.get"). */
   answers?: Record<string, (...args: never[]) => unknown>
+  /** The API versions it plays, for an extension built on a newer SDK than the
+   * app or the server it meets: `app` is what `host.info` says (an app before
+   * 0.1.16 would end the code for `storage.patch`, `storage.read` or
+   * `storage.onChange`: the mock throws so), `server` what the store answers
+   * (a server before 0.1.16 answers `storage.patch` and `storage.read`
+   * not-available, takes no option on `storage.set` and announces nothing).
+   * Left out, both are this SDK's. */
+  versions?: { app?: string; server?: string }
   /** The library and the members' listening the reads answer from, and the
    * writes and asks change (API 0.1.14): pages, lyrics, plays, top lists,
    * what each plays now, playlists by owner, and each member's own yeses
@@ -528,6 +537,20 @@ function createRegistry() {
   }
 }
 
+/** The version a kept value notes (`$version`): 0 for none. */
+const versionIn = (value: unknown): number => {
+  const noted = value !== null && typeof value === 'object' ? (value as { $version?: unknown }).$version : undefined
+  return typeof noted === 'number' ? noted : 0
+}
+
+/** A value about to be kept over `kept`: a version only ever goes up, as on a host of 0.1.16. One that names none,
+ * or a lower one, keeps the version kept. */
+function versionKept(kept: unknown, value: unknown): unknown {
+  const noted = versionIn(kept)
+  const plain = value !== null && typeof value === 'object' && !Array.isArray(value)
+  return noted > 0 && plain && versionIn(value) < noted ? { ...value, $version: noted } : value
+}
+
 /** A store in memory: one part for the extension, one for each member. */
 function createStore() {
   const parts = new Map<string, Map<string, unknown>>()
@@ -557,6 +580,13 @@ function createStore() {
       const kept = part(user).get(key)
       return kept === undefined ? { revision: 0 } : { value: crossed(kept), revision: revisionOf(key, user) }
     },
+    /** Merges a patch into what is kept (RFC 7396): the merged value with its revision. */
+    patch(key: string, patch: JsonValue, user?: ForUser): { value?: unknown; revision: number } {
+      const kept = part(user).get(key) as JsonValue | undefined
+      const merged = versionKept(kept, mergePatch(kept === undefined ? undefined : (crossed(kept) as JsonValue), crossed(patch) as JsonValue)) as JsonValue
+      part(user).set(key, merged)
+      return { value: crossed(merged), revision: moved(key, user) }
+    },
     /** Keeps a value, on the condition given (`ifRevision`): what the write came to. */
     set(key: string, value: unknown, user?: ForUser & { ifRevision?: number }): { written: boolean; revision: number; value?: unknown } {
       const at = part(user).has(key) ? revisionOf(key, user) : 0
@@ -564,7 +594,7 @@ function createStore() {
         const kept = part(user).get(key)
         return kept === undefined ? { written: false, revision: at } : { written: false, revision: at, value: crossed(kept) }
       }
-      part(user).set(key, crossed(value))
+      part(user).set(key, crossed(versionKept(part(user).get(key), value)))
       return { written: true, revision: moved(key, user) }
     },
     delete(key: string, user?: ForUser): number {
@@ -631,7 +661,7 @@ interface Parts {
 function ownAnswers({ store, told, options, side, requests, registry, rules }: Parts): Record<string, Answer> {
   const secrets = createStore()
   const info = (): HostInfo => ({
-    apiVersion: API_VERSION,
+    apiVersion: options.versions?.app ?? API_VERSION,
     side,
     extension: { id: options.manifest?.id ?? 'mock.extension', version: options.manifest?.version ?? '0.0.0' },
   })
@@ -653,6 +683,12 @@ function ownAnswers({ store, told, options, side, requests, registry, rules }: P
     'storage.get': store.get,
     // In an app a write is answered with the server's order of it (API 0.1.16).
     'storage.read': store.read,
+    // A patch is merged into what is kept and answered with the merged value (RFC 7396, API 0.1.16).
+    'storage.patch': (key: string, patch: JsonValue, user?: ForUser) => {
+      const kept = store.patch(key, patch, user)
+      if (side === 'client') told({ key, revision: kept.revision })
+      return kept
+    },
     // A write is answered with what it came to, and in an app every app of the member hears it (API 0.1.16).
     'storage.set': (key: string, value: unknown, user?: ForUser & { ifRevision?: number }) => {
       const kept = store.set(key, value, user)
@@ -726,6 +762,27 @@ function paceLists(answers: Record<string, Answer>): void {
   }
 }
 
+/** The members a host before API 0.1.16 lacks, and whether a version is one of those. */
+const SINCE_STORES: ReadonlySet<string> = new Set(['storage.patch', 'storage.read', 'storage.onChange'])
+const before0116 = (version: string | undefined): boolean => {
+  if (version === undefined) return false
+  const [major = 0, minor = 0, patch = 0] = version.split('.').map((part) => Number.parseInt(part, 10) || 0)
+  return major === 0 && (minor < 1 || (minor === 1 && patch < 16))
+}
+
+/** How an older app or server refuses what it lacks (MockHostOptions.versions): an older app ends the code for a
+ * call it does not know (here, an error that says so), an older server answers it not-available and takes no option
+ * on storage.set. */
+function olderThanStores(versions: MockHostOptions['versions']): (member: string, args: readonly unknown[]) => Error | null {
+  return (member, args) => {
+    if (before0116(versions?.app) && SINCE_STORES.has(member)) return new Error(`The app would stop the code: an app of API ${versions?.app} knows no ${member}.`)
+    if (!before0116(versions?.server)) return null
+    if (member === 'storage.patch' || member === 'storage.read') return new SongstressError('not-available', `${member} is not something the server answers for client code`)
+    if (member === 'storage.set' && args.length > 2) return new SongstressError('invalid', 'client code names no member')
+    return null
+  }
+}
+
 /** The bridge the SDK calls: registrations answer at once, as on a real host; everything else with a promise. */
 function createBridge(parts: Parts, calls: MockCall[], more: Readonly<Record<string, Answer>>): HostBridge {
   const { options, registry, rules, side } = parts
@@ -747,11 +804,14 @@ function createBridge(parts: Parts, calls: MockCall[], more: Readonly<Record<str
     if (answer) return answer
     throw new SongstressError('not-available', `The mock host has no answer for ${member}: give one in createMockHost({ answers: { '${member}': ... } }).`)
   }
+  const older = olderThanStores(options.versions)
   return {
     call(member, args) {
       // A mounted target's push is the bridge's own, no call of the API's.
       if (routePush(member, args)) return Promise.resolve(null)
       calls.push({ member, args })
+      const refused = older(member, args)
+      if (refused) return Promise.reject(refused)
       if (registers(member)) {
         rules.allow(member)
         listened(member)
@@ -811,7 +871,10 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
     for (const { handler } of [...registry.all('storage.onChange')]) await ask(handler as Answer, [change])
     await settledMounts()
   }
-  const told = (change: { key?: string; revision?: number }) => void Promise.resolve().then(() => announce(change))
+  // A server before 0.1.16 announces nothing.
+  const told = (change: { key?: string; revision?: number }) => {
+    if (!before0116(options.versions?.server)) void Promise.resolve().then(() => announce(change))
+  }
   const bridge = createBridge({ store, told, options, side, requests, registry, rules }, calls, {
     ...sent.answers,
     ...surfaces.answers,

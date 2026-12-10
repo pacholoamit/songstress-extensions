@@ -38,6 +38,7 @@ it('is all of songstress/ui too, with the components and their runtime, and noth
   const reached = valuesReachedFrom(new URL('../ui.ts', import.meta.url))
   expect(reached.filter((file) => !READER.includes(file))).toEqual([
     'api/common.ts',
+    'mergePatch.ts',
     'preact',
     'preact/hooks',
     'ui.ts',

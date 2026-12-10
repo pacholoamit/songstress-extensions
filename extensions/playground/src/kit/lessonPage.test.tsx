@@ -1,3 +1,4 @@
+import { songstress } from 'songstress/client'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lessonContext, MAC, PHONE, clientHost } from './testing'
@@ -59,9 +60,10 @@ describe('doing a lesson', () => {
     const first = await open('welcome')
     await first.press('Do the first row')
     await first.unmount()
-    const write = host.calls.filter((call) => call.member === 'storage.set').at(-1)
+    // Sent as the difference to what was kept (a merge patch), and kept whole.
+    const write = host.calls.filter((call) => call.member === 'storage.patch').at(-1)
     expect(write?.args[0]).toBe('progress')
-    expect(write?.args[1]).toMatchObject({ $version: 1, done: { welcome: { on: 'web' } }, met: { welcome: [0] } })
+    expect(await songstress.storage.get('progress')).toMatchObject({ $version: 1, done: { welcome: { on: 'web' } }, met: { welcome: [0] } })
     const again = await open('welcome')
     await vi.waitFor(() => expect(showsDone(again.tree)).toBe(true))
     await again.unmount()

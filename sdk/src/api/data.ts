@@ -6,7 +6,7 @@
 // one member names them (`{ userId }`). In an app the member is the one
 // signed in, and is never named.
 
-import type { Awaitable, Disposable } from './common'
+import type { Awaitable, Disposable, JsonValue } from './common'
 import type { SurfaceAudience } from './ui'
 
 /** What a setting holds. A select holds the `value` of its option, a secret
@@ -113,6 +113,23 @@ export interface Store {
    * ```
    */
   read<Value = unknown>(key: string): Promise<StoredValue<Value>>
+  /** Merges a JSON Merge Patch (RFC 7396) into what is kept under the key, on
+   * the server, and answers the merged value with its revision (API 0.1.16):
+   * a field of the patch replaces that field (an object merges field by
+   * field), and a field set to null is removed; a patch that is no object
+   * replaces the value. Two writers of different fields both land, and the
+   * same patch sent twice gives the same value. What a stored store sends.
+   * @param key - The key.
+   * @param patch - The fields to change.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * const { value } = await songstress.storage.patch<{ pet: string }>('prefs', { pet: 'reyna', size: null })
+   * console.log(value?.pet)
+   * ```
+   */
+  patch<Value = unknown>(key: string, patch: JsonValue): Promise<StoredValue<Value>>
   /** Keeps a JSON value under the key, in place of what was there. With
    * `ifRevision` (API 0.1.16), only while the key is still at that revision
    * (0: nothing kept): refused, it answers `written: false` with the revision
@@ -403,6 +420,23 @@ export interface ServerStore extends Store {
    * ```
    */
   read<Value = unknown>(key: string, user?: ForUser): Promise<StoredValue<Value>>
+  /** Merges a JSON Merge Patch (RFC 7396) into what is kept under the key, the
+   * extension's or, with `{ userId }`, one member's, and answers the merged
+   * value with its revision (API 0.1.16). A member's change is told to their
+   * apps, whose stored stores follow it.
+   * @param key - The key.
+   * @param patch - The fields to change; a field set to null is removed.
+   * @param user - With `{ userId }`, that member's part; left out, the extension's own.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.commands.register('rest', async (_input, context) => {
+   *   await songstress.storage.patch('prefs', { shown: false }, { userId: context.userId })
+   * })
+   * ```
+   */
+  patch<Value = unknown>(key: string, patch: JsonValue, user?: ForUser): Promise<StoredValue<Value>>
   /** Keeps a JSON value under the key, in place of what was there; with
    * `ifRevision` beside `userId` (API 0.1.16), only while that member's key is
    * still at that revision (refused: `written: false`, with the revision and

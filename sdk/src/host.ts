@@ -50,6 +50,7 @@ const SHARED: Members<SharedApi> = {
   storage: {
     get: 'storage',
     read: 'storage',
+    patch: 'storage',
     set: 'storage',
     delete: 'storage',
     keys: 'storage',

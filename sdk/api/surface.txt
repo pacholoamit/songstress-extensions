@@ -1648,6 +1648,7 @@ ServerStore:
 export interface ServerStore extends Store {
     get<Value = unknown>(key: string, user?: ForUser): Promise<Value | undefined>;
     read<Value = unknown>(key: string, user?: ForUser): Promise<StoredValue<Value>>;
+    patch<Value = unknown>(key: string, patch: JsonValue, user?: ForUser): Promise<StoredValue<Value>>;
     set(key: string, value: unknown, user?: ForUser & StoreSetOptions): Promise<StoreWrite | undefined>;
     delete(key: string, user?: ForUser): Promise<void>;
     keys(prefix?: string, user?: ForUser): Promise<string[]>;
@@ -1909,6 +1910,7 @@ Store:
 export interface Store {
     get<Value = unknown>(key: string): Promise<Value | undefined>;
     read<Value = unknown>(key: string): Promise<StoredValue<Value>>;
+    patch<Value = unknown>(key: string, patch: JsonValue): Promise<StoredValue<Value>>;
     set(key: string, value: unknown, options?: StoreSetOptions): Promise<StoreWrite | undefined>;
     delete(key: string): Promise<void>;
     keys(prefix?: string): Promise<string[]>;
@@ -6260,6 +6262,10 @@ export interface MockHostOptions {
     settings?: Record<string, SettingValue | undefined | ((userId: string | undefined) => SettingValue | undefined)>;
     fetch?: (url: string, request: NetRequest) => Awaitable<Partial<NetResponse>>;
     answers?: Record<string, (...args: never[]) => unknown>;
+    versions?: {
+        app?: string;
+        server?: string;
+    };
     library?: MockLibrary;
     player?: MockPlayer;
 }
@@ -6523,6 +6529,7 @@ shared settings.get needs nothing
 shared settings.onChange needs nothing
 shared storage.get needs storage
 shared storage.read needs storage
+shared storage.patch needs storage
 shared storage.set needs storage
 shared storage.delete needs storage
 shared storage.keys needs storage
@@ -6561,6 +6568,7 @@ server settings.get needs nothing
 server settings.onChange needs nothing
 server storage.get needs storage
 server storage.read needs storage
+server storage.patch needs storage
 server storage.set needs storage
 server storage.delete needs storage
 server storage.keys needs storage
@@ -6653,6 +6661,7 @@ client settings.get needs nothing
 client settings.onChange needs nothing
 client storage.get needs storage
 client storage.read needs storage
+client storage.patch needs storage
 client storage.set needs storage
 client storage.delete needs storage
 client storage.keys needs storage

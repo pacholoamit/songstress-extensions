@@ -14,7 +14,7 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Controls and forms
 
   // State
-  stored: ['createStoredStore', 'useHydrated', 'useStored'],
+  stored: ['createStoredStore', 'useHydrated', 'useStored', 'storage.patch'],
   storage: ['storage.get', 'storage.read', 'storage.set', 'storage.delete', 'storage.keys', 'storage.onChange', 'permission:storage'],
   'server-once': [],
 

@@ -156,11 +156,13 @@ songstress.ui.overlays.register('pet', () => <Pet />)
 - `useHydrated(store)` (or `useStored`'s third value) says the first read answered; the first state never overwrites
   what is kept, and a write made while it loads wins.
 - `version` and `migrate` reshape a value kept in an older shape once; the version is the value's own field
-  `$version`, written with it (server code writing a versioned key writes `$version` too).
-- Writes are made on the revision they were based on: when the server code or another app changed the key meanwhile,
-  the store takes the newer value and makes its change again on top (an updater runs again), so both land, in the
-  server's order. The same writes give the same result everywhere; nothing depends on timing. Server code doing its
-  own read-modify-write uses `storage.read(key, { userId })` and `storage.set(key, value, { userId, ifRevision })`.
+  `$version`, written with it; the server keeps it when server code writes the key without it.
+- A change is data: the store sends the JSON Merge Patch (RFC 7396) of what changed, an updater runs once, and the
+  server merges it. Two writers of different fields both land; the same field goes to the later write; a field set
+  to `null` is removed; a lost answer sent again gives the same value. Nothing depends on timing. An exact count
+  (two devices adding 1 at once) belongs in a server command: `storage.read(key, { userId })`, then
+  `storage.set(key, value, { userId, ifRevision })`, again while `written` is false. Server code changes one field
+  with `storage.patch(key, { field }, { userId })`.
 - Test it with `host.setStored(key, value)` (a change made elsewhere: every mounted surface follows) and
   `host.reconnect()`.
 
