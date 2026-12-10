@@ -1,0 +1,6 @@
+{
+  "permissions": { "listening.read": {} },
+  "hooks": {
+    "client": ["onPlay", "onPause", "onTrackChange", "onSeek", "onVolumeChange", "onProgress", "onPlaybackState", "onShuffleChange", "onRepeatChange"]
+  }
+}

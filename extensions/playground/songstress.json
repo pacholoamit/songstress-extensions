@@ -64,6 +64,9 @@
     "library.write": {
       "reason": "Make, change and delete one practice playlist of your own. Nothing else of yours is changed."
     },
+    "player.control": {
+      "reason": "Play practice songs only into an empty player, pause or skip only those, add songs to play next and take out only those, and set shuffle or repeat when you ask. Your music never stops."
+    },
     "secrets": {
       "reason": "Keep the token of the Sign-in lesson's practice account and the Secrets lesson's practice token, sealed, until you sign out or forget it."
     }
@@ -338,6 +341,11 @@
         "run": "server"
       },
       {
+        "id": "files-added",
+        "title": "Keep a picture in Playground's files",
+        "run": "server"
+      },
+      {
         "id": "settings-say",
         "title": "Say my greeting",
         "run": "server"
@@ -577,6 +585,10 @@
       "onPause",
       "onSeek",
       "onProgress",
+      "onVolumeChange",
+      "onPlaybackState",
+      "onShuffleChange",
+      "onRepeatChange",
       "onAppearanceChange"
     ],
     "server": [

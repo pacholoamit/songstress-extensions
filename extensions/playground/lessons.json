@@ -536,6 +536,42 @@
     ]
   },
   {
+    "id": "acquire",
+    "track": "data",
+    "title": "Asking for songs",
+    "docs": [
+      "/docs/develop/data#songs-asked-for",
+      "/docs/develop/permissions"
+    ]
+  },
+  {
+    "id": "files",
+    "track": "data",
+    "title": "Files",
+    "docs": [
+      "/docs/develop/data#files-and-uploads",
+      "/docs/develop/interface#asking"
+    ]
+  },
+  {
+    "id": "player-read",
+    "track": "data",
+    "title": "Following the player",
+    "docs": [
+      "/docs/develop/hooks#client-hooks",
+      "/docs/develop/api#the-player-and-the-queue"
+    ]
+  },
+  {
+    "id": "player-ask",
+    "track": "data",
+    "title": "Asking the player",
+    "docs": [
+      "/docs/develop/api#the-player-and-the-queue",
+      "/docs/develop/permissions"
+    ]
+  },
+  {
     "id": "themes",
     "track": "themes",
     "title": "Themes",

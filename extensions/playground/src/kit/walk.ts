@@ -70,8 +70,11 @@ async function take(state: Walking, step: Step): Promise<void> {
   return api(state, step)
 }
 
-/** A press: of a button of the notice shown, which closes it, else of the page's control by that name. */
+/** A press: of a button of the notice shown, which closes it, else of the page's control by that name. Either is a
+ * person's press of something of the extension's, as the app counts one (`host.press()`): what replaces or reorders
+ * what plays may follow it. */
 async function press(state: Walking, name: string): Promise<void> {
+  state.options.host?.press()
   const button = state.notice?.buttons?.find((candidate) => candidate.title === name)
   if (!button) return settle(state, await state.page.press(name))
   state.notice = undefined

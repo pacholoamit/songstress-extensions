@@ -12,26 +12,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Surfaces
 
   // Songstress's data
-  acquire: ['library.acquire', 'permission:library.acquire'],
-  files: ['storage.files.list', 'storage.files.read', 'storage.files.write', 'storage.files.delete', 'STORED_FILE_TYPES', 'storedFileType', 'imageFileName', 'uploadFolder', 'action:upload'],
-  'player-read': [
-    'player.getState',
-    'usePlayer',
-    ...hooks('onPlay', 'onPause', 'onTrackChange', 'onSeek', 'onVolumeChange', 'onProgress', 'onPlaybackState', 'onShuffleChange', 'onRepeatChange'),
-    'permission:listening.read',
-  ],
-  'player-ask': [
-    'player.play',
-    'player.pause',
-    'player.next',
-    'player.previous',
-    'player.seek',
-    'player.setVolume',
-    'player.setShuffle',
-    'player.setRepeat',
-    'player.playSongs',
-    'permission:player.control',
-  ],
   queue: ['queue.get', 'queue.add', 'queue.remove', 'queue.move', 'queue.clear', ...hooks('onQueueChange'), 'action:queue'],
   'app-events': hooks('onNavigate', 'onAppearanceChange', 'onVisibilityChange', 'onConnectionChange', 'onFavorite'),
   users: ['users.get', 'users.list', ...hooks('onUserChange', 'onJamChange'), 'permission:users.read'],

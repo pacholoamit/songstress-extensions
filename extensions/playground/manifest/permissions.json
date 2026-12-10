@@ -12,7 +12,7 @@
     "reason": "Hear when a member joins the server or a Jam starts, in the Server hooks lesson."
   },
   "player.control": {
-    "reason": "Add a song to play next, and play practice songs when nothing is playing. Playground never stops your music."
+    "reason": "Play practice songs only into an empty player, pause or skip only those, add songs to play next and take out only those, and set shuffle or repeat when you ask. Your music never stops."
   },
   "jobs": {
     "reason": "Run the short practice job of the Jobs lesson, and tidy Playground's own notes once a day."
