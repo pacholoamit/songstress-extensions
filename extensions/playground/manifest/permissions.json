@@ -35,5 +35,8 @@
   },
   "library.write": {
     "reason": "Make, change and delete one practice playlist of your own. Nothing else of yours is changed."
+  },
+  "providers": {
+    "reason": "Answer as a practice source in the Providers lessons, with made-up songs: in your search, only while you turn its lesson on. Nothing of yours changes."
   }
 }

@@ -1,0 +1,43 @@
+import type { MockHost } from 'songstress/testing'
+import { afterEach, expect, it, vi } from 'vitest'
+import { clientHost, lessonContext, PHONE } from '../../kit/testing'
+import { liveWordsOf, named, showsDone } from '../../kit/tree'
+import { walk } from '../../kit/walk'
+import { lesson } from './lesson'
+
+// The lesson walked as a person takes it, on a mock app: each kind as the
+// manifest declares it, and a failure made and read. Its source runs in
+// place in the five lessons after it.
+
+let host: MockHost | undefined
+
+afterEach(() => host?.remove())
+
+async function lessonPage(client = lessonContext('providers')) {
+  host = clientHost()
+  vi.resetModules()
+  await import('../../client')
+  return host.mount('page', 'lesson', client)
+}
+
+it('is done once three kinds were seen, with Playground’s own declaration of each', async () => {
+  const page = await lessonPage()
+  await walk(page, lesson.test.slice(0, 3))
+  expect(showsDone(page.tree)).toBe(false)
+  expect(liveWordsOf(page.tree)).toContain('Two of three kinds seen')
+  expect(liveWordsOf(page.tree).join('\n')).toContain('"lyrics": [')
+  await walk(page, lesson.test.slice(3))
+  await page.unmount()
+})
+
+it('opens the lesson that runs a kind, and makes a failure to read, on a phone too', async () => {
+  const page = await lessonPage(lessonContext('providers', PHONE))
+  await walk(page, [{ choose: 'Kind', option: 'lyrics' }])
+  expect(await page.press('Run it in Lyrics sources')).toEqual({ type: 'navigate', to: { page: 'lesson', params: { lesson: 'provider-lyrics' } } })
+  await walk(page, [{ choose: 'A failure', option: 'rate-limited' }, { expect: 'text', text: 'It asks to slow down: Songstress waits retryAfterS' }])
+  expect(liveWordsOf(page.tree)).toContain('code: rate-limited\nretryAfterS: 60\nmessage: For the server’s log: never a token or a signed address')
+  await walk(page, [{ choose: 'A failure', option: 'unavailable' }])
+  expect(liveWordsOf(page.tree).join('\n')).toContain('retryAfterS: not given')
+  expect(named(page.tree, 'Kind')?.options).toHaveLength(11)
+  await page.unmount()
+})

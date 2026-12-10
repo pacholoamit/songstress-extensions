@@ -8,15 +8,6 @@
 
 export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Providers
-  providers: [
-    'PROVIDER_KINDS',
-    'ProviderFailure',
-    'contributes:providers',
-    'permission:providers',
-    ...['search', 'lookup', 'links', 'lyrics', 'metadata', 'artwork', 'artistInfo', 'scrobble', 'recommend', 'play', 'download'].map((kind) => `provider:${kind}`),
-  ],
-  'provider-search': ['registerCatalog', 'providers.search.register', 'providers.lookup.register', 'providers.links.register'],
-  'provider-lyrics': ['providers.lyrics.register'],
   'provider-metadata': ['providers.metadata.register', 'providers.artwork.register', 'providers.artistInfo.register'],
   'provider-scrobble': ['providers.scrobble.register', 'providers.recommend.register'],
   'provider-play': ['providers.play.register', 'providers.download.register'],

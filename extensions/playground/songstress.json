@@ -67,6 +67,9 @@
     "player.control": {
       "reason": "Play practice songs only into an empty player, pause or skip only those, add songs to play next and take out only those, and set shuffle or repeat when you ask. Your music never stops."
     },
+    "providers": {
+      "reason": "Answer as a practice source in the Providers lessons, with made-up songs: in your search, only while you turn its lesson on. Nothing of yours changes."
+    },
     "secrets": {
       "reason": "Keep the token of the Sign-in lesson's practice account and the Secrets lesson's practice token, sealed, until you sign out or forget it."
     }
@@ -351,6 +354,11 @@
         "run": "server"
       },
       {
+        "id": "provider-run",
+        "title": "Run a practice provider in place",
+        "run": "server"
+      },
+      {
         "id": "settings-say",
         "title": "Say my greeting",
         "run": "server"
@@ -567,6 +575,45 @@
         "path": "/progress"
       }
     ],
+    "providers": {
+      "search": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "types": [
+            "track",
+            "album",
+            "artist"
+          ]
+        }
+      ],
+      "lookup": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "types": [
+            "track",
+            "album",
+            "artist"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "patterns": [
+            "playground.example"
+          ]
+        }
+      ],
+      "lyrics": [
+        {
+          "id": "playground",
+          "name": "Playground practice"
+        }
+      ]
+    },
     "themes": [
       {
         "id": "playground",

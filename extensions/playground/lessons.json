@@ -599,6 +599,34 @@
     ]
   },
   {
+    "id": "providers",
+    "track": "providers",
+    "title": "Providers",
+    "docs": [
+      "/docs/develop/providers#the-kinds",
+      "/docs/develop/providers#every-source",
+      "/docs/develop/providers#failure"
+    ]
+  },
+  {
+    "id": "provider-search",
+    "track": "providers",
+    "title": "Catalogue sources",
+    "docs": [
+      "/docs/develop/providers#a-search-source",
+      "/docs/develop/providers#what-your-code-answers"
+    ]
+  },
+  {
+    "id": "provider-lyrics",
+    "track": "providers",
+    "title": "Lyrics sources",
+    "docs": [
+      "/docs/develop/providers#lyrics",
+      "/docs/develop/providers#the-rules"
+    ]
+  },
+  {
     "id": "themes",
     "track": "themes",
     "title": "Themes",

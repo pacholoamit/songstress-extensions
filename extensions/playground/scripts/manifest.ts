@@ -149,17 +149,18 @@ function mergeContributes(lesson: string, was: JsonObject, added: JsonObject): J
   for (const [point, value] of Object.entries(added)) {
     const kept = out[point]
     if (Array.isArray(value)) out[point] = joinList(`${lesson}: contributes.${point}`, (kept as Json[] | undefined) ?? [], value)
-    else if (point === 'menus') out[point] = joinMenus(lesson, (kept as JsonObject | undefined) ?? {}, value as JsonObject)
+    // Lists by key: menus by location, providers by kind.
+    else if (point === 'menus' || point === 'providers') out[point] = joinKeyed(`${lesson}: contributes.${point}`, (kept as JsonObject | undefined) ?? {}, value as JsonObject)
     else if (kept === undefined) out[point] = value
     else throw new Error(`${lesson}: contributes.${point} is declared already`)
   }
   return out
 }
 
-function joinMenus(lesson: string, was: JsonObject, added: JsonObject): JsonObject {
+function joinKeyed(where: string, was: JsonObject, added: JsonObject): JsonObject {
   const out: JsonObject = { ...was }
-  for (const [location, items] of Object.entries(added)) {
-    out[location] = joinList(`${lesson}: contributes.menus.${location}`, (out[location] as Json[] | undefined) ?? [], items as Json[])
+  for (const [key, items] of Object.entries(added)) {
+    out[key] = joinList(`${where}.${key}`, (out[key] as Json[] | undefined) ?? [], items as Json[])
   }
   return out
 }
