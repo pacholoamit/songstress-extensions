@@ -9,7 +9,7 @@
     "node": ">=24.3"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && pnpm --dir sdk typecheck && pnpm --dir theme typecheck",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p extensions/codex-pets && pnpm --dir sdk typecheck && pnpm --dir theme typecheck",
     "lint": "oxlint && pnpm --dir sdk lint",
     "test": "vitest run && pnpm --dir sdk test && pnpm --dir theme test",
     "check": "songstress check extensions",

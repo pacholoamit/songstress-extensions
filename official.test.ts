@@ -8,7 +8,10 @@
 // they show it (theme/, the apps' own engine); and `songstress pack` makes
 // its package the same byte for byte every time, as its release carries it.
 // Bugs Music and Melon Music have no port: K-Music carries no licence, Melon
-// times out and Bugs serves a bot challenge. Each is built as anyone's
+// times out and Bugs serves a bot challenge. Codex Pets, a pet above the app
+// that plays what the music does, is the one more: it is listed once it has
+// its pictures, and holds to every other rule here until then. Each is built
+// as anyone's
 // extension would be: its code imports from its own folder and from the SDK
 // (`songstress`), and from nothing else of this repository.
 
@@ -34,6 +37,9 @@ const command = join(here, 'node_modules/.bin/songstress')
 
 /** The ids songstress.app's Marketplace shows: what the index's maker marks `marketplace: true`. */
 const MARKETPLACE = JSON.parse(readFileSync(join(here, 'marketplace.json'), 'utf8')) as string[]
+
+/** The official extensions not listed yet: each is listed by the commit that brings its listing's pictures. */
+const UNLISTED = ['codex-pets']
 
 function packed(folder: string): Buffer {
   const out = mkdtempSync(join(tmpdir(), 'songstress-official-'))
@@ -76,13 +82,13 @@ const ORIGINALS = ['glacier', 'nocturne', 'studio']
 const THEMES = [...PALETTES, ...ORIGINALS].sort()
 
 describe('the official extensions', () => {
-  it('are seven ports less the two that cannot be (Bugs, Melon), and the themes', () => {
-    expect(EXTENSIONS.filter((folder) => !THEMES.includes(folder))).toEqual(['apple-music', 'genie-music', 'jiosaavn', 'soundcloud', 'spotify-web'])
+  it('are seven ports less the two that cannot be (Bugs, Melon), the themes, and Codex Pets', () => {
+    expect(EXTENSIONS.filter((folder) => !THEMES.includes(folder))).toEqual(['apple-music', 'codex-pets', 'genie-music', 'jiosaavn', 'soundcloud', 'spotify-web'])
     expect(EXTENSIONS.filter((folder) => THEMES.includes(folder))).toEqual(THEMES)
   })
 
   it('are what the Marketplace shows, and nothing else is', () => {
-    expect([...MARKETPLACE].sort()).toEqual(EXTENSIONS.map((folder) => `songstress.${folder}`))
+    expect([...MARKETPLACE].sort()).toEqual(EXTENSIONS.filter((folder) => !UNLISTED.includes(folder)).map((folder) => `songstress.${folder}`))
   })
 
   for (const folder of THEMES) {
@@ -120,10 +126,18 @@ describe('the official extensions', () => {
         expect(parseManifest(raw, { profile: 'install' }).issues).toEqual([])
       })
 
-      it('passes the listing rules, and the Marketplace shows it', () => {
-        expect(parseManifest(raw, { profile: 'listing' }).issues).toEqual([])
-        expect(MARKETPLACE).toContain(manifest.id)
-      })
+      if (UNLISTED.includes(folder)) {
+        it('lacks for its listing only its pictures, and the Marketplace does not show it yet', () => {
+          const lacking = parseManifest(raw, { profile: 'listing' }).issues.map((issue) => `${issue.code} ${issue.pointer}`)
+          expect(lacking).toEqual(['LISTING_FIELD_REQUIRED /icon', 'LISTING_FIELD_REQUIRED /screenshots'])
+          expect(MARKETPLACE).not.toContain(manifest.id)
+        })
+      } else {
+        it('passes the listing rules, and the Marketplace shows it', () => {
+          expect(parseManifest(raw, { profile: 'listing' }).issues).toEqual([])
+          expect(MARKETPLACE).toContain(manifest.id)
+        })
+      }
 
       it('packs the same package every time', () => {
         expect(packed(folder).equals(packed(folder))).toBe(true)

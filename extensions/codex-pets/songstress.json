@@ -1,0 +1,63 @@
+{
+  "$schema": "https://songstress.app/schema/extension/v1.json",
+  "manifestVersion": 1,
+  "id": "songstress.codex-pets",
+  "name": "Codex Pets",
+  "version": "1.0.0",
+  "description": "A pet in the Codex pet format lives above the app and reacts to the music: Prince, Reyna, or a pet of your own.",
+  "engines": {
+    "songstress": "^0.1.16"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/pacholoamit/songstress-extensions",
+  "support": "https://github.com/pacholoamit/songstress-extensions/issues",
+  "categories": ["visualisers"],
+  "keywords": ["pets", "codex", "sprite", "overlay", "dogs"],
+  "about": [
+    "A small dog keeps you company while you listen. It runs while a song plays, waves at each new song, jumps when you like the song playing, waits while a song loads, and rests when you pause.",
+    "Two pets come with it, **Prince** and **Reyna**, and you can add your own: any pet in the Codex pet format, its `spritesheet.webp` and its `pet.json`.",
+    "On the web and the desktop apps the pet walks above the pages, where you can move it by its name tag, and sits in the player. In every app the **Pets** page lets you choose it, size it, hide it and add your own.",
+    "Not affiliated with OpenAI. The pet format is the one Codex uses."
+  ],
+  "entry": {
+    "server": "dist/server.js",
+    "client": "dist/client.js"
+  },
+  "hooks": {
+    "client": ["onPlay", "onPause", "onTrackChange", "onProgress", "onPlaybackState", "onFavorite"]
+  },
+  "permissions": {
+    "storage": {
+      "reason": "Keep which pet you chose, its size, whether it shows, and the pets you add."
+    },
+    "listening.read": {
+      "reason": "Know when your music plays, pauses, changes, loads or fails, and when you like a song, so your pet can react."
+    }
+  },
+  "contributes": {
+    "commands": [
+      { "id": "choose", "title": "Choose this pet", "run": "server" },
+      { "id": "resize", "title": "Change the pet's size", "run": "server" },
+      { "id": "show", "title": "Show or hide the pet", "run": "server" },
+      { "id": "add-pet", "title": "Add a pet", "run": "server" },
+      { "id": "name-pet", "title": "Name the pet", "run": "server" },
+      { "id": "remove-pet", "title": "Remove the pet", "run": "server" }
+    ],
+    "pages": [{ "id": "pets", "title": "Pets", "render": "server", "icon": "heart" }],
+    "sidebar": [{ "id": "pets", "title": "Pets", "page": "pets", "icon": "heart" }],
+    "status": [{ "id": "pet", "title": "Your pet", "render": "server", "icon": "heart" }],
+    "overlays": [
+      {
+        "id": "pet",
+        "title": "Pet",
+        "render": "client",
+        "size": { "width": 192, "height": 208 },
+        "anchor": "bottom-end"
+      }
+    ],
+    "assets": [
+      { "path": "assets/prince/spritesheet.webp", "width": 1536, "height": 1872 },
+      { "path": "assets/reyna/spritesheet.webp", "width": 1536, "height": 1872 }
+    ]
+  }
+}
