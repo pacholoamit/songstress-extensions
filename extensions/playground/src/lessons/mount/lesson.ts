@@ -1,0 +1,32 @@
+import type { LessonMeta } from '../../kit/types'
+
+export const lesson: LessonMeta = {
+  id: 'mount',
+  track: 'shipping',
+  title: 'Mounting in tests',
+  covers: [
+    'mount',
+    ...['mount', 'render', 'press', 'setStored', 'reconnect'].map((member) => `testing:MockHost.${member}`),
+    ...['tree', 'renders', 'error', 'press', 'change', 'submit', 'draw', 'pointer', 'rerender', 'unmount'].map((member) => `testing:Mounted.${member}`),
+  ],
+  since: '0.1.12',
+  runs: { web: true, mac: true, phone: true, store: false },
+  explain: [
+    '`mount` mounts a component as an app does; `host.mount` mounts what your entry registered, `host.render` draws it once. `press`, `change` and `submit` find a part by key, label or title, and answer the app’s next action.',
+    '`tree` is what the app reads, `renders` how often it drew, `error` what a render threw; `rerender` draws it again and `unmount` ends it. `host.setStored` writes as server code would, `host.reconnect` as an app coming back. `draw` and `pointer` drive a canvas.',
+  ],
+  do: [{ text: 'Press "Add one" three times.' }, { text: 'Copy the command that runs its test.' }],
+  code: [
+    { tab: 'Test', file: 'counter.test.tsx' },
+    { tab: 'Component', file: 'counter.tsx' },
+  ],
+  docs: [{ title: 'Test it', path: '/docs/develop/state#test-it' }],
+  test: [
+    { wait: 'Counted', seconds: 10 },
+    { press: 'Add one' },
+    { press: 'Add one' },
+    { press: 'Add one' },
+    { press: 'Copy the test’s command' },
+    { expect: 'done' },
+  ],
+}

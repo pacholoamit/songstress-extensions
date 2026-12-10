@@ -41,7 +41,24 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   asking: ['action:confirm', 'action:pick', 'action:input', 'action:upload'],
   overlays: ['ui.overlays.register', 'ui.overlays.show', 'ui.overlays.hide', 'readOverlay', 'menu:overlay/menu', 'contributes:overlays', 'when:overlay'],
   canvas: ['Canvas'],
-  views: ['update', 'on', 'drawCanvas', 'ViewDraw', 'viewState', 'VIEW_CAPS', 'VIEW_MARKUP', 'VIEW_STYLE', 'VIEW_TOKENS', 'viewWeight', 'viewStyleRefused', 'ui.views.post', 'contributes:views'],
+  // A view's test (`openView` and what it answers) is taught with the views it tests.
+  views: [
+    'update',
+    'on',
+    'drawCanvas',
+    'ViewDraw',
+    'viewState',
+    'VIEW_CAPS',
+    'VIEW_MARKUP',
+    'VIEW_STYLE',
+    'VIEW_TOKENS',
+    'viewWeight',
+    'viewStyleRefused',
+    'ui.views.post',
+    'contributes:views',
+    'openView',
+    ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'close'].map((member) => `testing:OpenedView.${member}`),
+  ],
   live: ['ui.refresh', 'ui.post', ...hooks('onMessage'), 'action:refresh'],
 
   // The server
@@ -154,18 +171,4 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   secrets: ['secrets.get', 'secrets.set', 'secrets.delete', 'permission:secrets', 'setting:secret'],
 
   // Testing and shipping
-  'mock-host': [
-    'createMockHost',
-    ...['run', 'calls', 'requests', 'emit', 'registered', 'provider', 'remove'].map((member) => `testing:MockHost.${member}`),
-  ],
-  mount: [
-    'mount',
-    ...['mount', 'render', 'press', 'setStored', 'reconnect'].map((member) => `testing:MockHost.${member}`),
-    ...['tree', 'renders', 'error', 'press', 'change', 'submit', 'draw', 'pointer', 'rerender', 'unmount'].map((member) => `testing:Mounted.${member}`),
-  ],
-  'test-server': [
-    'openView',
-    ...['runJob', 'request', 'upload', 'files', 'surface', 'posts', 'navigated', 'started', 'library', 'player'].map((member) => `testing:MockHost.${member}`),
-    ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'close'].map((member) => `testing:OpenedView.${member}`),
-  ],
 }

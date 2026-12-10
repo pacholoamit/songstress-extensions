@@ -167,6 +167,11 @@
         "id": "jobs-start",
         "title": "Start the practice job",
         "run": "server"
+      },
+      {
+        "id": "mock-host-greet",
+        "title": "Greet with the server's welcome line",
+        "run": "server"
       }
     ],
     "jobs": [

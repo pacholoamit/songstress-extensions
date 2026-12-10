@@ -353,6 +353,30 @@
     ]
   },
   {
+    "id": "mock-host",
+    "track": "shipping",
+    "title": "The mock host",
+    "docs": [
+      "/docs/develop/testing"
+    ]
+  },
+  {
+    "id": "mount",
+    "track": "shipping",
+    "title": "Mounting in tests",
+    "docs": [
+      "/docs/develop/state#test-it"
+    ]
+  },
+  {
+    "id": "test-server",
+    "track": "shipping",
+    "title": "Testing the server",
+    "docs": [
+      "/docs/develop/testing"
+    ]
+  },
+  {
     "id": "check",
     "track": "shipping",
     "title": "The check",
