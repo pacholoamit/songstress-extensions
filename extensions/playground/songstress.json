@@ -84,6 +84,12 @@
         "title": "On the server",
         "render": "server",
         "icon": "server"
+      },
+      {
+        "id": "screen",
+        "title": "Practice screen",
+        "render": "server",
+        "icon": "list"
       }
     ],
     "sidebar": [
@@ -200,6 +206,31 @@
       {
         "id": "server-once-switch",
         "title": "Keep the server page's switch",
+        "run": "server"
+      },
+      {
+        "id": "notices-answer",
+        "title": "Answer the practice notice",
+        "run": "server"
+      },
+      {
+        "id": "asking-picked",
+        "title": "Ask for a line to a friend",
+        "run": "server"
+      },
+      {
+        "id": "asking-said",
+        "title": "Keep the line to a friend",
+        "run": "server"
+      },
+      {
+        "id": "asking-forget",
+        "title": "Forget the line to a friend",
+        "run": "server"
+      },
+      {
+        "id": "asking-uploaded",
+        "title": "Keep the practice picture",
         "run": "server"
       },
       {

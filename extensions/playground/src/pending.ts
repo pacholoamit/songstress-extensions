@@ -10,8 +10,6 @@ const hooks = (...names: string[]) => names.flatMap((name) => [`hooks.${name}`, 
 
 export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Surfaces
-  pages: ['ui.pages.register', 'ui.navigate', 'action:navigate', 'contributes:pages'],
-  screens: ['screen:list', 'screen:grid', 'screen:tree', 'screen:detail', 'screen:form'],
   panels: ['ui.panels.register', 'PANEL_LOCATIONS', 'panel:home', 'panel:now-playing', 'panel:album', 'panel:artist', 'panel:playlist', 'contributes:panels'],
   status: ['ui.status.register', 'ui.status.set', 'contributes:status'],
   sidebar: ['ui.sidebar.setBadge', 'contributes:sidebar'],
@@ -31,8 +29,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
     'when:kind',
   ],
   context: ['ui.context.set', 'contributes:context', 'when:platform', 'when:clientCode', 'when:views', 'when:admin', 'when:playing', 'when:ctx.<key>'],
-  notices: ['ui.notify', 'action:openUrl', 'action:copy', 'action:share', 'action:toast', 'action:notify'],
-  asking: ['action:confirm', 'action:pick', 'action:input', 'action:upload'],
   overlays: ['ui.overlays.register', 'ui.overlays.show', 'ui.overlays.hide', 'readOverlay', 'menu:overlay/menu', 'contributes:overlays', 'when:overlay'],
   canvas: ['Canvas'],
   // A view's test (`openView` and what it answers) is taught with the views it tests.

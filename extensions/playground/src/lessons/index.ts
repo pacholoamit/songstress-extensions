@@ -83,6 +83,17 @@ import storageCode3 from './storage/piece.json'
 import { lesson as serverOnceLesson } from './server-once/lesson'
 import { Practice as serverOncePractice } from './server-once/practice'
 import serverOnceCode2 from './server-once/piece.json'
+import { lesson as pagesLesson } from './pages/lesson'
+import { Practice as pagesPractice } from './pages/practice'
+import pagesCode2 from './pages/piece.json'
+import { lesson as screensLesson } from './screens/lesson'
+import { Practice as screensPractice } from './screens/practice'
+import { lesson as noticesLesson } from './notices/lesson'
+import { Practice as noticesPractice } from './notices/practice'
+import noticesCode2 from './notices/piece.json'
+import { lesson as askingLesson } from './asking/lesson'
+import { Practice as askingPractice } from './asking/practice'
+import askingCode2 from './asking/piece.json'
 import { lesson as commandsLesson } from './commands/lesson'
 import { Practice as commandsPractice } from './commands/practice'
 import commandsCode2 from './commands/piece.json'
@@ -175,6 +186,10 @@ export const LESSONS: readonly Lesson[] = [
   { ...storedLesson, Practice: storedPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(storedCode2, null, 2)}\n` } },
   { ...storageLesson, Practice: storagePractice, sources: { 'example.tsx': null, 'count.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(storageCode3, null, 2)}\n` } },
   { ...serverOnceLesson, Practice: serverOncePractice, sources: { 'server.tsx': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(serverOnceCode2, null, 2)}\n` } },
+  { ...pagesLesson, Practice: pagesPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(pagesCode2, null, 2)}\n` } },
+  { ...screensLesson, Practice: screensPractice, sources: { 'kinds.ts': null, 'example.tsx': null } },
+  { ...noticesLesson, Practice: noticesPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(noticesCode2, null, 2)}\n` } },
+  { ...askingLesson, Practice: askingPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(askingCode2, null, 2)}\n` } },
   { ...commandsLesson, Practice: commandsPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(commandsCode2, null, 2)}\n` } },
   { ...serverHooksLesson, Practice: serverHooksPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(serverHooksCode2, null, 2)}\n` } },
   { ...lifecycleLesson, Practice: lifecyclePractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(lifecycleCode2, null, 2)}\n` } },

@@ -326,6 +326,42 @@
     ]
   },
   {
+    "id": "pages",
+    "track": "surfaces",
+    "title": "Pages",
+    "docs": [
+      "/docs/develop/interface#pages",
+      "/docs/develop/interface#actions"
+    ]
+  },
+  {
+    "id": "screens",
+    "track": "surfaces",
+    "title": "Screens",
+    "docs": [
+      "/docs/develop/interface#pages",
+      "/docs/develop/components/collections"
+    ]
+  },
+  {
+    "id": "notices",
+    "track": "surfaces",
+    "title": "Notices",
+    "docs": [
+      "/docs/develop/interface#notices",
+      "/docs/develop/interface#actions"
+    ]
+  },
+  {
+    "id": "asking",
+    "track": "surfaces",
+    "title": "Asking",
+    "docs": [
+      "/docs/develop/interface#asking",
+      "/docs/develop/commands"
+    ]
+  },
+  {
     "id": "commands",
     "track": "server",
     "title": "Commands",
