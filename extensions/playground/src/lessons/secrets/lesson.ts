@@ -14,7 +14,7 @@ export const lesson: LessonMeta = {
   ],
   do: [
     { text: 'Keep a practice token, sealed on the server.' },
-    { text: 'Set "Practice secret" in your settings, then ask.' },
+    { text: 'Set "Practice secret" (Settings ▸ Extensions ▸ Playground), then ask.' },
     { text: 'Forget the token.' },
   ],
   code: [

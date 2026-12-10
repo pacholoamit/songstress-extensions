@@ -12,7 +12,7 @@ export const lesson: LessonMeta = {
     'Declare `signIn` and Songstress draws the button on your extension’s settings page: scope `server` for one account the admin signs in, `user` for each member’s own. Your server code does the service’s part with `signIn.register`.',
     '`start` answers the service’s page, given `redirectUrl` and a one-time `state`; `finish` is given the address the person came back on, keeps the tokens in `secrets` and answers the account’s name; `signOut` forgets them. Each half has 15 seconds. `signedIn` is a condition, for a `when`.',
   ],
-  do: [{ text: 'Sign in to the practice service.' }, { text: 'Sign out again.' }],
+  do: [{ text: 'Sign in to the service (Settings ▸ Extensions ▸ Playground).' }, { text: 'Sign out again there.' }],
   code: [
     { tab: 'Server', file: 'server.ts' },
     { tab: 'Component', file: 'example.tsx' },
