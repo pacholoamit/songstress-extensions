@@ -32,6 +32,11 @@
   ],
   "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
   "banner": { "path": "assets/banner.webp", "width": 1600, "height": 900 },
+  "screenshots": [
+    { "path": "assets/screenshots/home.webp", "width": 1440, "height": 900, "caption": "Prince above Home while a song plays, his name tag showing; a small Prince sits in the player", "platform": "web" },
+    { "path": "assets/screenshots/pets.webp", "width": 1440, "height": 900, "caption": "The Pets page: choose your pet, its size above the app, and whether it shows", "platform": "web" },
+    { "path": "assets/screenshots/extension.webp", "width": 1440, "height": 900, "caption": "Codex Pets under Manage, Extensions: what it may do", "platform": "web" }
+  ],
   "entry": {
     "server": "dist/server.js",
     "client": "dist/client.js"

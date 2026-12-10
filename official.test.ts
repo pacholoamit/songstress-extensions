@@ -9,10 +9,9 @@
 // its package the same byte for byte every time, as its release carries it.
 // Bugs Music and Melon Music have no port: K-Music carries no licence, Melon
 // times out and Bugs serves a bot challenge. Codex Pets, a pet above the app
-// that plays what the music does, is the one more: it is listed once it has
-// its screenshots, and holds to every other rule here until then. Each is
-// built as anyone's extension would be: its code imports from its own folder
-// and from the SDK (`songstress`), and from nothing else of this repository.
+// that plays what the music does, is the one more. Each is built as anyone's
+// extension would be: its code imports from its own folder and from the SDK
+// (`songstress`), and from nothing else of this repository.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -36,9 +35,6 @@ const command = join(here, 'node_modules/.bin/songstress')
 
 /** The ids songstress.app's Marketplace shows: what the index's maker marks `marketplace: true`. */
 const MARKETPLACE = JSON.parse(readFileSync(join(here, 'marketplace.json'), 'utf8')) as string[]
-
-/** The official extensions not listed yet: each is listed by the commit that brings its listing's screenshots. */
-const UNLISTED = ['codex-pets']
 
 function packed(folder: string): Buffer {
   const out = mkdtempSync(join(tmpdir(), 'songstress-official-'))
@@ -87,7 +83,7 @@ describe('the official extensions', () => {
   })
 
   it('are what the Marketplace shows, and nothing else is', () => {
-    expect([...MARKETPLACE].sort()).toEqual(EXTENSIONS.filter((folder) => !UNLISTED.includes(folder)).map((folder) => `songstress.${folder}`))
+    expect([...MARKETPLACE].sort()).toEqual(EXTENSIONS.map((folder) => `songstress.${folder}`))
   })
 
   for (const folder of THEMES) {
@@ -125,18 +121,10 @@ describe('the official extensions', () => {
         expect(parseManifest(raw, { profile: 'install' }).issues).toEqual([])
       })
 
-      if (UNLISTED.includes(folder)) {
-        it('lacks for its listing only its screenshots, and the Marketplace does not show it yet', () => {
-          const lacking = parseManifest(raw, { profile: 'listing' }).issues.map((issue) => `${issue.code} ${issue.pointer}`)
-          expect(lacking).toEqual(['LISTING_FIELD_REQUIRED /screenshots'])
-          expect(MARKETPLACE).not.toContain(manifest.id)
-        })
-      } else {
-        it('passes the listing rules, and the Marketplace shows it', () => {
-          expect(parseManifest(raw, { profile: 'listing' }).issues).toEqual([])
-          expect(MARKETPLACE).toContain(manifest.id)
-        })
-      }
+      it('passes the listing rules, and the Marketplace shows it', () => {
+        expect(parseManifest(raw, { profile: 'listing' }).issues).toEqual([])
+        expect(MARKETPLACE).toContain(manifest.id)
+      })
 
       it('packs the same package every time', () => {
         expect(packed(folder).equals(packed(folder))).toBe(true)
