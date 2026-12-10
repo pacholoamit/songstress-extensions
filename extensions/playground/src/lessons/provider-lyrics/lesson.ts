@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'providers',
   title: 'Lyrics sources',
   covers: ['providers.lyrics.register'],
+  needs: ['providers'],
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     'A lyrics source answers `find(song)`: lines that each carry a `startS` (synced), lines without (plain), `instrumental`, or `none`. Songstress keeps 2,000 lines of 500 characters at most, synced only when every line has its time, in order.',

@@ -21,24 +21,30 @@ async function heard(userId: string, at: string, line: string) {
 const nameOf = (item: MarkedItem) => item.type === 'song' ? item.song.title
   : item.type === 'album' ? item.album.name : item.artist.name
 
-// Reliable: told at least once, in the order things happened.
-songstress.hooks.onFavorite(async (item, event) => {
-  const did = event.favorite ? 'Marked' : 'Unmarked'
-  await heard(event.userId, event.at, `${did} ${nameOf(item)}`)
-})
-songstress.hooks.onRating(async (item, event) => {
-  const line = `Gave ${nameOf(item)} ${event.rating} stars`
-  await heard(event.userId, event.at, line)
-})
-// Live only: a play started offline is never told.
-songstress.hooks.onPlay(async (song, play) => {
-  await heard(play.userId, play.startedAt, `Started ${song.title}`)
+// Each needs listening.read. Refused by the admin, a hook throws at once:
+// whereGranted (Playground's) leaves them out, not the whole entry.
+whereGranted('listening.read', () => {
+  // Reliable: told at least once, in the order things happened.
+  songstress.hooks.onFavorite(async (item, event) => {
+    const did = event.favorite ? 'Marked' : 'Unmarked'
+    await heard(event.userId, event.at, `${did} ${nameOf(item)}`)
+  })
+  songstress.hooks.onRating(async (item, event) => {
+    const line = `Gave ${nameOf(item)} ${event.rating} stars`
+    await heard(event.userId, event.at, line)
+  })
+  // Live only: a play started offline is never told.
+  songstress.hooks.onPlay(async (song, play) => {
+    await heard(play.userId, play.startedAt, `Started ${song.title}`)
+  })
 })
 // #endregion
 
-songstress.hooks.onScrobble(async (song, play) => {
-  await heard(play.userId, play.playedAt, `Counted a play of ${song.title}`)
-})
+whereGranted('listening.read', () =>
+  songstress.hooks.onScrobble(async (song, play) => {
+    await heard(play.userId, play.playedAt, `Counted a play of ${song.title}`)
+  }),
+)
 
 /** What is told of the whole server reaches each member listening. */
 async function heardByAll(at: string, line: string) {
@@ -48,26 +54,31 @@ async function heardByAll(at: string, line: string) {
 
 const now = () => new Date().toISOString()
 
-songstress.hooks.onPlaylistChange(async (playlist, event) => {
-  await heardByAll(event.at, `The playlist ${playlist.name} was ${event.change}`)
+// The whole library's changes need library.read; members and Jams, users.read.
+whereGranted('library.read', () => {
+  songstress.hooks.onPlaylistChange(async (playlist, event) => {
+    await heardByAll(event.at, `The playlist ${playlist.name} was ${event.change}`)
+  })
+  songstress.hooks.onLibraryChange(async (change) => {
+    await heardByAll(now(), `The library changed: ${change.added.length} in, ${change.changed.length} changed, ${change.removed.length} out`)
+  })
+  songstress.hooks.onScanComplete(async (scan) => {
+    await heardByAll(scan.finishedAt, `A scan finished: ${scan.added} added, ${scan.removed} removed`)
+  })
+  songstress.hooks.onAcquired(async (song, event) => {
+    await heardByAll(event.at, `${song.title} came into the library`)
+  })
+  songstress.hooks.onAcquireFailed(async (wanted, event) => {
+    await heardByAll(event.at, `${wanted.title} could not be brought in`)
+  })
 })
-songstress.hooks.onLibraryChange(async (change) => {
-  await heardByAll(now(), `The library changed: ${change.added.length} in, ${change.changed.length} changed, ${change.removed.length} out`)
-})
-songstress.hooks.onScanComplete(async (scan) => {
-  await heardByAll(scan.finishedAt, `A scan finished: ${scan.added} added, ${scan.removed} removed`)
-})
-songstress.hooks.onAcquired(async (song, event) => {
-  await heardByAll(event.at, `${song.title} came into the library`)
-})
-songstress.hooks.onAcquireFailed(async (wanted, event) => {
-  await heardByAll(event.at, `${wanted.title} could not be brought in`)
-})
-songstress.hooks.onUserChange(async (user, event) => {
-  await heardByAll(event.at, `${user.name} ${event.change === 'joined' ? 'joined the server' : event.change === 'left' ? 'left the server' : 'changed the name they show'}`)
-})
-songstress.hooks.onJamChange(async (jam, event) => {
-  await heardByAll(event.at, `A Jam ${event.change === 'started' || event.change === 'ended' ? event.change : `was ${event.change === 'joined' ? 'joined' : 'left'}`}, ${jam.memberIds.length + jam.others} in it`)
+whereGranted('users.read', () => {
+  songstress.hooks.onUserChange(async (user, event) => {
+    await heardByAll(event.at, `${user.name} ${event.change === 'joined' ? 'joined the server' : event.change === 'left' ? 'left the server' : 'changed the name they show'}`)
+  })
+  songstress.hooks.onJamChange(async (jam, event) => {
+    await heardByAll(event.at, `A Jam ${event.change === 'started' || event.change === 'ended' ? event.change : `was ${event.change === 'joined' ? 'joined' : 'left'}`}, ${jam.memberIds.length + jam.others} in it`)
+  })
 })
 
 // The member who opened the lesson is listened for, 30 minutes from now.

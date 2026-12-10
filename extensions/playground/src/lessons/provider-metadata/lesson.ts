@@ -5,6 +5,7 @@ export const lesson: LessonMeta = {
   track: 'providers',
   title: 'Facts and pictures',
   covers: ['providers.metadata.register', 'providers.artwork.register', 'providers.artistInfo.register'],
+  needs: ['providers'],
   runs: { web: true, mac: true, phone: true, store: false },
   since: '0.1.14',
   explain: [

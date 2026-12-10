@@ -7,7 +7,7 @@ export const lesson: LessonMeta = {
   track: 'server',
   title: 'Server hooks',
   covers: hooks('onPlay', 'onScrobble', 'onFavorite', 'onRating', 'onPlaylistChange', 'onLibraryChange', 'onScanComplete', 'onAcquired', 'onAcquireFailed', 'onUserChange', 'onJamChange'),
-  needs: ['listening.read', 'library.read'],
+  needs: ['listening.read', 'library.read', 'users.read'],
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     'A server hook tells your server code what happened, for every member who said yes, from every app, phones too. List it under `hooks.server`. Nothing waits for it: no hook can stall the music.',
