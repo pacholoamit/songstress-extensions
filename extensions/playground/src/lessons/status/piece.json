@@ -1,0 +1,6 @@
+{
+  "contributes": {
+    "status": [{ "id": "practice", "title": "Playground practice", "render": "server", "icon": "sparkles", "when": "ctx.status" }],
+    "commands": [{ "id": "status-tap", "title": "Tap the practice status", "run": "server" }]
+  }
+}

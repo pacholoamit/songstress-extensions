@@ -10,9 +10,6 @@ const hooks = (...names: string[]) => names.flatMap((name) => [`hooks.${name}`, 
 
 export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Surfaces
-  panels: ['ui.panels.register', 'PANEL_LOCATIONS', 'panel:home', 'panel:now-playing', 'panel:album', 'panel:artist', 'panel:playlist', 'contributes:panels'],
-  status: ['ui.status.register', 'ui.status.set', 'contributes:status'],
-  overlays: ['ui.overlays.register', 'ui.overlays.show', 'ui.overlays.hide', 'readOverlay', 'menu:overlay/menu', 'contributes:overlays', 'when:overlay'],
   canvas: ['Canvas'],
   // A view's test (`openView` and what it answers) is taught with the views it tests.
   views: [

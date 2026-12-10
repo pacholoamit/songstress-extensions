@@ -344,6 +344,24 @@
     ]
   },
   {
+    "id": "panels",
+    "track": "surfaces",
+    "title": "Panels",
+    "docs": [
+      "/docs/develop/interface#panels",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
+    "id": "status",
+    "track": "surfaces",
+    "title": "Status items",
+    "docs": [
+      "/docs/develop/status-and-context",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
     "id": "sidebar",
     "track": "surfaces",
     "title": "Sidebar and badges",
@@ -386,6 +404,15 @@
     "docs": [
       "/docs/develop/interface#asking",
       "/docs/develop/commands"
+    ]
+  },
+  {
+    "id": "overlays",
+    "track": "surfaces",
+    "title": "Overlays",
+    "docs": [
+      "/docs/develop/overlays",
+      "/docs/develop/testing"
     ]
   },
   {

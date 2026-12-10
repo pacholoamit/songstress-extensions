@@ -229,6 +229,11 @@
         "run": "server"
       },
       {
+        "id": "status-tap",
+        "title": "Tap the practice status",
+        "run": "server"
+      },
+      {
         "id": "menus-try",
         "title": "Try it in Playground",
         "run": "server"
@@ -256,6 +261,11 @@
       {
         "id": "asking-uploaded",
         "title": "Keep the practice picture",
+        "run": "server"
+      },
+      {
+        "id": "overlays-done",
+        "title": "Finish the practice overlay",
         "run": "server"
       },
       {
@@ -330,6 +340,52 @@
         "run": "server"
       }
     ],
+    "panels": [
+      {
+        "id": "practice-home",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "home",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-now-playing",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "now-playing",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-album",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "album",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-artist",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "artist",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-playlist",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "playlist",
+        "when": "ctx.panels"
+      }
+    ],
+    "status": [
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "render": "server",
+        "icon": "sparkles",
+        "when": "ctx.status"
+      }
+    ],
     "menus": {
       "song/context": [
         {
@@ -359,6 +415,12 @@
         {
           "command": "menus-try",
           "when": "ctx.menus && favorite"
+        }
+      ],
+      "overlay/menu": [
+        {
+          "command": "overlays-done",
+          "when": "overlay == 'practice'"
         }
       ],
       "settings/actions": [
@@ -392,6 +454,20 @@
       {
         "key": "overlay",
         "type": "boolean"
+      }
+    ],
+    "overlays": [
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "size": {
+          "width": 280,
+          "height": 140
+        },
+        "render": "server",
+        "anchor": "bottom-end",
+        "interactive": true,
+        "when": "ctx.overlay"
       }
     ],
     "jobs": [
