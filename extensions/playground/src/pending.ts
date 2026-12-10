@@ -12,20 +12,8 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Start here
 
   // Controls and forms
-  buttons: ['Button', 'IconButton', 'confirmed', 'EMPHASES'],
-  toggles: ['Switch', 'Checkbox'],
-  slider: ['Slider'],
-  choices: ['Select', 'Segmented', 'Menu', 'MenuOption'],
-  'text-input': ['TextInput', 'SearchField'],
-  dates: ['DatePicker'],
-  handlers: ['withValue', 'action:invoke'],
-  forms: ['screen:form'],
 
   // State
-  'use-state': ['useState', 'useReducer', 'useRef'],
-  effects: ['useEffect', 'useMemo', 'useCallback', 'MOUNT_LIMIT', 'MOUNT_INTERVAL'],
-  async: ['useAsync'],
-  stores: ['createStore', 'useStore', 'shallow'],
   stored: ['createStoredStore', 'useHydrated', 'useStored'],
   storage: ['storage.get', 'storage.read', 'storage.set', 'storage.delete', 'storage.keys', 'storage.onChange', 'permission:storage'],
   'server-once': [],

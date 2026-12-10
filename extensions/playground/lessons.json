@@ -155,6 +155,76 @@
     ]
   },
   {
+    "id": "buttons",
+    "track": "controls",
+    "title": "Buttons",
+    "docs": [
+      "/docs/develop/components/controls#button",
+      "/docs/develop/interface#asking"
+    ]
+  },
+  {
+    "id": "toggles",
+    "track": "controls",
+    "title": "Switches and checkboxes",
+    "docs": [
+      "/docs/develop/components/controls#switch",
+      "/docs/develop/components/controls#checkbox"
+    ]
+  },
+  {
+    "id": "slider",
+    "track": "controls",
+    "title": "Sliders",
+    "docs": [
+      "/docs/develop/components/controls#slider"
+    ]
+  },
+  {
+    "id": "choices",
+    "track": "controls",
+    "title": "Choosing",
+    "docs": [
+      "/docs/develop/components/controls#select",
+      "/docs/develop/components/controls#segmented",
+      "/docs/develop/components/controls#menu"
+    ]
+  },
+  {
+    "id": "text-input",
+    "track": "controls",
+    "title": "Text fields",
+    "docs": [
+      "/docs/develop/components/controls#textinput",
+      "/docs/develop/components/controls#searchfield"
+    ]
+  },
+  {
+    "id": "dates",
+    "track": "controls",
+    "title": "Dates",
+    "docs": [
+      "/docs/develop/components/controls#datepicker"
+    ]
+  },
+  {
+    "id": "handlers",
+    "track": "controls",
+    "title": "Handlers",
+    "docs": [
+      "/docs/develop/state#handlers",
+      "/docs/develop/interface#actions"
+    ]
+  },
+  {
+    "id": "forms",
+    "track": "controls",
+    "title": "Form screens",
+    "docs": [
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
     "id": "lists",
     "track": "collections",
     "title": "Lists",
@@ -196,6 +266,38 @@
     "docs": [
       "/docs/develop/components/library",
       "/docs/develop/components/library#playbutton"
+    ]
+  },
+  {
+    "id": "use-state",
+    "track": "state",
+    "title": "A component's state",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "effects",
+    "track": "state",
+    "title": "Effects",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "async",
+    "track": "state",
+    "title": "Waiting on promises",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "stores",
+    "track": "state",
+    "title": "Shared state",
+    "docs": [
+      "/docs/develop/state#state"
     ]
   },
   {

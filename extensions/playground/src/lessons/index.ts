@@ -37,6 +37,24 @@ import { lesson as spritesLesson } from './sprites/lesson'
 import { Practice as spritesPractice } from './sprites/practice'
 import { lesson as feedbackLesson } from './feedback/lesson'
 import { Practice as feedbackPractice } from './feedback/practice'
+import { lesson as buttonsLesson } from './buttons/lesson'
+import { Practice as buttonsPractice } from './buttons/practice'
+import { lesson as togglesLesson } from './toggles/lesson'
+import { Practice as togglesPractice } from './toggles/practice'
+import { lesson as sliderLesson } from './slider/lesson'
+import { Practice as sliderPractice } from './slider/practice'
+import { lesson as choicesLesson } from './choices/lesson'
+import { Practice as choicesPractice } from './choices/practice'
+import { lesson as textInputLesson } from './text-input/lesson'
+import { Practice as textInputPractice } from './text-input/practice'
+import { lesson as datesLesson } from './dates/lesson'
+import { Practice as datesPractice } from './dates/practice'
+import { lesson as handlersLesson } from './handlers/lesson'
+import { Practice as handlersPractice } from './handlers/practice'
+import handlersCode2 from './handlers/piece.json'
+import { lesson as formsLesson } from './forms/lesson'
+import { Practice as formsPractice } from './forms/practice'
+import formsCode2 from './forms/piece.json'
 import { lesson as listsLesson } from './lists/lesson'
 import { Practice as listsPractice } from './lists/practice'
 import { lesson as tablesLesson } from './tables/lesson'
@@ -48,6 +66,14 @@ import { Practice as shelvesPractice } from './shelves/practice'
 import { lesson as libraryItemsLesson } from './library-items/lesson'
 import { Practice as libraryItemsPractice } from './library-items/practice'
 import libraryItemsCode1 from './library-items/piece.json'
+import { lesson as useStateLesson } from './use-state/lesson'
+import { Practice as useStatePractice } from './use-state/practice'
+import { lesson as effectsLesson } from './effects/lesson'
+import { Practice as effectsPractice } from './effects/practice'
+import { lesson as asyncLesson } from './async/lesson'
+import { Practice as asyncPractice } from './async/practice'
+import { lesson as storesLesson } from './stores/lesson'
+import { Practice as storesPractice } from './stores/practice'
 import { lesson as checkLesson } from './check/lesson'
 import { Practice as checkPractice } from './check/practice'
 import { lesson as versionsLesson } from './versions/lesson'
@@ -78,11 +104,23 @@ export const LESSONS: readonly Lesson[] = [
   { ...imagesLesson, Practice: imagesPractice, sources: { 'example.tsx': null, 'piece.json': `${JSON.stringify(imagesCode1, null, 2)}\n` } },
   { ...spritesLesson, Practice: spritesPractice, sources: { 'example.tsx': null } },
   { ...feedbackLesson, Practice: feedbackPractice, sources: { 'example.tsx': null } },
+  { ...buttonsLesson, Practice: buttonsPractice, sources: { 'example.tsx': null } },
+  { ...togglesLesson, Practice: togglesPractice, sources: { 'example.tsx': null } },
+  { ...sliderLesson, Practice: sliderPractice, sources: { 'example.tsx': null } },
+  { ...choicesLesson, Practice: choicesPractice, sources: { 'example.tsx': null } },
+  { ...textInputLesson, Practice: textInputPractice, sources: { 'example.tsx': null } },
+  { ...datesLesson, Practice: datesPractice, sources: { 'example.tsx': null } },
+  { ...handlersLesson, Practice: handlersPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(handlersCode2, null, 2)}\n` } },
+  { ...formsLesson, Practice: formsPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(formsCode2, null, 2)}\n` } },
   { ...listsLesson, Practice: listsPractice, sources: { 'example.tsx': null, 'screen.ts': null } },
   { ...tablesLesson, Practice: tablesPractice, sources: { 'example.tsx': null } },
   { ...treesLesson, Practice: treesPractice, sources: { 'example.tsx': null, 'screen.ts': null } },
   { ...shelvesLesson, Practice: shelvesPractice, sources: { 'example.tsx': null, 'screen.ts': null } },
   { ...libraryItemsLesson, Practice: libraryItemsPractice, sources: { 'example.tsx': null, 'piece.json': `${JSON.stringify(libraryItemsCode1, null, 2)}\n` } },
+  { ...useStateLesson, Practice: useStatePractice, sources: { 'example.tsx': null } },
+  { ...effectsLesson, Practice: effectsPractice, sources: { 'example.tsx': null } },
+  { ...asyncLesson, Practice: asyncPractice, sources: { 'example.tsx': null } },
+  { ...storesLesson, Practice: storesPractice, sources: { 'example.tsx': null, 'store.ts': null } },
   { ...checkLesson, Practice: checkPractice, sources: { 'example.tsx': null } },
   { ...versionsLesson, Practice: versionsPractice, sources: { 'example.tsx': null } },
   { ...devPackLesson, Practice: devPackPractice, sources: { 'example.tsx': null } },

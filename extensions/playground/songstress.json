@@ -54,6 +54,12 @@
         "title": "Playground",
         "render": "client",
         "icon": "extension"
+      },
+      {
+        "id": "form",
+        "title": "Practice form",
+        "render": "server",
+        "icon": "edit"
       }
     ],
     "sidebar": [
@@ -108,6 +114,16 @@
       {
         "id": "debugging-write",
         "title": "Write a line in Playground's log",
+        "run": "server"
+      },
+      {
+        "id": "handlers-echo",
+        "title": "Say what a switch handed over",
+        "run": "server"
+      },
+      {
+        "id": "form-done",
+        "title": "Send the practice form",
         "run": "server"
       }
     ]
