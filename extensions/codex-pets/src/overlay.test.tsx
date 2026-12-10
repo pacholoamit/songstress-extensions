@@ -1,5 +1,5 @@
 import { SongstressError } from 'songstress'
-import { createMockHost, type MockHost } from 'songstress/testing'
+import { createMockHost, type MockHost, type Mounted } from 'songstress/testing'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import manifest from '../songstress.json'
 import { player, row, song, spriteIn } from './testing'
@@ -34,7 +34,12 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
 })
 
+/** Puts back what a test watched (everyPet): the mock host takes away only itself. */
+let unwatch: () => void = () => undefined
+
 afterEach(() => {
+  unwatch()
+  unwatch = () => undefined
   host.remove()
   vi.useRealTimers()
 })
@@ -169,6 +174,127 @@ it('started again in the middle of a song, runs at once and jumps at a like', as
   later()
   await host.emit('onFavorite', { type: 'song', song: one }, { userId: 'member', favorite: true, at: '2026-12-01T10:00:00Z' })
   await vi.waitFor(() => expect(spriteIn(pet.tree)).toMatchObject({ row: row('jumping'), loop: false, then: { row: row('running') } }))
+})
+
+/** A read of the store the test answers when it chooses, as a slow server
+ * would: what the app answers `storage.read` with, held back until then. */
+function held() {
+  let answer: (kept: { value?: unknown; revision: number }) => void = () => undefined
+  const read = new Promise<{ value?: unknown; revision: number }>((resolve) => {
+    answer = resolve
+  })
+  return { read, answer: (value?: unknown) => answer(value === undefined ? { revision: 0 } : { value, revision: 1 }) }
+}
+
+/** The pet a tree draws, by its sheet; null when it draws none. */
+const drawn = (tree: unknown) => spriteIn(tree)?.source ?? null
+
+const PRINCE = { asset: 'assets/prince/spritesheet.webp' }
+const REYNA = { asset: 'assets/reyna/spritesheet.webp' }
+const LUNA = { id: 'pet-luna', name: 'Luna', file: 'pets/pet-luna/spritesheet.webp' }
+
+/** Where the mock host puts itself for the code to call (as an app's runtime does). */
+const HOST = Symbol.for('songstress.host')
+type Bridge = { call(member: string, args: readonly unknown[]): unknown }
+
+/** Every pet the mount has drawn, tree by tree from its first. The mount's
+ * tree is read after each call the code makes of the app (each tree it hands
+ * over is one), and when the test looks; a tree that came and went unread
+ * would show as 'unread'. Each pet is listed once for the trees in a row that
+ * draw it. */
+function everyPet(pet: Mounted<'overlay'>) {
+  const seen: unknown[] = []
+  let read = 0
+  const look = () => {
+    if (pet.renders > read + 1) seen.push('unread')
+    if (pet.renders > read && JSON.stringify(seen.at(-1)) !== JSON.stringify(drawn(pet.tree))) seen.push(drawn(pet.tree))
+    read = pet.renders
+  }
+  const slot = globalThis as unknown as Record<symbol, Bridge>
+  const bridge = slot[HOST]
+  slot[HOST] = {
+    call(member, args) {
+      try {
+        return bridge.call(member, args)
+      } finally {
+        look()
+      }
+    },
+  }
+  unwatch = () => {
+    slot[HOST] = bridge
+  }
+  look()
+  return () => {
+    look()
+    return seen
+  }
+}
+
+/** The overlay mounted while the member's choice and pets are still being read. */
+async function mountedBeforeTheReads() {
+  const reads = { prefs: held(), pets: held() }
+  await start({ 'storage.read': ((key: 'prefs' | 'pets') => reads[key].read) as never })
+  const pet = await host.mount('overlay', 'pet')
+  const pets = everyPet(pet)
+  // The first tree, and a drawing again meanwhile, hold no pet: nothing is
+  // known of the member's choice yet.
+  expect(pet.renders).toBe(1)
+  await pet.rerender()
+  expect(pets()).toEqual([null])
+  return { pet, reads, pets }
+}
+
+it('draws nothing until the member’s choice is read, then their pet, and never Prince meanwhile', async () => {
+  const { pet, reads, pets } = await mountedBeforeTheReads()
+  // The member's pets are read (none), their choice is not (the app
+  // reconnects meanwhile): still nothing, not the default.
+  reads.pets.answer()
+  await host.reconnect()
+  expect(pets()).toEqual([null])
+  reads.prefs.answer({ pet: 'reyna', size: 'medium', shown: true })
+  await vi.waitFor(() => expect(drawn(pet.tree)).toEqual(REYNA))
+  expect(pets()).toEqual([null, REYNA])
+})
+
+it('holds a pet of the member’s own back until their pets are read too', async () => {
+  const { pet, reads, pets } = await mountedBeforeTheReads()
+  reads.prefs.answer({ pet: LUNA.id, size: 'large', shown: true })
+  // The choice is read, the pets it names are not (the app reconnects
+  // meanwhile: the overlay reads again and draws what it has): still nothing,
+  // not the Prince a pet it cannot find would be.
+  await host.reconnect()
+  expect(pets()).toEqual([null])
+  reads.pets.answer([LUNA])
+  await vi.waitFor(() => expect(drawn(pet.tree)).toEqual({ file: LUNA.file }))
+  expect(pets()).toEqual([null, { file: LUNA.file }])
+})
+
+it('draws Prince for a member who chose nothing once the reads say so, and waves hello then', async () => {
+  const { pet, reads, pets } = await mountedBeforeTheReads()
+  // The reads take their time: the hello waits for them, never played unseen.
+  later()
+  reads.prefs.answer()
+  reads.pets.answer()
+  await vi.waitFor(() => expect(spriteIn(pet.tree)).toMatchObject({ source: PRINCE, row: row('waving') }))
+  expect(pets()).toEqual([null, PRINCE])
+})
+
+it('loses only the hook an app refuses: a refused onFavorite still leaves the loading and the sounding', async () => {
+  // A released app (0.57.0 and older) throws as a hook the member has not
+  // allowed is registered.
+  await start({
+    'hooks.onFavorite': () => {
+      throw new SongstressError('permission-denied', 'onFavorite is not allowed for this extension.')
+    },
+  })
+  const pet = await appears()
+  expect(pet.error).toBeUndefined()
+  await host.emit('onPlay', one, player(one))
+  await host.emit('onPlaybackState', 'waiting', one)
+  await vi.waitFor(() => expect(spriteIn(pet.tree)?.row).toBe(row('waiting')))
+  await host.emit('onProgress', 1, player(one))
+  await vi.waitFor(() => expect(spriteIn(pet.tree)?.row).toBe(row('running')))
 })
 
 it('asks the app to draw nothing anew: the app draws it each time it shows', async () => {
