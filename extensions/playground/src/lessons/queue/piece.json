@@ -1,0 +1,4 @@
+{
+  "permissions": { "player.control": {}, "listening.read": {}, "library.read": {} },
+  "hooks": { "client": ["onQueueChange"] }
+}

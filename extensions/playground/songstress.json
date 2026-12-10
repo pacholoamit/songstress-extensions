@@ -41,7 +41,7 @@
       "reason": "Show songs, albums and playlists from your library in the library lessons."
     },
     "users.read": {
-      "reason": "Hear when a member joins the server or a Jam starts, in the Server hooks lesson."
+      "reason": "List the members of this server by the names they show, in the Members lesson, and hear when one joins or a Jam starts, in the Server hooks lesson."
     },
     "jobs": {
       "reason": "Run the short practice job of the Jobs lesson, and tidy Playground's own notes once a day."
@@ -346,6 +346,11 @@
         "run": "server"
       },
       {
+        "id": "users-read",
+        "title": "Read the members of this server",
+        "run": "server"
+      },
+      {
         "id": "settings-say",
         "title": "Say my greeting",
         "run": "server"
@@ -589,7 +594,11 @@
       "onPlaybackState",
       "onShuffleChange",
       "onRepeatChange",
-      "onAppearanceChange"
+      "onNavigate",
+      "onAppearanceChange",
+      "onVisibilityChange",
+      "onConnectionChange",
+      "onFavorite"
     ],
     "server": [
       "onPlay",

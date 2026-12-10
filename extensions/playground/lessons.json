@@ -567,8 +567,35 @@
     "track": "data",
     "title": "Asking the player",
     "docs": [
-      "/docs/develop/api#the-player-and-the-queue",
-      "/docs/develop/permissions"
+      "/docs/develop/data#the-player-asked",
+      "/docs/develop/api#the-player-and-the-queue"
+    ]
+  },
+  {
+    "id": "queue",
+    "track": "data",
+    "title": "The queue",
+    "docs": [
+      "/docs/develop/data#the-player-asked",
+      "/docs/develop/api#the-player-and-the-queue"
+    ]
+  },
+  {
+    "id": "app-events",
+    "track": "data",
+    "title": "The app’s events",
+    "docs": [
+      "/docs/develop/data#the-apps-events",
+      "/docs/develop/hooks#client-hooks"
+    ]
+  },
+  {
+    "id": "users",
+    "track": "data",
+    "title": "Members",
+    "docs": [
+      "/docs/develop/api#the-library-and-members",
+      "/docs/develop/hooks#server-hooks"
     ]
   },
   {

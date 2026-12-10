@@ -33,8 +33,8 @@ export const lesson: LessonMeta = {
     { tab: 'songstress.json', file: 'piece.json' },
   ],
   docs: [
+    { title: 'The player, asked', path: '/docs/develop/data#the-player-asked' },
     { title: 'The player and the queue', path: '/docs/develop/api#the-player-and-the-queue' },
-    { title: 'Permissions', path: '/docs/develop/permissions' },
   ],
   test: [
     { change: 'Shuffle', to: true },

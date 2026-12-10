@@ -1,0 +1,4 @@
+{
+  "permissions": { "listening.read": {} },
+  "hooks": { "client": ["onNavigate", "onAppearanceChange", "onVisibilityChange", "onConnectionChange", "onFavorite"] }
+}

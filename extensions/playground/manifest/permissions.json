@@ -9,7 +9,7 @@
     "reason": "Show songs, albums and playlists from your library in the library lessons."
   },
   "users.read": {
-    "reason": "Hear when a member joins the server or a Jam starts, in the Server hooks lesson."
+    "reason": "List the members of this server by the names they show, in the Members lesson, and hear when one joins or a Jam starts, in the Server hooks lesson."
   },
   "player.control": {
     "reason": "Play practice songs only into an empty player, pause or skip only those, add songs to play next and take out only those, and set shuffle or repeat when you ask. Your music never stops."

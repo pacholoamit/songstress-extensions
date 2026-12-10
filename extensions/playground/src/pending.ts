@@ -6,16 +6,7 @@
 // A lesson whose subject the SDK does not record by name (the starter, the
 // logs, the agent's skill) waits here with nothing.
 
-const hooks = (...names: string[]) => names.flatMap((name) => [`hooks.${name}`, `hook:${name}`])
-
 export const PENDING: Readonly<Record<string, readonly string[]>> = {
-  // Surfaces
-
-  // Songstress's data
-  queue: ['queue.get', 'queue.add', 'queue.remove', 'queue.move', 'queue.clear', ...hooks('onQueueChange'), 'action:queue'],
-  'app-events': hooks('onNavigate', 'onAppearanceChange', 'onVisibilityChange', 'onConnectionChange', 'onFavorite'),
-  users: ['users.get', 'users.list', ...hooks('onUserChange', 'onJamChange'), 'permission:users.read'],
-
   // Providers
   providers: [
     'PROVIDER_KINDS',

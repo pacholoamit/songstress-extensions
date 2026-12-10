@@ -85,15 +85,17 @@ export type Step =
  * Playground's settings page (Settings ▸ Extensions ▸ Playground): change the
  * Greeting setting, press its "Say my greeting" button, sign in to the
  * practice service and out, and set the Practice secret setting. And in
- * Settings ▸ Appearance: pick Playground's practice theme, then their own. With
- * the app's own player: play, pause, skip, and let a song play on until its
- * next synced line is sung. */
+ * Settings ▸ Appearance: pick Playground's practice theme, then their own, or
+ * turn light or dark. With the app's own player: play, pause, skip, heart the
+ * song playing, let a song play on until its next synced line is sung, and open
+ * the full player over the page and close it. */
 export type AppStep =
   | 'play'
   | 'pause'
   | 'skip'
   | 'sing line'
-  | 'open album'
+  | 'open full player'
+  | 'close full player'
   | 'appearance light'
   | 'appearance dark'
   | 'heart song'
