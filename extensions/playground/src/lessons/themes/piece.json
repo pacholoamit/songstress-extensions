@@ -1,0 +1,6 @@
+{
+  "hooks": { "client": ["onAppearanceChange"] },
+  "contributes": {
+    "themes": [{ "id": "playground", "label": "Playground", "appearance": "both", "path": "src/lessons/themes/playground.json" }]
+  }
+}

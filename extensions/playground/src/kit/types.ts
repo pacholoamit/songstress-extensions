@@ -81,7 +81,8 @@ export type Step =
  * mock host plays it through the lesson test's own `app` answers. Those of
  * Playground's settings page (Settings ▸ Extensions ▸ Playground): change the
  * Greeting setting, press its "Say my greeting" button, sign in to the
- * practice service and out, and set the Practice secret setting. */
+ * practice service and out, and set the Practice secret setting. And in
+ * Settings ▸ Appearance: pick Playground's practice theme, then their own. */
 export type AppStep =
   | 'play'
   | 'pause'
@@ -95,6 +96,8 @@ export type AppStep =
   | 'sign in'
   | 'sign out'
   | 'set secret'
+  | 'pick playground theme'
+  | 'pick own theme'
 
 /** A lesson's words and facts: lesson.ts, data only. */
 export interface LessonMeta {

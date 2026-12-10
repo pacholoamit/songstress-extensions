@@ -385,6 +385,22 @@
     ]
   },
   {
+    "id": "themes",
+    "track": "themes",
+    "title": "Themes",
+    "docs": [
+      "/docs/develop/themes"
+    ]
+  },
+  {
+    "id": "colours",
+    "track": "themes",
+    "title": "Colours",
+    "docs": [
+      "/docs/develop/themes#colours"
+    ]
+  },
+  {
     "id": "settings",
     "track": "settings",
     "title": "Settings",

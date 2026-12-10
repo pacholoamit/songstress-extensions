@@ -9,12 +9,6 @@
 const hooks = (...names: string[]) => names.flatMap((name) => [`hooks.${name}`, `hook:${name}`])
 
 export const PENDING: Readonly<Record<string, readonly string[]>> = {
-  // Start here
-
-  // Controls and forms
-
-  // State
-
   // Surfaces
   pages: ['ui.pages.register', 'ui.navigate', 'action:navigate', 'contributes:pages'],
   screens: ['screen:list', 'screen:grid', 'screen:tree', 'screen:detail', 'screen:form'],
@@ -128,10 +122,4 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   'provider-metadata': ['providers.metadata.register', 'providers.artwork.register', 'providers.artistInfo.register'],
   'provider-scrobble': ['providers.scrobble.register', 'providers.recommend.register'],
   'provider-play': ['providers.play.register', 'providers.download.register'],
-
-  // Themes
-  themes: ['THEME_APPEARANCES', 'THEME_FILE_SCHEMA', 'THEME_FILE_SCHEMA_ID', 'MAX_THEME_FILE_BYTES', 'parseThemeFile', 'normalizeLook', 'contributes:themes', 'hooks.onAppearanceChange'],
-  colours: ['THEME_TOKENS', 'ThemeToken', 'TRANSLUCENT_TOKENS', 'MAX_COLOR_LENGTH', 'parseColor', 'normalizeColor'],
-
-  // Testing and shipping
 }

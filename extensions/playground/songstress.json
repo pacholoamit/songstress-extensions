@@ -292,6 +292,14 @@
         "path": "/progress"
       }
     ],
+    "themes": [
+      {
+        "id": "playground",
+        "label": "Playground",
+        "appearance": "both",
+        "path": "src/lessons/themes/playground.json"
+      }
+    ],
     "menus": {
       "settings/actions": [
         {
@@ -312,7 +320,8 @@
   "hooks": {
     "client": [
       "onTrackChange",
-      "onQueueChange"
+      "onQueueChange",
+      "onAppearanceChange"
     ],
     "server": [
       "onPlay",

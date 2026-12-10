@@ -104,6 +104,12 @@ import networkCode2 from './network/piece.json'
 import { lesson as helpersLesson } from './helpers/lesson'
 import { Practice as helpersPractice } from './helpers/practice'
 import helpersCode2 from './helpers/piece.json'
+import { lesson as themesLesson } from './themes/lesson'
+import { Practice as themesPractice } from './themes/practice'
+import themesCode0 from './themes/playground.json'
+import themesCode3 from './themes/piece.json'
+import { lesson as coloursLesson } from './colours/lesson'
+import { Practice as coloursPractice } from './colours/practice'
 import { lesson as settingsLesson } from './settings/lesson'
 import { Practice as settingsPractice } from './settings/practice'
 import settingsCode2 from './settings/piece.json'
@@ -176,6 +182,8 @@ export const LESSONS: readonly Lesson[] = [
   { ...routesLesson, Practice: routesPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(routesCode2, null, 2)}\n` } },
   { ...networkLesson, Practice: networkPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(networkCode2, null, 2)}\n` } },
   { ...helpersLesson, Practice: helpersPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(helpersCode2, null, 2)}\n` } },
+  { ...themesLesson, Practice: themesPractice, sources: { 'playground.json': `${JSON.stringify(themesCode0, null, 2)}\n`, 'example.tsx': null, 'file.tsx': null, 'piece.json': `${JSON.stringify(themesCode3, null, 2)}\n` } },
+  { ...coloursLesson, Practice: coloursPractice, sources: { 'example.tsx': null } },
   { ...settingsLesson, Practice: settingsPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(settingsCode2, null, 2)}\n` } },
   { ...signInLesson, Practice: signInPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(signInCode2, null, 2)}\n` } },
   { ...secretsLesson, Practice: secretsPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(secretsCode2, null, 2)}\n` } },
