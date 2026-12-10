@@ -27,6 +27,7 @@
     "android"
   ],
   "entry": {
+    "server": "dist/server.js",
     "client": "dist/client.js"
   },
   "permissions": {
@@ -101,6 +102,13 @@
         "path": "src/lessons/images/glass.webp",
         "width": 1500,
         "height": 500
+      }
+    ],
+    "commands": [
+      {
+        "id": "debugging-write",
+        "title": "Write a line in Playground's log",
+        "run": "server"
       }
     ]
   },

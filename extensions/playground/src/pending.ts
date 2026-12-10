@@ -10,28 +10,6 @@ const hooks = (...names: string[]) => names.flatMap((name) => [`hooks.${name}`, 
 
 export const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Start here
-  create: [],
-  manifest: [
-    'manifest:id',
-    'manifest:name',
-    'manifest:version',
-    'manifest:description',
-    'validateManifest',
-    'parseManifest',
-    'MANIFEST_FILE',
-    'MANIFEST_SCHEMA',
-    'MANIFEST_SCHEMA_ID',
-    'MAX_MANIFEST_BYTES',
-    'MAX_MANIFEST_DEPTH',
-    'UNSAFE_CODE_POINTS',
-    'RESERVED_PUBLISHERS',
-    'MANIFEST_ERROR_CODES',
-  ],
-  entries: ['API_VERSION', 'UI_VERSION', 'host.info', 'CLIENT_HOOKS', 'SERVER_HOOKS', 'manifest:entry', 'manifest:hooks', 'manifest:platforms'],
-  permissions: ['API_PERMISSIONS', 'PERMISSIONS', 'HOOK_PERMISSIONS', 'manifest:permissions'],
-  sandbox: ['UI_CAPS', 'SURFACE_CAPS'],
-  errors: ['SongstressError', 'ProviderFailure'],
-  debugging: [],
 
   // Controls and forms
   buttons: ['Button', 'IconButton', 'confirmed', 'EMPHASES'],
@@ -208,22 +186,4 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
     ...['runJob', 'request', 'upload', 'files', 'surface', 'posts', 'navigated', 'started', 'library', 'player'].map((member) => `testing:MockHost.${member}`),
     ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'close'].map((member) => `testing:OpenedView.${member}`),
   ],
-  check: ['MANIFEST_PROFILES', 'readScreen', 'readPanel', 'readStatus', 'readAction', 'cli:check', 'cli:--profile'],
-  versions: ['parseVersion', 'parseRange', 'satisfiesRange', 'compareVersions', 'API_VERSION', 'manifest:engines'],
-  'dev-pack': ['cli:build', 'cli:pack', 'cli:dev', 'cli:--out', 'cli:--server', 'cli:--email', 'cli:SONGSTRESS_SERVER', 'cli:SONGSTRESS_EMAIL', 'cli:SONGSTRESS_PASSWORD', 'cli:SONGSTRESS_TOKEN'],
-  publish: [
-    'parseProse',
-    'proseSpans',
-    'proseToMarkdown',
-    'CATEGORIES',
-    'KEYWORD_CODES',
-    'LISTING_FIELDS',
-    'LISTING_LICENSES',
-    'LISTING_MIN_SCREENSHOTS',
-    'PLATFORMS',
-    ...['license', 'repository', 'sponsor', 'homepage', 'demo', 'support', 'about', 'useCases', 'howItWorks', 'categories', 'keywords', 'icon', 'banner', 'screenshots', 'platforms'].map(
-      (field) => `manifest:${field}`,
-    ),
-  ],
-  agents: [],
 }
