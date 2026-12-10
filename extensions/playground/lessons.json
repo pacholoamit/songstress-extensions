@@ -301,6 +301,31 @@
     ]
   },
   {
+    "id": "stored",
+    "track": "state",
+    "title": "Kept and live",
+    "docs": [
+      "/docs/develop/state#kept-and-live"
+    ]
+  },
+  {
+    "id": "storage",
+    "track": "state",
+    "title": "The store itself",
+    "docs": [
+      "/docs/develop/state#kept-and-live",
+      "/docs/develop/api#storage-and-secrets"
+    ]
+  },
+  {
+    "id": "server-once",
+    "track": "state",
+    "title": "On the server",
+    "docs": [
+      "/docs/develop/state#on-the-server-once"
+    ]
+  },
+  {
     "id": "commands",
     "track": "server",
     "title": "Commands",

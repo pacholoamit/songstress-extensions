@@ -66,6 +66,12 @@
         "title": "Practice form",
         "render": "server",
         "icon": "edit"
+      },
+      {
+        "id": "server-once",
+        "title": "On the server",
+        "render": "server",
+        "icon": "server"
       }
     ],
     "sidebar": [
@@ -130,6 +136,26 @@
       {
         "id": "form-done",
         "title": "Send the practice form",
+        "run": "server"
+      },
+      {
+        "id": "stored-poke",
+        "title": "Change the note from the server",
+        "run": "server"
+      },
+      {
+        "id": "storage-add",
+        "title": "Add one to the practice count",
+        "run": "server"
+      },
+      {
+        "id": "storage-forget",
+        "title": "Forget the Storage lesson's keys",
+        "run": "server"
+      },
+      {
+        "id": "server-once-switch",
+        "title": "Keep the server page's switch",
         "run": "server"
       },
       {

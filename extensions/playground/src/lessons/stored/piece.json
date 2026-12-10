@@ -1,0 +1,5 @@
+{
+  "contributes": {
+    "commands": [{ "id": "stored-poke", "title": "Change the note from the server", "run": "server" }]
+  }
+}

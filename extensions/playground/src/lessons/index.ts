@@ -74,6 +74,15 @@ import { lesson as asyncLesson } from './async/lesson'
 import { Practice as asyncPractice } from './async/practice'
 import { lesson as storesLesson } from './stores/lesson'
 import { Practice as storesPractice } from './stores/practice'
+import { lesson as storedLesson } from './stored/lesson'
+import { Practice as storedPractice } from './stored/practice'
+import storedCode2 from './stored/piece.json'
+import { lesson as storageLesson } from './storage/lesson'
+import { Practice as storagePractice } from './storage/practice'
+import storageCode3 from './storage/piece.json'
+import { lesson as serverOnceLesson } from './server-once/lesson'
+import { Practice as serverOncePractice } from './server-once/practice'
+import serverOnceCode2 from './server-once/piece.json'
 import { lesson as commandsLesson } from './commands/lesson'
 import { Practice as commandsPractice } from './commands/practice'
 import commandsCode2 from './commands/piece.json'
@@ -130,6 +139,9 @@ export const LESSONS: readonly Lesson[] = [
   { ...effectsLesson, Practice: effectsPractice, sources: { 'example.tsx': null } },
   { ...asyncLesson, Practice: asyncPractice, sources: { 'example.tsx': null } },
   { ...storesLesson, Practice: storesPractice, sources: { 'example.tsx': null, 'store.ts': null } },
+  { ...storedLesson, Practice: storedPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(storedCode2, null, 2)}\n` } },
+  { ...storageLesson, Practice: storagePractice, sources: { 'example.tsx': null, 'count.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(storageCode3, null, 2)}\n` } },
+  { ...serverOnceLesson, Practice: serverOncePractice, sources: { 'server.tsx': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(serverOnceCode2, null, 2)}\n` } },
   { ...commandsLesson, Practice: commandsPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(commandsCode2, null, 2)}\n` } },
   { ...jobsLesson, Practice: jobsPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(jobsCode2, null, 2)}\n` } },
   { ...routesLesson, Practice: routesPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(routesCode2, null, 2)}\n` } },
