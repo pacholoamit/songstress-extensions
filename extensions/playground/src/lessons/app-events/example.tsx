@@ -1,37 +1,30 @@
 // #region example
-import type { MarkedItem, Place } from 'songstress/client'
-import { songstress } from 'songstress/client'
-import { useEffect } from 'songstress/ui'
+import { List, ListItem, Stack, Switch, Text, useStore } from 'songstress/ui'
+import { heard } from './heard'
 
-// A place by kind and id: never what a person typed, never another
-// extension's page.
-export const placeOf = (place: Place) =>
-  'library' in place ? `the ${place.library} ${place.id}`
-    : 'page' in place ? `this extension's page ${place.page}`
-      : `the ${place.screen} screen`
-
-const nameOf = (item: MarkedItem) => item.type === 'song' ? item.song.title
-  : item.type === 'album' ? item.album.name : item.artist.name
-
-export type Heard = (hook: string, what: string) => void
-
-// Each observes and blocks nothing; the app holds each to a rate.
-export function useAppEvents(heard: Heard) {
-  useEffect(() => {
-    const { hooks } = songstress
-    const listening = [
-      hooks.onNavigate((place) => heard('onNavigate', placeOf(place))),
-      hooks.onAppearanceChange((look) =>
-        heard('onAppearanceChange', `${look.theme}, ${look.scheme}`)),
-      hooks.onVisibilityChange((front) =>
-        heard('onVisibilityChange', front ? 'in front' : 'behind')),
-      hooks.onConnectionChange((online) =>
-        heard('onConnectionChange', online ? 'server found' : 'server lost')),
-      // A mark the member made in this app.
-      hooks.onFavorite((item, mark) => heard('onFavorite',
-        `${nameOf(item)} ${mark.favorite ? 'marked' : 'unmarked'}`)),
-    ]
-    return () => listening.forEach((one) => one.dispose())
-  }, [])
+// What the listeners of client.ts heard while you let them, newest first:
+// the page reads it from a store, and draws again when it changes.
+export function Example() {
+  const { listening, events, listen } = useStore(heard)
+  return (
+    <Stack gap="medium">
+      <Switch label="Hear every page" value={listening}
+        onChange={(on) => listen(on)} />
+      <Text style="caption" tone="muted">{listening
+        ? 'Kept in this app’s memory until you turn it off or close the app'
+        : 'Off: nothing is kept'}</Text>
+      {events.length === 0 ? (
+        <Text key="quiet" tone="muted">Nothing heard yet</Text>
+      ) : (
+        <List key="heard" title="Heard">
+          {events.map((event, at) => (
+            <ListItem key={`heard-${events.length - at}`}
+              id={`heard-${events.length - at}`}
+              title={`${event.hook}: ${event.what}`} />
+          ))}
+        </List>
+      )}
+    </Stack>
+  )
 }
 // #endregion

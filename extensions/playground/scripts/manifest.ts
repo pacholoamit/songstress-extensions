@@ -8,6 +8,11 @@
 //                           its live part and the text of its code
 //   src/lessons/server.ts   every lesson's server.ts, for the server entry
 //                           (src/server.ts), once a lesson has one
+//   src/lessons/client.ts   every lesson's client.tsx, for the client entry
+//                           (src/client.tsx) alone, once a lesson has one: what
+//                           a lesson registers at the top level of client code
+//                           (a listener that hears on every page), kept out of
+//                           index.ts, which the tests read with no host
 //   lessons.json            id, track, title and docs of each, for the docs site
 //
 // Run `pnpm manifest:playground` after adding or changing a lesson.
@@ -39,6 +44,8 @@ interface Folder {
   readonly meta: LessonMeta
   readonly piece: JsonObject | undefined
   readonly server: string | undefined
+  /** Its client.ts(x): what it registers at the top level of client code. */
+  readonly client: string | undefined
 }
 
 const HEADER = '// Written by "pnpm manifest:playground" from each lesson\'s folder. Never edit it by hand.\n'
@@ -60,7 +67,13 @@ export async function generate(root = ROOT): Promise<Record<string, string>> {
     if (!['src/server.ts', 'src/server.tsx'].some((entry) => existsSync(join(root, entry)))) {
       throw new Error("A lesson has server code: write the server entry, src/server.ts, importing './lessons/server'")
     }
-    files['src/lessons/server.ts'] = serverIndex(folders)
+    files['src/lessons/server.ts'] = entryIndex(folders, 'server')
+  }
+  if (folders.some((folder) => folder.client)) {
+    if (!readFileSync(join(root, 'src/client.tsx'), 'utf8').includes("import './lessons/client'")) {
+      throw new Error("A lesson has client code of its own: the client entry, src/client.tsx, must import './lessons/client'")
+    }
+    files['src/lessons/client.ts'] = entryIndex(folders, 'client')
   }
   return files
 }
@@ -87,8 +100,8 @@ async function lessonsOf(root: string): Promise<Folder[]> {
     }
     const piecePath = join(folder, 'piece.json')
     const piece = existsSync(piecePath) ? (JSON.parse(readFileSync(piecePath, 'utf8')) as JsonObject) : undefined
-    const server = ['server.ts', 'server.tsx'].find((name) => existsSync(join(folder, name)))
-    folders.push({ meta: lesson, piece, server })
+    const [server, client] = (['server', 'client'] as const).map((side) => [`${side}.ts`, `${side}.tsx`].find((name) => existsSync(join(folder, name))))
+    folders.push({ meta: lesson, piece, server, client })
   }
   return folders
 }
@@ -191,9 +204,9 @@ function clientIndex(folders: readonly Folder[]): string {
   return `${HEADER}\n${imports.join('\n')}\n\n/** Every written lesson, in course order. */\nexport const LESSONS: readonly Lesson[] = [\n${entries.join('\n')}\n]\n`
 }
 
-/** src/lessons/server.ts: what each lesson does on the server, loaded by the server entry. */
-function serverIndex(folders: readonly Folder[]): string {
-  const imports = folders.filter((folder) => folder.server).map((folder) => `import './${folder.meta.id}/${folder.server?.replace(/\.tsx?$/, '')}'`)
+/** src/lessons/server.ts or client.ts: what each lesson registers on that side, loaded by that side's entry. */
+function entryIndex(folders: readonly Folder[], side: 'server' | 'client'): string {
+  const imports = folders.flatMap((folder) => (folder[side] ? [`import './${folder.meta.id}/${side}'`] : []))
   return `${HEADER}\n${imports.join('\n')}\n`
 }
 

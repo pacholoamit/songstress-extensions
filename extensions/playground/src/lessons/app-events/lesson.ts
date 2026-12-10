@@ -12,14 +12,15 @@ export const lesson: LessonMeta = {
   since: '0.1.14',
   explain: [
     'Client code hears what happens around it. `onNavigate` names the page shown, by kind and id, never what a person typed. `onAppearanceChange` tells the look; `onVisibilityChange`, the app in front or behind; `onConnectionChange`, the server lost or found; `onFavorite`, a mark the member made.',
-    'Each observes, held to a rate. `onNavigate` and `onFavorite` need `listening.read`; the rest need nothing. A listener set in a component hears while its page is shown.',
+    'Each observes, held to a rate. `onNavigate` and `onFavorite` need `listening.read`; the rest need nothing. Set at the top level of the client entry, a listener hears on every page until the extension is switched off; set in a component, only while its page is shown.',
   ],
   do: [
-    { text: 'Open the full player, then close it.' },
+    { text: 'Turn on "Hear every page", then open an album.' },
     { text: 'Switch between light and dark.' },
     { text: 'Heart a song, or take the heart away.', optional: true },
   ],
   code: [
+    { tab: 'client.ts', file: 'client.ts' },
     { tab: 'Component', file: 'example.tsx' },
     { tab: 'songstress.json', file: 'piece.json' },
   ],
@@ -29,9 +30,9 @@ export const lesson: LessonMeta = {
   ],
   test: [
     { expect: 'text', text: 'Nothing heard yet' },
-    { app: 'open full player' },
-    { app: 'close full player' },
-    { expect: 'text', text: 'onNavigate: this extension' },
+    { change: 'Hear every page', to: true },
+    { app: 'open album' },
+    { expect: 'text', text: 'onNavigate: the album' },
     { app: 'appearance dark' },
     { expect: 'text', text: 'onAppearanceChange: ' },
     { expect: 'done' },

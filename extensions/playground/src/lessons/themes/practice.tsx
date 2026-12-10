@@ -1,26 +1,30 @@
-// The live part: the look the app tells client code, and Playground's practice
-// theme file as the server reads it. The practice theme showing meets the
-// first row; another look after it, the second. The hook's listener is set
-// once, so what it reads of the rows met is held in a ref.
+// The live part: the looks the lesson's listener (client.ts) heard since the
+// lesson listens, which it does from the page's first showing on; it hears
+// on every page, Settings ▸ Appearance too. The practice theme heard meets
+// the first row; another look after it, the second. Then Playground's
+// practice theme file, as the server reads it.
 
-import { Stack, useRef } from 'songstress/ui'
+import { Stack, useEffect, useStore } from 'songstress/ui'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
 import { Example, PRACTICE } from './example'
 import { TheFile } from './file'
+import { looks } from './looks'
 
 export function Practice({ meet, met }: PracticeProps) {
-  const picked = useRef(false)
-  picked.current ||= met.includes(0)
+  const heard = useStore(looks, (state) => state.events)
+  useEffect(() => looks.getState().listen(true), [])
+  useEffect(() => {
+    // Newest first: what came after the practice theme is before it here.
+    const at = heard.findIndex((look) => look.theme === PRACTICE)
+    if (at >= 0) meet(0)
+    const after = at >= 0 ? heard.slice(0, at) : met.includes(0) ? heard : []
+    if (after.some((look) => look.theme !== PRACTICE)) meet(1)
+  }, [heard])
   return (
     <TryIt>
       <Stack gap="large">
-        <Example onLook={(look) => {
-          if (look.theme === PRACTICE) {
-            picked.current = true
-            meet(0)
-          } else if (picked.current) meet(1)
-        }} />
+        <Example />
         <TheFile />
       </Stack>
     </TryIt>

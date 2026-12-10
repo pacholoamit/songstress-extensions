@@ -36,3 +36,17 @@ it('is done once the practice theme showed, then another look', async () => {
   await walk(page, [...lesson.test.slice(3, 4), { expect: 'text', text: 'Showing Songstress’s own look, dark' }, ...lesson.test.slice(4)], { host, app })
   await page.unmount()
 })
+
+it('hears the looks picked in Settings ▸ Appearance, the lesson’s page not shown', async () => {
+  host = clientHost()
+  vi.resetModules()
+  await import('../../client')
+  const page = await host.mount('page', 'lesson', lessonContext('themes'))
+  // The person leaves the lesson for Settings ▸ Appearance: its page is no longer shown.
+  await page.unmount()
+  await host.emit('onAppearanceChange', { scheme: 'dark', theme: PRACTICE })
+  await host.emit('onAppearanceChange', { scheme: 'light', theme: 'songstress' })
+  const back = await host.mount('page', 'lesson', lessonContext('themes'))
+  await walk(back, [{ expect: 'text', text: 'Showing Songstress’s own look, light' }, { expect: 'done' }])
+  await back.unmount()
+})
