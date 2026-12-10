@@ -61,22 +61,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   ],
   live: ['ui.refresh', 'ui.post', ...hooks('onMessage'), 'action:refresh'],
 
-  // The server
-  network: [
-    'net.fetch',
-    'net.sha256',
-    'net.hmacSha256',
-    'fetchResponse',
-    'fetchText',
-    'fetchJson',
-    'nullIfMissing',
-    'findInAnswer',
-    'HttpStatusError',
-    'permission:network',
-    'permission:network.local',
-  ],
-  helpers: ['parseUrl', 'urlParam', 'resolveUrl', 'queryString', 'htmlToText', 'unescapeHtml', 'base64Bytes', 'base64Text', 'utf8Text', 'gunzip', 'foldText', 'matchScore', 'bestMatch', 'KeptValue'],
-
   // Songstress's data
   library: [
     'library.getSong',

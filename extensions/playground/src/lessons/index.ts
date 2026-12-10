@@ -98,6 +98,12 @@ import jobsCode2 from './jobs/piece.json'
 import { lesson as routesLesson } from './routes/lesson'
 import { Practice as routesPractice } from './routes/practice'
 import routesCode2 from './routes/piece.json'
+import { lesson as networkLesson } from './network/lesson'
+import { Practice as networkPractice } from './network/practice'
+import networkCode2 from './network/piece.json'
+import { lesson as helpersLesson } from './helpers/lesson'
+import { Practice as helpersPractice } from './helpers/practice'
+import helpersCode2 from './helpers/piece.json'
 import { lesson as mockHostLesson } from './mock-host/lesson'
 import { Practice as mockHostPractice } from './mock-host/practice'
 import { lesson as mountLesson } from './mount/lesson'
@@ -159,6 +165,8 @@ export const LESSONS: readonly Lesson[] = [
   { ...lifecycleLesson, Practice: lifecyclePractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(lifecycleCode2, null, 2)}\n` } },
   { ...jobsLesson, Practice: jobsPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(jobsCode2, null, 2)}\n` } },
   { ...routesLesson, Practice: routesPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(routesCode2, null, 2)}\n` } },
+  { ...networkLesson, Practice: networkPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(networkCode2, null, 2)}\n` } },
+  { ...helpersLesson, Practice: helpersPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(helpersCode2, null, 2)}\n` } },
   { ...mockHostLesson, Practice: mockHostPractice, sources: { 'greet.test.ts': null, 'server.ts': null, 'example.tsx': null } },
   { ...mountLesson, Practice: mountPractice, sources: { 'counter.test.tsx': null, 'counter.tsx': null } },
   { ...testServerLesson, Practice: testServerPractice, sources: { 'server.test.ts': null } },

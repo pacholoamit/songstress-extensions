@@ -48,6 +48,12 @@
     },
     "routes": {
       "reason": "Answer the practice routes of the Routes lesson, for members who are signed in."
+    },
+    "network": {
+      "reason": "Fetch one small file from songstress.app in the Network lesson, and nothing else.",
+      "hosts": [
+        "songstress.app"
+      ]
     }
   },
   "contributes": {
@@ -179,6 +185,21 @@
       {
         "id": "jobs-start",
         "title": "Start the practice job",
+        "run": "server"
+      },
+      {
+        "id": "network-fetch",
+        "title": "Fetch one small file from songstress.app",
+        "run": "server"
+      },
+      {
+        "id": "network-sign",
+        "title": "Sign a message with a practice key",
+        "run": "server"
+      },
+      {
+        "id": "helpers-score",
+        "title": "Score two titles against each other",
         "run": "server"
       },
       {

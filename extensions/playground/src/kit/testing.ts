@@ -52,8 +52,13 @@ export interface Recorded {
 
 /** Runs a server command on a mock server (`serverHost`, after `vi.resetModules()`), once for each run given, and
  * records what each did. */
-export async function onServer(command: string, key: string, runs: readonly ServerRun[]): Promise<Recorded[]> {
-  const host = await serverHost()
+export async function onServer(
+  command: string,
+  key: string,
+  runs: readonly ServerRun[],
+  options: Omit<MockHostOptions, 'manifest' | 'side'> = {},
+): Promise<Recorded[]> {
+  const host = await serverHost(options)
   try {
     const recorded: Recorded[] = []
     for (const run of runs) {

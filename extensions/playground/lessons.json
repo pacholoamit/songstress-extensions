@@ -369,6 +369,22 @@
     ]
   },
   {
+    "id": "network",
+    "track": "server",
+    "title": "The network",
+    "docs": [
+      "/docs/develop/api#the-network"
+    ]
+  },
+  {
+    "id": "helpers",
+    "track": "server",
+    "title": "Server helpers",
+    "docs": [
+      "/docs/develop/providers#helpers"
+    ]
+  },
+  {
     "id": "mock-host",
     "track": "shipping",
     "title": "The mock host",

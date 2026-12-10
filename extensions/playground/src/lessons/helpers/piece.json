@@ -1,0 +1,5 @@
+{
+  "contributes": {
+    "commands": [{ "id": "helpers-score", "title": "Score two titles against each other", "run": "server" }]
+  }
+}
