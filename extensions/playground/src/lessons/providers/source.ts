@@ -42,3 +42,14 @@ type Method = (...args: unknown[]) => unknown
 
 /** Each practice part as written, unguarded, for the lessons to run in place (the providers lesson's server.ts). */
 export const inPlace: Record<string, object> = {}
+
+/** Registers, unless the admin did not grant what the register needs. A register refused throws at once (the
+ * server's sandbox refuses it in the call), and one throw stops every lesson's server code after it in the entry,
+ * which is one script. */
+export function whereGranted(register: () => unknown): void {
+  try {
+    register()
+  } catch (error) {
+    if ((error as { code?: string }).code !== 'permission-denied') throw error
+  }
+}

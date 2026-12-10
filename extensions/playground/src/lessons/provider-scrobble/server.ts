@@ -1,6 +1,6 @@
 import { type RecommendedTrack, type RecommendProvider, type ScrobbleProvider, songstress } from 'songstress/server'
 import { SOURCE, TRACKS } from '../providers/catalogue'
-import { practiceOnly } from '../providers/source'
+import { practiceOnly, whereGranted } from '../providers/source'
 import { HEARD, type Heard } from './heard'
 
 const asRecommended = (one: (typeof TRACKS)[number], at: number): RecommendedTrack =>
@@ -35,6 +35,9 @@ export const recommend: RecommendProvider = {
 // Told of a member's plays only while they have this lesson on. The
 // radio never answers for real: no library holds its made-up songs.
 const { providers } = songstress
-providers.scrobble.register(SOURCE, practiceOnly('scrobble', scrobble))
-providers.recommend.register(SOURCE, practiceOnly('recommend', recommend))
+whereGranted(() => {
+  providers.scrobble.register(SOURCE, practiceOnly('scrobble', scrobble))
+  providers.recommend.register(SOURCE,
+    practiceOnly('recommend', recommend))
+})
 // #endregion

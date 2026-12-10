@@ -1,6 +1,7 @@
 import { PROVIDER_KINDS } from 'songstress/manifest'
-import type { MockHost } from 'songstress/testing'
+import { createMockHost, type MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
+import manifest from '../../../songstress.json'
 import { clientHost, lessonContext, PHONE } from '../../kit/testing'
 import { liveWordsOf, named, showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
@@ -49,4 +50,15 @@ it('declares one practice source under every kind, each run in place by a lesson
     expect(JSON.parse(declared(kind))[kind]).toMatchObject([{ id: 'playground', name: 'Playground practice' }])
     expect(KINDS[kind].lesson.track).toBe('providers')
   }
+})
+
+it('lets every other lesson’s server code run where the admin did not grant providers', async () => {
+  // On the mock, a permission the manifest does not ask for is refused as one nobody granted is in Songstress.
+  const { providers: _left, ...permissions } = manifest.permissions
+  host = createMockHost({ manifest: { ...manifest, permissions }, side: 'server' })
+  vi.resetModules()
+  await import('../../server')
+  expect(() => host?.provider('search', 'playground')).toThrow()
+  // The secrets lesson comes after the Providers track in the entry.
+  expect(host.registered('commands.register', 'secrets-forget')).toBeTypeOf('function')
 })
