@@ -141,7 +141,7 @@ export const COURSE: readonly LessonData[] = [
   { ...createLesson, sources: { 'example.tsx': null } },
   { ...manifestLesson, sources: { 'example.tsx': null } },
   { ...entriesLesson, sources: { 'example.tsx': null } },
-  { ...permissionsLesson, sources: { 'example.tsx': null } },
+  { ...permissionsLesson, sources: { 'example.tsx': null, 'stands.tsx': null } },
   { ...sandboxLesson, sources: { 'example.tsx': null, 'limits.tsx': null } },
   { ...errorsLesson, sources: { 'example.tsx': null } },
   { ...debuggingLesson, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(debuggingCode2, null, 2)}\n` } },

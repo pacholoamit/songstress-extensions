@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "description": "Learn to build Songstress extensions in short lessons, one part of the SDK at a time.",
   "engines": {
-    "songstress": "^0.1.16"
+    "songstress": "^0.1.17"
   },
   "license": "MIT",
   "repository": "https://github.com/pacholoamit/songstress-extensions",

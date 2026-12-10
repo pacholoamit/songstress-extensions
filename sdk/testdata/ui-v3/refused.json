@@ -5401,6 +5401,301 @@
           "command": "save"
         }
       }
+    },
+    {
+      "name": "tree nodes whose children are an empty list: an expandable one still opens",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "tree",
+            "nodes": [
+              {
+                "type": "node",
+                "id": "jazz",
+                "title": "Jazz",
+                "expandable": true,
+                "children": []
+              },
+              {
+                "type": "node",
+                "id": "pop",
+                "title": "Pop",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "tree",
+            "nodes": [
+              {
+                "type": "node",
+                "id": "jazz",
+                "title": "Jazz",
+                "expandable": true
+              },
+              {
+                "type": "node",
+                "id": "pop",
+                "title": "Pop"
+              }
+            ]
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "tree",
+            "nodes": [
+              {
+                "type": "node",
+                "id": "jazz",
+                "title": "Jazz",
+                "expandable": true
+              },
+              {
+                "type": "node",
+                "id": "pop",
+                "title": "Pop"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a row, a card, a tree’s node and a table’s row with no id, an empty one or a number: none is drawn, the rest are",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "list",
+            "title": "Rows",
+            "items": [
+              {
+                "type": "row",
+                "title": "No id"
+              },
+              {
+                "type": "row",
+                "id": "kept",
+                "title": "Kept"
+              },
+              {
+                "type": "row",
+                "id": "",
+                "title": "An empty id"
+              },
+              {
+                "type": "row",
+                "id": 7,
+                "title": "A number"
+              }
+            ]
+          },
+          {
+            "type": "shelf",
+            "title": "Cards",
+            "items": [
+              {
+                "type": "card",
+                "title": "No id"
+              },
+              {
+                "type": "card",
+                "id": "kept",
+                "title": "Kept"
+              }
+            ]
+          },
+          {
+            "type": "tree",
+            "nodes": [
+              {
+                "type": "node",
+                "id": "kept",
+                "title": "Kept",
+                "children": [
+                  {
+                    "type": "node",
+                    "title": "No id"
+                  },
+                  {
+                    "type": "node",
+                    "id": "under",
+                    "title": "Under"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "columns": [
+              {
+                "id": "name",
+                "title": "Name"
+              }
+            ],
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": "No id"
+                  }
+                ]
+              },
+              {
+                "id": "kept",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": "Kept"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "list",
+            "title": "Rows",
+            "items": [
+              {
+                "type": "row",
+                "id": "kept",
+                "title": "Kept"
+              }
+            ]
+          },
+          {
+            "type": "shelf",
+            "title": "Cards",
+            "items": [
+              {
+                "type": "card",
+                "id": "kept",
+                "title": "Kept"
+              }
+            ]
+          },
+          {
+            "type": "tree",
+            "nodes": [
+              {
+                "type": "node",
+                "id": "kept",
+                "title": "Kept",
+                "children": [
+                  {
+                    "type": "node",
+                    "id": "under",
+                    "title": "Under"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "columns": [
+              {
+                "id": "name",
+                "title": "Name"
+              }
+            ],
+            "rows": [
+              {
+                "id": "kept",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": "Kept"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "list",
+            "title": "Rows",
+            "items": [
+              {
+                "type": "row",
+                "id": "kept",
+                "title": "Kept"
+              }
+            ]
+          },
+          {
+            "type": "shelf",
+            "title": "Cards",
+            "items": [
+              {
+                "type": "card",
+                "id": "kept",
+                "title": "Kept"
+              }
+            ]
+          },
+          {
+            "type": "tree",
+            "nodes": [
+              {
+                "type": "node",
+                "id": "kept",
+                "title": "Kept",
+                "children": [
+                  {
+                    "type": "node",
+                    "id": "under",
+                    "title": "Under"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "columns": [
+              {
+                "id": "name",
+                "title": "Name"
+              }
+            ],
+            "rows": [
+              {
+                "id": "kept",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": "Kept"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

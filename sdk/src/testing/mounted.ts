@@ -10,6 +10,8 @@ import type { CanvasPointer } from '../ui/components/types'
 import { handledOf, withValue } from '../ui/actions'
 import type { Handled } from '../ui/types'
 import type { Side } from '../manifest/types.generated'
+import { HOST_KEY } from '../host'
+import { carrier } from './acts'
 import { contextOf, crossed, DECLARED, MOUNTING_CLIENT, READERS, RENDERERS, toldOf, type Declared, type DeclaredItem, type One, type Rendered, type RenderContexts, type Telling } from './work'
 
 /** A renderer as the host is handed it: a context, and a session or none. */
@@ -34,7 +36,17 @@ export interface Mounted<Kind extends keyof Rendered = 'page'> {
    * function has settled and what it rendered has been read, to the action the
    * app would carry out next: the handler's own when it is an action, what its
    * function answered when it is a function. A `confirmed` question is
-   * answered yes.
+   * answered yes. The mock app has then carried out what an app carries out
+   * of it with no person and no device (API 0.1.17): a `play` or a `queue`
+   * action on the mock's player, telling the code the hooks an app tells
+   * then (`onTrackChange`, `onPlay`, `onQueueChange`), a `navigate` in
+   * `host.navigated`, a `refresh` rendered again, a `confirm`'s action. The
+   * rest (`invoke`, `openUrl`, `copy`, `share`, `toast`, `notify`, `pick`,
+   * `input`, `upload`) is handed back only. Once the test runs the command an
+   * action a server's target handed back names (`host.run`, `host.upload`),
+   * the target renders again, as an app draws it again once that command
+   * ends, unless it answered a navigate (API 0.1.17). Pressing a control
+   * client code hears is a person's press, as in the apps.
    * @param target - What to press.
    * @example
    * ```tsx
@@ -181,6 +193,10 @@ const VALUES: Readonly<Record<string, 'boolean' | 'number' | 'string'>> = {
   'date-picker': 'string',
 }
 
+/** The controls whose changes an app paces (a text field's letters, a slider's moves): what they run draws nothing
+ * after it, as the control holds the person's value. */
+const PACED: ReadonlySet<string> = new Set(['text-field', 'search-field', 'slider'])
+
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value)
 
 /** The objects a list prop of a node holds. */
@@ -265,10 +281,18 @@ function named(parts: Part[], target: string | undefined, how: Use, names: reado
 interface Holder<Kind extends keyof Rendered> {
   readonly kind: Kind
   readonly id: string
+  /** The id the entry registered it under (`ui.refresh` names it). */
+  readonly name: string
+  /** The mock host in place when it was mounted: the one whose `ui.refresh` reaches it. */
+  readonly host: object | undefined
   readonly render: MountRenderer
   context: RenderContexts[Kind]
   /** A server's target: one pass each render, never mounted. */
   readonly once: boolean
+  /** Unmounted: a render owed it is let go. */
+  ended: boolean
+  /** Being rendered now: a `ui.refresh` of it asked from that render is that render. */
+  drawing: boolean
   read: Rendered[Kind]
   n: number
   renders: number
@@ -278,6 +302,8 @@ interface Holder<Kind extends keyof Rendered> {
 
 /** The mounts a push reaches, by mount id. */
 const LIVE = new Map<string, Holder<keyof Rendered>>()
+/** Every target a test holds until it unmounts it, the server's too: what a `ui.refresh` reaches. */
+const SHOWN = new Set<Holder<keyof Rendered>>()
 let count = 0
 
 /** What a tree read holds to search: the screen, the panel, the status item. */
@@ -344,30 +370,62 @@ export async function settledMounts(): Promise<void> {
   await settled()
 }
 
+/** The kinds a `ui.refresh` names a target by. */
+const REFRESHED = ['page', 'panel', 'status', 'overlay'] as const
+
+/** `ui.refresh` in the mock app (SPEC.md section 10, Live): each target of `host`'s that `target` names, showing for
+ * `member` (every one, for client code's own app), renders again, as each app the member has open renders it again;
+ * none showing, nothing. */
+export async function refreshShown(host: object, target: unknown, member: string | undefined): Promise<void> {
+  if (!isRecord(target)) return
+  const kind = REFRESHED.find((name) => typeof target[name] === 'string')
+  if (!kind) return
+  for (const holder of [...SHOWN]) {
+    if (holder.ended || holder.drawing || holder.host !== host || holder.kind !== kind || holder.name !== target[kind]) continue
+    if (member === undefined || (holder.context as { userId?: unknown }).userId === member) await renderAgain(holder)
+  }
+}
+
 /** Renders again: one pass on a server, a new context of the mount on a client. */
 async function renderAgain(holder: Holder<keyof Rendered>): Promise<void> {
+  holder.drawing = true
   try {
     take(holder, await holder.render(holder.context, holder.once ? undefined : { mount: holder.id, op: holder.n === 0 ? 'mount' : 'context' }))
   } catch (error) {
     holder.error = error instanceof Error ? error : new Error(String(error))
+  } finally {
+    holder.drawing = false
   }
   flushAll()
   await settled()
 }
 
-/** What a part does when it is used: its function run, or its action handed back (with the value joined in). */
-async function fire(holder: Holder<keyof Rendered>, handler: unknown, payload: unknown, valued: boolean): Promise<Action | undefined> {
+/** What a part does when it is used: its function run (a person's press, as the apps count one, when `pressed`), or
+ * its action handed back (with the value joined in). */
+async function fire(holder: Holder<keyof Rendered>, handler: unknown, payload: unknown, valued: boolean, pressed = true): Promise<Action | undefined> {
   const handled: Handled | null = handledOf(handler)
   if (!handled) return undefined
   if ('$handler' in handled) {
+    if (pressed) carrier()?.press()
     holder.seq += 1
     const answer = readUpdate(await holder.render(null, { mount: holder.id, op: 'event', handler: handled.$handler, payload, seq: holder.seq }))
     flushAll()
     await settled()
     return answer.kind === 'handled' ? (answer.action ?? undefined) : undefined
   }
-  if (handled.type === 'confirm' && !isAction(handled.action)) return fire(holder, handled.action, payload, valued)
+  if (handled.type === 'confirm' && !isAction(handled.action)) return fire(holder, handled.action, payload, valued, pressed)
   return valued ? withValue(handled as Action, payload) : (handled as Action)
+}
+
+/** What the mock app carries out of what a use gave back (acts.ts), and what the target drew after it. A server's
+ * target is owed a render once the command it handed back has run, unless the use was a paced change (a text
+ * field's letters, a slider's moves), as in the apps. */
+async function carried(holder: Holder<keyof Rendered>, action: Action | undefined, paced = false): Promise<Action | undefined> {
+  if (action === undefined) return undefined
+  await carrier()?.carry(action, () => (holder.ended ? Promise.resolve() : renderAgain(holder)), holder.once && !paced)
+  flushAll()
+  await settled()
+  return action
 }
 
 const isAction = (handled: Handled): handled is Action => !('$handler' in handled) && (handled.type !== 'confirm' || isAction(handled.action))
@@ -396,9 +454,13 @@ export async function mountWith<Kind extends keyof Rendered>(options: {
   const holder: Holder<Kind> = {
     kind: options.kind,
     id: `${options.kind}:${options.name}#${count}`,
+    name: options.name,
+    host: (globalThis as { [HOST_KEY]?: object })[HOST_KEY],
     render: options.render,
     context: told(options.context),
     once: options.once,
+    ended: false,
+    drawing: false,
     read: READERS[options.kind](null),
     n: 0,
     renders: 0,
@@ -407,6 +469,7 @@ export async function mountWith<Kind extends keyof Rendered>(options: {
   }
   const held = holder as unknown as Holder<keyof Rendered>
   if (!holder.once) LIVE.set(holder.id, held)
+  SHOWN.add(held)
   await renderAgain(held)
   return {
     get tree() {
@@ -420,15 +483,15 @@ export async function mountWith<Kind extends keyof Rendered>(options: {
     },
     async press(target) {
       const part = ready(held, target, 'press')
-      return fire(held, part.handler, part.payload?.(undefined) ?? null, false)
+      return carried(held, await fire(held, part.handler, part.payload?.(undefined) ?? null, false))
     },
     async change(target, value) {
       const part = ready(held, target, 'change', value)
-      return fire(held, part.handler, part.payload ? part.payload(value) : value, true)
+      return carried(held, await fire(held, part.handler, part.payload ? part.payload(value) : value, true), PACED.has(part.kind))
     },
     async submit(target) {
       const part = ready(held, target, 'submit')
-      return fire(held, part.handler, part.payload?.(undefined), true)
+      return carried(held, await fire(held, part.handler, part.payload?.(undefined), true))
     },
     draw(target, context, frame) {
       const canvas = named(canvasesIn(drawn(holder.read)), target, 'draw', ['key', 'description'])
@@ -439,13 +502,16 @@ export async function mountWith<Kind extends keyof Rendered>(options: {
       const canvas = named(canvasesIn(drawn(holder.read)), target, 'point at', ['key', 'description'])
       if (!isRecord(canvas.node.onPointer)) throw new Error(`${nameOf(canvas)} has no onPointer: a person's press falls to what is under it.`)
       const buttons = pointer.kind === 'down' || pointer.kind === 'move' ? 1 : 0
-      await fire(held, canvas.node.onPointer, { x: 0, y: 0, buttons, pointer: 'mouse', ...pointer }, false)
+      // Of a pointer, only a press down is a person's press.
+      await carried(held, await fire(held, canvas.node.onPointer, { x: 0, y: 0, buttons, pointer: 'mouse', ...pointer }, false, pointer.kind === 'down'))
     },
     async rerender(context) {
       holder.context = told({ ...holder.context, ...context })
       await renderAgain(held)
     },
     async unmount() {
+      holder.ended = true
+      SHOWN.delete(held)
       try {
         if (!holder.once && LIVE.delete(holder.id)) await holder.render(null, { mount: holder.id, op: 'unmount' })
       } finally {

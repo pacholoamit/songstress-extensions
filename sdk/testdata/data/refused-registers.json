@@ -1,0 +1,210 @@
+{
+  "note": "A register whose permission is not granted, on every host (SPEC.md, section 8; API 0.1.17). Asked for by the manifest and not granted (by the admin; in an app, for one of the five a member grants, by the member signed in: `yes`, left out when they said yes to every one): `unheard`, the register hands back a Disposable that does nothing, throws nothing, and the rest of the entry runs; the host counts the refusal and says it once for each permission while the entry runs (`warns`: the server's log; the console in an app and under the mock host), even when the entry registers `again`, another member that needs the same permission. Granted (`then`), the entry starts again and the register lands. Not asked for, it can never work: on the server it `throws`, at once, with `message`, which names the permission and where to ask for it; in an app a hook stays `unheard`, and its one line (`warns`) names the same, because the apps were always lenient there: an installed extension whose client code has such a dead hook loads in every app released so far, and an app update must never be what stops it (the server always refused it, so nothing that loads there has one). A client register that is not a hook would throw as the server does; none needs a permission yet, so that throw breaks nobody. A call that is not a register keeps rejecting with permission-denied (`rejects`), as before. In `args`, \"$fn\" stands for a function. The SDK's golden table (packages/extensions/testdata/data/), written by hand: held by the SDK's mock host (its own src/testing/grants.test.ts, and conformance case 109) and the apps' sandbox (packages/app's sandbox/session.test.ts), and read in place by the server's host/refused_test.go, which runs it on the real engine.",
+  "cases": [
+    {
+      "name": "a provider the admin has not allowed registers nothing, and lands once allowed",
+      "side": "server",
+      "member": "providers.search.register",
+      "args": ["tunes", { "search": "$fn" }],
+      "asked": ["storage", "providers"],
+      "granted": ["storage"],
+      "outcome": "unheard",
+      "warns": "unheard: providers.search.register needs the providers permission, which is not granted: registers that need it register nothing until it is",
+      "then": { "granted": ["storage", "providers"], "outcome": "registers" }
+    },
+    {
+      "name": "a job the admin has not allowed registers nothing, and lands once allowed",
+      "side": "server",
+      "member": "jobs.register",
+      "args": ["tidy", "$fn"],
+      "asked": ["jobs"],
+      "granted": [],
+      "outcome": "unheard",
+      "warns": "unheard: jobs.register needs the jobs permission, which is not granted: registers that need it register nothing until it is",
+      "then": { "granted": ["jobs"], "outcome": "registers" }
+    },
+    {
+      "name": "a route the admin has not allowed registers nothing, and lands once allowed",
+      "side": "server",
+      "member": "routes.register",
+      "args": ["hello", "$fn"],
+      "asked": ["routes", "storage"],
+      "granted": ["storage"],
+      "outcome": "unheard",
+      "warns": "unheard: routes.register needs the routes permission, which is not granted: registers that need it register nothing until it is",
+      "then": { "granted": ["routes", "storage"], "outcome": "registers" }
+    },
+    {
+      "name": "a sign-in whose secrets the admin took back registers nothing, and lands once given back",
+      "side": "server",
+      "member": "signIn.register",
+      "args": [{ "start": "$fn", "finish": "$fn" }],
+      "asked": ["secrets"],
+      "granted": [],
+      "outcome": "unheard",
+      "warns": "unheard: signIn.register needs the secrets permission, which is not granted: registers that need it register nothing until it is",
+      "then": { "granted": ["secrets"], "outcome": "registers" }
+    },
+    {
+      "name": "a server hook of plays the admin has not allowed registers nothing, and lands once allowed",
+      "side": "server",
+      "member": "hooks.onPlay",
+      "args": ["$fn"],
+      "asked": ["listening.read"],
+      "granted": [],
+      "outcome": "unheard",
+      "again": "hooks.onFavorite",
+      "warns": "unheard: hooks.onPlay needs the listening.read permission, which is not granted: registers that need it register nothing until it is",
+      "then": { "granted": ["listening.read"], "outcome": "registers" }
+    },
+    {
+      "name": "a server hook of members the admin has not allowed registers nothing",
+      "side": "server",
+      "member": "hooks.onUserChange",
+      "args": ["$fn"],
+      "asked": ["users.read"],
+      "granted": [],
+      "outcome": "unheard",
+      "warns": "unheard: hooks.onUserChange needs the users.read permission, which is not granted: registers that need it register nothing until it is"
+    },
+    {
+      "name": "a server hook of the library the admin has not allowed registers nothing",
+      "side": "server",
+      "member": "hooks.onLibraryChange",
+      "args": ["$fn"],
+      "asked": ["library.read", "storage"],
+      "granted": ["storage"],
+      "outcome": "unheard",
+      "warns": "unheard: hooks.onLibraryChange needs the library.read permission, which is not granted: registers that need it register nothing until it is"
+    },
+    {
+      "name": "on the server the admin's allowance lands a hook of plays: each member's own yes decides what they are told",
+      "side": "server",
+      "member": "hooks.onScrobble",
+      "args": ["$fn"],
+      "asked": ["listening.read"],
+      "granted": ["listening.read"],
+      "yes": [],
+      "outcome": "registers"
+    },
+    {
+      "name": "a provider the manifest does not ask for throws, naming the permission to ask for",
+      "side": "server",
+      "member": "providers.lyrics.register",
+      "args": ["words", { "lyrics": "$fn" }],
+      "asked": ["storage"],
+      "granted": ["storage"],
+      "outcome": "throws",
+      "message": "providers.lyrics.register needs the providers permission, which songstress.json does not ask for: add \"providers\" to its permissions"
+    },
+    {
+      "name": "a job the manifest does not ask for throws",
+      "side": "server",
+      "member": "jobs.register",
+      "args": ["tidy", "$fn"],
+      "asked": [],
+      "granted": [],
+      "outcome": "throws",
+      "message": "jobs.register needs the jobs permission, which songstress.json does not ask for: add \"jobs\" to its permissions"
+    },
+    {
+      "name": "a server hook the manifest does not ask for throws",
+      "side": "server",
+      "member": "hooks.onPlay",
+      "args": ["$fn"],
+      "asked": ["storage"],
+      "granted": ["storage"],
+      "outcome": "throws",
+      "message": "hooks.onPlay needs the listening.read permission, which songstress.json does not ask for: add \"listening.read\" to its permissions"
+    },
+    {
+      "name": "a register that needs no permission registers",
+      "side": "server",
+      "member": "commands.register",
+      "args": ["wave", "$fn"],
+      "asked": [],
+      "granted": [],
+      "outcome": "registers"
+    },
+    {
+      "name": "a call the admin has not allowed rejects, as before",
+      "side": "server",
+      "member": "storage.get",
+      "args": ["count"],
+      "asked": ["storage"],
+      "granted": [],
+      "outcome": "rejects"
+    },
+    {
+      "name": "a call the manifest does not ask for rejects, as before",
+      "side": "server",
+      "member": "jobs.start",
+      "args": ["tidy"],
+      "asked": [],
+      "granted": [],
+      "outcome": "rejects"
+    },
+    {
+      "name": "in an app, a hook of plays with the member's yes registers",
+      "side": "client",
+      "member": "hooks.onPlay",
+      "args": ["$fn"],
+      "asked": ["listening.read"],
+      "granted": ["listening.read"],
+      "outcome": "registers"
+    },
+    {
+      "name": "in an app, a hook of plays without the member's yes registers nothing, and lands once they say yes",
+      "side": "client",
+      "member": "hooks.onPlay",
+      "args": ["$fn"],
+      "asked": ["listening.read", "storage"],
+      "granted": ["listening.read", "storage"],
+      "yes": [],
+      "outcome": "unheard",
+      "warns": "unheard: hooks.onPlay needs the listening.read permission, which is not granted: registers that need it register nothing until it is",
+      "then": { "granted": ["listening.read", "storage"], "yes": ["listening.read"], "outcome": "registers" }
+    },
+    {
+      "name": "in an app, a hook of plays the admin has not allowed registers nothing, and lands once allowed",
+      "side": "client",
+      "member": "hooks.onTrackChange",
+      "args": ["$fn"],
+      "asked": ["listening.read"],
+      "granted": [],
+      "outcome": "unheard",
+      "again": "hooks.onPause",
+      "warns": "unheard: hooks.onTrackChange needs the listening.read permission, which is not granted: registers that need it register nothing until it is",
+      "then": { "granted": ["listening.read"], "outcome": "registers" }
+    },
+    {
+      "name": "in an app, a hook of plays the manifest does not ask for registers nothing, and says what to add, as the apps always let it load",
+      "side": "client",
+      "member": "hooks.onTrackChange",
+      "args": ["$fn"],
+      "asked": ["storage"],
+      "granted": ["storage"],
+      "outcome": "unheard",
+      "again": "hooks.onPause",
+      "warns": "unheard: hooks.onTrackChange needs the listening.read permission, which songstress.json does not ask for: add \"listening.read\" to its permissions"
+    },
+    {
+      "name": "in an app, a register that needs no permission registers",
+      "side": "client",
+      "member": "commands.register",
+      "args": ["wave", "$fn"],
+      "asked": [],
+      "granted": [],
+      "outcome": "registers"
+    },
+    {
+      "name": "in an app, a call the admin has not allowed rejects, as before",
+      "side": "client",
+      "member": "storage.get",
+      "args": ["count"],
+      "asked": ["storage"],
+      "granted": [],
+      "outcome": "rejects"
+    }
+  ]
+}

@@ -60,7 +60,11 @@ it('is done once the page was opened as a page and as a sheet, by an action and 
   // The app counts a press of the extension's as one; the mock is told so.
   host.press()
   await walk(page, [{ press: 'Open as a sheet' }], { host })
-  expect(host.navigated).toEqual([{ page: 'screen', params: { lesson: 'pages', as: 'sheet' } }])
+  // Both openings, as the app carried them out: the press's action, then the code's ui.navigate.
+  expect(host.navigated).toEqual([
+    { page: 'screen', params: { lesson: 'pages', as: 'page' } },
+    { page: 'screen', params: { lesson: 'pages', as: 'sheet' } },
+  ])
   await host.setStored('lesson/pages', asSheet.kept)
   await walk(page, lesson.test.slice(3), { host })
   await page.unmount()

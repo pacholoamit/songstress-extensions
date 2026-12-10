@@ -211,6 +211,14 @@ describe('vocabulary 3, as an app reads it', () => {
     expect(readScreen(page)).toEqual({ ok: false, reason: 'too-large' })
   })
 
+  it('opens the extension’s own page in Settings or in Manage, and nothing else of Songstress’s by that key (API 0.1.17)', () => {
+    expect(readAction({ type: 'navigate', to: { extension: 'settings' } })).toEqual({ type: 'navigate', to: { extension: 'settings' } })
+    expect(readAction({ type: 'navigate', to: { extension: 'manage', page: 'stats' } })).toEqual({ type: 'navigate', to: { extension: 'manage' } })
+    expect(readAction({ type: 'navigate', to: { extension: 'users' } })).toBeNull()
+    expect(readAction({ type: 'navigate', to: { extension: 'other.extension' } })).toBeNull()
+    expect(readAction({ type: 'navigate', to: { extension: 'users', page: 'stats' } })).toEqual({ type: 'navigate', to: { page: 'stats' } })
+  })
+
   it('reads a status item’s handler, and no handler where only an action may stand', () => {
     expect(readStatus({ text: 'Live', action: { $handler: 9 } })).toEqual({ text: 'Live', action: { $handler: 9 } })
     expect(readAction({ $handler: 9 })).toBeNull()

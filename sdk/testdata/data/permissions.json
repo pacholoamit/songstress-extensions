@@ -1,0 +1,55 @@
+{
+  "note": "host.permissions() (SPEC.md, section 8; API 0.1.17): where each permission the manifest asks stands, from the admin's grants (`granted`) and the member's own yeses (`yes`; null when the server's code names no member, where the yes rests with each member). The SDK's golden table (packages/extensions/testdata/data/), written by hand, held by the SDK's own tests (the mock host) and read in place by the server's permissions_test.go.",
+  "memberGranted": ["listening.read", "listening.playlists", "listening.history", "library.write", "library.acquire"],
+  "cases": [
+    {
+      "name": "the admin granted every one, and the member said yes to theirs",
+      "asked": ["storage", "network", "listening.read", "library.write"],
+      "granted": ["storage", "network", "listening.read", "library.write"],
+      "yes": ["listening.read", "library.write"],
+      "answer": { "storage": "granted", "network": "granted", "listening.read": "granted", "library.write": "granted" }
+    },
+    {
+      "name": "the member has not said yes yet",
+      "asked": ["storage", "listening.read", "listening.history", "library.write"],
+      "granted": ["storage", "listening.read", "listening.history", "library.write"],
+      "yes": ["listening.history"],
+      "answer": { "storage": "granted", "listening.read": "ask-member", "listening.history": "granted", "library.write": "ask-member" }
+    },
+    {
+      "name": "no member named: each permission a member grants rests with them",
+      "asked": ["jobs", "listening.read", "listening.playlists", "library.acquire"],
+      "granted": ["jobs", "listening.read", "listening.playlists", "library.acquire"],
+      "yes": null,
+      "answer": { "jobs": "granted", "listening.read": "ask-member", "listening.playlists": "ask-member", "library.acquire": "ask-member" }
+    },
+    {
+      "name": "the admin has not granted them",
+      "asked": ["storage", "routes", "network", "listening.read"],
+      "granted": ["storage"],
+      "yes": ["listening.read"],
+      "answer": { "storage": "granted", "routes": "ask-admin", "network": "ask-admin", "listening.read": "ask-admin" }
+    },
+    {
+      "name": "a member's yes to what the admin has not allowed grants nothing",
+      "asked": ["listening.history"],
+      "granted": [],
+      "yes": ["listening.history"],
+      "answer": { "listening.history": "ask-admin" }
+    },
+    {
+      "name": "player.control, users.read and the rest are the admin's alone",
+      "asked": ["player.control", "users.read", "library.read", "providers", "secrets", "network.local"],
+      "granted": ["player.control", "users.read", "library.read", "providers", "secrets", "network.local"],
+      "yes": [],
+      "answer": { "player.control": "granted", "users.read": "granted", "library.read": "granted", "providers": "granted", "secrets": "granted", "network.local": "granted" }
+    },
+    {
+      "name": "nothing asked, nothing told",
+      "asked": [],
+      "granted": [],
+      "yes": [],
+      "answer": {}
+    }
+  ]
+}

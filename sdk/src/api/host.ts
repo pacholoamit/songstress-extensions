@@ -3,7 +3,9 @@
 // (a phone build made for an app store leaves both out): code asks, and
 // offers a declared page where a view cannot be shown.
 
+import type { PermissionName } from '../manifest/schema'
 import type { Platform, Side } from '../manifest/types.generated'
+import type { ForUser } from './data'
 
 /** What an app can show or run of an extension. */
 export interface ClientCapabilities {
@@ -47,6 +49,18 @@ export interface HostInfo {
   client?: ClientInfo
 }
 
+/** Where one of the extension's permissions stands. `granted`: a call that
+ * needs it goes through. `ask-member`: the admin allowed it, and it is one
+ * each member grants for themselves (`listening.read`, `listening.history`,
+ * `listening.playlists`, `library.write`, `library.acquire`), which this
+ * member has not, or, asked with no member, which rests with each member.
+ * `ask-admin`: the admin has not granted it. */
+export type PermissionState = 'granted' | 'ask-member' | 'ask-admin'
+
+/** Each permission the manifest asks for, by name, and where it stands. A
+ * permission the manifest does not ask for is not in it. */
+export type HostPermissions = { [Name in PermissionName]?: PermissionState }
+
 /** Asking the host about itself. Both sides; no permission. */
 export interface Host {
   /** What the code runs in: the API version, the side, the extension, and on the client the app.
@@ -59,4 +73,43 @@ export interface Host {
    * ```
    */
   info(): Promise<HostInfo>
+  /** Where each permission the manifest asks for stands, so that code tells
+   * "not allowed" from "not done yet" without calling what it needs and
+   * failing (API 0.1.17): the admin's grants, and in an app the member's own
+   * yeses. It tells only the extension's own; it needs no permission. Server
+   * code with no member named is told the admin's grants, each permission a
+   * member grants that the admin allowed as `ask-member`. A host older than API
+   * 0.1.17 answers `not-available`.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * const permissions = await songstress.host.permissions()
+   * if (permissions['listening.read'] === 'ask-member') {
+   *   await songstress.ui.notify({ title: 'Say yes to "listening" in Settings, Extensions, to see your plays here' })
+   * }
+   * ```
+   */
+  permissions(): Promise<HostPermissions>
+}
+
+/** The server entry's `host`: where a permission stands for one member. */
+export interface ServerHost extends Host {
+  /** Where each permission the manifest asks for stands (API 0.1.17): the
+   * admin's grants, and with `{ userId }` that member's own yeses too. With
+   * no member, a permission each member grants that the admin allowed is
+   * `ask-member`: it rests with each of them.
+   * @param user - With `{ userId }`, that member's yeses.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.commands.register('tidy', async (_input, context) => {
+   *   const permissions = await songstress.host.permissions({ userId: context.userId })
+   *   if (permissions['library.write'] !== 'granted') return { value: 'Allow "change your library" in Settings first.' }
+   *   return { value: 'Tidied.' }
+   * })
+   * ```
+   */
+  permissions(user?: ForUser): Promise<HostPermissions>
 }

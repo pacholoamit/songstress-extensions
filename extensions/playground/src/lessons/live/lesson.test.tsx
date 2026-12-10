@@ -28,8 +28,8 @@ async function onTheServer() {
   const page = await host.mount('page', 'live')
   const opened = await kept()
   const first = wordsOf(page.tree)
+  // The press hands back its refresh, and the page is drawn again, as the app draws it.
   const again = await page.press('Draw it again')
-  await page.rerender()
   const drawn = await kept()
   const words = wordsOf(page.tree)
   host.remove()

@@ -9,7 +9,7 @@ import { VIEW_CAPS, viewWeight } from '../ui/viewContract'
 import { bundle } from './build.ts'
 import { buildViews as buildWith, viewsUnfit, viewsWhere } from './views.ts'
 
-const buildViews = (folder: string, manifest: object) => buildWith(folder, manifest, bundle)
+const buildViews = async (folder: string, manifest: object) => (await buildWith(folder, manifest, bundle)).map((view) => view.path)
 
 // songstress build's in-app views, and what check warns of them.
 

@@ -1,3 +1,4 @@
+import type { PermissionName } from 'songstress/client'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext } from '../../kit/testing'
@@ -43,5 +44,20 @@ it('lists what Playground asks for with the reason the member read', async () =>
   const manifest = (await import('../../../songstress.json')).default
   const page = await host.mount('page', 'lesson', lessonContext('permissions'))
   expect(named(page.tree, 'asks-storage')?.subtitle).toBe(manifest.permissions.storage.reason)
+  await page.unmount()
+})
+
+it('says where each permission stands for the member, as host.permissions answers', async () => {
+  const manifest = (await import('../../../songstress.json')).default
+  const asked = Object.keys(manifest.permissions) as PermissionName[]
+  // The admin left jobs off, and the member has said yes to nothing of their own.
+  host.setGranted(asked.filter((name) => name !== 'jobs'))
+  host.setGranted([], { userId: 'member' })
+  vi.resetModules()
+  await import('../../client')
+  const page = await host.mount('page', 'lesson', lessonContext('permissions'))
+  const badge = (name: string) => (named(page.tree, `asks-${name}`)?.trailing as { text?: string } | undefined)?.text
+  await vi.waitFor(() => expect(badge('storage')).toBe('Allowed'))
+  expect([badge('jobs'), badge('listening.read')]).toEqual(['Waits for your admin', 'Waits for your yes'])
   await page.unmount()
 })

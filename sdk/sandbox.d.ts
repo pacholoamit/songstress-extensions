@@ -101,3 +101,20 @@ declare function clearTimeout(id: number | undefined): void
  * ```
  */
 declare function clearInterval(id: number | undefined): void
+
+/**
+ * A file of the extension's own as its text, imported with `?raw`: `songstress build` puts the file in the bundle as
+ * a string, the default export, as Vite does, so a test Vitest runs is handed the same string and the code a page
+ * shows is the file that runs (API 0.1.17). The file is in the extension's folder (or a dependency's) and is UTF-8,
+ * kept as it is; each entry that imports it carries it.
+ * @example
+ * ```ts
+ * import welcome from './lessons/welcome.md?raw'
+ *
+ * console.log(`welcome.md has ${welcome.split('\n').length} lines`)
+ * ```
+ */
+declare module '*?raw' {
+  const source: string
+  export default source
+}

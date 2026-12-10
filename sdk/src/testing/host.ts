@@ -16,6 +16,7 @@ import type {
   JsonValue,
   NetRequest,
   NetResponse,
+  PermissionName,
   ProviderRegistry,
   Providers,
   RouteRequest,
@@ -31,13 +32,19 @@ import { API_VERSION } from '../version'
 import { hmacSha256, sha256 } from './digests'
 import { createFiles, type MockUpload } from './files'
 import { createLibrary, type MockLibrary, type MockLibraryState, playingTold } from './library'
-import { createPlayer, type MockPlayer, type MockPlayerState } from './player'
+import { createPlayer, type MockPlayer, type MockPlayerState, type Told } from './player'
 import { hostOf, reaches } from './network'
+import { createGrants, type Grants, permissionStates } from './permissions'
+import { PERMISSIONS } from '../manifest/schema'
+import { HOOK_PERMISSIONS } from '../manifest/rules/permissions'
 import { createSent, type MockPost, type MockStartedJob } from './sent'
 import { createSurfaces } from './surfaces'
 import type { SurfaceState } from '../ui/surface'
 import { createWork, crossed, MEMBER, type Declared, type MockJobRun, type MockJobStart, type MockRouteAnswer, type Rendered, type RenderContexts } from './work'
-import { mountRegistered, routePush, settledMounts, type Mounted } from './mounted'
+import { paceLists } from './lists'
+import { createSettings, toldInApp, toldOnServer } from './settings'
+import { mountRegistered, refreshShown, routePush, settledMounts, type Mounted } from './mounted'
+import { carriesFor, createCarrier } from './acts'
 
 /** A call the code under test made, by the member's full name ("storage.get"). */
 export interface MockCall {
@@ -108,6 +115,15 @@ export interface MockHostOptions {
   /** This device's player and queue, for client code (API 0.1.14): read, and
    * asked as the apps carry an ask out (testdata/data/player-state.json). */
   player?: MockPlayer
+  /** The permissions the admin granted, of those the manifest asks for
+   * (API 0.1.17). A call that needs one left out is refused, a register that
+   * needs one is unheard: it registers nothing and throws nothing, and
+   * `console.warn` says so once for each permission (in client code, one of
+   * the five a member grants also needs that member's yes), and
+   * `host.permissions` answers it `ask-admin`; a member's own yeses are
+   * `library.yes`. Left out, the admin granted every permission asked for.
+   * `setGranted` changes them as a test goes. */
+  granted?: readonly PermissionName[]
 }
 
 type ListenerOf<Hooks, Name> = Name extends keyof Hooks
@@ -134,7 +150,9 @@ export interface MockHost {
   /** Every request it made through `net.fetch`, in order, refused ones too. */
   readonly requests: readonly MockRequest[]
   /** Every run the code queued with `jobs.start`, in order: its job, its
-   * input, how long it waits first and who asked. Run one with `runJob`. */
+   * input, how long it waits first and who asked. Run one with `runJob`. A
+   * start while the job's run waits or runs queues none: it answers that
+   * run's id, as the server does. */
   readonly started: readonly MockStartedJob[]
   /** Every message the code sent a member's open apps with `ui.post`, in
    * order. The client entry hears one with `emit('onMessage', message)`. */
@@ -230,6 +248,71 @@ export interface MockHost {
    * ```
    */
   reconnect(): Promise<void>
+  /** Saves a setting as a person does in Settings: the server's (an admin's),
+   * or a member's own with `{ userId }`. `settings.get` answers it from then
+   * on (cleared, the manifest's default); a member's own, set here or
+   * answered for them by a function given in `settings`, stays theirs over
+   * the server's. Every `settings.onChange` listener hears it as Songstress
+   * tells it, what `settings.get` answers then (cleared, its default, else
+   * no value), and a mounted target that reads it (`useSetting`) has drawn
+   * it when this resolves. In an app's code (side `client`), each save as
+   * `{ key, value }`; a secret is told to no app's code, nor another
+   * member's setting. In a server entry (API 0.1.17), a save that changed
+   * what `settings.get` answers, a secret's value too, a member's own as
+   * `{ key, value, userId }`; a save that changed nothing tells nothing.
+   * @param key - The setting's key.
+   * @param value - Its new value; undefined clears it.
+   * @param whose - `userId`: the member whose own setting it is.
+   * @example
+   * ```tsx
+   * import { createMockHost } from 'songstress/testing'
+   * import { expect, test } from 'vitest'
+   *
+   * declare const entry: string // the path of the client entry under test
+   *
+   * test('the panel follows the greeting', async () => {
+   *   const host = createMockHost({ side: 'client', settings: { greeting: 'Hello' }, manifest: { contributes: { panels: [{ id: 'hello', title: 'Hello' }] } } })
+   *   await import(entry)
+   *   const panel = await host.mount('panel', 'hello')
+   *   await host.setSetting('greeting', 'Kumusta')
+   *   expect(JSON.stringify(panel.tree)).toContain('Kumusta')
+   *   host.remove()
+   * })
+   * ```
+   */
+  setSetting(key: string, value: SettingValue | undefined, whose?: { userId?: string }): Promise<void>
+  /** Sets what the admin granted, or with `userId` what that member said
+   * yes to, as they change it in Songstress (API 0.1.17); `host.permissions`
+   * answers from it at once. A change Songstress starts the entry again for
+   * ends every registration the code made, as that start does: the admin's
+   * grants on either side, and in client code the member signed in's own
+   * yeses (`userId` 'member'). Import the entry again (after
+   * `vi.resetModules()`) to start it with what it may call now: a register
+   * refused before then lands. A member's yes on the server starts nothing:
+   * it changes whom a hook is told of.
+   * @param permissions - Every permission granted now; one left out is not.
+   * @param whose - `userId`: the member whose own yeses these are.
+   * @example
+   * ```ts
+   * import { createMockHost } from 'songstress/testing'
+   * import { expect, test, vi } from 'vitest'
+   *
+   * declare const entry: string // the path of the entry under test
+   *
+   * test('the sync job comes once the admin grants jobs', async () => {
+   *   const manifest = { permissions: { jobs: {} }, contributes: { jobs: [{ id: 'sync', title: 'Sync' }] } }
+   *   const host = createMockHost({ manifest, granted: [] })
+   *   await import(entry) // jobs.register registers nothing, and the rest runs
+   *   await expect(host.runJob('sync')).rejects.toThrow(/Nothing is registered/)
+   *   host.setGranted(['jobs'])
+   *   vi.resetModules()
+   *   await import(entry)
+   *   expect((await host.runJob('sync')).runId).toBe('run-1')
+   *   host.remove()
+   * })
+   * ```
+   */
+  setGranted(permissions: readonly PermissionName[], whose?: { userId?: string }): void
   /** Runs a command the code registered, as a person picking it would: a
    * press, unless `source` is `code` (client code ran it, which is none).
    * `context` is laid over `{ userId: 'member', source: 'menu' }`.
@@ -353,8 +436,11 @@ export interface MockHost {
   mount<Kind extends keyof Rendered>(kind: Kind, id: string, context?: Partial<RenderContexts[Kind]>): Promise<Mounted<Kind>>
   /** Runs a job the code registered, once, as Songstress runs it: with the
    * input `jobs.start` was given, for the member who started it (none for a
-   * run on the job's own schedule). Resolves to the run, with each progress
-   * it reported; rejects with what the handler threw, as a failed run.
+   * run on the job's own schedule). A run `jobs.start` queued that still
+   * waits is the one that runs, with its id, and its input and member unless
+   * `start` names others; while it runs, a `jobs.start` of the job answers
+   * its id. Resolves to the run, with each progress it reported; rejects
+   * with what the handler threw, as a failed run.
    * @param id - The job's id.
    * @param start - Its input, and the member who started it.
    * @example
@@ -419,9 +505,12 @@ export interface MockHost {
   /** What the code did in members' names: favourites, ratings, playlists,
    * songs asked for (API 0.1.14). */
   readonly library: MockLibraryState
-  /** This device's player and queue as they are now (API 0.1.14). */
+  /** This device's player and queue as they are now (API 0.1.14). Each
+   * change, the code's own ask or a pressed `play` or `queue` action, tells
+   * the code the hooks an app tells then, in the app's order (API 0.1.17). */
   readonly player: MockPlayerState
-  /** Every page `ui.navigate` opened, in order. */
+  /** Every page opened, in order: by `ui.navigate`, or by a `navigate` action a mounted target's press gave back
+   * (API 0.1.17). */
   readonly navigated: readonly Destination[]
   /** A person pressed something of the extension's now: for five seconds it
    * covers one `player.playSongs` or `ui.navigate` and ten other asks that
@@ -510,6 +599,10 @@ const LISTENERS_OF: ReadonlySet<string> = new Set(['settings.onChange', 'storage
 /** What an entry registered, by member. */
 function createRegistry() {
   const kept = new Map<string, Registration[]>()
+  /** The registers taken unheard, by member: what each lacked. */
+  const refused = new Map<string, Lack>()
+  /** The permissions an unheard register was said for since the entry started: once each. */
+  const said = new Set<string>()
   const all = (member: string): Registration[] => {
     const list = kept.get(member) ?? []
     kept.set(member, list)
@@ -517,6 +610,23 @@ function createRegistry() {
   }
   return {
     all,
+    /** A register refused for a permission asked for and not granted (in an app, a hook's not asked for too) is
+     * unheard: it registers nothing (SPEC.md, section 8). Whether it is the first for its permission since the entry
+     * started: that one is said. */
+    unheard(member: string, lack: Lack): boolean {
+      refused.set(member, lack)
+      if (said.has(lack.permission)) return false
+      said.add(lack.permission)
+      return true
+    },
+    /** What a register of `member` lacked, if one was taken unheard. */
+    lacked: (member: string): Lack | undefined => refused.get(member),
+    /** Ends every registration, as the entry's start again ends them. */
+    clear() {
+      kept.clear()
+      refused.clear()
+      said.clear()
+    },
     add(member: string, args: readonly unknown[]): Disposable {
       const entry: Registration = args.length > 1 ? { id: String(args[0]), handler: args[1] } : { handler: args[0] }
       const list = all(member)
@@ -536,6 +646,31 @@ function createRegistry() {
     },
   }
 }
+
+/** What an unheard register hands back: a Disposable of nothing. */
+const UNHEARD: Disposable = Object.freeze({ dispose() {} })
+
+/** The extension's id, as `host.info` answers it: the manifest's, or the mock's own. */
+const extensionIdOf = (options: MockHostOptions): string => options.manifest?.id ?? 'mock.extension'
+
+/** The test's console, read when it says something (so a test's spy on `console.warn` hears it): the SDK's own
+ * types know no console, as code in the sandbox has none of its own. */
+const warn = (text: string): void => (globalThis as { console?: { warn(text: string): void } }).console?.warn(text)
+
+/** Why a register refused here registers nothing: the permission it needs, and whether the manifest asks for it. */
+interface Lack {
+  readonly permission: string
+  readonly asked: boolean
+}
+
+/** What every host says of a register whose permission the manifest does not ask for: the server and an app's
+ * register that is not a hook throw it, an app's hook says it once (refused-registers.json). */
+const notAskedFor = (member: string, permission: string): string =>
+  `${member} needs the ${permission} permission, which songstress.json does not ask for: add "${permission}" to its permissions`
+
+/** What every host says of an unheard register, once for its permission (testdata/data/refused-registers.json). */
+const unheardLine = (member: string, { permission, asked }: Lack): string =>
+  `unheard: ${asked ? `${member} needs the ${permission} permission, which is not granted: registers that need it register nothing until it is` : notAskedFor(member, permission)}`
 
 /** The version a kept value notes (`$version`): 0 for none. */
 const versionIn = (value: unknown): number => {
@@ -605,23 +740,58 @@ function createStore() {
   }
 }
 
-/** What the manifest lets through. With no manifest, everything of the side's API. */
-function createRules(side: Side, manifest: MockManifest | undefined) {
+/** What the manifest and the admin let through. With no manifest, everything of the side's API. */
+function createRules(side: Side, manifest: MockManifest | undefined, held: Grants) {
   const table: Readonly<Record<string, Needs>> = API_PERMISSIONS[side]
   const asked: { readonly [name: string]: unknown } = { ...manifest?.permissions }
+  /** Whether the admin granted `permission`: every one, unless the test said which. */
+  const grants = held.grants
+  /** The permission a member of this side needs; null for none, or a request's (judged by its address, in
+   * reach()). Refused when the side lacks the member. */
+  const needsOf = (member: string): string | null => {
+    const needs = table[member]
+    if (needs === undefined) throw new SongstressError('not-available', `${member} is not in the ${side} entry's API.`)
+    return needs === null || needs === 'network' ? null : needs
+  }
+  /** Whether the manifest asks for `permission`; with no manifest, everything is asked for. */
+  const asks = (permission: string): boolean => manifest === undefined || permission in asked
+  const notGranted = (what: string, needs: string) =>
+    new SongstressError('permission-denied', `${what} needs the permission "${needs}", which the admin has not granted.`)
   return {
-    /** Whether the manifest asks for `permission`; with no manifest, everything is asked for. */
-    asks: (permission: string): boolean => manifest === undefined || permission in asked,
-    /** Refuses a member this side lacks, or one whose permission the manifest does not ask for. */
+    asks,
+    /** The permissions the manifest asks for; every one with no manifest. */
+    asked: (): readonly string[] => (manifest === undefined ? PERMISSIONS : Object.keys(asked)),
+    grants,
+    /** Whether `userId` said yes to a permission. */
+    yesTo: held.yesTo,
+    /** Refuses a member this side lacks, one whose permission the manifest does not ask for, or one the admin did
+     * not grant. */
     allow(member: string): void {
-      const needs = table[member]
-      if (needs === undefined) throw new SongstressError('not-available', `${member} is not in the ${side} entry's API.`)
-      // A request is judged by its address, in reach().
-      if (manifest === undefined || needs === null || needs === 'network' || needs in asked) return
-      throw new SongstressError('permission-denied', `${member} needs the permission "${needs}", which the manifest does not ask for.`)
+      const needs = needsOf(member)
+      if (needs === null) return
+      if (!asks(needs)) throw new SongstressError('permission-denied', `${member} needs the permission "${needs}", which the manifest does not ask for.`)
+      if (!grants(needs)) throw notGranted(member, needs)
     },
-    /** Refuses a request to a host the manifest's `network` permission does not name. */
+    /** What a register lacks here (SPEC.md, section 8): its permission asked for and not granted (the admin's
+     * grant, and in an app the member's yes to one of the five they grant), so it registers nothing; null when it
+     * goes through. One this side lacks is refused at once. So is one whose permission the manifest does not ask
+     * for, as it can never work, except an app's hook: unheard, as the apps always took it, since an installed
+     * extension with such a dead hook loads in every app released so far and an app update must never be what
+     * stops it. No app register that is not a hook needs a permission yet, so its throw breaks nobody. */
+    lacks(member: string): Lack | null {
+      const needs = needsOf(member)
+      if (needs === null) return null
+      if (!asks(needs)) {
+        if (side === 'server' || !member.startsWith('hooks.')) throw new SongstressError('permission-denied', notAskedFor(member, needs))
+        return { permission: needs, asked: false }
+      }
+      const holds = side === 'client' ? held.holds(needs, MEMBER) : grants(needs)
+      return holds ? null : { permission: needs, asked: true }
+    },
+    /** Refuses a request to a host the manifest's `network` permission does not name, or that the admin's grants
+     * do not reach. */
     reach(url: string): void {
+      if (!grants('network') && !grants('network.local')) throw notGranted(`A request to ${hostOf(url) || url}`, 'network')
       if (manifest === undefined || 'network.local' in asked) return
       const hosts = (asked.network as { hosts?: readonly string[] } | undefined)?.hosts ?? []
       if (reaches(hosts, url)) return
@@ -630,8 +800,11 @@ function createRules(side: Side, manifest: MockManifest | undefined) {
     },
     /** Whether the manifest lists a hook for a side; every hook when no manifest was given. */
     lists: (where: 'server' | 'client', hook: string): boolean => manifest === undefined || manifest.hooks?.[where]?.includes(hook) === true,
-    /** Refuses a hook the manifest does not list: Songstress would not start the entry for it. */
+    /** Refuses a hook the manifest does not list, or whose permission the admin did not grant: Songstress would
+     * not tell the entry of it. */
     hears(hook: string): void {
+      const needs = (HOOK_PERMISSIONS[side] as Readonly<Record<string, string | null>>)[hook]
+      if (needs && !grants(needs)) throw new Error(`${hook} needs the permission "${needs}", which the admin has not granted, so Songstress would never tell it.`)
       if (manifest === undefined || manifest.hooks?.[side]?.includes(hook)) return
       throw new Error(`The manifest does not list ${hook} under hooks.${side}, so Songstress would never start the entry for it.`)
     },
@@ -655,25 +828,32 @@ interface Parts {
   readonly requests: MockRequest[]
   readonly registry: ReturnType<typeof createRegistry>
   readonly rules: ReturnType<typeof createRules>
+  readonly settings: ReturnType<typeof createSettings>
 }
 
 /** The members the mock host answers itself. */
-function ownAnswers({ store, told, options, side, requests, registry, rules }: Parts): Record<string, Answer> {
+function ownAnswers({ store, told, options, side, requests, registry, rules, settings }: Parts): Record<string, Answer> {
   const secrets = createStore()
   const info = (): HostInfo => ({
     apiVersion: options.versions?.app ?? API_VERSION,
     side,
-    extension: { id: options.manifest?.id ?? 'mock.extension', version: options.manifest?.version ?? '0.0.0' },
+    extension: { id: extensionIdOf(options), version: options.manifest?.version ?? '0.0.0' },
   })
-  const setting = (key: string, user?: ForUser) => {
-    const held = options.settings?.[key]
-    return typeof held === 'function' ? held(user?.userId) : held
-  }
+  // In an app, the signed-in member's own setting; on the server, the member named.
+  const setting = (key: string, user?: ForUser) => settings.get(key, user?.userId, side === 'client' ? MEMBER : user?.userId)
   const fetch = async (url: string, request: NetRequest = {}): Promise<NetResponse> => {
     requests.push({ url, request })
     rules.reach(url)
     if (!options.fetch) throw new SongstressError('failed', `The mock host has no network: give createMockHost a "fetch" to answer ${url}.`)
     return { status: 200, url, headers: {}, body: '', ...(await options.fetch(url, request)) }
+  }
+  // Where each permission asked stands (API 0.1.17): in an app, for the member signed in; on the server, for the
+  // member named, or the admin's grants alone.
+  const permissions = (user?: ForUser) => {
+    if (side === 'client' && user !== undefined) throw new SongstressError('invalid', 'client code is the signed-in member\'s own: it names no member')
+    const member = side === 'client' ? MEMBER : user?.userId
+    const said = member === undefined ? undefined : (name: string) => rules.yesTo(member, name)
+    return permissionStates(rules.asked(), rules.grants, said)
   }
   const execute = async (id: string, input?: unknown) => {
     const handler = registry.one('commands.register', id) as CommandHandler
@@ -709,58 +889,17 @@ function ownAnswers({ store, told, options, side, requests, registry, rules }: P
     'net.sha256': sha256,
     'net.hmacSha256': hmacSha256,
     'host.info': info,
+    'host.permissions': permissions,
     'commands.execute': execute,
-    // A notice and a render again reach no app here: each is in `calls`, for
-    // a test to look at.
+    // A notice reaches no app here: it is in `calls`, for a test to look at.
+    // `ui.refresh` renders what the test holds (createMockHost).
     'ui.notify': () => undefined,
-    'ui.refresh': () => undefined,
   }
 }
 
-/** The reads an app counts before they leave it (the apps' sandbox/lists.ts): the catalogue's lists, a song's
- * lyrics, the member's history and top, and the extension's own files read and listed. */
-const LISTS: ReadonlySet<string> = new Set([
-  'library.listSongs',
-  'library.listAlbums',
-  'library.listArtists',
-  'library.listGenres',
-  'library.listPlaylists',
-  'library.getLyrics',
-  'listening.history',
-  'listening.top',
-  'storage.files.read',
-  'storage.files.list',
-])
-/** Those reads at once, and out at once; the listeners of one hook; the calls that may wait for their answers. */
-const LISTS_AT_ONCE = 10
-const LISTS_OUT = 2
+/** The listeners of one hook; the calls that may wait for their answers. */
 const LISTENERS = 64
 const WAITING = 1024
-
-/** In an app, LISTS ten at once, then one a second, two out at once at most: a third is refused, not queued. */
-function paceLists(answers: Record<string, Answer>): void {
-  let left = LISTS_AT_ONCE
-  let at = Date.now()
-  let out = 0
-  for (const name of LISTS) {
-    const read = answers[name]
-    if (!read) continue
-    answers[name] = async (...args: unknown[]) => {
-      const now = Date.now()
-      left = Math.min(LISTS_AT_ONCE, left + (now - at) / 1000)
-      at = now
-      if (left < 1) throw new SongstressError('limit-exceeded', `${name}: more lists than this app takes in a second`)
-      if (out >= LISTS_OUT) throw new SongstressError('limit-exceeded', `${name}: two lists at once at most; ask the next once one has answered`)
-      left -= 1
-      out += 1
-      try {
-        return await (read as (...given: unknown[]) => unknown)(...args)
-      } finally {
-        out -= 1
-      }
-    }
-  }
-}
 
 /** The members a host before API 0.1.16 lacks, and whether a version is one of those. */
 const SINCE_STORES: ReadonlySet<string> = new Set(['storage.patch', 'storage.read', 'storage.onChange'])
@@ -813,7 +952,12 @@ function createBridge(parts: Parts, calls: MockCall[], more: Readonly<Record<str
       const refused = older(member, args)
       if (refused) return Promise.reject(refused)
       if (registers(member)) {
-        rules.allow(member)
+        const lack = rules.lacks(member)
+        if (lack !== null) {
+          // Said in the test's output, as an app says it in its console.
+          if (registry.unheard(member, lack)) warn(`[${extensionIdOf(options)}] ${unheardLine(member, lack)}`)
+          return UNHEARD
+        }
         listened(member)
         return options.answers?.[member] ? ask(answerOf(member), args) : registry.add(member, args)
       }
@@ -829,6 +973,33 @@ function createBridge(parts: Parts, calls: MockCall[], more: Readonly<Record<str
       })
     },
   }
+}
+
+/** How the mock app tells a hook of a change of its player: only to an entry listening to it, that the app would tell
+ * (listed, its permission granted), and nothing while the member listens privately. */
+function tellerOf(registry: Parts['registry'], rules: Parts['rules'], told: () => boolean): (hook: Told) => Promise<void> {
+  const hears = (hook: string): boolean => {
+    try {
+      rules.hears(hook)
+      return true
+    } catch {
+      return false
+    }
+  }
+  return async ([hook, args]) => {
+    const listeners = registry.all(`hooks.${hook}`)
+    if (listeners.length === 0 || !told() || !hears(hook)) return
+    for (const { handler } of [...listeners]) await ask(handler as Answer, args)
+  }
+}
+
+/** Why `emit` has no listener to tell: the entry never registered one, or its register was refused. */
+const nothingListens = (hook: string, lack: Lack | undefined): string => {
+  if (lack === undefined) return `Nothing listens to ${hook}: the entry did not call songstress.hooks.${hook}.`
+  const why = lack.asked
+    ? `the ${lack.permission} permission is not granted here (host.setGranted)`
+    : `songstress.json does not ask for the ${lack.permission} permission: add "${lack.permission}" to its permissions`
+  return `Nothing listens to ${hook}: its listener is unheard, as ${why}.`
 }
 
 const slot = globalThis as { [HOST_KEY]?: HostBridge }
@@ -859,13 +1030,15 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
   const calls: MockCall[] = []
   const requests: MockRequest[] = []
   const registry = createRegistry()
-  const rules = createRules(side, options.manifest)
+  const grants = createGrants(options.granted, options.library?.yes)
+  const rules = createRules(side, options.manifest, grants)
   const sent = createSent(rules.declared, rules.lists)
   const surfaces = createSurfaces(options.manifest?.contributes as Readonly<Record<string, unknown>> | undefined, side)
-  const library = createLibrary(options.library, () => MEMBER, side)
-  const player = createPlayer(options.player)
+  const library = createLibrary(options.library ?? {}, grants.yesTo, () => MEMBER, side)
+  const telling = { asks: rules.asks, playing: (userId: string) => playingTold(options.library ?? {}, grants.yesTo, userId) }
+  // The player tells code what changed, whoever changed it, as the app tells it.
+  const player = createPlayer(options.player, tellerOf(registry, rules, () => telling.playing(MEMBER)))
   const files = createFiles(() => MEMBER)
-  const telling = { asks: rules.asks, playing: (userId: string) => playingTold(options.library ?? {}, userId) }
   const store = createStore()
   const announce = async (change: { key?: string; revision?: number }) => {
     for (const { handler } of [...registry.all('storage.onChange')]) await ask(handler as Answer, [change])
@@ -875,14 +1048,29 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
   const told = (change: { key?: string; revision?: number }) => {
     if (!before0116(options.versions?.server)) void Promise.resolve().then(() => announce(change))
   }
-  const bridge = createBridge({ store, told, options, side, requests, registry, rules }, calls, {
+  const settings = createSettings(options.settings, options.manifest?.contributes)
+  // What `ui.refresh` names renders again where the test holds it, as in each app the member has open (SPEC.md
+  // section 10, Live): the server's names the member; client code's is its own app's. None named on the server: none.
+  const refreshed = (target: unknown, user?: ForUser): Promise<void> | undefined => {
+    if (side === 'client') return refreshShown(bridge, target, undefined)
+    if (user?.userId) return refreshShown(bridge, target, user.userId)
+    return undefined
+  }
+  const bridge = createBridge({ store, told, options, side, requests, registry, rules, settings }, calls, {
     ...sent.answers,
     ...surfaces.answers,
     ...library.answers,
     ...player.answers,
     ...files.answersFor(side),
+    'ui.refresh': refreshed,
   })
   slot[HOST_KEY] = bridge
+  const carrying = createCarrier({
+    songs: () => [...(options.library?.songs ?? []), ...player.known()],
+    playlists: () => library.state().playlists,
+    player,
+  })
+  carriesFor(bridge, carrying)
   return {
     calls,
     requests,
@@ -892,7 +1080,7 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
     async emit(hook, ...args) {
       rules.hears(hook)
       const listeners = registry.all(`hooks.${hook}`)
-      if (listeners.length === 0) throw new Error(`Nothing listens to ${hook}: the entry did not call songstress.hooks.${hook}.`)
+      if (listeners.length === 0) throw new Error(nothingListens(hook, registry.lacked(`hooks.${hook}`)))
       for (const { handler } of [...listeners]) await ask(handler as Answer, args)
     },
     async setStored(key, value, options = {}) {
@@ -900,11 +1088,28 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
       if (!options.missed) await announce({ key, revision })
     },
     reconnect: () => announce({}),
+    setGranted(permissions, whose = {}) {
+      // What Songstress starts the entry again for: the admin's grants; in an app, the member signed in's yeses too.
+      const restarts = whose.userId === undefined || (side === 'client' && whose.userId === MEMBER)
+      if (grants.set(permissions, whose.userId, rules.asked()) && restarts) registry.clear()
+    },
+    async setSetting(key, value, whose = {}) {
+      // What settings.get answers the code told: in an app the member signed in, on the server the member named.
+      const answers = () => settings.get(key, whose.userId, side === 'client' ? MEMBER : whose.userId)
+      const before = answers()
+      settings.set(key, value, whose.userId)
+      const mine = whose.userId === undefined || whose.userId === MEMBER
+      const change = side === 'client' ? toldInApp(options.manifest?.contributes, key, answers(), mine) : toldOnServer(key, whose.userId, before, answers())
+      if (!change) return
+      for (const { handler } of [...registry.all('settings.onChange')]) await ask(handler as Answer, [change])
+      await settledMounts()
+    },
     async run(command, input, context) {
       const handler = registry.one('commands.register', command) as CommandHandler
       // Only a command a person ran is a press: one code ran (commands.execute) rides what is left of the last.
       if (context?.source !== 'code') player.press()
-      return (await handler(input, { userId: MEMBER, source: 'menu', ...context })) ?? undefined
+      // A server's target that handed it back renders again once it ends (acts.ts).
+      return carrying.ran(command, async () => handler(input, { userId: MEMBER, source: 'menu', ...context }))
     },
     get library() {
       return library.state()
@@ -922,9 +1127,9 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
       const kept = files.upload(picked, upload.folder, upload.userId)
       player.press()
       const context = { userId: upload.userId ?? MEMBER, source: 'upload' as const, answer: kept.map((file) => file.name), files: kept }
-      return (await handler(upload.input, context)) ?? undefined
+      return carrying.ran(command, async () => handler(upload.input, context))
     },
-    ...createWork(registry.one, rules.declared, telling),
+    ...createWork(registry.one, rules.declared, telling, sent.runs),
     mount: (kind, id, context) => mountRegistered(registry.one, rules.declared, side, kind, id, context, telling),
     provider: <Kind extends keyof Providers>(kind: Kind, id: string) => registry.one(`providers.${kind}.register`, id) as ProviderOf<Kind>,
     registered: <Handler>(member: string, id?: string) => registry.one(member, id) as Handler,

@@ -1,0 +1,76 @@
+{
+  "note": "A page its server entry renders, drawn again after a person used it (SPEC.md section 10, Live; API 0.1.17): one press of a button on such a page, what the command it ran answered, and how many times the page is asked again once that is done. The end of a command the press ran is the event: the page is drawn again once, unless the press or what its command answered opened another page (a navigate) or asked for the page itself (a refresh, which draws it). Nothing waits on a clock. A press that runs no command draws nothing more than its action does. A command that calls ui.refresh for its page while it runs has the page asked once for that and once more as it ends: two asks of the same content, nothing a person sees (`refreshes`; the phones' node test leaves that row to the web's, as the live channel is one shared hook). A notice is not a target: a command its button runs (`noticeButton`, pressed once the press is done) draws the page that raised it no more; that command calls ui.refresh for what it changed. A target its client code draws draws itself: none of this applies to it. The SDK's golden table (packages/extensions/testdata/data/), written by hand, held by the SDK's mock host (conformance case 110), the web and desktop app's drawn/redraw.test.tsx and the phones' ui/redraw.test.mts.",
+  "cases": [
+    {
+      "name": "a command that answers nothing",
+      "press": { "type": "invoke", "command": "add" },
+      "answers": null,
+      "drawn": 1
+    },
+    {
+      "name": "a command that answers a toast",
+      "press": { "type": "invoke", "command": "add" },
+      "answers": { "type": "toast", "message": "Added one", "tone": "success" },
+      "drawn": 1
+    },
+    {
+      "name": "a command that answers a notice",
+      "press": { "type": "invoke", "command": "add" },
+      "answers": { "type": "notify", "title": "Added one", "message": "The count went up.", "tone": "success" },
+      "drawn": 1
+    },
+    {
+      "name": "a command that answers a copy",
+      "press": { "type": "invoke", "command": "add" },
+      "answers": { "type": "copy", "text": "1" },
+      "drawn": 1
+    },
+    {
+      "name": "a command that fails",
+      "press": { "type": "invoke", "command": "add" },
+      "fails": true,
+      "drawn": 1
+    },
+    {
+      "name": "a command that answers a refresh: drawn once, by the refresh",
+      "press": { "type": "invoke", "command": "add" },
+      "answers": { "type": "refresh" },
+      "drawn": 1
+    },
+    {
+      "name": "a command that calls ui.refresh for its page: asked for it, and once more as it ends",
+      "press": { "type": "invoke", "command": "add" },
+      "answers": null,
+      "refreshes": { "page": "count" },
+      "drawn": 2
+    },
+    {
+      "name": "a notice's button, on the notice a command answered: the command it runs draws the page no more",
+      "press": { "type": "invoke", "command": "add" },
+      "answers": { "type": "notify", "title": "Added one", "message": "The count went up.", "tone": "success", "buttons": [{ "title": "Add another", "action": { "type": "invoke", "command": "add" } }] },
+      "noticeButton": "Add another",
+      "drawn": 1
+    },
+    {
+      "name": "a command that opens another page: the page left behind is not drawn",
+      "press": { "type": "invoke", "command": "add" },
+      "answers": { "type": "navigate", "to": { "page": "other" } },
+      "drawn": 0
+    },
+    {
+      "name": "a refresh, which runs no command",
+      "press": { "type": "refresh" },
+      "drawn": 1
+    },
+    {
+      "name": "a toast, which runs no command",
+      "press": { "type": "toast", "message": "Hello" },
+      "drawn": 0
+    },
+    {
+      "name": "a navigate, which runs no command",
+      "press": { "type": "navigate", "to": { "page": "other" } },
+      "drawn": 0
+    }
+  ]
+}

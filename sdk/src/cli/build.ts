@@ -6,34 +6,38 @@
 // build wrote it. JSX compiles to songstress/ui's components with no
 // tsconfig.json at all; a file's own `@jsxImportSource` (the server's,
 // songstress/ui/server) wins. An in-app view (views[].inApp) is built into its
-// one file too (views.ts).
+// one file too (views.ts). `import source from './example.tsx?raw'` is the
+// file's text, as Vite reads it (API 0.1.17, raw.ts): the code a page shows
+// is the file that runs, never typed twice.
 
-import { access, mkdir, writeFile } from 'node:fs/promises'
+import { access } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import { isPlainPath } from '../paths.ts'
 import { notInstalled, requireSdk } from './installed.ts'
 import { readManifest } from './pack.ts'
-import { buildViews } from './views.ts'
+import { type Built, type RawImport, rawRefusal, rawText } from './raw.ts'
+import { type Made, madeViews, written } from './views.ts'
 
 const SOURCES = ['.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs']
 
-/** The entries built, by their paths in the package. */
-export async function build(folder: string): Promise<string[]> {
+/** The entries and views built, each by its path in the package with the files it took as text. */
+export async function build(folder: string): Promise<Built[]> {
   const manifest = await readManifest(folder)
   await requireSdk(folder)
-  const built: string[] = []
+  const made: Made[] = []
   for (const entry of [manifest.entry?.server, manifest.entry?.client]) {
     if (typeof entry !== 'string' || !entry.startsWith('dist/') || !entry.endsWith('.js')) continue
     // Read and written inside the folder alone, as a view is: check reads the manifest, build does not.
     if (!isPlainPath(entry)) throw new Error(`The entry ${entry} is no plain path inside the package.`)
     const source = await sourceOf(folder, entry)
     if (source === undefined) continue
-    const code = await bundle(source, { cwd: folder })
-    await mkdir(dirname(join(folder, entry)), { recursive: true })
-    await writeFile(join(folder, entry), code)
-    built.push(entry)
+    const raw: RawImport[] = []
+    made.push({ path: entry, raw, text: await bundle(source, { cwd: folder, raw }) })
   }
-  return [...built, ...(await buildViews(folder, manifest, bundle))]
+  made.push(...(await madeViews(folder, manifest, bundle)))
+  // Written once all of it built: a build that fails writes nothing, so the last good files stay, and `dev`'s watcher
+  // hears no write of a failed round (which it would build again, and fail again, on and on).
+  return written(folder, made)
 }
 
 async function sourceOf(folder: string, entry: string): Promise<string | undefined> {
@@ -51,7 +55,7 @@ async function sourceOf(folder: string, entry: string): Promise<string | undefin
  * characters of every page built from components); licences stay. */
 export async function bundle(
   input: string,
-  options: { cwd?: string; alias?: Record<string, string>; format?: 'iife' | 'esm' } = {},
+  options: { cwd?: string; alias?: Record<string, string>; format?: 'iife' | 'esm'; raw?: RawImport[] } = {},
 ): Promise<string> {
   const { rolldown } = await import('rolldown')
   const result = await rolldown({
@@ -61,6 +65,8 @@ export async function bundle(
     logLevel: 'silent',
     resolve: options.alias ? { alias: options.alias } : undefined,
     transform: { jsx: { runtime: 'automatic', importSource: 'songstress/ui' } },
+    // A `?raw` file is the extension's own, from the folder the bundle is made in (rolldown's cwd, as it resolves).
+    plugins: [rawText(options.cwd ?? process.cwd(), options.raw ?? [])],
   })
   try {
     const format = options.format ?? 'iife'
@@ -71,6 +77,8 @@ export async function bundle(
     const left = [...chunk.imports, ...chunk.dynamicImports]
     if (format === 'iife' && left.length > 0) throw new Error(unresolvedMessage(input, options.cwd, left))
     return chunk.code
+  } catch (error) {
+    throw rawRefusal(error) ?? error
   } finally {
     await result.close()
   }

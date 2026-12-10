@@ -48,9 +48,10 @@ import {
   TextInput,
   Tree,
   TreeItem,
+  useState,
   type UiElement,
 } from '../../ui'
-import { CONTEXT, find, stage, type Stage } from './harness'
+import { CONTEXT, find, handlerOf, stage, type Stage } from './harness'
 
 // Conformance cases 26 to 33 (design section 9): mixing and shape.
 
@@ -111,6 +112,140 @@ describe('mixing and shape', () => {
     expect(find(slider, (node) => node.type === 'slider')).toMatchObject({ value: 0, minimum: 0 })
     const field = await page(() => <TextInput label="Empty" value="" />)
     expect(find(field, (node) => node.type === 'text-field')).toMatchObject({ value: '' })
+  })
+
+  // 99 (the Playground's lessons): a hand-written node is taken wherever a component's output is, a Fragment's
+  // children too, on either side, in one pass and mounted, render after render.
+  describe('99. a hand-written block in a Fragment, nested Fragments, a conditional and a keyed list is kept', () => {
+    const raw = (text: string, key?: string) => (key === undefined ? { type: 'text', text } : { type: 'text', text, key })
+    const tree = (shown: boolean) => (
+      <Stack>
+        <>{raw('in a fragment') as never}</>
+        <>
+          <Text>beside it</Text>
+          <>{raw('two fragments deep') as never}</>
+        </>
+        {shown ? <>{raw('shown') as never}</> : null}
+        <>{(['a', 'b'] as const).map((key) => raw(`row ${key}`, key) as never)}</>
+      </Stack>
+    )
+    const blocks = (shown: boolean) => [
+      raw('in a fragment'),
+      { type: 'text', text: 'beside it' },
+      raw('two fragments deep'),
+      ...(shown ? [raw('shown')] : []),
+      raw('row a', 'a'),
+      raw('row b', 'b'),
+    ]
+    const want = (shown: boolean) => ({ type: 'detail', children: [{ type: 'stack', children: blocks(shown) }] })
+
+    it.each(['client', 'server'] as const)('in one pass, %s side', async (side) => {
+      expect(await on.register(() => tree(true), { side })(CONTEXT)).toEqual(want(true))
+      // A renderer's answer that is a Fragment of its own, with the node at its top.
+      expect(await on.register(() => <>{raw('at the top') as never}</>, { side, id: 'top' })(CONTEXT)).toEqual({ type: 'detail', children: [raw('at the top')] })
+    })
+
+    it('mounted in client code, across renders that take a node away and bring it back', async () => {
+      function Toggles() {
+        const [shown, setShown] = useState(true)
+        return (
+          <Stack>
+            <Button title="Toggle" onPress={() => setShown(!shown)} />
+            {tree(shown)}
+          </Stack>
+        )
+      }
+      const mounted = on.register(() => <Toggles />)
+      const first = await on.mount(mounted)
+      // The stack the tree draws, under the outer one the button stands in.
+      const inner = (update: { tree?: unknown }) => find(update.tree, (node) => node.type === 'stack' && (node.children as { type?: string }[])[0]?.type === 'text')
+      expect(inner(first)).toEqual({ type: 'stack', children: blocks(true) })
+      for (const shown of [false, true, false]) {
+        expect((await on.event(mounted, handlerOf(on.pushes.at(-1)?.tree ?? first.tree, 'Toggle'))).error).toBeUndefined()
+        await on.flush()
+        const last = on.pushes.at(-1) as { tree?: unknown; error?: unknown }
+        expect([last.error, inner(last)]).toEqual([undefined, { type: 'stack', children: blocks(shown) }])
+      }
+    })
+  })
+
+  describe('100. a tree node whose children draw nothing holds none: an expandable one still opens, in every reader', () => {
+    // A lazy node as code writes it: the nodes under it are a list not loaded yet.
+    const folders = (loaded?: string[], open = false) => (
+      <Tree>
+        <TreeItem id="jazz" title="Jazz" expandable>
+          {open ? <TreeItem id="loading" title="Loading" /> : null}
+          {loaded?.map((name) => <TreeItem key={name} id={name} title={name} />)}
+        </TreeItem>
+        <TreeItem id="rock" title="Rock" expandable>{[]}</TreeItem>
+        <TreeItem id="pop" title="Pop">{null}</TreeItem>
+      </Tree>
+    )
+    const lazy = [
+      { type: 'node', id: 'jazz', title: 'Jazz', expandable: true },
+      { type: 'node', id: 'rock', title: 'Rock', expandable: true },
+      { type: 'node', id: 'pop', title: 'Pop' },
+    ]
+    const treeOf = (answer: unknown) => find(answer, (node) => node.type === 'tree')
+
+    it.each(['client', 'server'] as const)('drawn on the %s side, and as the apps read it', async (side) => {
+      const tree = treeOf(await on.register(() => folders(), { side })(CONTEXT))
+      expect(tree).toEqual({ type: 'tree', nodes: lazy })
+      expect(readScreen({ type: 'detail', children: [tree] })).toEqual({ ok: true, tree: { type: 'detail', children: [{ type: 'tree', nodes: lazy }] } })
+      // Once loaded, what is under it is given, and the apps ask for nothing.
+      const loaded = treeOf(await on.register(() => folders(['Bebop']), { side, id: 'loaded' })(CONTEXT)) as { nodes: unknown[] }
+      const bebop = { type: 'node', id: 'Bebop', key: 'Bebop', title: 'Bebop' }
+      expect(loaded.nodes[0]).toEqual({ type: 'node', id: 'jazz', title: 'Jazz', expandable: true, children: [bebop] })
+      const read = readScreen({ type: 'tree', nodes: [loaded.nodes[0]] })
+      expect(read).toEqual({ ok: true, tree: { type: 'tree', nodes: [{ type: 'node', id: 'jazz', title: 'Jazz', children: [bebop] }] } })
+    })
+
+    it('a hand-written node with children: [] is read as one with none given', () => {
+      const tree = { type: 'tree', nodes: [{ type: 'node', id: 'jazz', title: 'Jazz', expandable: true, children: [] }, { type: 'node', id: 'pop', title: 'Pop', children: [] }] }
+      expect(readScreen(tree)).toEqual({ ok: true, tree: { type: 'tree', nodes: [lazy[0], lazy[2]] } })
+    })
+  })
+
+  describe('101. a row with no id is drawn by no reader, and the log says which list, which row and what to add, once', () => {
+    // Ids as code may lose them: a field the data lacks, a number.
+    const rows = [
+      { id: 'kept', title: 'Kept' },
+      { id: undefined, title: 'Night radio' },
+      { id: '', title: 'Empty' },
+      { id: 7, title: 'A number' },
+    ] as unknown as { id: string; title: string }[]
+    const played = () => (
+      <Stack>
+        <List title="Played lately">{rows.map((row, at) => <ListItem key={at} id={row.id} title={row.title} />)}</List>
+        <Tree>
+          <TreeItem id="jazz" title="Jazz">
+            <TreeItem id={undefined as unknown as string} title="Bebop" />
+          </TreeItem>
+        </Tree>
+        <List>{[<ListItem key="a" id="a" title="Named" />]}</List>
+      </Stack>
+    )
+    const LIST = 'the list "Played lately": rows 2 ("Night radio"), 3 ("Empty") and 4 ("A number") have no id, so no app draws them: give each an id, a text unique in its list'
+    const NODE = 'the tree node "Jazz": node 1 ("Bebop") has no id, so no app draws it: give it an id, a text unique in its list'
+    // What the log said of rows no app draws, past the target's id.
+    const unnamed = () => on.said.filter((line) => line.includes('no app draws')).map((line) => line.slice(line.indexOf(': ') + 2))
+
+    it.each(['client', 'server'] as const)('in one pass on the %s side: the rows are left out, and each list is said once', async (side) => {
+      const render = on.register(played, { side, id: `played-${side}` })
+      const tree = await render(CONTEXT)
+      await render(CONTEXT)
+      const read = readScreen(tree)
+      expect(find(read, (node) => node.type === 'list' && node.title === 'Played lately')).toEqual({ type: 'list', title: 'Played lately', items: [{ type: 'row', id: 'kept', key: '0', title: 'Kept' }] })
+      expect(find(read, (node) => node.type === 'node' && node.id === 'jazz')).toEqual({ type: 'node', id: 'jazz', title: 'Jazz', children: [] })
+      expect(unnamed()).toEqual([LIST, NODE])
+    })
+
+    it('mounted: render after render, each list is said once, and a list whose rows are all named never', async () => {
+      const render = on.register(played, { id: 'played-mounted' })
+      await on.mount(render)
+      await on.context(render)
+      expect(unnamed()).toEqual([LIST, NODE])
+    })
   })
 
   it('31. an element inside a hand-written object is left out, and said once', async () => {

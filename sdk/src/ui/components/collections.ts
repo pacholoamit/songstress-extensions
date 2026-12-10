@@ -98,7 +98,8 @@ export const Tree = component<TreeProps>((props) => host('tree', own(props), slo
 
 /**
  * A node of a `Tree`: a `node` node, `onPress` its `action`, the nodes
- * under it its children.
+ * under it its children. Children that draw nothing (an empty list, `null`)
+ * are none: an `expandable` node whose nodes are not loaded yet still opens.
  * @example
  * ```tsx
  * import { Tree, TreeItem } from 'songstress/ui'
@@ -112,7 +113,7 @@ export const Tree = component<TreeProps>((props) => host('tree', own(props), slo
  * ```
  */
 export const TreeItem = component<TreeItemProps>((props) =>
-  host('node', { ...own(props, ...ITEM_PARTS), action: props.onPress }, [...itemParts(props), slot('children', props.children, { deeper: true })]),
+  host('node', { ...own(props, ...ITEM_PARTS), action: props.onPress }, [...itemParts(props), slot('children', props.children, { deeper: true, some: true })]),
 )
 
 /**

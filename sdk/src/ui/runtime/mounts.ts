@@ -8,6 +8,7 @@ import { createDocument, type UiDocument } from './document'
 import { Component, createElement, render } from './preact'
 import { handlerAt, newHandlerIds, OverCap, readDocument, shape, type HandlerIds, type HandlerPlace, type ReadBack } from './readback'
 import { arm, effectsWaiting, flushNow, holdingRenders, onFlush, renderPending, runEffects } from './schedule'
+import { unnamedRowLines } from './unnamed'
 
 // The targets a bundle's client code holds mounted while an app shows them
 // (design 4.7 to 4.10): each a Preact root of its own in a document of its
@@ -113,6 +114,7 @@ const OVER: Record<OverCap['cap'], string> = {
 function sayWhatIsLeftOut(said: Set<string>, id: string, read: ReadBack, ui: number): void {
   if (read.newer && ui < 3) sayOnce(said, 'info', id, `this app draws vocabulary ${ui}: what is newer shows as "needs a newer app" there`)
   if (read.droppedElement) sayOnce(said, 'warn', id, 'an element inside a plain object is not drawn: make its parent a component')
+  for (const line of unnamedRowLines(read.nodes)) sayOnce(said, 'warn', id, line)
 }
 
 /** The app's vocabulary, from the render context. */
