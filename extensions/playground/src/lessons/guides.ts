@@ -7,6 +7,12 @@ import { guide as pagesGuide } from './pages/guide'
 import { guide as screensGuide } from './screens/guide'
 import { guide as noticesGuide } from './notices/guide'
 import { guide as askingGuide } from './asking/guide'
+import { guide as commandsGuide } from './commands/guide'
+import { guide as serverHooksGuide } from './server-hooks/guide'
+import { guide as lifecycleGuide } from './lifecycle/guide'
+import { guide as routesGuide } from './routes/guide'
+import { guide as usersGuide } from './users/guide'
+import { guide as testServerGuide } from './test-server/guide'
 
 /** Each lesson's live part in the server guide, by id. */
 export const GUIDES: Readonly<Record<string, GuidePart>> = {
@@ -16,4 +22,10 @@ export const GUIDES: Readonly<Record<string, GuidePart>> = {
   screens: screensGuide,
   notices: noticesGuide,
   asking: askingGuide,
+  commands: commandsGuide,
+  'server-hooks': serverHooksGuide,
+  lifecycle: lifecycleGuide,
+  routes: routesGuide,
+  users: usersGuide,
+  'test-server': testServerGuide,
 }

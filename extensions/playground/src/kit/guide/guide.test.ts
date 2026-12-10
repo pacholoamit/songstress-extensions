@@ -166,6 +166,15 @@ describe('the guide', () => {
     expect(await kept(MEMBER, 'progress')).toBeUndefined()
   })
 
+  it('finishes a lesson whose rows are presses alone, with the copy each press answers', async () => {
+    await start()
+    const outcome = await host.run('guide-do', { lesson: 'test-server', press: 'job' }, { userId: 'ana', source: 'action', client: STORE })
+    expect(outcome?.action).toMatchObject({ type: 'copy', text: expect.stringContaining('-t "runs the practice job') })
+    expect(await kept('ana', 'progress')).toMatchObject({ met: { 'test-server': [0] } })
+    await host.run('guide-do', { lesson: 'test-server', press: 'route' }, { userId: 'ana', source: 'action', client: STORE })
+    expect(await kept('ana', 'progress')).toMatchObject({ met: { 'test-server': [0, 1] }, done: { 'test-server': { on: 'ios' } } })
+  })
+
   it('forgets a lesson for the member who asked alone, and nothing for an id no lesson has', async () => {
     await start()
     const [first, second] = COURSE

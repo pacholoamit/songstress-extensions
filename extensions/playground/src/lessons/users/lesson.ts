@@ -8,7 +8,7 @@ export const lesson: LessonMeta = {
   title: 'Members',
   covers: ['users.get', 'users.list', ...hooks('onUserChange', 'onJamChange'), 'permission:users.read'],
   needs: ['users.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, mac: true, phone: true, store: true },
   since: '0.1.11',
   explain: [
     'With `users.read`, server code reads the server’s members: `users.list` all of them, `users.get` one by id, which answers null once they left. Each is an id and the name they show, nothing more.',

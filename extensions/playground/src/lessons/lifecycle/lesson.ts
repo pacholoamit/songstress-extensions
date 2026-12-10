@@ -7,7 +7,7 @@ export const lesson: LessonMeta = {
   track: 'server',
   title: 'Lifecycle',
   covers: hooks('onInstall', 'onUpdate', 'onEnable', 'onDisable', 'onUninstall'),
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, mac: true, phone: true, store: true },
   explain: [
     'Five hooks tell your server code about the extension itself, with no permission: `onInstall`, `onUpdate` (with the version before), `onEnable`, `onDisable` and `onUninstall`. Each is told once, when your code runs.',
     'There is no start-up: Songstress starts your code when something it declared is called for, so register everything at the top level, every time. `onDisable` and `onUninstall` are told before the code stops, with ten seconds at most; then an uninstall takes the store, settings and secrets.',

@@ -18,9 +18,10 @@ export interface Heard {
   times: number
 }
 
-const heardLine = (heard: Heard | null) => !heard ? 'Nothing has called it yet'
-  : `Your terminal called it ${heard.times === 1 ? 'once'
-    : `${heard.times} times`}, last as hello, ${heard.name}`
+export const heardLine = (heard: Heard | null) =>
+  !heard ? 'Nothing has called it yet'
+    : `Your terminal called it ${heard.times === 1 ? 'once'
+      : `${heard.times} times`}, last as hello, ${heard.name}`
 
 export function Example({ onCopy }: { onCopy?: () => void }) {
   const [name, setName] = useState('')

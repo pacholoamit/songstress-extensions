@@ -7,7 +7,7 @@ export const lesson: LessonMeta = {
   covers: ['routes.register', 'contributes:routes', 'permission:routes'],
   needs: ['routes'],
   since: '0.1.11',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, mac: true, phone: true, store: true },
   explain: [
     'A route answers your own programs with JSON. Declare its `id`, `method` and `path`, where a `:name` part is read from `request.params`, and give it a handler with `routes.register`.',
     'Songstress serves it under `/api/songstress/extensions/v1/routes/`, then your id and the path, only to a member signed in to the server: `request.userId` is the member the session names. A handler has 15 seconds; a body is 256 KiB at most, an answer 512 KiB.',
