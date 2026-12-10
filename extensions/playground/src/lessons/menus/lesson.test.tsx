@@ -61,6 +61,7 @@ it('lists the eleven places, on a phone too', async () => {
   const page = await host.mount('page', 'lesson', lessonContext('menus', PHONE))
   const words = wordsOf(page.tree)
   for (const place of ['song/context', 'overlay/menu', 'settings/actions', 'sidebar']) expect(words).toContain(place)
+  expect(words.filter((word) => word === 'Playground’s item is here')).toHaveLength(5)
   await walk(page, [{ expect: 'text', text: 'No practice item has run yet' }])
   await page.unmount()
 })

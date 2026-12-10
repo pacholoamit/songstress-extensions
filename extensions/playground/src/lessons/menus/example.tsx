@@ -1,10 +1,15 @@
 // #region example
 import { MENU_LOCATIONS } from 'songstress/manifest'
 import { Glyph, List, ListItem, Stack, Switch } from 'songstress/ui'
+import manifest from '../../../songstress.json'
 import { turn, useOn } from '../context/keys'
 
-// The practice items show while ctx.menus is true in this app. The list is
-// every place an item may stand: the eleven keys of "menus".
+// Where Playground's manifest puts its practice item, of the eleven places
+// MENU_LOCATIONS names. Each shows while ctx.menus is true in this app.
+const menus: Record<string, { command: string }[]> = manifest.contributes.menus
+const placed = (location: string) =>
+  menus[location]?.some((item) => item.command === 'menus-try') ?? false
+
 export function Example({ ran }: { ran: readonly string[] }) {
   const shown = useOn('menus')
   return (
@@ -14,6 +19,8 @@ export function Example({ ran }: { ran: readonly string[] }) {
       <List>
         {MENU_LOCATIONS.map((location) => (
           <ListItem key={location} id={location} title={location}
+            subtitle={placed(location) ? 'Playground’s item is here'
+              : 'No item of Playground’s here'}
             leading={<Glyph name="check"
               tone={ran.includes(location) ? 'success' : 'muted'} />} />
         ))}
