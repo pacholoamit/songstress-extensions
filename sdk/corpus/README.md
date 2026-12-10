@@ -119,15 +119,21 @@ That is the controls, the separators, the annotation characters and every code p
 
 **`ID_RESERVED`** at `/id`: the part of `id` before the dot is one of `commands`, `hooks`, `host`, `jobs`, `library`, `listening`, `net`, `network`, `player`, `providers`, `queue`, `routes`, `secrets`, `settings`, `storage`, `themes`, `ui`, `users`. A server also reports it when that part is `songstress` and the manifest came from a GitHub link or a file, not the official list (SPEC.md, section 4). A case has no source, so no case holds that.
 
+**`NAME_RESERVED`** is raised by no rule: an extension may have any name, the app's own or one in look-alike letters among them (`valid/name-is-the-apps-own.json`, `valid/name-in-lookalike-letters.json`). The code stays in the catalogue for the answers of `songstress` 0.1.14 and servers before 0.56.1, which refused a name that held Songstress; no case expects it.
+
 **`VERSION_INVALID`** at `/version`: not a version by `engines.json`.
 
 **`ENGINE_RANGE_INVALID`** at `/engines/songstress`: not a range by `engines.json`.
 
 **`ENGINE_UNSUPPORTED`** at `/engines/songstress`: the range is one, the case gives an `apiVersion`, and that version is not inside the range.
 
-**`PATH_OUTSIDE_PACKAGE`** at each of `/icon/path`, `/banner/path`, `/screenshots/N/path`, `/entry/server`, `/entry/client`, `/contributes/views/N/path`, `/contributes/themes/N/path` whose text is not a plain path. A plain path holds none of the characters `\ : * ? " < > | % #` and, split at `/`, has no part that is empty or that ends in a dot or a space.
+**`PATH_OUTSIDE_PACKAGE`** at each of `/icon/path`, `/banner/path`, `/screenshots/N/path`, `/entry/server`, `/entry/client`, `/contributes/views/N/path`, `/contributes/assets/N/path`, `/contributes/themes/N/path` whose text is not a plain path. A plain path holds none of the characters `\ : * ? " < > | % #` and, split at `/`, has no part that is empty or that ends in a dot or a space.
 
 **`BANNER_NOT_16_9`** at `/banner`: `width × 9` is not `height × 16`.
+
+**`ASSET_TYPE`** at `/contributes/assets/N/path` whose text does not end in `.png`, `.jpg`, `.jpeg` or `.webp`, in lowercase.
+
+**`ASSET_DUPLICATE`** at `/contributes/assets/N/path` when an earlier asset has the same `path`.
 
 **`ENTRY_REQUIRED`**: the manifest has no entry of side S, at each place that needs one. For the server: `/hooks/server`, `/contributes/providers`, `/contributes/jobs`, `/contributes/routes`, `/contributes/signIn`, when present. For either side: `/hooks/<side>` when present; `/contributes/commands/N/run` of each command whose `run` is S; `/contributes/pages/N/render` and `/contributes/panels/N/render` of each whose `render` is S. Call these places the starters of S.
 
@@ -144,7 +150,8 @@ That is the controls, the separators, the annotation characters and every code p
 **`PERMISSION_UNUSED`** at `/permissions/<name>`. Say that the extension "runs on S" when it has an entry of S or S has a starter (a missing entry is reported once, as `ENTRY_REQUIRED`, and not again here).
 
 - `providers`, `jobs`, `routes`: `contributes` has nothing of that name.
-- `library.read`, `users.read`, `secrets`: the extension does not run on the server.
+- `library.read`, `users.read`, `listening.playlists`, `secrets`: the extension does not run on the server.
+- `listening.playlists`, on the server: `permissions` has no `library.read` (the playlists are read through it).
 - `player.control`: the extension does not run on the client and has no `contributes.views`.
 - every other permission: the extension runs on neither side and has no `contributes.views`.
 
@@ -155,6 +162,8 @@ That is the controls, the separators, the annotation characters and every code p
 **`MENU_COMMAND_UNKNOWN`** at `/contributes/menus/<location>/N/command`: no command has that id.
 
 **`ROUTE_DUPLICATE`** at `/contributes/routes/N`: an earlier route has the same `method` and the same `path` once every `:name` part is read as the same.
+
+**`JOB_SCHEDULE`** at `/contributes/jobs/N`: the job names both `every` and `at`.
 
 **`LINK_PATTERN_TOO_BROAD`** at `/contributes/providers/links/N/patterns/M`: the pattern is `http:` or `https:`.
 

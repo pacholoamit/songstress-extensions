@@ -31,14 +31,15 @@ import type { ThemeAppearance, ThemeColors, ThemeToken } from './tokens'
  * would refuse the look the phones ship. Light variants show on iOS alone.
  */
 
-const WORDS = 4.5
+/** WCAG 2's least for words. */
+export const WORDS = 4.5
 /** WCAG's least for an interface part or a glyph. */
 export const PARTS = 3
 const LIGHT_FAINT_ON_SURFACE = 2.9
 const LIGHT_STATUS = 1.9
 
 /** How far a filled accent darkens when pressed (the phone's #e50043 to #c10037). */
-const PRESSED_SHADE = 0.16
+export const PRESSED_SHADE = 0.16
 
 /** A filled accent as it shows under a press, where a look names no
  * `accent.fill.pressed` of its own. */
@@ -74,8 +75,12 @@ const RULES: readonly Rule[] = [
  * artwork's blur, so a cover shows through by the rest at most; they are held
  * to the rules on that floor over the darkest artwork and the lightest alike.
  * Under Songstress's own look the player keeps its own dark design.
+ *
+ * Exported for the clients that draw the floor: the least of the look's stage
+ * they lay over a cover (the phones' backdrop sinks the cover's colour into
+ * the stage by this much or more).
  */
-const PLAYER_FLOOR = 0.9
+export const PLAYER_FLOOR = 0.9
 
 /** The two artworks a floor is measured over: whatever a cover is, it lies between them. */
 const ARTWORKS = { black: '#000000', white: '#ffffff' } as const

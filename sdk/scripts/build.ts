@@ -2,7 +2,7 @@
 // exports name its TypeScript sources; what is published is what this writes,
 // which package.json's publishConfig points at instead:
 //
-//   dist/index.js, server.js, client.js, prose.js, manifest.js, testing.js, theme.js
+//   dist/index.js, server.js, client.js, view.js, prose.js, ui.js, manifest.js, testing.js, theme.js
 //                    the entries as ES modules, bundled by rolldown, with
 //                    what they share in dist/chunks/ and the schema inside
 //   dist/cli.js      the songstress command, for Node, with its two
@@ -15,8 +15,8 @@
 
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { chmod, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { chmod, copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { rolldown } from 'rolldown'
 
@@ -29,7 +29,15 @@ const ENTRIES = {
   index: 'src/index.ts',
   server: 'src/server.ts',
   client: 'src/client.ts',
+  view: 'src/view.ts',
   prose: 'src/prose.ts',
+  ui: 'src/ui.ts',
+  // A name with a slash writes into a folder: dist/ui/reader.js.
+  'ui/reader': 'src/ui/reader.ts',
+  'ui/jsx-runtime': 'src/ui/jsx-runtime.ts',
+  'ui/jsx-dev-runtime': 'src/ui/jsx-dev-runtime.ts',
+  'ui/server/jsx-runtime': 'src/ui/server/jsx-runtime.ts',
+  'ui/server/jsx-dev-runtime': 'src/ui/server/jsx-dev-runtime.ts',
   manifest: 'src/manifest.ts',
   testing: 'src/testing.ts',
   theme: 'src/theme.ts',
@@ -118,10 +126,25 @@ async function declarations(): Promise<void> {
   if (tsc.status !== 0) throw new Error('The declarations did not compile.')
   await rename(join(emitted, 'src'), TYPES)
   await rm(emitted, { recursive: true })
+  // A declaration the SDK writes by hand (src/ui/runtime/preact.d.ts says why) is not emitted: it is copied.
+  const SRC = join(ROOT, 'src')
+  for (const file of (await filesUnder(SRC)).filter((name) => name.endsWith('.d.ts'))) {
+    await mkdir(dirname(join(TYPES, relative(SRC, file))), { recursive: true })
+    await copyFile(file, join(TYPES, relative(SRC, file)))
+  }
   for (const file of await filesUnder(TYPES)) {
     const text = await readFile(file, 'utf8')
     const fixed = text.replace(RELATIVE, (_all, lead: string, quote: string, specifier: string) => `${lead}${quote}${named(file, specifier)}${quote}`)
     if (fixed !== text) await writeFile(file, fixed)
+  }
+}
+
+/** No declaration names Preact or zustand: they are bundled into dist/chunks/, and an author has no copy of
+ * either to resolve. */
+async function namesNoPreact(): Promise<void> {
+  for (const file of await filesUnder(TYPES)) {
+    const named = /\b(?:from\s+|import\(\s*)['"](preact|zustand)/.exec(await readFile(file, 'utf8'))
+    if (named) throw new Error(`${relative(ROOT, file)} names ${named[1]}, which an author does not install.`)
   }
 }
 
@@ -149,5 +172,6 @@ await rm(DIST, { recursive: true, force: true })
 await library()
 await command()
 await declarations()
+await namesNoPreact()
 await everyExportBuilt()
 console.log(`built ${(await filesUnder(DIST)).length} files in dist/`)

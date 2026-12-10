@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { pairs, validManifests } from '../test/corpus'
-import { isPlainPath } from './rules/files'
+import { isPlainPath } from '../paths'
 import { LISTING_LICENSES } from './rules/listing'
 import { HOOK_PERMISSIONS } from './rules/permissions'
 import { UNSAFE_CODE_POINTS } from './unsafe'

@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scope</title>
+<style>
+/* The view's own CSS, drawn as written: Songstress's tokens are CSS variables
+   (--songstress-text, --songstress-accent-fill and the rest), so it can look
+   like the app. Nothing here loads anything: the frame loads nothing at all. */
+main { padding: 16px; display: grid; gap: 8px }
+.title { font-size: 1.4em; font-weight: 600; margin: 0 }
+.muted { color: var(--songstress-text-muted); margin: 0 }
+.row { display: flex; gap: 8px; align-items: center }
+button { background: var(--songstress-accent-fill); color: var(--songstress-accent-on-fill); border: 0; border-radius: var(--songstress-radius); padding: 6px 12px }
+
+</style>
+</head>
+<body>
+<main id="scope">
+  <p id="title" class="title">Nothing playing</p>
+  <p id="artist" class="muted"></p>
+  <div class="row">
+    <button id="add" type="button">Press</button>
+    <span id="count">0</span>
+    <button id="reset" type="button" hidden>Start again</button>
+  </div>
+</main>
+<script type="songstress/view">
+(function() {
+	// ../../../src/api/common.ts
+	var SongstressError = class extends Error {
+		name = "SongstressError";
+		code;
+		constructor(code, message) {
+			super(message);
+			this.code = code;
+		}
+	};
+	// ../../../src/ui/viewContract.ts
+	const VIEW_CAPS = {
+		fileBytes: 2097152,
+		elements: 4e3,
+		styleChars: 131072,
+		frames: 4,
+		patchOps: 200,
+		patchChars: 65536,
+		patchesPerSecond: 120,
+		textChars: 1e4,
+		classChars: 1e3,
+		pictures: 12,
+		picturesPerSecond: 4,
+		eventsPerSecond: 240,
+		canvases: 4,
+		canvasSide: 1440,
+		canvasPixels: 1166400,
+		canvasTicks: 60,
+		viewTicks: 120,
+		canvasFramesPerSecond: 130,
+		canvasMessagesPerSecond: 20,
+		postBytes: 16384,
+		postsPerSecond: 30,
+		slowFrameMs: 50,
+		slowWindowMs: 2e3,
+		slowBudgetMs: 667,
+		opensPerMinute: 4
+	};
+	const VIEW_IMAGE = {
+		covers: [
+			"song",
+			"album",
+			"artist",
+			"playlist"
+		],
+		id: /^[A-Za-z0-9]{1,64}$/,
+		asset: /^(?:[^/\\:*?"<>|%#]*[^/\\:*?"<>|%#. ]\/)*[^/\\:*?"<>|%#]*[^/\\:*?"<>|%#. ]$/,
+		assetChars: 200
+	};
+	const isRecord$1 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+	const COVERS = VIEW_IMAGE.covers;
+	function readViewImage(value) {
+		if (value === null) return null;
+		if (!isRecord$1(value)) return void 0;
+		const keys = Object.keys(value).sort().join(",");
+		if (keys === "asset" && typeof value.asset === "string" && value.asset.length <= VIEW_IMAGE.assetChars && VIEW_IMAGE.asset.test(value.asset)) return { asset: value.asset };
+		if (keys === "cover,id" && COVERS.includes(value.cover) && typeof value.id === "string" && VIEW_IMAGE.id.test(value.id)) return {
+			cover: value.cover,
+			id: value.id
+		};
+	}
+	const isText = (value, most) => typeof value === "string" && value.length <= most;
+	const FIELDS$1 = new Map([
+		["text", (change) => isText(change, VIEW_CAPS.textChars) ? { value: change } : `a text change is a text of at most ${VIEW_CAPS.textChars} characters`],
+		["class", (change) => isText(change, VIEW_CAPS.classChars) ? { value: change } : `a class change is a text of at most ${VIEW_CAPS.classChars} characters`],
+		["hidden", (change) => typeof change === "boolean" ? { value: change } : "a hidden change is true or false"],
+		["value", (change) => typeof change === "boolean" || typeof change === "number" && Number.isFinite(change) || isText(change, VIEW_CAPS.textChars) ? { value: change } : "a value change is a text, a number or true or false"],
+		["image", (change) => {
+			const image = readViewImage(change);
+			return image === void 0 ? "an image change is { cover, id } of a library id, { asset } or null" : { value: image };
+		}]
+	]);
+	function viewOpChars(op) {
+		const value = op[2];
+		if (typeof value === "string") return op[0].length + value.length;
+		if (value && typeof value === "object") return op[0].length + ("asset" in value ? value.asset.length : value.cover.length + value.id.length);
+		return op[0].length;
+	}
+	function opOf(value) {
+		if (!Array.isArray(value) || value.length !== 3) return "a change is [id, field, value]";
+		const [id, field, change] = value;
+		if (typeof id !== "string" || id.length === 0 || id.length > 200) return "an id is a text of 1 to 200 characters";
+		const read = typeof field === "string" ? FIELDS$1.get(field) : void 0;
+		if (!read) return "a change is to text, class, hidden, value or image";
+		const kept = read(change);
+		return typeof kept === "string" ? kept : [
+			id,
+			field,
+			kept.value
+		];
+	}
+	function readViewPatch(value) {
+		if (!isRecord$1(value) || value.t !== "patch" || !Array.isArray(value.ops)) return {
+			ok: false,
+			why: "a patch is { t: \"patch\", ops }"
+		};
+		if (value.ops.length > VIEW_CAPS.patchOps) return {
+			ok: false,
+			why: `a patch holds ${VIEW_CAPS.patchOps} changes at most`
+		};
+		const ops = [];
+		let chars = 0;
+		for (const raw of value.ops) {
+			const op = opOf(raw);
+			if (typeof op === "string") return {
+				ok: false,
+				why: op
+			};
+			chars += viewOpChars(op);
+			ops.push(op);
+		}
+		return chars > VIEW_CAPS.patchChars ? {
+			ok: false,
+			why: `a patch holds ${VIEW_CAPS.patchChars} characters at most, its ids and texts together`
+		} : {
+			ok: true,
+			ops
+		};
+	}
+	// ../../../src/view/port.ts
+	const VIEW_PORT = Symbol.for("songstress.view");
+	const VIEW_RUNTIME = Symbol.for("songstress.view.runtime");
+	// ../../../src/view/runtime.ts
+	const scope = globalThis;
+	const port = () => globalThis[VIEW_PORT];
+	function post(message, transfer) {
+		const test = port();
+		if (test) test.post(message);
+		else scope.postMessage?.(message, transfer ?? []);
+	}
+	const UNSTARTED = {
+		view: "",
+		params: {},
+		size: {
+			width: 0,
+			height: 0
+		},
+		theme: {
+			mode: "dark",
+			tokens: {}
+		},
+		reducedMotion: false,
+		canvas: false
+	};
+	let state = UNSTARTED;
+	const pending = new Map();
+	let flushWaits = false;
+	let flushedAt = Number.NEGATIVE_INFINITY;
+	const FLUSHES_PER_SECOND = 100;
+	function takePatch() {
+		const ops = [];
+		let chars = 0;
+		for (const [key, op] of pending) {
+			const size = viewOpChars(op);
+			if (ops.length === VIEW_CAPS.patchOps || chars + size > VIEW_CAPS.patchChars) break;
+			ops.push(op);
+			chars += size;
+			pending.delete(key);
+		}
+		return ops;
+	}
+	function flush() {
+		flushWaits = false;
+		flushedAt = Date.now();
+		const ops = takePatch();
+		if (ops.length > 0) post({
+			t: "patch",
+			ops
+		});
+		if (pending.size > 0) scheduleFlush();
+	}
+	function scheduleFlush() {
+		if (flushWaits) return;
+		flushWaits = true;
+		const gap = 1e3 / FLUSHES_PER_SECOND - (Date.now() - flushedAt);
+		if (gap > 0) scope.setTimeout(flush, gap);
+		else Promise.resolve().then(flush);
+	}
+	const FIELDS = [
+		"text",
+		"class",
+		"hidden",
+		"value",
+		"image"
+	];
+	function update(id, change) {
+		const ops = new Map();
+		for (const field of FIELDS) {
+			const value = change[field];
+			if (value === void 0) continue;
+			const op = [
+				id,
+				field,
+				value
+			];
+			const read = readViewPatch({
+				t: "patch",
+				ops: [op]
+			});
+			if (!read.ok) throw new SongstressError("invalid", `The view cannot change "${id}": ${read.why}.`);
+			ops.set(`${id}\u0000${field}`, op);
+		}
+		for (const [key, op] of ops) pending.set(key, op);
+		if (pending.size > 0) scheduleFlush();
+	}
+	const listeners = new Map();
+	function on(type, listener) {
+		const set = listeners.get(type) ?? new Set();
+		listeners.set(type, set);
+		const held = listener;
+		set.add(held);
+		return { dispose: () => void set.delete(held) };
+	}
+	function safely(call) {
+		try {
+			call();
+		} catch (error) {
+			scope.console.error(error);
+		}
+	}
+	function told(event) {
+		if (event.type === "resize") state = {
+			...state,
+			size: {
+				width: event.width,
+				height: event.height
+			}
+		};
+		if (event.type === "theme") state = {
+			...state,
+			theme: event.theme
+		};
+		if (event.type === "motion") state = {
+			...state,
+			reducedMotion: event.reduced
+		};
+		if (event.type === "pointer") {
+			const onPointer = canvases.get(event.id)?.options.onPointer;
+			const pointer = pointerOf(event);
+			if (onPointer) safely(() => onPointer(pointer));
+		}
+		for (const listener of [...listeners.get(event.type) ?? []]) safely(() => listener(event));
+	}
+	const pointerOf = ({ kind, x, y, buttons, pointer }) => ({
+		kind,
+		x,
+		y,
+		buttons,
+		pointer
+	});
+	const canvases = new Map();
+	const canvasSent = [];
+	const framed = new Map();
+	function newCanvas(width, height) {
+		const Canvas = scope.OffscreenCanvas;
+		return Canvas ? new Canvas(width, height) : void 0;
+	}
+	function contextOf(drawn, width, height) {
+		if (!drawn.canvas || drawn.canvas.width !== width || drawn.canvas.height !== height) {
+			drawn.canvas = newCanvas(width, height);
+			drawn.context = drawn.canvas?.getContext(drawn.options.context ?? "2d") ?? void 0;
+		}
+		return drawn.context;
+	}
+	function ratioOf(width, height, asked) {
+		const ratio = Math.min(Math.max(asked, .1), 2);
+		const wide = Math.max(1, width * ratio);
+		const high = Math.max(1, height * ratio);
+		return ratio * Math.min(1, VIEW_CAPS.canvasSide / wide, VIEW_CAPS.canvasSide / high, Math.sqrt(VIEW_CAPS.canvasPixels / (wide * high)));
+	}
+	function ticked(id, tick, asked) {
+		const drawn = canvases.get(id);
+		if (!drawn || drawn.throws >= 3 || ![
+			asked.width,
+			asked.height,
+			asked.pixelRatio
+		].every(Number.isFinite)) return;
+		const ratio = ratioOf(asked.width, asked.height, asked.pixelRatio);
+		const context = contextOf(drawn, Math.max(1, Math.round(asked.width * ratio)), Math.max(1, Math.round(asked.height * ratio)));
+		if (!context || !drawn.canvas) return;
+		drawn.firstAt ??= Date.now();
+		const frame = {
+			width: asked.width,
+			height: asked.height,
+			pixelRatio: ratio,
+			time: Date.now() - drawn.firstAt
+		};
+		try {
+			context.setTransform?.(ratio, 0, 0, ratio, 0, 0);
+			drawn.draw(context, frame);
+			drawn.throws = 0;
+		} catch (error) {
+			drawn.throws += 1;
+			scope.console.error(drawn.throws >= 3 ? `The canvas "${id}" threw three times in a row and is drawn no more.` : "", error);
+			return;
+		}
+		const bitmap = drawn.canvas.transferToImageBitmap();
+		post({
+			t: "frame",
+			canvas: id,
+			tick,
+			bitmap
+		}, [bitmap]);
+	}
+	const isRecord = (value) => typeof value === "object" && value !== null;
+	function receive(message) {
+		if (!isRecord(message)) return;
+		const { t } = message;
+		if (t === "view") {
+			const { view, params, size, theme, reducedMotion, canvas } = message;
+			state = {
+				view,
+				params: { ...params },
+				size: { ...size },
+				theme,
+				reducedMotion: reducedMotion === true,
+				canvas: canvas === true
+			};
+		} else if (t === "event" && isRecord(message.event)) told(message.event);
+		else if (t === "tick" && typeof message.canvas === "string" && isRecord(message.frame)) ticked(message.canvas, Number(message.tick), message.frame);
+	}
+	function reset() {
+		listeners.clear();
+		canvases.clear();
+		framed.clear();
+		canvasSent.length = 0;
+		pending.clear();
+		flushWaits = false;
+		flushedAt = Number.NEGATIVE_INFINITY;
+		state = UNSTARTED;
+	}
+	globalThis[VIEW_RUNTIME] = {
+		receive,
+		reset
+	};
+	const testPort = port();
+	if (testPort) testPort.attach(receive);
+	else scope.addEventListener?.("message", (event) => receive(event.data));
+	// src/views/scope.ts
+	let count = 0;
+	on("click", (event) => {
+		if (event.id === "add") count += 1;
+		else if (event.id === "reset") count = 0;
+		else return;
+		update("count", { text: String(count) });
+		update("reset", { hidden: count === 0 });
+	});
+	on("message", (event) => {
+		const { title, artist } = event.data;
+		update("title", { text: title ?? "Nothing playing" });
+		update("artist", { text: artist ?? "" });
+	});
+})();
+
+</script>
+<script data-songstress-runner data-view="scope">
+(() => {
+  'use strict'
+  const me = document.currentScript
+  const code = document.querySelector('script[type="songstress/view"]')
+  if (!code || typeof Worker !== 'function') return
+  const host = 'Object.defineProperty(globalThis, Symbol.for("songstress.host"), { value: { call: () => Promise.reject(Object.assign(new Error("not-available: this view is open in a browser, apart from Songstress"), { name: "SongstressError", code: "not-available" })) } });\n'
+  const worker = new Worker(URL.createObjectURL(new Blob([host + code.textContent], { type: 'text/javascript' })))
+  const byId = (id) => document.getElementById(id)
+  const dark = matchMedia('(prefers-color-scheme: dark)')
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+  const theme = () => ({ mode: dark.matches ? 'dark' : 'light', tokens: {} })
+  const size = () => ({ width: innerWidth, height: innerHeight })
+  const send = (message, transfer) => worker.postMessage(message, transfer || [])
+  const event = (detail) => send({ t: 'event', event: detail })
+  send({ t: 'view', view: (me && me.dataset.view) || '', params: Object.fromEntries(new URLSearchParams(location.search)), size: size(), theme: theme(), reducedMotion: still.matches, canvas: typeof OffscreenCanvas === 'function' })
+  const canvases = new Map()
+  const apply = (element, field, value) => {
+    if (!element) return
+    if (field === 'text') element.textContent = value
+    else if (field === 'class') element.className = value
+    else if (field === 'hidden') element.hidden = value
+    else if (field === 'value' && typeof value === 'boolean') element.checked = value
+    else if (field === 'value') element.value = String(value)
+  }
+  worker.onmessage = ({ data }) => {
+    if (!data || typeof data !== 'object') return
+    if (data.t === 'patch' && Array.isArray(data.ops)) for (const [id, field, value] of data.ops) apply(byId(id), field, value)
+    else if (data.t === 'canvas' && data.off) canvases.delete(data.id)
+    else if (data.t === 'canvas') canvases.set(data.id, { tick: 0, asked: 0, pointer: data.pointer === true })
+    else if (data.t === 'frame') {
+      const held = canvases.get(data.canvas)
+      const element = byId(data.canvas)
+      if (held) held.asked = 0
+      if (element && element.getContext) element.getContext('bitmaprenderer').transferFromImageBitmap(data.bitmap)
+      else if (data.bitmap && data.bitmap.close) data.bitmap.close()
+    }
+  }
+  const owner = (node) => (node && node.closest ? node.closest('[id]') : null)
+  addEventListener('click', (e) => { const found = owner(e.target); if (found) event({ type: 'click', id: found.id, x: e.clientX, y: e.clientY }) }, true)
+  for (const type of ['input', 'change']) {
+    addEventListener(type, (e) => {
+      const field = e.target
+      if (!field || !field.id) return
+      const checks = field.type === 'checkbox' || field.type === 'radio'
+      event(Object.assign({ type, id: field.id, value: String(field.value == null ? '' : field.value) }, checks ? { checked: field.checked } : {}))
+    }, true)
+  }
+  addEventListener('submit', (e) => { e.preventDefault(); if (e.target && e.target.id) event({ type: 'submit', id: e.target.id }) }, true)
+  for (const kind of ['down', 'up']) {
+    addEventListener('key' + kind, (e) => {
+      const at = document.activeElement
+      event({ type: 'key', kind, id: (at && at.id) || undefined, key: e.key, code: e.code, alt: e.altKey, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey, repeat: e.repeat })
+    }, true)
+  }
+  const pointers = { pointerdown: 'down', pointermove: 'move', pointerup: 'up', pointercancel: 'cancel', pointerover: 'enter', pointerout: 'leave' }
+  for (const [name, kind] of Object.entries(pointers)) {
+    addEventListener(name, (e) => {
+      const held = e.target && canvases.get(e.target.id)
+      if (!held || !held.pointer) return
+      const box = e.target.getBoundingClientRect()
+      event({ type: 'pointer', id: e.target.id, kind, x: e.clientX - box.left, y: e.clientY - box.top, buttons: e.buttons, pointer: e.pointerType || 'mouse' })
+    }, true)
+  }
+  addEventListener('resize', () => event(Object.assign({ type: 'resize' }, size())))
+  dark.addEventListener('change', () => event({ type: 'theme', theme: theme() }))
+  still.addEventListener('change', () => event({ type: 'motion', reduced: still.matches }))
+  const began = performance.now()
+  const frame = (now) => {
+    for (const [id, held] of canvases) {
+      const element = byId(id)
+      if (!element || (held.asked && now - held.asked < 250)) continue
+      held.asked = now
+      held.tick += 1
+      send({ t: 'tick', canvas: id, tick: held.tick, frame: { width: element.clientWidth || element.width, height: element.clientHeight || element.height, pixelRatio: Math.min(devicePixelRatio || 1, 2), time: now - began } })
+    }
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+})()
+</script>
+</body>
+</html>

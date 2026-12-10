@@ -81,7 +81,10 @@ describe('an entry under the mock host', () => {
     server.ui.status.register('sent', render)
     await server.ui.notify({ title: 'Tunelog refused the token', tone: 'warning' }, { userId: 'u1' })
     await server.ui.refresh({ status: 'sent' }, { userId: 'u1' })
-    expect(host.registered('ui.status.register', 'sent')).toBe(render)
+    // What the host is handed is the renderer as the SDK wraps it (for the component runtime): it answers what
+    // the extension's renderer answers.
+    const registered = host.registered('ui.status.register', 'sent') as (context: unknown) => Promise<unknown>
+    expect(await registered({ userId: 'u1' })).toEqual(render())
     expect(host.calls.slice(1)).toEqual([
       { member: 'ui.notify', args: [{ title: 'Tunelog refused the token', tone: 'warning' }, { userId: 'u1' }] },
       { member: 'ui.refresh', args: [{ status: 'sent' }, { userId: 'u1' }] },

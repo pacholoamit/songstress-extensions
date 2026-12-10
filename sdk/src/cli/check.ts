@@ -11,7 +11,12 @@
 import { readdir, readFile, realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
+import { importsSdk, notInstalled, sdkResolves } from './installed.ts'
 import { assetName, releaseTag, type Layout } from './release.ts'
+import { newerThanEngines } from './since.ts'
+import { playerUnheard } from './player.ts'
+import { assetsUnfit } from './assets.ts'
+import { viewsUnfit, viewsWhere } from './views.ts'
 import { type CheckedTheme, type Checks, loadValidator } from './validator.ts'
 
 const MANIFEST = 'songstress.json'
@@ -24,12 +29,17 @@ export interface Finding {
 }
 
 /** One extension checked: its folder, its id and version when the manifest
- * reads, and what was found. */
+ * reads, what was found, and what it is warned of: a field or a call hosts
+ * carry out only from a later API version than its engines take (since.ts),
+ * which fails nothing. */
 export interface Checked {
   readonly folder: string
   readonly id?: string
   readonly version?: string
   readonly issues: readonly Finding[]
+  readonly warnings?: readonly Finding[]
+  /** What its author is told, which is no fault: where its in-app views are drawn. */
+  readonly notes?: readonly Finding[]
 }
 
 async function isFile(path: string): Promise<boolean> {
@@ -145,6 +155,17 @@ async function themeFindings(folder: string, themes: readonly CheckedTheme[], ch
   return found
 }
 
+/** What an extension that passes is warned of: a field, a call or a component hosts carry out from a later API
+ * version than its engines take, the player drawn with none of its hooks listed, and an asset a server would refuse. */
+async function warningsOf(folder: string, manifest: { readonly engines: { readonly songstress: string } }): Promise<Finding[]> {
+  return [
+    ...(await newerThanEngines(folder, manifest)),
+    ...(await playerUnheard(folder, manifest)),
+    ...(await assetsUnfit(folder, manifest)),
+    ...(await viewsUnfit(folder, manifest)),
+  ]
+}
+
 /** Each extension the folder holds, checked under the profile. `home` is the person's home folder, which is
  * never a repository of extensions (oneOfSeveral). */
 export async function check(root: string, profile = 'install', home = homedir()): Promise<{ layout: Layout; checked: Checked[] }> {
@@ -166,22 +187,31 @@ export async function check(root: string, profile = 'install', home = homedir())
       issues.push({ code: 'ID_TWICE', pointer: '/id', message: `${id} is the id of ${relative(root, owner) || '.'} too: a repository holds each extension once.` })
     }
     owners.set(id, folder)
-    checked.push({ folder, id, version, issues })
+    // The code the build bundles imports the SDK (a test is none of it) and it is not installed here: nothing
+    // would build (installed.ts, as build and dev hold it).
+    if ((await importsSdk(folder, false)) && !sdkResolves(folder)) issues.push({ code: 'SDK_NOT_INSTALLED', pointer: '', message: notInstalled(relative(root, folder) || '.') })
+    checked.push({ folder, id, version, issues, warnings: await warningsOf(folder, result.manifest), notes: viewsWhere(result.manifest) })
   }
   return { layout, checked }
 }
 
+/** One finding as check says it. */
+const said = (finding: Finding) => `        ${finding.code} ${finding.pointer || '/'}: ${finding.message}`
+
+/** The lines for one extension checked: passed or failed, then what it is warned of, then its notes. */
+function linesOf(root: string, layout: Layout, { folder, id, version, issues, warnings = [], notes = [] }: Checked): string[] {
+  const where = relative(root, folder) || '.'
+  const named = `${where}${id ? `: ${id}` : ''}`
+  const lines =
+    issues.length === 0 && id !== undefined && version !== undefined
+      ? [`ok    ${where}: ${id} ${version}, released as ${releaseTag(id, version, layout)} with ${assetName(id, version)}`]
+      : [`fails ${named}`, ...issues.map(said)]
+  if (warnings.length > 0) lines.push(`warns ${named}`, ...warnings.map(said))
+  if (notes.length > 0) lines.push(`notes ${named}`, ...notes.map(said))
+  return lines
+}
+
 /** The command's lines for what check found, and whether all of it passed. */
 export function report(root: string, { layout, checked }: { layout: Layout; checked: Checked[] }): { lines: string[]; ok: boolean } {
-  const lines: string[] = []
-  for (const { folder, id, version, issues } of checked) {
-    const where = relative(root, folder) || '.'
-    if (issues.length === 0 && id !== undefined && version !== undefined) {
-      lines.push(`ok    ${where}: ${id} ${version}, released as ${releaseTag(id, version, layout)} with ${assetName(id, version)}`)
-      continue
-    }
-    lines.push(`fails ${where}${id ? `: ${id}` : ''}`)
-    for (const issue of issues) lines.push(`        ${issue.code} ${issue.pointer || '/'}: ${issue.message}`)
-  }
-  return { lines, ok: checked.every((one) => one.issues.length === 0) }
+  return { lines: checked.flatMap((one) => linesOf(root, layout, one)), ok: checked.every((one) => one.issues.length === 0) }
 }

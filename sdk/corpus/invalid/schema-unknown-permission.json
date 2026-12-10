@@ -19,7 +19,7 @@
     "listening.read": {
       "reason": "Needed for what the extension does."
     },
-    "library.write": {
+    "library.delete": {
       "reason": "Needed for what the extension does."
     }
   }

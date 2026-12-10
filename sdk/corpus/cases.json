@@ -125,11 +125,18 @@
       "note": "Client code only: live hooks, a panel drawn by the client entry, a free-form view."
     },
     {
+      "file": "valid/data.json",
+      "profile": "install",
+      "valid": true,
+      "errors": [],
+      "note": "API 0.1.14: the three permissions each member says yes to for themselves beside listening.read and listening.playlists, and every client hook of the app around the player."
+    },
+    {
       "file": "valid/everything.json",
       "profile": "install",
       "valid": true,
       "errors": [],
-      "note": "Every contribution point (a sign-in and status items among them), hook of both sides, permission, menu location, provider kind, setting type and scope, panel location, and a condition of each kind."
+      "note": "Every contribution point (a sign-in, status items, sidebar entries, overlays and context keys among them), hook of both sides, permission, menu location, provider kind, setting type and scope, panel location, an in-app view, and a condition of each kind."
     },
     {
       "file": "valid/everything.json",
@@ -151,6 +158,20 @@
       "valid": true,
       "errors": [],
       "note": "Text outside ASCII written as itself, in UTF-8, not as escapes."
+    },
+    {
+      "file": "valid/name-is-the-apps-own.json",
+      "profile": "install",
+      "valid": true,
+      "errors": [],
+      "note": "An extension may have any name, the app's own among them, whoever publishes it."
+    },
+    {
+      "file": "valid/name-in-lookalike-letters.json",
+      "profile": "install",
+      "valid": true,
+      "errors": [],
+      "note": "The app's own name in look-alike letters of other scripts (a Cyrillic S, a Greek o and a Cyrillic e) is a name like any other."
     },
     {
       "file": "invalid/reader-empty.json",
@@ -709,6 +730,26 @@
       "note": "A banner too narrow and too tall. Its shape is not looked at: the rules never run when the schema fails."
     },
     {
+      "file": "invalid/schema-asset-size.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "SCHEMA_RANGE",
+          "pointer": "/contributes/assets/0/width"
+        },
+        {
+          "code": "SCHEMA_RANGE",
+          "pointer": "/contributes/assets/0/height"
+        },
+        {
+          "code": "SCHEMA_TYPE",
+          "pointer": "/contributes/assets/1/width"
+        }
+      ],
+      "note": "An asset no pixel wide and one more than 4,096 tall, and a width that is not a whole number."
+    },
+    {
       "file": "invalid/schema-range-exclusive.json",
       "profile": "install",
       "valid": false,
@@ -787,7 +828,7 @@
       "errors": [
         {
           "code": "SCHEMA_UNKNOWN_PROPERTY",
-          "pointer": "/permissions/library.write"
+          "pointer": "/permissions/library.delete"
         }
       ],
       "note": "A permission this version does not have."
@@ -1125,6 +1166,54 @@
       "note": "A banner of 1280 by 800 is 16:10."
     },
     {
+      "file": "invalid/rule-asset-type.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "ASSET_TYPE",
+          "pointer": "/contributes/assets/0/path"
+        },
+        {
+          "code": "ASSET_TYPE",
+          "pointer": "/contributes/assets/1/path"
+        },
+        {
+          "code": "ASSET_TYPE",
+          "pointer": "/contributes/assets/2/path"
+        }
+      ],
+      "note": "A GIF, a PNG whose ending is in capitals, and an SVG: a package's own images are PNG, JPEG or WebP, named by an ending in lowercase. The WebP is fine."
+    },
+    {
+      "file": "invalid/rule-asset-duplicate.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "ASSET_DUPLICATE",
+          "pointer": "/contributes/assets/2/path"
+        }
+      ],
+      "note": "The third asset names the file the first does."
+    },
+    {
+      "file": "invalid/rule-asset-path.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "PATH_OUTSIDE_PACKAGE",
+          "pointer": "/contributes/assets/0/path"
+        },
+        {
+          "code": "PATH_OUTSIDE_PACKAGE",
+          "pointer": "/contributes/assets/1/path"
+        }
+      ],
+      "note": "An asset in the parent folder and one by an absolute path. The JPEG is fine."
+    },
+    {
       "file": "invalid/rule-entry-required.json",
       "profile": "install",
       "valid": false,
@@ -1303,18 +1392,50 @@
       "errors": [
         {
           "code": "PERMISSION_UNUSED",
-          "pointer": "/permissions/library.read"
-        },
-        {
-          "code": "PERMISSION_UNUSED",
           "pointer": "/permissions/users.read"
         },
         {
           "code": "PERMISSION_UNUSED",
           "pointer": "/permissions/secrets"
+        },
+        {
+          "code": "PERMISSION_UNUSED",
+          "pointer": "/permissions/library.write"
+        },
+        {
+          "code": "PERMISSION_UNUSED",
+          "pointer": "/permissions/library.acquire"
         }
       ],
-      "note": "Client code that asks for what only a server entry can use."
+      "note": "Client code that asks for what only a server entry can use. Since API 0.1.14 client code reads the library and a member's listening too (library.read, listening.playlists, listening.history); writing in a member's name and asking for songs stay the server's."
+    },
+    {
+      "file": "invalid/rule-permission-unused-view.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "PERMISSION_UNUSED",
+          "pointer": "/permissions/library.read"
+        },
+        {
+          "code": "PERMISSION_UNUSED",
+          "pointer": "/permissions/listening.history"
+        }
+      ],
+      "note": "A view alone: its code may read this device's player (listening.read), never the library or a member's past, which an entry's code reads."
+    },
+    {
+      "file": "invalid/rule-permission-unused-playlists.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "PERMISSION_UNUSED",
+          "pointer": "/permissions/listening.playlists"
+        }
+      ],
+      "note": "Server code that asks for members' playlists without library.read, through which they are read."
     },
     {
       "file": "invalid/rule-network-local-not-private.json",
@@ -1539,6 +1660,18 @@
         }
       ],
       "note": "The third route answers the same requests as the first: the name of a :part does not tell two paths apart. Another method, or a fixed part, does."
+    },
+    {
+      "file": "invalid/rule-job-schedule.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "JOB_SCHEDULE",
+          "pointer": "/contributes/jobs/1"
+        }
+      ],
+      "note": "A job runs by itself every so often or at a time of day: the second names both. One that names at alone, or every alone, is fine."
     },
     {
       "file": "invalid/rule-link-pattern-too-broad.json",
@@ -1769,6 +1902,162 @@
         }
       ],
       "note": "Colours the schema lets through and the rules refuse: a channel above 255, saturation and lightness written as plain numbers between commas, percentages and numbers mixed between commas, two slashes; a translucent text, seed and glow colour, where only border and surface.hover may be translucent (both are here, and pass)."
+    },
+    {
+      "file": "invalid/rule-sidebar-target.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "SIDEBAR_TARGET",
+          "pointer": "/contributes/sidebar/0"
+        },
+        {
+          "code": "SIDEBAR_TARGET",
+          "pointer": "/contributes/sidebar/1"
+        },
+        {
+          "code": "SIDEBAR_TARGET",
+          "pointer": "/contributes/sidebar/2"
+        },
+        {
+          "code": "SIDEBAR_TARGET",
+          "pointer": "/contributes/sidebar/3"
+        }
+      ],
+      "note": "Sidebar entries that name no target, two targets, a page and a command the manifest does not declare. The last, a view, is fine."
+    },
+    {
+      "file": "invalid/rule-overlay-content.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "OVERLAY_CONTENT",
+          "pointer": "/contributes/overlays/0"
+        },
+        {
+          "code": "OVERLAY_CONTENT",
+          "pointer": "/contributes/overlays/1"
+        }
+      ],
+      "note": "An overlay that names neither render nor view, and one that names both."
+    },
+    {
+      "file": "invalid/rule-overlay-view.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "OVERLAY_CONTENT",
+          "pointer": "/contributes/overlays/0"
+        },
+        {
+          "code": "OVERLAY_CONTENT",
+          "pointer": "/contributes/overlays/1"
+        }
+      ],
+      "note": "An overlay that draws a view written for the browser (no inApp), and one that names a view the manifest does not declare."
+    },
+    {
+      "file": "invalid/rule-duplicate-id-surfaces.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "DUPLICATE_ID",
+          "pointer": "/contributes/sidebar/1/id"
+        },
+        {
+          "code": "DUPLICATE_ID",
+          "pointer": "/contributes/overlays/1/id"
+        },
+        {
+          "code": "DUPLICATE_ID",
+          "pointer": "/contributes/context/1/key"
+        }
+      ],
+      "note": "Two sidebar entries, two overlays and two context keys of one name: each pointer names the later one."
+    },
+    {
+      "file": "invalid/rule-when-key-unknown-surfaces.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "WHEN_KEY_UNKNOWN",
+          "pointer": "/contributes/menus/song~1context/0/when"
+        },
+        {
+          "code": "WHEN_KEY_UNKNOWN",
+          "pointer": "/contributes/menus/overlay~1menu/0/when"
+        },
+        {
+          "code": "WHEN_KEY_UNKNOWN",
+          "pointer": "/contributes/menus/search~1result/0/when"
+        },
+        {
+          "code": "WHEN_KEY_UNKNOWN",
+          "pointer": "/contributes/sidebar/0/when"
+        },
+        {
+          "code": "WHEN_KEY_UNKNOWN",
+          "pointer": "/contributes/overlays/0/when"
+        }
+      ],
+      "note": "overlay outside an overlay's menu; favorite in an overlay's menu; overlay in a search result's menu (kind is known there); a context key contributes.context does not declare; kind on an overlay. The genre menu's ctx.mood is fine."
+    },
+    {
+      "file": "invalid/rule-entry-required-overlay.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "ENTRY_REQUIRED",
+          "pointer": "/contributes/overlays/0/render"
+        }
+      ],
+      "note": "An overlay the server entry draws, with no server entry."
+    },
+    {
+      "file": "invalid/schema-surfaces.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "SCHEMA_ITEM_COUNT",
+          "pointer": "/contributes/sidebar"
+        },
+        {
+          "code": "SCHEMA_RANGE",
+          "pointer": "/contributes/overlays/0/size/width"
+        },
+        {
+          "code": "SCHEMA_RANGE",
+          "pointer": "/contributes/overlays/0/size/height"
+        },
+        {
+          "code": "SCHEMA_ENUM",
+          "pointer": "/contributes/overlays/0/anchor"
+        },
+        {
+          "code": "SCHEMA_REQUIRED",
+          "pointer": "/contributes/overlays/1/size/height"
+        },
+        {
+          "code": "SCHEMA_TYPE",
+          "pointer": "/contributes/context/0/default"
+        },
+        {
+          "code": "SCHEMA_LENGTH",
+          "pointer": "/contributes/context/1/default"
+        },
+        {
+          "code": "SCHEMA_ENUM",
+          "pointer": "/contributes/context/2/type"
+        }
+      ],
+      "note": "Six sidebar entries (five at most); an overlay smaller and larger than its box may be, at a corner that is none of the four; a size with no height; a boolean key whose default is a number, a text default of 101 characters, and a type that is none of the three."
     },
     {
       "file": "invalid/schema-theme-tokens.json",

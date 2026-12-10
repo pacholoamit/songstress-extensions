@@ -1,21 +1,10 @@
-// PATH_OUTSIDE_PACKAGE and BANNER_NOT_16_9.
+// PATH_OUTSIDE_PACKAGE, BANNER_NOT_16_9, ASSET_TYPE and ASSET_DUPLICATE.
 
 import type { Report } from '../codes'
 import { pointerOf } from '../pointer'
 import type { Manifest } from '../types.generated'
 import type { Rule } from './rule'
-
-// Characters a file system or a web address treats specially. None has a
-// place in the name of a file an extension ships.
-const SPECIAL = ['\\', ':', '*', '?', '"', '<', '>', '|', '%', '#']
-
-/** Whether `path` is a plain path from the package root: forward slashes
- * between names, no name empty or ending in a dot or a space (so no ".",
- * no "..", no leading or doubled slash), and no special character. */
-export function isPlainPath(path: string): boolean {
-  if (SPECIAL.some((char) => path.includes(char))) return false
-  return path.split('/').every((name) => name !== '' && !name.endsWith('.') && !name.endsWith(' '))
-}
+import { isPlainPath } from '../../paths'
 
 type Located = [pointer: string, path: string]
 
@@ -25,11 +14,15 @@ function listed(manifest: Manifest): Located[] {
     pointerOf('contributes', 'views', i, 'path'),
     view.path,
   ])
+  const assets = (manifest.contributes?.assets ?? []).map<Located>((asset, i) => [
+    pointerOf('contributes', 'assets', i, 'path'),
+    asset.path,
+  ])
   // A theme whose looks are written in the manifest names no file.
   const themes = (manifest.contributes?.themes ?? []).flatMap<Located>((theme, i) =>
     theme.path === undefined ? [] : [[pointerOf('contributes', 'themes', i, 'path'), theme.path]],
   )
-  return [...screenshots, ...views, ...themes]
+  return [...screenshots, ...views, ...assets, ...themes]
 }
 
 function single(manifest: Manifest): Located[] {
@@ -55,4 +48,19 @@ export const bannerShape: Rule = (manifest, report) => {
   const banner = manifest.banner
   if (!banner || banner.width * 9 === banner.height * 16) return
   report('BANNER_NOT_16_9', '/banner', `A banner is 16:9. ${banner.width} by ${banner.height} is not.`)
+}
+
+/** The endings of a package's own images: the types the server serves them as, decided again by their bytes. */
+const ASSET_ENDING = /\.(?:png|jpg|jpeg|webp)$/
+
+export const assetFiles: Rule = (manifest, report) => {
+  const seen = new Set<string>()
+  for (const [i, asset] of (manifest.contributes?.assets ?? []).entries()) {
+    const at = pointerOf('contributes', 'assets', i, 'path')
+    if (!ASSET_ENDING.test(asset.path)) {
+      report('ASSET_TYPE', at, `"${asset.path}" is no PNG, JPEG or WebP: an asset's path ends in .png, .jpg, .jpeg or .webp.`)
+    }
+    if (seen.has(asset.path)) report('ASSET_DUPLICATE', at, `"${asset.path}" is already an asset.`)
+    seen.add(asset.path)
+  }
 }

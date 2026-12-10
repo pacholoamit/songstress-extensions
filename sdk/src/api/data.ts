@@ -6,7 +6,8 @@
 // one member names them (`{ userId }`). In an app the member is the one
 // signed in, and is never named.
 
-import type { Awaitable, Disposable } from './common'
+import type { Awaitable, Disposable, JsonValue } from './common'
+import type { SurfaceAudience } from './ui'
 
 /** What a setting holds. A select holds the `value` of its option, a secret
  * holds text. */
@@ -100,9 +101,43 @@ export interface Store {
    * ```
    */
   get<Value = unknown>(key: string): Promise<Value | undefined>
-  /** Keeps a JSON value under the key, in place of what was there.
+  /** What was last set under the key, with the server's order of that write
+   * (API 0.1.16): what a write on condition (`set`'s `ifRevision`) names.
+   * @param key - The key.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * const { value, revision } = await songstress.storage.read<number>('count')
+   * await songstress.storage.set('count', (value ?? 0) + 1, { ifRevision: revision })
+   * ```
+   */
+  read<Value = unknown>(key: string): Promise<StoredValue<Value>>
+  /** Merges a JSON Merge Patch (RFC 7396) into what is kept under the key, on
+   * the server, and answers the merged value with its revision (API 0.1.16):
+   * a field of the patch replaces that field (an object merges field by
+   * field), and a field set to null is removed; a patch that is no object
+   * replaces the value. Two writers of different fields both land, and the
+   * same patch sent twice gives the same value. What a stored store sends.
+   * @param key - The key.
+   * @param patch - The fields to change.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * const { value } = await songstress.storage.patch<{ pet: string }>('prefs', { pet: 'reyna', size: null })
+   * console.log(value?.pet)
+   * ```
+   */
+  patch<Value = unknown>(key: string, patch: JsonValue): Promise<StoredValue<Value>>
+  /** Keeps a JSON value under the key, in place of what was there. With
+   * `ifRevision` (API 0.1.16), only while the key is still at that revision
+   * (0: nothing kept): refused, it answers `written: false` with the revision
+   * and the value the key is at, to make the change again on top of. A host
+   * of 0.1.16 answers what the write came to; an older one, nothing.
    * @param key - The key.
    * @param value - A JSON value.
+   * @param options - `ifRevision`: the revision the value was based on.
    * @example
    * ```ts
    * import { songstress } from 'songstress/client'
@@ -113,7 +148,7 @@ export interface Store {
    * })
    * ```
    */
-  set(key: string, value: unknown): Promise<void>
+  set(key: string, value: unknown, options?: StoreSetOptions): Promise<StoreWrite | undefined>
   /** Forgets a key.
    * @param key - The key.
    * @example
@@ -136,6 +171,220 @@ export interface Store {
   keys(prefix?: string): Promise<string[]>
 }
 
+/** The store as the client entry uses it: the signed-in member's part, and
+ * their part of the extension's files. */
+export interface ClientStore extends Store {
+  /** The extension's files (`storage.files`): the signed-in member's part. */
+  files: Files
+  /** Hears that the member's part of the store may have changed elsewhere: the
+   * extension's server code (`storage.set(key, value, { userId })`), another of
+   * the member's apps, or another surface of this one. `key` names the key, and
+   * `revision` the server's order of that write; a change with no key means any
+   * may have changed (the app reconnected): read again what you show. The hosts
+   * of API 0.1.16 and later tell it; an older one tells nothing. `useStored` and
+   * a `createStoredStore` listen for you.
+   * @param listener - Told each change.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * songstress.storage.onChange(async (change) => {
+   *   if (change.key === undefined || change.key === 'prefs') console.log(await songstress.storage.get('prefs'))
+   * })
+   * ```
+   */
+  onChange(listener: (change: StorageChange) => Awaitable<void>): Disposable
+}
+
+/** A value as it is kept, with the server's order of the write that kept it
+ * (API 0.1.16). */
+export interface StoredValue<Value = unknown> {
+  /** What is kept; undefined when nothing is. */
+  value?: Value
+  /** The server's order of the write that kept it: 0 when nothing is kept, or
+   * for a value kept before 0.1.16. */
+  revision: number
+}
+
+/** A write's condition (API 0.1.16). */
+export interface StoreSetOptions {
+  /** The revision the value was based on (a `read`'s, or a write's): the write
+   * is kept only while the key is still at it. */
+  ifRevision?: number
+}
+
+/** What a write came to (API 0.1.16): kept under `revision`, or refused
+ * because the key moved past the `ifRevision` it was made on, with the
+ * revision and the value it is at. */
+export interface StoreWrite<Value = unknown> {
+  /** Whether it was kept. */
+  written: boolean
+  /** The revision it was kept under, or (refused) the one the key is at. */
+  revision: number
+  /** Refused: what the key holds now (none when nothing is). */
+  value?: Value
+}
+
+/** What `storage.onChange` is told: a key of the member's part changed, or
+ * (no key) any may have. */
+export interface StorageChange {
+  /** The key that changed; none when any may have (the app reconnected). */
+  key?: string
+  /** The server's order of that write: a later write has a greater one. */
+  revision?: number
+}
+
+/** What a stored file is, by the ending of its name: `.png`, `.jpg`,
+ * `.jpeg` and `.webp` are images, `.json` is JSON, and `.txt`, `.csv`,
+ * `.m3u`, `.m3u8`, `.lrc` and `.xspf` are text. A file is what its name says
+ * or it is refused: an image's first bytes are that image (never SVG, at
+ * most 4096 pixels a side), JSON parses, text is UTF-8. */
+export type StoredType = 'image/png' | 'image/jpeg' | 'image/webp' | 'application/json' | 'text/plain'
+
+/** A file of the extension's store. */
+export interface StoredFile {
+  /** Its name: 1 to 128 of a-z, 0-9, `.`, `_`, `-` and `/`, in up to three
+   * folders, ending in one of the endings `StoredType` names. */
+  name: string
+  /** What it is. */
+  type: StoredType
+  /** Its size, in bytes. */
+  size: number
+  /** Its SHA-256, in hex. */
+  sha256: string
+  /** When it was last written, as an ISO 8601 time. */
+  updatedAt: string
+  /** An image's width, in pixels. */
+  width?: number
+  /** An image's height, in pixels. */
+  height?: number
+}
+
+/** A file's bytes as code reads and writes them: the text of JSON and text,
+ * an image's bytes in base64. */
+export type FileContent = { text: string } | { base64: string }
+
+/** The extension's files, kept by the server beside its store: what a person
+ * gave it with an `upload` action, and what its code wrote. An image among
+ * them is shown in a tree as `{ file: name }`. Each member's part and the
+ * extension's own hold 16 MiB and 100 files each. Permission `storage`. */
+export interface Files {
+  /** The files held, by name; those whose name starts with `prefix` when given.
+   * @param prefix - Only the files whose name starts with it, such as a folder: `pets/`.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * const pets = await songstress.storage.files.list('pets/')
+   * console.log(pets.map((file) => `${file.name} (${file.size} bytes)`))
+   * ```
+   */
+  list(prefix?: string): Promise<StoredFile[]>
+  /** A file and its bytes: the text of JSON and text, an image in base64; at
+   * most 1 MiB (a larger one is `limit-exceeded`: show it as an image). Null
+   * when there is none of that name.
+   * @param name - The file's name.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * const file = await songstress.storage.files.read('pets/pet.json')
+   * const pet = file && 'text' in file ? (JSON.parse(file.text) as { displayName?: string }) : null
+   * console.log(pet?.displayName ?? 'no pet yet')
+   * ```
+   */
+  read(name: string): Promise<(StoredFile & FileContent) | null>
+  /** Writes a file, in place of one of the same name: at most 512 KiB from
+   * code (a person's own upload may be larger).
+   * @param name - The file's name; its ending says what it must be.
+   * @param content - Its text, or an image's bytes in base64.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * await songstress.storage.files.write('notes/today.txt', { text: 'Played the whole album twice.' })
+   * ```
+   */
+  write(name: string, content: FileContent): Promise<StoredFile>
+  /** Deletes a file; nothing happens when there is none of that name.
+   * @param name - The file's name.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * for (const file of await songstress.storage.files.list('cache/')) await songstress.storage.files.delete(file.name)
+   * ```
+   */
+  delete(name: string): Promise<void>
+}
+
+/** The extension's files as the server entry uses them. Each call names its
+ * part as a surface's state is named (`SurfaceAudience`): `{ userId }` for
+ * one member's, which is the part code in that member's apps sees and their
+ * uploads go to; `{ everyone: true }` for the extension's own, whose images
+ * every member who sees the install may be shown. A call that names neither,
+ * or an empty member, is `invalid`. */
+export interface ServerFiles {
+  /** The files held, by name; those whose name starts with `prefix` when given.
+   * @param prefix - Only the files whose name starts with it; `''` for every file.
+   * @param who - `{ userId }` for that member's part, `{ everyone: true }` for the extension's own.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.commands.register('uploaded', async (_input, context) => {
+   *   const mine = await songstress.storage.files.list('', { userId: context.userId })
+   *   console.log(`${mine.length} files`)
+   * })
+   * ```
+   */
+  list(prefix: string, who: SurfaceAudience): Promise<StoredFile[]>
+  /** A file and its bytes, at most 1 MiB; null when there is none of that name.
+   * @param name - The file's name.
+   * @param who - `{ userId }` for that member's part, `{ everyone: true }` for the extension's own.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.commands.register('restore', async (_input, context) => {
+   *   const file = await songstress.storage.files.read('backup.json', { userId: context.userId })
+   *   if (file && 'text' in file) console.log(`${(JSON.parse(file.text) as unknown[]).length} playlists to restore`)
+   * })
+   * ```
+   */
+  read(name: string, who: SurfaceAudience): Promise<(StoredFile & FileContent) | null>
+  /** Writes a file, in place of one of the same name: at most 512 KiB.
+   * @param name - The file's name; its ending says what it must be.
+   * @param content - Its text, or an image's bytes in base64.
+   * @param who - `{ userId }` for that member's part, `{ everyone: true }` for the extension's own.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * declare const userId: string // a member
+   * declare const placeholder: string // a PNG's bytes, in base64
+   *
+   * await songstress.storage.files.write('backup.json', { text: JSON.stringify([]) }, { userId })
+   * // The extension's own picture, which every member who has none of that name is shown.
+   * await songstress.storage.files.write('pets/default.png', { base64: placeholder }, { everyone: true })
+   * ```
+   */
+  write(name: string, content: FileContent, who: SurfaceAudience): Promise<StoredFile>
+  /** Deletes a file; nothing happens when there is none of that name.
+   * @param name - The file's name.
+   * @param who - `{ userId }` for that member's part, `{ everyone: true }` for the extension's own.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * declare const userId: string // a member
+   *
+   * await songstress.storage.files.delete('backup.json', { userId })
+   * ```
+   */
+  delete(name: string, who: SurfaceAudience): Promise<void>
+}
+
 /** The store as the server entry uses it: one part for the extension as a
  * whole, and with `{ userId }` one part for each member, which is the part
  * code in that member's apps sees. A sandbox is started and stopped as
@@ -155,7 +404,43 @@ export interface ServerStore extends Store {
    * ```
    */
   get<Value = unknown>(key: string, user?: ForUser): Promise<Value | undefined>
-  /** Keeps a JSON value under the key, in place of what was there.
+  /** What was last set under the key, the extension's or, with `{ userId }`,
+   * one member's, with the server's order of that write (API 0.1.16).
+   * @param key - The key.
+   * @param user - With `{ userId }`, that member's part; left out, the extension's own.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.commands.register('mood', async (input, context) => {
+   *   const user = { userId: context.userId }
+   *   const { value, revision } = await songstress.storage.read<Record<string, unknown>>('prefs', user)
+   *   await songstress.storage.set('prefs', { ...value, mood: input }, { ...user, ifRevision: revision })
+   * })
+   * ```
+   */
+  read<Value = unknown>(key: string, user?: ForUser): Promise<StoredValue<Value>>
+  /** Merges a JSON Merge Patch (RFC 7396) into what is kept under the key, the
+   * extension's or, with `{ userId }`, one member's, and answers the merged
+   * value with its revision (API 0.1.16). A member's change is told to their
+   * apps, whose stored stores follow it.
+   * @param key - The key.
+   * @param patch - The fields to change; a field set to null is removed.
+   * @param user - With `{ userId }`, that member's part; left out, the extension's own.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.commands.register('rest', async (_input, context) => {
+   *   await songstress.storage.patch('prefs', { shown: false }, { userId: context.userId })
+   * })
+   * ```
+   */
+  patch<Value = unknown>(key: string, patch: JsonValue, user?: ForUser): Promise<StoredValue<Value>>
+  /** Keeps a JSON value under the key, in place of what was there; with
+   * `ifRevision` beside `userId` (API 0.1.16), only while that member's key is
+   * still at that revision (refused: `written: false`, with the revision and
+   * the value it is at).
    * @param key - The key.
    * @param value - A JSON value.
    * @param user - With `{ userId }`, that member's part; left out, the extension's own.
@@ -168,7 +453,7 @@ export interface ServerStore extends Store {
    * })
    * ```
    */
-  set(key: string, value: unknown, user?: ForUser): Promise<void>
+  set(key: string, value: unknown, user?: ForUser & StoreSetOptions): Promise<StoreWrite | undefined>
   /** Forgets a key, the extension's or, with `{ userId }`, one member's.
    * @param key - The key.
    * @param user - With `{ userId }`, that member's part; left out, the extension's own.
@@ -196,6 +481,8 @@ export interface ServerStore extends Store {
    * ```
    */
   keys(prefix?: string, user?: ForUser): Promise<string[]>
+  /** The extension's files (`storage.files`): a member's part, or its own. */
+  files: ServerFiles
 }
 
 /** The extension's own credentials: tokens it was handed, kept sealed, never
@@ -304,4 +591,45 @@ export interface Net {
    * ```
    */
   fetch(url: string, request?: NetRequest): Promise<NetResponse>
+}
+
+/** The network as the server entry has it: requests, and the digests a
+ * service asks a request to carry (a webhook's signature, a body's hash),
+ * worked out by the server. No permission. */
+export interface ServerNet extends Net {
+  /** The SHA-256 of text's UTF-8 bytes, as 64 lowercase hex digits. At most
+   * 1 MiB of text.
+   * @param data - The text.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * const body = JSON.stringify({ event: 'play' })
+   * const digest = await songstress.net.sha256(body)
+   * await songstress.net.fetch('https://hooks.example.com/in', { method: 'POST', body, headers: { 'x-content-sha256': digest } })
+   * ```
+   */
+  sha256(data: string): Promise<string>
+  /** The HMAC-SHA-256 of text's UTF-8 bytes under a key (RFC 2104), as 64
+   * lowercase hex digits: how a webhook proves who sent it. The key is text
+   * (its UTF-8 bytes), or bytes as `{ hex }` or `{ base64 }`: a secret given
+   * in base64, or the last link of a chain of HMACs (as AWS signs). At most
+   * 1 MiB of text and 4 KiB of key; an empty key is `invalid`.
+   * @param key - The shared secret: text, `{ hex }` or `{ base64 }`.
+   * @param data - The text signed: usually the request's body.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * const secret = (await songstress.secrets.get('signing-secret')) ?? ''
+   * const body = JSON.stringify({ event: 'favorite', songId: 's1' })
+   * const signature = await songstress.net.hmacSha256(secret, body)
+   * await songstress.net.fetch('https://hooks.example.com/in', { method: 'POST', body, headers: { 'x-signature-256': `sha256=${signature}` } })
+   * // A chain: each link's key is the last link's bytes.
+   * const day = await songstress.net.hmacSha256(`AWS4${secret}`, '20261130')
+   * const region = await songstress.net.hmacSha256({ hex: day }, 'eu-west-1')
+   * console.log(region)
+   * ```
+   */
+  hmacSha256(key: string | { hex: string } | { base64: string }, data: string): Promise<string>
 }

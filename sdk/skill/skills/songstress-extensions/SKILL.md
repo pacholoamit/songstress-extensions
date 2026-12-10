@@ -1,6 +1,6 @@
 ---
 name: songstress-extensions
-description: Build, test, package and publish extensions and themes for Songstress, the self-hosted music server, with the `songstress` SDK and `create-songstress-extension`. Use this whenever someone wants to make or change a Songstress extension of any kind (a lyrics, metadata, artwork, artist-info, search, links, scrobble or recommendation provider; a command, menu item, setting, page, panel or status item in the apps; a hook on plays; a job, a route, a sign-in; a theme), works in a folder that holds a songstress.json, or asks about songstress dev, songstress check, songstress pack, .songstress files, the extension manifest, its permissions, or listing an extension in the Songstress Marketplace, even if they never say "SDK".
+description: Build, test, package and publish extensions and themes for Songstress, the self-hosted music server, with the `songstress` SDK and `create-songstress-extension`. Use this whenever someone wants to make or change a Songstress extension of any kind (a lyrics, metadata, artwork, artist-info, search, links, scrobble or recommendation provider; a command, menu item, setting, page, panel, status item, sidebar entry, overlay, canvas or in-app view in the apps; something that follows the player or a member's likes, history or playlists; a hook on plays; a job, a route, a sign-in, an upload; a theme), works in a folder that holds a songstress.json, or asks about songstress dev, songstress check, songstress pack, .songstress files, the extension manifest, its permissions, or listing an extension in the Songstress Marketplace, even if they never say "SDK".
 ---
 
 # Building Songstress extensions
@@ -9,6 +9,7 @@ An extension is a folder with a manifest, `songstress.json`, and whatever it nam
 attaches**: every command, setting, provider or page is listed in the manifest with the permission it needs, and
 code gives it behaviour by id. Code runs in a sandbox, on the user's own server (`entry.server`) or inside one app
 (`entry.client`). Prefer the server entry: it works for every app, phones included, and while no app is open.
+Client code is for what follows one device's player live or draws where only an app can (an overlay, a canvas).
 
 ## Where the truth is
 
@@ -16,33 +17,48 @@ This skill is the workflow and the judgement. The format itself is versioned wit
 instead of from memory, and never from this file:
 
 - **`node_modules/songstress/SPEC.md`**, installed with every extension: the manifest field by field (§4), what an
-  extension contributes (§5), hooks (§7), permissions (§8), the API (§9), the declared interface (§10), providers
-  (§11), themes (§12), every validation code (§13), versions (§14). Search it for the field or code at hand.
-- **The API's types**, `node_modules/songstress/dist/types/`, and the starter's own `src/server.ts` and its test.
+  extension contributes (§5), where each part works (§6: what a phone draws, which apps run client code), hooks
+  (§7), permissions (§8), the API (§9), the declared interface (§10), providers (§11), themes (§12), every
+  validation code (§13), versions (§14). Search it for the field or code at hand.
+- **The API's types**, `node_modules/songstress/dist/types/`, and the starter's own parts (`src/plays.ts` and the
+  rest) with their tests.
 - **The docs**, written for agents too: the developer section is <https://songstress.app/docs/develop/>, with "Your
   first extension" (`…/develop/quickstart/`) walking a real run end to end. Its reference is generated from the SDK
   at <https://songstress.app/docs/develop/reference/songstress/>, one page per module (`…/reference/server/`,
-  `client`, `manifest`, `prose`, `testing`, `theme`, `sandbox`), and **every function there has a usage example
-  under its signature**, compiled by the SDK's own tests: start from that example rather than guessing a call. Any
-  page's Markdown is at `https://songstress.app/docs/<path>.md`, and <https://songstress.app/llms.txt> indexes them
-  all.
+  `client`, `prose`, `ui`, `view`, `manifest`, `testing`, `theme`, `sandbox`), and **every function there has a usage
+  example under its signature**, compiled by the SDK's own tests: start from that example rather than guessing a
+  call. "Examples by API" (`…/develop/examples/`) lists every call beside its example and the starter templates that
+  make it; the guides (`…/develop/state/`, `components/`, `sidebar/`, `overlays/`, `canvas/`, `views/`,
+  `status-and-context/`, `jobs-and-routes/`, `data/`, `testing/`) each carry a short example the docs' build
+  compiles, and `…/develop/guidelines/` is
+  what makes an extension feel like part of Songstress. Any page's Markdown is at
+  `https://songstress.app/docs/<path>.md`, and <https://songstress.app/llms.txt> indexes them all.
+
+[references/api.md](references/api.md) names everything the API has, one line each (what a manifest
+contributes, the permissions, the hooks, the namespaces and the kit), with the SPEC section to read for each.
 
 When the SPEC and anything else disagree, the SPEC of the installed version wins.
 
 ## The workflow
 
-1. **Start from the starter**, never from an empty folder: it writes a manifest that passes, a typed entry with a
+1. **Start from the starter**, never from an empty folder: it writes a manifest that passes, typed code with a
    test against a mock Songstress, the build and pack scripts, CI and release workflows.
 
    ```sh
-   npm create songstress-extension@latest my-lyrics -- --yes --id acme.my-lyrics --name "My Lyrics" --category lyrics
+   npm create songstress-extension@latest my-lyrics -- --yes --template provider --id acme.my-lyrics --name "My Lyrics" --category lyrics
    ```
 
    Every question has a flag (`--help` lists them), and `--yes` takes defaults for the rest: an agent has no
-   terminal to answer at. `--theme` starts a theme instead of code. Whatever the category, the code it writes is
-   one worked example (a play counter: two hooks, `listening.read`, `storage`, a setting and a command). Keep its
-   shape, the scripts and the test setup, and replace its manifest entries, code, tests and README lines with what
-   the user asked for; `check` then flags anything of the example left unused. Run in a repository that already holds several
+   terminal to answer at. `--template` picks the closest start: `server` (the default: hooks, a setting and a
+   command on the server), `client` (code in each app: a hook and a status item in the player), `page` (a page of
+   its own in the sidebar), `components` (a page drawn from components in JSX, with state, in each app),
+   `overlay` (a box above the app, from components), `view` (your own HTML and CSS inside the app, its code in a
+   worker), `provider` (a source of lyrics, from a service), `theme` (a look, with no code) or `full` (all of it, with a
+   job and a route). Its code is parts, each a file with its test beside it (`src/plays.ts`, `src/plays.test.ts`;
+   `.tsx` for one that draws components), loaded by an entry a side (`src/server.ts`, `src/client.ts`), and its
+   manifest asks for the API version those parts need. Keep the shape, the scripts and the test setup, and replace
+   the parts, their manifest entries and the README lines with what the user asked for; `check` then flags anything
+   of the example left unused. Run in a repository that already holds several
    extensions, it adds one more. The publisher half of the id is the author's GitHub user or organisation: ask for
    it rather than invent one, because the id never changes once released.
 
@@ -50,24 +66,50 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
    [references/contributions.md](references/contributions.md) for the kind at hand), and put each piece in
    `songstress.json` with its permission and a reason a person will read. Then write the code that attaches to it.
 
-3. **Write the entry** in `src/server.ts` (or `src/client.ts`). Register everything at the top level: the entry is
-   started when something it declared is called for and may be stopped when idle, so keep what must last in
-   `songstress.storage`, never in a variable.
+3. **Write the code**, a module a feature beside the starter's (`src/<name>.ts`), imported by its entry
+   (`src/server.ts` or `src/client.ts`). Register every handler and renderer at the top level of its module: an
+   entry is started when something it declared is called for and may be stopped when idle, and an app may start
+   client code again at any time, in the middle of a song too. So nothing lives in a variable of the module. On the
+   server, keep what must last in `songstress.storage`. In client code that draws, a component reads what it shows
+   each time it mounts (`usePlayer()`, `useStored()` or a stored store, `useSetting()`, `useAsync()`; "State" below
+   says which store), and a hook it needs for a moment
+   no state holds (a like) is listened to inside `useEffect` and disposed there
+   ([references/components.md](references/components.md), "Following the player"). The mistake to avoid: hooks at the
+   top level filling a variable a component reads. Code started again holds none of it, and shows nothing of what
+   plays until such a hook fires again.
 
 4. **Test against the mock host**: `npm test`. `createMockHost` from `songstress/testing` is given the manifest and
    refuses what a real server refuses: a call without its permission, a request to a host the manifest does not
-   name, a hook it does not list. Write a test for each thing the extension does.
+   name, a hook it does not list, a page, job or route it does not declare. It calls what the code registered as
+   Songstress does: `emit` a hook, `run` a command, `render('page' | 'panel' | 'status' | 'overlay', id)` (read
+   with the reader every app uses, so the test sees what Songstress draws), `mount` one to `press` and `change` what
+   it shows, `runJob`, `request` a route, and `provider`.
+   What the code hands Songstress for later is kept for the test: `started` (each run `jobs.start` queued), `posts`
+   (each message `ui.post` sent) and `surface()` (what it set on badges, context, status items and overlays). The lifecycle hooks and `onMessage` are emitted like any other hook.
+   Write a test for each thing the extension does, and for client code that follows the player, one that starts it
+   in the middle of a song: `createMockHost({ manifest, side: 'client', player: { queue: [song], index: 0, playing:
+   true } })`, import the entry, mount, and expect what plays with no hook emitted. What the mock leaves to the test:
+   a `press` answers the action the app would carry out next and runs nothing more (run an `invoke`'s command
+   yourself, `host.run(action.command, action.input)`), and its file store reads a PNG's size alone (a JPEG's or a
+   WebP's `width` and `height` are left out, where a server measures each).
 
 5. **Check**: `npm run typecheck`, then `npm run check` until it prints `ok`. Each finding is a code and a JSON
    pointer into the manifest (`PERMISSION_REQUIRED /permissions`); look the code up in SPEC.md §13 and fix the
-   cause, never the message.
+   cause, never the message. A `warns` block names a field (`ENGINE_FIELD_NEWER`), a call in `src/`
+   (`ENGINE_CALL_NEWER`) or a component, a hook or a node of vocabulary 3 (`ENGINE_UI_NEWER`) that hosts carry out
+   only from a later API version than `engines.songstress` takes: raise the range to the one it says.
+   `PLAYER_HOOKS_UNLISTED` is client code reading `usePlayer()` while `hooks.client` lists none of the hooks it
+   follows the player by: list them, or it never moves.
 
 6. **Try it on a real server** when the user has one: `SONGSTRESS_PASSWORD=… npm run dev -- --server <url> --email
    <admin's email>`. It pushes a development install only that admin sees, again on every save, and prints the
    extension's log. Ask for the address and the account; never guess them, never print or store the password.
 
 7. **Pack**: `npm run package` writes `<id>-<version>.songstress`, the one file a server installs and a release
-   carries.
+   carries. It holds `songstress.json`, every file the manifest names (the entries, the images, the assets, the
+   theme files, the views) and the documents at the root (README, LICENSE, CHANGELOG), nothing else; and code
+   cannot read a file of its package anyway. Data the code needs (a JSON table) is imported into its bundle
+   (`import pets from './pets.json'`), and a picture is an asset.
 
 8. **Release and list**: [references/publish.md](references/publish.md).
 
@@ -75,15 +117,75 @@ Before saying an extension is done, run `npm run typecheck && npm test && npm ru
 report what each said and the package's file name. Do not claim a listing is ready until
 `npm run check -- --profile listing` passes.
 
+## State: which to reach for
+
+Pick the narrowest level that holds the state, and never carry state in a message:
+
+1. **One component's**: `useState` / `useReducer`. Gone when the component unmounts.
+2. **Shared by the components of a surface (or of every surface the client entry draws), not kept**:
+   `createStore(initial, actions?)` at module level, read with `useStore(store, selector)`.
+3. **The member's, kept, and the same everywhere** (every surface of the extension, the member's other apps, a write
+   by the server code): `useStored(key, initial)` for one value; `createStoredStore(key, initial, actions?, options?)`
+   for an object of several fields. Live from API 0.1.16 (`"songstress": "^0.1.16"`, permission `storage`).
+
+The recipe for a page and an overlay that share the member's choice: one stored store at module level, read by both.
+No provider, no subscribe, no message.
+
+```tsx
+import { songstress } from 'songstress/client'
+import { Button, Text, createStoredStore, useStore } from 'songstress/ui'
+
+const prefs = createStoredStore('prefs', { pet: 'prince', shown: true })
+
+function Chooser() {
+  const pet = useStore(prefs, (state) => state.pet)
+  return <Button title={`With you: ${pet}. Choose Reyna`} onPress={() => prefs.setState({ pet: 'reyna' })} />
+}
+
+function Pet() {
+  return <Text>{useStore(prefs, (state) => state.pet)}</Text>
+}
+
+songstress.ui.pages.register('pets', () => <Chooser />)
+songstress.ui.overlays.register('pet', () => <Pet />)
+```
+
+- The server code reads and writes the same plain JSON: `songstress.storage.get('prefs', { userId })` and
+  `songstress.storage.set('prefs', { pet: 'reyna', shown: true }, { userId })`; every open surface follows the write.
+  A server-rendered page that changes the choice (a command) only writes it: the overlay follows by itself.
+- `useHydrated(store)` (or `useStored`'s third value) says the first read answered; the first state never overwrites
+  what is kept, and a write made while it loads wins.
+- `version` and `migrate` reshape a value kept in an older shape once; the version is the value's own field
+  `$version`, written with it; the server keeps it when server code writes the key without it.
+- A change is data: the store sends the JSON Merge Patch (RFC 7396) of what changed, an updater runs once, and the
+  server merges it. Two writers of different fields both land; the same field goes to the later write; a field set
+  to `null` is removed; a lost answer sent again gives the same value. Nothing depends on timing. An exact count
+  (two devices adding 1 at once) belongs in a server command: `storage.read(key, { userId })`, then
+  `storage.set(key, value, { userId, ifRevision })`, again while `written` is false. Server code changes one field
+  with `storage.patch(key, { field }, { userId })`.
+- Test it with `host.setStored(key, value)` (a change made elsewhere: every mounted surface follows) and
+  `host.reconnect()`.
+
+**Anti-pattern: posting a message to carry state.** Do not keep a choice, a count or a setting in sync with
+`ui.post` and `hooks.onMessage`: a message reaches only apps that are open and running the code at that moment,
+nothing replays it, and the surface that missed it shows the old state (a pet that stays Prince after the member
+chose Reyna). A message is a best-effort signal that something happened; the state goes in `useStored` or a stored
+store.
+
 ## Rules that trip people
 
-`songstress check` catches each of these, but knowing them first saves the round trip.
+`songstress check` catches most of these, but knowing them first saves the round trip.
 
 - **The id** is `publisher.name`, lowercase letters, digits and single hyphens. A publisher named like a part of
   the API (`player`, `storage`, `hooks`…) is refused, and `songstress.*` is Songstress's own: a server installs it
-  from the official list alone (`ID_RESERVED`).
+  from the official list alone (`ID_RESERVED`). The `name` people see may be any name of 1 to 50 characters: no
+  rule refuses one for what it says.
 - **`engines.songstress`** is the range of API versions it runs on, `^0.1.0` style, never `*`. Using something
-  that came with a later version (the SPEC says "came with API 0.1.x") means raising the floor to it.
+  that came with a later version (the SPEC says "came with API 0.1.x") means raising the floor to it; `check` warns
+  of each such field and call. Routes, jobs, `onFavorite`, `onPlaylistChange`, `onLibraryChange`,
+  `onScanComplete` and reading playlists are carried out from 0.1.11.
+- **Icons** are names from Songstress's icon set, `ICON_NAMES` in `songstress/ui` (an editor offers them wherever
+  an `icon` is typed). Any other name is drawn as the extension's mark.
 - **Declared and used, both ways.** A contribution without its permission or its entry is an error
   (`PERMISSION_REQUIRED`, `ENTRY_REQUIRED`), and so is a permission or an entry nothing uses (`PERMISSION_UNUSED`,
   `ENTRY_UNUSED`). Ask for the least.
@@ -103,9 +205,19 @@ report what each said and the package's file name. Do not claim a listing is rea
 - **The sandbox** has ECMAScript 2023, timers and `console.log`, and nothing else: no DOM, no Node, no `eval` or
   WebAssembly, and on the server no `URL`, `TextEncoder`, `crypto` or `Intl`. Bundle what you need;
   `songstress build` makes the one script an entry must be. Only JSON crosses to and from Songstress. A server call
-  has 64 MiB and 30 seconds.
+  has 64 MiB and 30 seconds. In an app, a hook takes 64 listeners, 1,024 of the app's calls may wait for the code's
+  answer, and the code sends at most 500 messages and 8 MiB of text a second: past any, the app stops it. Client code's `net.fetch`
+  holds two of the eight requests its server sends at once. Every limit: songstress.app/docs/develop/api/#limits.
 - **Observe and add, never replace.** Hooks tell what happened and cannot refuse or delay it. A provider answers
   beside Songstress's own sources, switched off or last until the admin orders them.
+- **Where each part shows** (SPEC §6). A phone draws what the server renders (pages, panels, status items) and no
+  overlay; a phone build from a store runs no client code, and neither do the Windows and Linux desktops yet. So a
+  feature people should have everywhere is a server page or status item, and client code adds what follows one
+  device live: an overlay, a canvas. A renderer reads `client.capabilities` in its context to draw for the app at hand.
+- **Redraws are paced.** `songstress.ui.refresh(target)` from the server entry draws a page, a panel, a status item
+  or an overlay again once every five seconds at most (an ask inside them is drawn once when they end, never lost);
+  from client code at once, an ask made while that render is on its way drawn once more when it answers. What
+  must change at once is a mounted component of client code, whose own state redraws it; it needs no refresh.
 - **Two profiles.** `check` holds the manifest to what a server installs. `--profile listing` adds what the
   Marketplace asks on top: `about`, `license`, `repository` (a GitHub address), one category, a 512 by 512 PNG `icon`
   and three to six screenshots with their real sizes.
@@ -117,8 +229,8 @@ report what each said and the package's file name. Do not claim a listing is rea
   (`## `, `### `) or a list item (`- `), with `**bold**`, `*emphasis*`, `` `code` `` and https links inside; nothing
   else is drawn, and a line break is refused (`TEXT_UNSAFE`). `songstress/prose` (`parseProse`, `proseToMarkdown`)
   shows exactly how it reads. Write it from what the code really does, the way the official 18 do: what it adds,
-  what it needs from an admin, what it never does. These fields came with API 0.1.9: raise `engines.songstress` to
-  `^0.1.9` when you use them.
+  what it needs from an admin, what it never does. `about`, `useCases`, `howItWorks`, `homepage`, `demo` and
+  `support` came with API 0.1.9: raise `engines.songstress` to `^0.1.9` when you use them.
 - **No made-up pictures or facts.** Icons and screenshots are real captures the author provides; leave them out and
   let `check --profile listing` list them as missing. Never log a token or a secret setting; credentials belong in
   `songstress.secrets`.
@@ -131,7 +243,11 @@ report what each said and the package's file name. Do not claim a listing is rea
 | Plays sent somewhere (Last.fm-like) | a `scrobble` provider, or `onScrobble` | contributions.md, Providers; SPEC §7, §11 |
 | Something reacting to plays, likes or library changes | **hooks** | contributions.md, Hooks; SPEC §7 |
 | A button, menu item, setting, page, panel or status item | the **declared interface** | contributions.md, Interface; SPEC §5, §10 |
+| A page with state, controls, lists, pixels of its own | **components** in JSX (`--template components`) | components.md; SPEC §10, Components |
+| A sidebar entry with a badge, a box above the app, context keys, a status set from code, its own HTML inside the app | **surfaces** (`--template overlay`, `--template view`) | [surfaces.md](references/surfaces.md); SPEC §10, Surfaces and Views |
+| Something that reacts to the music as it plays: a pet, a visualiser, a line about the song | a **component of client code** reading `usePlayer()` (an overlay, a panel, a page), with a server page or status item for the phones | components.md, Following the player; surfaces.md |
+| Changing a member's favourites or playlists, reading their history or top lists, asking the player, the app's events, files and uploads, asking for songs, signing a webhook | **data and the app** (`--template full`'s notes) | [data.md](references/data.md); SPEC §7, §8, §9 |
 | Work on a schedule, an HTTP endpoint, a sign-in to a service | **jobs**, **routes**, **signIn** | contributions.md; SPEC §5, §9 |
-| New colours for the apps | a **theme** (`--theme`) | contributions.md, Themes; SPEC §12 |
+| New colours for the apps | a **theme** (`--template theme`) | contributions.md, Themes; SPEC §12 |
 
 Several pieces can live in one extension; one extension per service or idea keeps permissions small.

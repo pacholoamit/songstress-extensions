@@ -1,0 +1,56 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.backup",
+  "name": "Backup",
+  "version": "1.0.0",
+  "description": "Keeps each member's playlists, and puts them back.",
+  "engines": {
+    "songstress": "^0.1.14"
+  },
+  "entry": {
+    "server": "dist/server.js",
+    "client": "dist/client.js"
+  },
+  "hooks": {
+    "server": [
+      "onPlaylistChange"
+    ],
+    "client": [
+      "onPlaybackState",
+      "onShuffleChange",
+      "onRepeatChange",
+      "onLyricsLine",
+      "onNavigate",
+      "onAppearanceChange",
+      "onVisibilityChange",
+      "onConnectionChange",
+      "onFavorite"
+    ]
+  },
+  "permissions": {
+    "library.read": {
+      "reason": "Read the playlists it keeps."
+    },
+    "listening.read": {
+      "reason": "Follow the player and the page you have open."
+    },
+    "listening.playlists": {
+      "reason": "Keep your private playlists too."
+    },
+    "listening.history": {
+      "reason": "Show what you played this year."
+    },
+    "library.write": {
+      "reason": "Put your playlists back."
+    },
+    "library.acquire": {
+      "reason": "Ask for the songs a backup names that the library lacks."
+    },
+    "storage": {
+      "reason": "Keep the backups."
+    },
+    "player.control": {
+      "reason": "Play a playlist you restored."
+    }
+  }
+}

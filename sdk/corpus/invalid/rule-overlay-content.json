@@ -1,0 +1,43 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.example",
+  "name": "Example",
+  "version": "1.0.0",
+  "description": "An example extension.",
+  "engines": {
+    "songstress": "^0.1.0"
+  },
+  "entry": {
+    "client": "dist/client.js"
+  },
+  "contributes": {
+    "views": [
+      {
+        "id": "scope",
+        "title": "Scope",
+        "path": "dist/views/scope.html",
+        "inApp": true
+      }
+    ],
+    "overlays": [
+      {
+        "id": "empty",
+        "title": "Empty",
+        "size": {
+          "width": 160,
+          "height": 160
+        }
+      },
+      {
+        "id": "both",
+        "title": "Both",
+        "render": "client",
+        "view": "scope",
+        "size": {
+          "width": 160,
+          "height": 160
+        }
+      }
+    ]
+  }
+}

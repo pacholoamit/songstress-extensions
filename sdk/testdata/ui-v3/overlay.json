@@ -1,0 +1,585 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "overlay",
+  "readers": [
+    "apps",
+    "server"
+  ],
+  "assets": [
+    {
+      "path": "assets/pet.webp",
+      "width": 1536,
+      "height": 1872
+    }
+  ],
+  "trees": [
+    {
+      "children": [
+        {
+          "type": "sprite",
+          "source": {
+            "asset": "assets/pet.webp"
+          },
+          "frameWidth": 192,
+          "frameHeight": 208,
+          "frames": 6,
+          "durations": [
+            280,
+            110,
+            110,
+            140,
+            140,
+            320
+          ],
+          "size": "small",
+          "description": "Prince, resting"
+        },
+        {
+          "type": "text",
+          "text": "Asleep for 12 more minutes",
+          "style": "caption"
+        }
+      ]
+    },
+    {
+      "children": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "type": "row",
+              "id": "r0",
+              "title": "Row 0",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r1",
+              "title": "Row 1",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r2",
+              "title": "Row 2",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r3",
+              "title": "Row 3",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r4",
+              "title": "Row 4",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r5",
+              "title": "Row 5",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r6",
+              "title": "Row 6",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r7",
+              "title": "Row 7",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r8",
+              "title": "Row 8",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r9",
+              "title": "Row 9",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r10",
+              "title": "Row 10",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r11",
+              "title": "Row 11",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r12",
+              "title": "Row 12",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r13",
+              "title": "Row 13",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r14",
+              "title": "Row 14",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r15",
+              "title": "Row 15",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r16",
+              "title": "Row 16",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r17",
+              "title": "Row 17",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r18",
+              "title": "Row 18",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r19",
+              "title": "Row 19",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r20",
+              "title": "Row 20",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r21",
+              "title": "Row 21",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r22",
+              "title": "Row 22",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r23",
+              "title": "Row 23",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r24",
+              "title": "Row 24",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r25",
+              "title": "Row 25",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r26",
+              "title": "Row 26",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r27",
+              "title": "Row 27",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r28",
+              "title": "Row 28",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r29",
+              "title": "Row 29",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r30",
+              "title": "Row 30",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r31",
+              "title": "Row 31",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r32",
+              "title": "Row 32",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r33",
+              "title": "Row 33",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r34",
+              "title": "Row 34",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r35",
+              "title": "Row 35",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r36",
+              "title": "Row 36",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r37",
+              "title": "Row 37",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r38",
+              "title": "Row 38",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r39",
+              "title": "Row 39",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r40",
+              "title": "Row 40",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r41",
+              "title": "Row 41",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r42",
+              "title": "Row 42",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r43",
+              "title": "Row 43",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r44",
+              "title": "Row 44",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r45",
+              "title": "Row 45",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r46",
+              "title": "Row 46",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r47",
+              "title": "Row 47",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r48",
+              "title": "Row 48",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r49",
+              "title": "Row 49",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r50",
+              "title": "Row 50",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r51",
+              "title": "Row 51",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r52",
+              "title": "Row 52",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r53",
+              "title": "Row 53",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r54",
+              "title": "Row 54",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r55",
+              "title": "Row 55",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r56",
+              "title": "Row 56",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r57",
+              "title": "Row 57",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            },
+            {
+              "type": "row",
+              "id": "r58",
+              "title": "Row 58",
+              "badge": {
+                "type": "badge",
+                "text": "New"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

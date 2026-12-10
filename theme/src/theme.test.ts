@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SONGSTRESS } from './base'
 import { checkPlayer, checkVariant } from './check'
 import { contrast, luminance, mix, over, withAlpha } from './color'
-import { checkLook } from './looks'
+import { checkLook, readLook } from './looks'
 import { resolveVariant } from './resolve'
 import { pressedFill } from './rules'
 import { apart } from './seed'
@@ -127,10 +127,12 @@ describe('a seed', () => {
     expect(contrast(chalk['accent.fill'], chalk.surface)).toBeGreaterThanOrEqual(3)
   })
 
-  it('gives a fill no label reads on a tone one does, pressed too', () => {
-    // On #3b82f6 white is 3.68:1, and a dark label drops under 4.5:1 once the fill darkens.
+  it('keeps a fill a label reads on, its press moving away from the label', () => {
+    // On #3b82f6 white is 3.68:1 and the dark label reads; its press lightens, so the dark label reads better
+    // pressed (a press that darkened would drop it under 4.5:1 and move the fill itself).
     const { colors } = seeded('#3b82f6', 'dark')
-    expect(colors['accent.fill']).not.toBe('#3b82f6')
+    expect([colors['accent.fill'], colors['accent.onFill']]).toEqual(['#3b82f6', '#0a0a0a'])
+    expect(contrast('#0a0a0a', colors['accent.fill.pressed'])).toBeGreaterThan(contrast('#0a0a0a', '#3b82f6'))
     expect(checkVariant(seeded('#3b82f6', 'dark'))).toEqual([])
   })
 
@@ -153,19 +155,17 @@ describe('a seed', () => {
 
 describe('what the resolver fills in', () => {
   it('fits the stage a file names: a base colour that would not read there moves, and keeps its hue', () => {
-    // A light stage darker than Songstress's own: its green and orange would be under the rule there.
-    const variant = resolveVariant(
-      { name: 'Paper', appearance: 'light', colors: { background: '#e8e2d4', text: '#1a1712' } },
-      light,
-    )
+    // A dark stage lighter than Songstress's own: its red would be under the rule there.
+    const variant = resolveVariant({ name: 'Slate', appearance: 'dark', colors: { background: '#3a3a3a', text: '#ffffff' } }, dark)
     expect(checkVariant(variant)).toEqual([])
-    const { success } = variant.colors
-    expect(success).not.toBe(light.colors.success)
-    const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(success.slice(at, at + 2), 16))
-    expect(g!).toBeGreaterThan(r!)
-    expect(g!).toBeGreaterThan(b!)
+    const { danger } = variant.colors
+    expect(contrast(dark.colors.danger, variant.colors.surface)).toBeLessThan(4.5)
+    expect(danger).not.toBe(dark.colors.danger)
+    const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(danger.slice(at, at + 2), 16))
+    expect(r!).toBeGreaterThan(g!)
+    expect(r!).toBeGreaterThan(b!)
     // By as little as it takes: just over the rule, not far past it.
-    expect(contrast(success, variant.colors.surface)).toBeLessThan(2.1)
+    expect(contrast(danger, variant.colors.surface)).toBeLessThan(4.7)
   })
 
   it('leaves a base colour that reads on the file\'s stage as it is', () => {
@@ -260,9 +260,26 @@ describe('the rules', () => {
 describe('a filled accent under a press', () => {
   const resolved = (colors: RawVariant['colors']) => resolveVariant({ name: 'Press', appearance: 'dark', colors }, dark)
 
-  it('is the fill 16% toward black where the look names no press', () => {
-    const { colors } = resolved({ accent: '#ffcc00', 'accent.onFill': '#000000' })
-    expect(colors['accent.fill.pressed']).toBe(pressedFill('#ffcc00'))
+  it('is the fill moved 16% away from its label where the look names no press', () => {
+    const dark = resolved({ accent: '#ffcc00', 'accent.onFill': '#000000' })
+    expect(dark.colors['accent.fill.pressed']).toBe(mix('#ffcc00', '#ffffff', 0.16))
+    const light = resolved({ accent: '#b0003a', 'accent.onFill': '#ffffff' })
+    expect(light.colors['accent.fill.pressed']).toBe(pressedFill('#b0003a'))
+  })
+
+  it('keeps room for its label: 5:1 or more, and more than at rest, never a tone where it scrapes 4.5:1', () => {
+    const pairs = [
+      ['#c7003f', '#ffffff'],
+      ['#e8336b', '#000000'],
+      ['#88c0d0', '#2e3440'],
+      ['#ffcc00', '#000000'],
+      ['#3b6491', '#ffffff'],
+    ] as const
+    for (const [fill, label] of pairs) {
+      const pressed = resolved({ 'accent.fill': fill, 'accent.onFill': label }).colors['accent.fill.pressed']
+      expect(contrast(label, pressed), fill).toBeGreaterThanOrEqual(5)
+      expect(contrast(label, pressed), fill).toBeGreaterThan(contrast(label, fill))
+    }
   })
 
   it('is the look’s own where it writes one, and the label is held to it', () => {
@@ -296,6 +313,16 @@ describe('a look as an extension writes it', () => {
       'text.muted on the player over white artwork is 1.39:1, under 4.50:1.',
     ])
     expect(checkLook('light', { colors: { background: '#202020' } }).map((p) => [p.at, p.code])).toContainEqual(['light', 'luminance'])
+  })
+
+  it('is filled as an app shows it, the problems the same as the check finds and named as asked', () => {
+    const written = { colors: { background: '#1e1e2e', text: '#cdd6f4', accent: '#f5c2e7' } }
+    const { look, problems } = readLook('dark', written, 'Mocha, dark')
+    expect(problems).toEqual([])
+    expect([look.name, look.appearance, look.colors.background, look.colors.accent, look.glow]).toEqual(['Mocha, dark', 'dark', '#1e1e2e', '#f5c2e7', ['#f5c2e7']])
+    expect(Object.values(look.colors).every((color) => /^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(color))).toBe(true)
+    const murky = { colors: { 'text.muted': '#333333' } }
+    expect(readLook('dark', murky, 'Murk').problems.map((p) => [p.at, p.message])).toEqual(checkLook('dark', murky).map((p) => ['Murk', p.message]))
   })
 
   it("holds the themed player's words and controls on its floor, over dark artwork and light", () => {

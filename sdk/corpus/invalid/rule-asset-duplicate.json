@@ -1,0 +1,29 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.example",
+  "name": "Example",
+  "version": "1.0.0",
+  "description": "An example extension.",
+  "engines": {
+    "songstress": "^0.1.0"
+  },
+  "contributes": {
+    "assets": [
+      {
+        "path": "assets/pet.webp",
+        "width": 1536,
+        "height": 1872
+      },
+      {
+        "path": "assets/mark.png",
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/pet.webp",
+        "width": 1536,
+        "height": 1872
+      }
+    ]
+  }
+}

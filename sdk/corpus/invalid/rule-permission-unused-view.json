@@ -1,0 +1,30 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.example",
+  "name": "Example",
+  "version": "1.0.0",
+  "description": "An example extension.",
+  "engines": {
+    "songstress": "^0.1.14"
+  },
+  "permissions": {
+    "listening.read": {
+      "reason": "Needed for what the extension does."
+    },
+    "library.read": {
+      "reason": "Needed for what the extension does."
+    },
+    "listening.history": {
+      "reason": "Needed for what the extension does."
+    }
+  },
+  "contributes": {
+    "views": [
+      {
+        "id": "stage",
+        "title": "Stage",
+        "path": "views/stage.html"
+      }
+    ]
+  }
+}

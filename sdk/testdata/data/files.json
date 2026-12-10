@@ -1,0 +1,190 @@
+{
+  "note": "The names of an extension's files (storage.files, API 0.1.14; SPEC.md section 9, 'Files'): what a stored file of each name is (null: no name the store takes), the folder an upload action names as the store keeps it (null: one it refuses), and a picked file's own name as an upload keeps it. Written by hand, held by the SDK's reader (src/ui/files.ts), its mock host (src/testing/files.ts), the server (apps/pocketbase/internal/extensions/file_names.go, routes_files.go) and the apps.",
+  "names": [
+    {
+      "name": "pets/prince.webp",
+      "type": "image/webp"
+    },
+    {
+      "name": "pets/prince.png",
+      "type": "image/png"
+    },
+    {
+      "name": "covers/a.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "name": "covers/a.jpeg",
+      "type": "image/jpeg"
+    },
+    {
+      "name": "pets/pet.json",
+      "type": "application/json"
+    },
+    {
+      "name": "notes/today.txt",
+      "type": "text/plain"
+    },
+    {
+      "name": "backup.csv",
+      "type": "text/plain"
+    },
+    {
+      "name": "mix.m3u",
+      "type": "text/plain"
+    },
+    {
+      "name": "mix.m3u8",
+      "type": "text/plain"
+    },
+    {
+      "name": "song.lrc",
+      "type": "text/plain"
+    },
+    {
+      "name": "mix.xspf",
+      "type": "text/plain"
+    },
+    {
+      "name": "a/b/c/deep.png",
+      "type": "image/png"
+    },
+    {
+      "name": "a/b/c/d/deeper.png",
+      "type": null
+    },
+    {
+      "name": "../escape.png",
+      "type": null
+    },
+    {
+      "name": "./here.png",
+      "type": null
+    },
+    {
+      "name": "/rooted.png",
+      "type": null
+    },
+    {
+      "name": "Pets/Prince.png",
+      "type": null
+    },
+    {
+      "name": "pets/logo.svg",
+      "type": null
+    },
+    {
+      "name": "pets/anim.gif",
+      "type": null
+    },
+    {
+      "name": "pets/noending",
+      "type": null
+    },
+    {
+      "name": "pets/.png",
+      "type": null
+    },
+    {
+      "name": "pets//double.png",
+      "type": null
+    },
+    {
+      "name": "",
+      "type": null
+    },
+    {
+      "name": "space name.png",
+      "type": null
+    },
+    {
+      "name": "a.constructor",
+      "type": null
+    },
+    {
+      "name": "a.__proto__",
+      "type": null
+    }
+  ],
+  "folders": [
+    {
+      "folder": "",
+      "kept": ""
+    },
+    {
+      "folder": "pets",
+      "kept": "pets"
+    },
+    {
+      "folder": "pets/",
+      "kept": "pets"
+    },
+    {
+      "folder": "a/b/c",
+      "kept": "a/b/c"
+    },
+    {
+      "folder": "a/b/c/d",
+      "kept": null
+    },
+    {
+      "folder": "../out",
+      "kept": null
+    },
+    {
+      "folder": "Pets",
+      "kept": null
+    },
+    {
+      "folder": "/",
+      "kept": null
+    }
+  ],
+  "picked": [
+    {
+      "folder": "pets",
+      "picked": "My Pet.PNG",
+      "kept": "pets/my-pet.png"
+    },
+    {
+      "folder": "pets",
+      "picked": "C:\\Users\\a\\Reyna (1).webp",
+      "kept": "pets/reyna-1-.webp"
+    },
+    {
+      "folder": "pets",
+      "picked": ".hidden.json",
+      "kept": "pets/hidden.json"
+    },
+    {
+      "folder": "",
+      "picked": "Backup 2026.json",
+      "kept": "backup-2026.json"
+    },
+    {
+      "folder": "pets",
+      "picked": "猫.png",
+      "kept": "pets/file.png"
+    },
+    {
+      "folder": "pets",
+      "picked": "😺.webp",
+      "kept": "pets/file.webp"
+    },
+    {
+      "folder": "",
+      "picked": ".json",
+      "kept": "file.json"
+    },
+    {
+      "folder": "",
+      "picked": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json",
+      "kept": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json"
+    },
+    {
+      "folder": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "picked": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json",
+      "kept": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json"
+    }
+  ]
+}

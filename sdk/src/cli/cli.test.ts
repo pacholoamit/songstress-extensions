@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -88,6 +88,16 @@ describe('what a package holds', () => {
     expect(files.map((f) => f.path).sort()).toEqual(['LICENSE', 'README.md', 'assets/icon.png', 'dist/server.js', 'songstress.json'])
   })
 
+  it("carries the package's own images, which its pages show", async () => {
+    const assets = [{ path: 'assets/pet.webp', width: 192, height: 208 }]
+    const folder = folderOf({
+      'songstress.json': JSON.stringify({ ...MANIFEST, contributes: { assets } }),
+      'assets/pet.webp': 'webp',
+      'assets/unnamed.png': 'png',
+    })
+    expect((await packageFiles(folder)).map((f) => f.path).sort()).toEqual(['assets/icon.png', 'assets/pet.webp', 'dist/server.js', 'songstress.json'])
+  })
+
   it('refuses a file the manifest names that is not there, outside the package, or a link', async () => {
     await expect(packageFiles(folderOf({ 'dist/server.js': null }))).rejects.toThrow(/Build it first/)
     const outside = folderOf({ 'songstress.json': JSON.stringify({ ...MANIFEST, entry: { server: '../server.js' } }) })
@@ -109,6 +119,15 @@ describe('the build', () => {
     const code = readFileSync(join(folder, 'dist/server.js'), 'utf8')
     expect(code).toContain('built from source')
     expect(code).not.toMatch(/^\s*(import|export)\b/m)
+  })
+
+  // An entry is read and written inside the folder alone, as a view is: one that climbs out is refused.
+  it('refuses an entry whose path climbs out of the folder, and writes nothing there', async () => {
+    const folder = folderOf({ 'src/x.ts': "console.log('outside')\n" })
+    const manifest = { ...MANIFEST, entry: { server: 'dist/../src/x.js' } }
+    writeFileSync(join(folder, 'songstress.json'), JSON.stringify(manifest))
+    await expect(build(folder)).rejects.toThrow('dist/../src/x.js')
+    expect(existsSync(join(folder, 'src/x.js'))).toBe(false)
   })
 
   it('leaves an entry with no source as the extension built it', async () => {
@@ -233,5 +252,87 @@ describe('the command', () => {
     const run = spawnSync(process.execPath, [link, '--help'], { encoding: 'utf8' })
     expect(run.status).toBe(0)
     expect(run.stdout).toContain('songstress <command> [folder]')
+  })
+})
+
+describe('a project whose dependencies are not installed', () => {
+  // A repository cloned and not installed: the code imports songstress, and nothing resolves it from here.
+  const CODE = "import { songstress } from 'songstress/server'\nsongstress.hooks.onPlay(() => undefined)\n"
+  const fresh = () => folderOf({ 'src/server.ts': CODE, 'dist/server.js': null })
+  const said = async (args: string[]) => {
+    const lines: string[] = []
+    const code = await main(args, {}, (line) => lines.push(line), new AbortController().signal)
+    return { code, text: lines.join('\n') }
+  }
+  const NOT_INSTALLED = /songstress is not installed in .*: run npm install there/
+
+  it.each([['build'], ['pack'], ['dev', '--server', 'http://127.0.0.1:9']])('is refused by %s, which says to install, and writes nothing', async (command, ...more) => {
+    const folder = fresh()
+    const { code, text } = await said([command, folder, ...more, ...(command === 'pack' ? ['--out', join(folder, 'out.songstress')] : [])])
+    expect(code).toBe(1)
+    expect(text).toMatch(NOT_INSTALLED)
+    expect(existsSync(join(folder, 'dist/server.js'))).toBe(false)
+    expect(existsSync(join(folder, 'out.songstress'))).toBe(false)
+  })
+
+  it('fails check, with the same words', async () => {
+    const { code, text } = await said(['check', fresh()])
+    expect(code).toBe(1)
+    expect(text).toMatch(/SDK_NOT_INSTALLED \/: songstress is not installed in \.: run npm install there/)
+  })
+
+  it('reads code in .jsx as build does', async () => {
+    const { code, text } = await said(['check', folderOf({ 'src/server.jsx': CODE, 'dist/server.js': null })])
+    expect(code).toBe(1)
+    expect(text).toMatch(/SDK_NOT_INSTALLED \/: songstress is not installed/)
+  })
+
+  // What the bundle drops, or never was code, imports nothing: an import of types only, a comment, a string.
+  it('takes an import of types, a comment or a string that names it for no import', async () => {
+    const source = [
+      "import type { Song } from 'songstress'",
+      "import { type Play } from 'songstress/server'",
+      "export type { Disposable } from 'songstress'",
+      "// import { songstress } from 'songstress/server'",
+      "/* const ui = await import('songstress/ui') */",
+      'const said: string = "import { songstress } from \'songstress/server\'"',
+      'export const named = (song: Song, play?: Play) => `${said} ${song.title} ${play?.userId ?? ""}`',
+      '',
+    ].join('\n')
+    const folder = folderOf({ 'src/server.ts': source, 'dist/server.js': null })
+    expect((await said(['check', folder])).text).not.toMatch(NOT_INSTALLED)
+    expect(await said(['build', folder])).toEqual({ code: 0, text: 'built dist/server.js' })
+  })
+
+  it('takes a re-export or a dynamic import of it for an import', async () => {
+    for (const source of ["export { songstress } from 'songstress/server'\n", "export const later = () => import('songstress/server')\n"]) {
+      const { code, text } = await said(['check', folderOf({ 'src/server.ts': source, 'dist/server.js': null })])
+      expect(code).toBe(1)
+      expect(text).toMatch(/SDK_NOT_INSTALLED/)
+    }
+  })
+
+  // A test is no part of the bundle: what it alone imports holds neither the check nor the build up.
+  it('passes check for code whose tests alone import it, as build builds it', async () => {
+    const folder = folderOf({ 'src/server.ts': 'console.log(1)\n', 'src/server.test.ts': "import { createMockHost } from 'songstress/testing'\ncreateMockHost()\n", 'dist/server.js': null })
+    expect((await said(['check', folder])).text).not.toMatch(/SDK_NOT_INSTALLED/)
+  })
+
+  it('builds code whose tests alone import it', async () => {
+    const folder = folderOf({ 'src/server.ts': 'console.log(1)\n', 'src/server.test.ts': "import { createMockHost } from 'songstress/testing'\ncreateMockHost()\n", 'dist/server.js': null })
+    expect(await said(['build', folder])).toEqual({ code: 0, text: 'built dist/server.js' })
+  })
+
+  it('never writes a bundle that leaves an import out: any that resolves nowhere fails the build, by name', async () => {
+    const folder = folderOf({ 'src/server.ts': `${CODE}import pad from 'left-pad-nowhere'\nconsole.log(pad)\n`, 'dist/server.js': null })
+    mkdirSync(join(folder, 'node_modules'))
+    symlinkSync(fileURLToPath(new URL('../../', import.meta.url)), join(folder, 'node_modules/songstress'))
+    const { code, text } = await said(['build', folder])
+    expect(code).toBe(1)
+    expect(text).toBe('src/server.ts imports left-pad-nowhere, which resolves nowhere from it: install it, or leave it out. A sandbox runs one script and nothing else, so nothing is left out of the bundle.')
+    expect(existsSync(join(folder, 'dist/server.js'))).toBe(false)
+    // Installed, it builds: the same code with the SDK and nothing missing.
+    writeFileSync(join(folder, 'src/server.ts'), CODE)
+    expect(await said(['build', folder])).toEqual({ code: 0, text: 'built dist/server.js' })
   })
 })

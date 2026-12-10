@@ -114,17 +114,19 @@ describe('the permission each member needs', () => {
   })
 
   it('leaves no permission of the schema without a call that uses it', () => {
-    // `network.local` is the one that names no member of its own: it widens
-    // where net.fetch may go.
+    // Two name no member of their own: `network.local` widens where
+    // net.fetch may go, `listening.playlists` which playlists
+    // library.getPlaylist and getPlaylistSongs read for a member.
     const used = new Set([...needed('server'), ...needed('client')])
-    expect(PERMISSIONS.filter((name) => !used.has(name))).toEqual(['network.local'])
+    expect(PERMISSIONS.filter((name) => !used.has(name))).toEqual(['network.local', 'listening.playlists'])
   })
 
   it('tells the validator which permissions only one side can use', () => {
     // rules/permissions.ts calls a permission unused when its side has no
     // code. These are the lists it must hold.
     const only = (side: EntryName, other: EntryName) => [...needed(side)].filter((name) => !needed(other).has(name)).sort()
-    expect(only('server', 'client')).toEqual(['jobs', 'library.read', 'providers', 'routes', 'secrets', 'users.read'])
+    // The library's reads and a member's listening are read from either side since API 0.1.14.
+    expect(only('server', 'client')).toEqual(['jobs', 'library.acquire', 'library.write', 'providers', 'routes', 'secrets', 'users.read'])
     expect(only('client', 'server')).toEqual(['player.control'])
   })
 })
