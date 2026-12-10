@@ -103,6 +103,19 @@ const shared: string[] = [
   NEEDS.adminText('A reason.'),
 ]
 
+/** What the Marketplace and the install screen show a person: the listing's words and each permission's reason. */
+const listing: string[] = (() => {
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'songstress.json'), 'utf8')) as {
+    description: string
+    about: string[]
+    useCases: string[]
+    howItWorks: string[]
+    permissions: Record<string, { reason: string }>
+  }
+  const reasons = Object.values(manifest.permissions).map((permission) => permission.reason)
+  return [manifest.description, ...manifest.about, ...manifest.useCases, ...manifest.howItWorks, ...reasons]
+})()
+
 describe('the words', () => {
   it('have no em dash or en dash, in any file of the extension', () => {
     const dashed = filesOf(ROOT).filter((file) => /[\u2013\u2014]/.test(readFileSync(file, 'utf8')))
@@ -110,7 +123,7 @@ describe('the words', () => {
   })
 
   it('never exclaim, sell, or number a step or a lesson', () => {
-    const all = [...LESSONS.flatMap((lesson) => wordsOf(lesson).map(([where, text]) => `${lesson.id} ${where}: ${text}`)), ...shared, ...TRACKS.map((track) => track.title)]
+    const all = [...LESSONS.flatMap((lesson) => wordsOf(lesson).map(([where, text]) => `${lesson.id} ${where}: ${text}`)), ...shared, ...TRACKS.map((track) => track.title), ...listing]
     expect(all.filter((text) => /!/.test(text) || BANNED.test(text) || /\b(Step|Lesson) \d/.test(text))).toEqual([])
   })
 

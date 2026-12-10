@@ -1,7 +1,8 @@
 // The committed songstress.json, src/lessons/index.ts and lessons.json are what
 // `pnpm manifest:playground` makes from the lessons' own pieces: a change to a
 // lesson that forgot to run it fails here. The manifest is one a server
-// installs; the listing's pictures come with the release (WP9).
+// installs; its listing lacks only the screenshots, which come with the
+// release (official.test.ts).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

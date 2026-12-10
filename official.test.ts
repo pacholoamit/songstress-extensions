@@ -9,9 +9,9 @@
 // its package the same byte for byte every time, as its release carries it.
 // Bugs Music and Melon Music have no port: K-Music carries no licence, Melon
 // times out and Bugs serves a bot challenge. Playground, the course in
-// building extensions, is the one more: it is listed once its release brings
-// its pictures and its listing's words, and holds to every other rule here
-// until then. Each is built as anyone's
+// building extensions, is the one more: it has its icon and its listing's
+// words, it is listed once its release brings its screenshots, and it holds
+// to every other rule here until then. Each is built as anyone's
 // extension would be: its code imports from its own folder and from the SDK
 // (`songstress`), and from nothing else of this repository.
 
@@ -38,7 +38,7 @@ const command = join(here, 'node_modules/.bin/songstress')
 /** The ids songstress.app's Marketplace shows: what the index's maker marks `marketplace: true`. */
 const MARKETPLACE = JSON.parse(readFileSync(join(here, 'marketplace.json'), 'utf8')) as string[]
 
-/** The official extensions not listed yet: each is listed by the release that brings its listing's pictures and words. */
+/** The official extensions not listed yet: each is listed by the release that brings its screenshots. */
 const UNLISTED = ['playground']
 
 function packed(folder: string): Buffer {
@@ -130,9 +130,9 @@ describe('the official extensions', () => {
       })
 
       if (UNLISTED.includes(folder)) {
-        it('lacks for its listing only what its release brings, and the Marketplace does not show it yet', () => {
+        it('lacks for its listing only the screenshots its release brings, and the Marketplace does not show it yet', () => {
           const lacking = parseManifest(raw, { profile: 'listing' }).issues.map((issue) => `${issue.code} ${issue.pointer}`)
-          expect(lacking).toEqual(['LISTING_FIELD_REQUIRED /about', 'LISTING_FIELD_REQUIRED /icon', 'LISTING_FIELD_REQUIRED /screenshots'])
+          expect(lacking).toEqual(['LISTING_FIELD_REQUIRED /screenshots'])
           expect(MARKETPLACE).not.toContain(manifest.id)
         })
       } else {

@@ -4,14 +4,36 @@
   "id": "songstress.playground",
   "name": "Playground",
   "version": "1.0.0",
-  "description": "Learn to build Songstress extensions: every part of the SDK in short lessons, each with a live example and its code.",
+  "description": "Learn to build Songstress extensions in short lessons, one part of the SDK at a time.",
   "engines": {
     "songstress": "^0.1.16"
   },
   "license": "MIT",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
+  "support": "https://github.com/pacholoamit/songstress-extensions/issues",
+  "about": [
+    "Playground teaches you to build Songstress extensions, inside Songstress. Its 87 short lessons, in 12 tracks, cover every part of the SDK an extension uses: components, controls and forms, state, the surfaces an extension adds to the apps, the server, Songstress's data, providers, themes, settings and sign-in, and testing and shipping.",
+    "Each lesson explains one part in a few lines, runs it live on the page, and names the files that run it in the extension's repository. It asks one to three things of you, such as a press, a choice or a line to type, checks each one as you do it, and marks the lesson \"Done\".",
+    "Lessons run in place in the apps that run extension code: the web app, the macOS app, and phone builds that are not from an app store. Canvas, overlays and in-app views need a computer, and their lessons say where to open them. In other apps, Playground opens as a guide your server draws, with every lesson's words and 12 lessons you can try there.",
+    "Your progress is kept for you and follows you to every device. \"Reset my progress\", on the course's home, starts it again."
+  ],
+  "useCases": [
+    "Learn the SDK one part at a time, trying each part as you read about it.",
+    "Find the lesson for a component, a hook or a call by its name.",
+    "Try hooks, jobs, routes and practice music sources on your own server before you write your own.",
+    "Start your own extension when you finish: the course's home then gives the command that writes one."
+  ],
+  "howItWorks": [
+    "Playground draws its lessons in client code, with Songstress's own components. Its server code draws the guide and runs each lesson's server part: commands, hooks, jobs, routes, a practice sign-in and practice music sources.",
+    "It keeps your progress, and what you make in the lessons, in your own part of its store, and \"Reset my progress\" forgets both. The one exception is the practice playlist a lesson makes in your name: delete it in that lesson, or as any playlist of yours.",
+    "Its panels, menu entries, status item and overlay show only once you turn them on in their lessons, and its practice theme only once you pick it.",
+    "It asks for many permissions because its lessons use what they teach, and each reason says what for. An admin can leave any of them off and Playground still loads: the lessons that need what was left off cannot be tried, and the others can.",
+    "Its practice music sources answer with made-up songs, and only for a member who turned their lesson on. It brings no music onto your server, reaches no site but songstress.app (one small file, in the Network lesson), and never stops what you are playing.",
+    "It is made to test Songstress's extension platform too. Every lesson lists the steps it asks of you as data, its tests walk those steps on the SDK's stand-in Songstress (`songstress/testing`), and its `/progress` route answers which lessons a member has finished."
+  ],
   "categories": ["library-tools"],
   "keywords": ["sdk", "tutorial", "developer", "learn", "components"],
+  "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
   "platforms": ["web", "desktop", "ios", "android"],
   "entry": {
     "client": "dist/client.js"
