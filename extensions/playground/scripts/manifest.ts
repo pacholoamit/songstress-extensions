@@ -174,15 +174,17 @@ function clientIndex(folders: readonly Folder[]): string {
     const name = nameOf(meta.id)
     imports.push(`import { lesson as ${name}Lesson } from './${meta.id}/lesson'`)
     imports.push(`import { Practice as ${name}Practice } from './${meta.id}/practice'`)
-    const sources = meta.code.map((part, index) => {
+    // A file shown in parts (a manifest piece's tabs) is read once.
+    const files = [...new Set(meta.code.map((part) => part.file))]
+    const sources = files.map((file, index) => {
       const local = `${name}Code${index}`
-      if (part.file.endsWith('.json')) {
-        imports.push(`import ${local} from './${meta.id}/${part.file}'`)
-        return `'${part.file}': \`\${JSON.stringify(${local}, null, 2)}\\n\``
+      if (file.endsWith('.json')) {
+        imports.push(`import ${local} from './${meta.id}/${file}'`)
+        return `'${file}': \`\${JSON.stringify(${local}, null, 2)}\\n\``
       }
-      if (!READS_RAW) return `'${part.file}': null`
-      imports.push(`import ${local} from './${meta.id}/${part.file}?raw'`)
-      return `'${part.file}': ${local}`
+      if (!READS_RAW) return `'${file}': null`
+      imports.push(`import ${local} from './${meta.id}/${file}?raw'`)
+      return `'${file}': ${local}`
     })
     entries.push(`  { ...${name}Lesson, Practice: ${name}Practice, sources: { ${sources.join(', ')} } },`)
   }

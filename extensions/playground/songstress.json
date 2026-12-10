@@ -404,6 +404,24 @@
           "when": "ctx.menus"
         }
       ],
+      "artist/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "playlist/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "genre/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
       "queue/item": [
         {
           "command": "menus-try",
@@ -420,6 +438,12 @@
         {
           "command": "menus-try",
           "when": "ctx.menus && favorite"
+        }
+      ],
+      "sidebar": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
         }
       ],
       "overlay/menu": [

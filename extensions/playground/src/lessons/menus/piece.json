@@ -4,9 +4,13 @@
     "menus": {
       "song/context": [{ "command": "menus-try", "when": "ctx.menus" }],
       "album/context": [{ "command": "menus-try", "when": "ctx.menus" }],
+      "artist/context": [{ "command": "menus-try", "when": "ctx.menus" }],
+      "playlist/context": [{ "command": "menus-try", "when": "ctx.menus" }],
+      "genre/context": [{ "command": "menus-try", "when": "ctx.menus" }],
       "queue/item": [{ "command": "menus-try", "when": "ctx.menus" }],
       "search/result": [{ "command": "menus-try", "when": "ctx.menus && kind == 'song'" }],
-      "player/actions": [{ "command": "menus-try", "when": "ctx.menus && favorite" }]
+      "player/actions": [{ "command": "menus-try", "when": "ctx.menus && favorite" }],
+      "sidebar": [{ "command": "menus-try", "when": "ctx.menus" }]
     }
   }
 }

@@ -33,7 +33,18 @@ export const lesson: LessonMeta = {
   code: [
     { tab: 'Component', file: 'example.tsx' },
     { tab: 'Server', file: 'server.ts' },
-    { tab: 'songstress.json', file: 'piece.json' },
+    {
+      tab: 'songstress.json',
+      file: 'piece.json',
+      paths: ['commands', 'song/context', 'album/context', 'artist/context', 'playlist/context', 'genre/context'].map((path) =>
+        path === 'commands' ? 'contributes.commands' : `contributes.menus.${path}`,
+      ),
+    },
+    {
+      tab: 'More places',
+      file: 'piece.json',
+      paths: ['queue/item', 'search/result', 'player/actions', 'sidebar'].map((path) => `contributes.menus.${path}`),
+    },
   ],
   docs: [
     { title: 'Menus', path: '/docs/develop/commands#menus' },

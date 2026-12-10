@@ -34,7 +34,7 @@ A lesson is a folder, `src/lessons/<id>/`, its id one of `tracks.ts`'s. `src/les
 7. Move its entry of `src/pending.ts` into its `covers`, and delete the entry.
 8. `pnpm manifest:playground`, then `pnpm verify`.
 
-The words follow the course's rules, which `test/words.test.ts` holds: plain, sentence case, no em or en dashes, no exclamation marks; a title of one to three words; at most three paragraphs and 90 words; a row of ten words at most. A code tab is titled by the file it shows (`songstress.json`, `server.ts`) or in words ("Component").
+The words follow the course's rules, which `test/words.test.ts` holds: plain, sentence case, no em or en dashes, no exclamation marks; a title of one to three words; at most three paragraphs and 90 words; a row of ten words at most. A code tab is titled by the file it shows (`songstress.json`, `server.ts`) or in words ("Component"). A manifest piece too long for one tab shows in parts: each tab names the `paths` of the JSON it holds.
 
 ## Licence
 

@@ -9,9 +9,9 @@ import { lesson } from './lesson'
 
 // The lesson walked as a person takes it. The notice's first button runs a
 // server command: it is run on a mock server as the app runs a button's
-// action, and what it kept reaches the lesson page as a write of server
-// code's does. A notice's buttons are the app's, not the page's: the test
-// presses one by carrying out its action.
+// action, and in the app a stand-in answers and keeps what it did, as a write
+// of server code's reaches the page. A notice's buttons are the app's, not
+// the page's: the walk presses one of the notice the last press sent.
 
 let host: MockHost | undefined
 
@@ -57,22 +57,19 @@ it('keeps the answer on the server, and says so', async () => {
 })
 
 it('is done once a notice was answered and code told one', async () => {
-  let page = await lessonPage()
-  await walk(page, lesson.test.slice(0, SEND))
-  const notice = await page.press('Send a notice')
-  await page.unmount()
-  host?.remove()
-  const answer = notice?.type === 'notify' ? notice.buttons?.[0]?.action : undefined
-  const { kept } = await answeredOnTheServer(answer as Action)
-
-  page = await lessonPage()
-  await walk(page, [{ expect: 'text', text: 'No notice answered yet' }])
-  await (host as MockHost).setStored('lesson/notices', kept)
-  await walk(page, [{ expect: 'text', text: 'Answered a success notice, by an action' }])
+  const { kept } = await answeredOnTheServer({ type: 'invoke', command: 'notices-answer', input: { tone: 'success' } })
+  const page = await lessonPage()
+  const app = host as MockHost
+  // In the app the button's command is the server's: it answers and keeps what the server's did.
+  songstress.commands.register('notices-answer', async () => {
+    await app.setStored('lesson/notices', kept)
+    return { action: { type: 'toast', message: 'Answered' } }
+  })
+  await walk(page, [{ expect: 'text', text: 'No notice answered yet' }, ...lesson.test.slice(0, ANSWER + 2)], { host: app })
   expect(showsDone(page.tree)).toBe(false)
-  await walk(page, lesson.test.slice(ANSWER + 2), { host })
-  expect((host as MockHost).calls.filter((call) => call.member === 'ui.notify').map((call) => call.args[0])).toEqual([
-    { tone: 'info', title: 'Told by code', message: 'ui.notify shows it in this app.' },
+  await walk(page, lesson.test.slice(ANSWER + 2), { host: app })
+  expect(app.calls.filter((call) => call.member === 'ui.notify').map((call) => call.args[0])).toEqual([
+    { tone: 'success', title: 'Told by code', message: 'ui.notify shows it in this app.' },
   ])
   await page.unmount()
 })

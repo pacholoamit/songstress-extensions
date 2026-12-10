@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { region } from '../src/kit/region'
+import { shownOf } from '../src/kit/region'
 import { NEEDS, WORDS } from '../src/kit/words'
 import { LESSONS } from '../src/lessons/index'
 import { TRACKS } from '../src/lessons/tracks'
@@ -159,12 +159,12 @@ describe('each lesson', () => {
       it('shows code that reads on a phone: 45 lines, 80 columns and 2,000 characters at most a region', () => {
         for (const part of lesson.code) {
           const text = readFileSync(join(ROOT, 'src/lessons', lesson.id, part.file), 'utf8')
-          const shown = part.file.endsWith('.json') ? JSON.stringify(JSON.parse(text), null, 2) : region(text)
+          const shown = shownOf(part, text)
           const lines = shown.split('\n')
-          expect(lines.length, part.file).toBeLessThanOrEqual(45)
-          expect(lines.filter((line) => line.length > 80), part.file).toEqual([])
-          expect(shown.length, part.file).toBeLessThanOrEqual(2000)
-          expect(shown.split('\n').filter((line) => /\/\/.*/.test(line) && BANNED.test(line)), part.file).toEqual([])
+          expect(lines.length, part.tab).toBeLessThanOrEqual(45)
+          expect(lines.filter((line) => line.length > 80), part.tab).toEqual([])
+          expect(shown.length, part.tab).toBeLessThanOrEqual(2000)
+          expect(shown.split('\n').filter((line) => /\/\/.*/.test(line) && BANNED.test(line)), part.tab).toEqual([])
         }
       })
     })

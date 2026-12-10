@@ -45,6 +45,9 @@ export interface DoRow {
 export interface CodePart {
   readonly tab: string
   readonly file: string
+  /** A `.json` file too long for one tab shows in parts: the paths this tab
+   * holds (`contributes.menus.song/context`), each with what is above it. */
+  readonly paths?: readonly string[]
 }
 
 /** A page of the docs a lesson points to: its path on songstress.app. */

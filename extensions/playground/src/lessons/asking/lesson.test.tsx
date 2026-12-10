@@ -9,8 +9,9 @@ import { lesson } from './lesson'
 
 // The lesson walked as a person takes it. Each question's command runs on
 // the server: the chain is answered on a mock server as the app answers it
-// (the pick's id, then the input's text), and in the app each command keeps
-// what the server's kept, as a write of server code's reaches the page.
+// (the pick's id, then the input's text), and in the app each command answers
+// and keeps what the server's did, as a write of server code's reaches the
+// page; the walk answers each question the last one asked.
 
 let host: MockHost | undefined
 
@@ -67,11 +68,8 @@ it('is done once a line was written and forgotten on a yes', async () => {
   await walk(page, [{ expect: 'text', text: 'Nothing asked yet' }])
   const pick = await page.press('Write to a friend')
   expect(pick?.type === 'pick' && pick.items.map((item) => item.title)).toEqual(['Prince', 'Reyna', 'Edward', 'JC', 'Pach'])
-  // The pick's answer is a question again: the walk answers it as the app would.
-  const asked = await app.run('asking-picked', undefined, { source: 'pick', answer: 'Reyna' })
-  expect(asked?.action?.type).toBe('input')
-  await app.run('asking-said', { to: 'Reyna' }, { source: 'input', answer: 'See you at eight' })
-  await walk(page, lesson.test.slice(3, 4))
+  // The pick's answer asks again: the walk answers the input the server's command asked next.
+  await walk(page, lesson.test.slice(0, 4), { host: app })
   expect(showsDone(page.tree)).toBe(false)
   await walk(page, lesson.test.slice(4), { host: app })
   await page.unmount()

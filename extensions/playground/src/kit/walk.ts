@@ -3,7 +3,7 @@
 // lesson.test)`. The Playwright spec and the phones' flows walk the same steps
 // in the apps, so the three never drift.
 
-import type { Action, CommandContext } from 'songstress/client'
+import type { Action, CommandContext, Notice } from 'songstress/client'
 import type { MockHost, MockRouteAnswer, MockUpload, Mounted } from 'songstress/testing'
 import { liveWordsOf, named, showsDone } from './tree'
 import type { AppStep, Step } from './types'
@@ -29,7 +29,7 @@ export interface WalkOptions {
 
 /** Walks the steps in order; answers the page shown at the end. Throws, naming the step, at the first that fails. */
 export async function walk(start: Mounted, steps: readonly Step[], options: WalkOptions = {}): Promise<Mounted> {
-  const state: Walking = { page: start, last: undefined, options }
+  const state: Walking = { page: start, last: undefined, notice: undefined, options }
   for (const [index, step] of steps.entries()) {
     try {
       await take(state, step)
@@ -42,14 +42,16 @@ export async function walk(start: Mounted, steps: readonly Step[], options: Walk
 
 interface Walking {
   page: Mounted
-  /** What the last press, change or submit answered: the app's next action. */
+  /** What the last press, change, submit or answer asked of the app: its next action. */
   last: Action | undefined
+  /** The notice shown and not yet closed: a press of one of its buttons carries out the button's action. */
+  notice: Notice | undefined
   readonly options: WalkOptions
 }
 
 async function take(state: Walking, step: Step): Promise<void> {
   const { page } = state
-  if ('press' in step) return settle(state, await page.press(step.press))
+  if ('press' in step) return press(state, step.press)
   if ('change' in step) return settle(state, await page.change(step.change, step.to))
   if ('type' in step) return settle(state, await page.change(step.type, step.text))
   if ('submit' in step) return settle(state, await page.submit(step.submit))
@@ -68,9 +70,19 @@ async function take(state: Walking, step: Step): Promise<void> {
   return api(state, step)
 }
 
-/** What the app does next with what a step answered: an `invoke` is run, as on a server page, and the page drawn again. */
+/** A press: of a button of the notice shown, which closes it, else of the page's control by that name. */
+async function press(state: Walking, name: string): Promise<void> {
+  const button = state.notice?.buttons?.find((candidate) => candidate.title === name)
+  if (!button) return settle(state, await state.page.press(name))
+  state.notice = undefined
+  return settle(state, button.action)
+}
+
+/** What the app does next with what a step answered: a notice is shown, an `invoke` is run, as on a server page,
+ * and the page drawn again. */
 async function settle(state: Walking, action: Action | undefined): Promise<void> {
   state.last = action
+  if (action?.type === 'notify') state.notice = action
   if (action?.type !== 'invoke' || !state.options.host) return
   await state.options.host.run(action.command, action.input, { source: 'action' })
   await state.page.rerender()
@@ -91,13 +103,15 @@ async function confirm(state: Walking): Promise<void> {
   if (state.last?.type === 'confirm') await settle(state, state.last.action)
 }
 
-/** Answers an `input` with text, or a `pick` with the item of that title. */
+/** Answers an `input` with text, or a `pick` with the item of that title. What the command answers is the app's
+ * next action: a question it asks next is the one the following step answers. */
 async function asked(state: Walking, kind: 'input' | 'pick', answer: string): Promise<void> {
   const action = state.last
   const host = needed(state.options.host, 'an answer needs the mock host')
   if (action?.type !== kind) throw new Error(`the last step asked no ${kind}`)
   const given = action.type === 'pick' ? needed(action.items.find((item) => item.title === answer), `the pick has no "${answer}"`).id : answer
-  await host.run(action.command, action.input, { source: kind, answer: given })
+  const outcome = await host.run(action.command, action.input, { source: kind, answer: given })
+  await settle(state, outcome?.action)
   await state.page.rerender()
 }
 

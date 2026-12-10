@@ -17,6 +17,19 @@ afterEach(() => host?.remove())
 const SONG = { id: 's1', title: 'Purple Rain', artist: 'Prince' }
 const ALBUM = { id: 'a1', name: 'Lemonade', artist: 'Beyoncé' }
 
+/** Each of the nine places Playground's item stands, with what its menu hands over. */
+const NINE = [
+  ['song/context', SONG],
+  ['album/context', ALBUM],
+  ['artist/context', { id: 'r1', name: 'Prince' }],
+  ['playlist/context', { id: 'p1', name: 'Late night' }],
+  ['genre/context', { name: 'Funk' }],
+  ['queue/item', SONG],
+  ['search/result', SONG],
+  ['player/actions', SONG],
+  ['sidebar', undefined],
+] as const
+
 const fromMenus = () =>
   onServer('menus-try', 'lesson/menus', [
     { input: SONG, context: { source: 'menu', location: 'song/context' } },
@@ -29,6 +42,21 @@ it('runs with what the menu was opened on, and keeps where from', async () => {
   expect(song?.outcome).toEqual({ action: { type: 'toast', message: 'From song/context: Purple Rain' } })
   expect(album?.outcome).toEqual({ action: { type: 'toast', message: 'From album/context: Lemonade' } })
   expect(album?.kept).toEqual({ places: ['song/context', 'album/context'], last: 'Lemonade' })
+})
+
+it('stands in all nine menus of the library and the app, and runs from each', async () => {
+  vi.resetModules()
+  const runs = await onServer(
+    'menus-try',
+    'lesson/menus',
+    NINE.map(([location, input]) => ({ input, context: { source: 'menu', location } })),
+  )
+  expect(runs.map((run) => run.outcome)).toEqual(
+    ['Purple Rain', 'Lemonade', 'Prince', 'Late night', 'Funk', 'Purple Rain', 'Purple Rain', 'Purple Rain', 'nothing'].map((last, at) => ({
+      action: { type: 'toast', message: `From ${NINE[at]?.[0]}: ${last}` },
+    })),
+  )
+  expect(runs.at(-1)?.kept).toEqual({ places: NINE.map(([location]) => location), last: 'nothing' })
 })
 
 it('runs with nothing when its menu was opened on nothing', async () => {
@@ -61,7 +89,8 @@ it('lists the eleven places, on a phone too', async () => {
   const page = await host.mount('page', 'lesson', lessonContext('menus', PHONE))
   const words = wordsOf(page.tree)
   for (const place of ['song/context', 'overlay/menu', 'settings/actions', 'sidebar']) expect(words).toContain(place)
-  expect(words.filter((word) => word === 'Playground’s item is here')).toHaveLength(5)
+  expect(words.filter((word) => word === 'Playground’s item is here')).toHaveLength(9)
+  expect(words.filter((word) => word === 'No item of Playground’s here')).toHaveLength(2)
   await walk(page, [{ expect: 'text', text: 'No practice item has run yet' }])
   await page.unmount()
 })

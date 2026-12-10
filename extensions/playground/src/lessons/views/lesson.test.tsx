@@ -67,6 +67,8 @@ it('runs where an app draws in-app views, and says where elsewhere', async () =>
   const found = LESSONS.find((each) => each.id === 'views')
   if (!found) throw new Error('The In-app views lesson is not listed')
   expect([WEB, MAC, PHONE].map((client) => runsHere(found, client))).toEqual([true, false, false])
+  // A desktop app opens an in-app view in the browser: it says so itself, whatever the lesson's own runs say.
+  expect(runsHere({ ...found, runs: { ...found.runs, mac: true } }, MAC)).toBe(false)
   const page = await lessonPage(PHONE)
   expect(wordsOf(page.tree)).toContain('In-app views draw in Chromium browsers')
   await page.unmount()
