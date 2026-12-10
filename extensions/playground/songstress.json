@@ -40,6 +40,9 @@
     "library.read": {
       "reason": "Show songs, albums and playlists from your library in the library lessons."
     },
+    "users.read": {
+      "reason": "Hear when a member joins the server or a Jam starts, in the Server hooks lesson."
+    },
     "jobs": {
       "reason": "Run the short practice job of the Jobs lesson, and tidy Playground's own notes once a day."
     },
@@ -164,6 +167,16 @@
         "run": "server"
       },
       {
+        "id": "server-hooks-arm",
+        "title": "Listen on the server for the Server hooks lesson",
+        "run": "server"
+      },
+      {
+        "id": "lifecycle-read",
+        "title": "Say what Playground was told of itself",
+        "run": "server"
+      },
+      {
         "id": "jobs-start",
         "title": "Start the practice job",
         "run": "server"
@@ -175,6 +188,11 @@
       }
     ],
     "jobs": [
+      {
+        "id": "tidy",
+        "title": "Playground tidies its notes",
+        "at": "04:00"
+      },
       {
         "id": "jobs-practice",
         "title": "Playground practice"
@@ -197,6 +215,24 @@
     "client": [
       "onTrackChange",
       "onQueueChange"
+    ],
+    "server": [
+      "onPlay",
+      "onScrobble",
+      "onFavorite",
+      "onRating",
+      "onPlaylistChange",
+      "onLibraryChange",
+      "onScanComplete",
+      "onAcquired",
+      "onAcquireFailed",
+      "onUserChange",
+      "onJamChange",
+      "onInstall",
+      "onUpdate",
+      "onEnable",
+      "onDisable",
+      "onUninstall"
     ]
   }
 }

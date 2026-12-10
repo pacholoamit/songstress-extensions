@@ -4,12 +4,15 @@ import { Button, Progress, Stack, Text, useStored } from 'songstress/ui'
 // Where the job keeps its place: your part of Playground's store.
 export interface Place {
   slice: number
+  // Another member's run was going when you pressed.
+  ahead?: boolean
 }
 
 export const SLICES = 3
 
 const labelOf = (place: Place | null) =>
   place === null ? 'Not started'
+    : place.ahead ? 'Another member’s run is ahead: start again when it ends'
     : place.slice === 0 ? 'Waiting for its first slice'
     : `Slice ${place.slice} of ${SLICES}`
 

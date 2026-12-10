@@ -62,8 +62,6 @@ export const PENDING: Readonly<Record<string, readonly string[]>> = {
   live: ['ui.refresh', 'ui.post', ...hooks('onMessage'), 'action:refresh'],
 
   // The server
-  'server-hooks': hooks('onPlay', 'onScrobble', 'onFavorite', 'onRating', 'onPlaylistChange', 'onLibraryChange', 'onScanComplete', 'onAcquired', 'onAcquireFailed', 'onUserChange', 'onJamChange'),
-  lifecycle: hooks('onInstall', 'onUpdate', 'onEnable', 'onDisable', 'onUninstall'),
   network: [
     'net.fetch',
     'net.sha256',

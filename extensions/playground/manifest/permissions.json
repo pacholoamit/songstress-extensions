@@ -9,7 +9,7 @@
     "reason": "Show songs, albums and playlists from your library in the library lessons."
   },
   "users.read": {
-    "reason": "Show members' names in the Members lesson, and hear when a Jam starts."
+    "reason": "Hear when a member joins the server or a Jam starts, in the Server hooks lesson."
   },
   "player.control": {
     "reason": "Add a song to play next, and play practice songs when nothing is playing. Playground never stops your music."

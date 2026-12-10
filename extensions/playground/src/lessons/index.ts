@@ -86,6 +86,12 @@ import serverOnceCode2 from './server-once/piece.json'
 import { lesson as commandsLesson } from './commands/lesson'
 import { Practice as commandsPractice } from './commands/practice'
 import commandsCode2 from './commands/piece.json'
+import { lesson as serverHooksLesson } from './server-hooks/lesson'
+import { Practice as serverHooksPractice } from './server-hooks/practice'
+import serverHooksCode2 from './server-hooks/piece.json'
+import { lesson as lifecycleLesson } from './lifecycle/lesson'
+import { Practice as lifecyclePractice } from './lifecycle/practice'
+import lifecycleCode2 from './lifecycle/piece.json'
 import { lesson as jobsLesson } from './jobs/lesson'
 import { Practice as jobsPractice } from './jobs/practice'
 import jobsCode2 from './jobs/piece.json'
@@ -149,6 +155,8 @@ export const LESSONS: readonly Lesson[] = [
   { ...storageLesson, Practice: storagePractice, sources: { 'example.tsx': null, 'count.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(storageCode3, null, 2)}\n` } },
   { ...serverOnceLesson, Practice: serverOncePractice, sources: { 'server.tsx': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(serverOnceCode2, null, 2)}\n` } },
   { ...commandsLesson, Practice: commandsPractice, sources: { 'example.tsx': null, 'server.ts': null, 'piece.json': `${JSON.stringify(commandsCode2, null, 2)}\n` } },
+  { ...serverHooksLesson, Practice: serverHooksPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(serverHooksCode2, null, 2)}\n` } },
+  { ...lifecycleLesson, Practice: lifecyclePractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(lifecycleCode2, null, 2)}\n` } },
   { ...jobsLesson, Practice: jobsPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(jobsCode2, null, 2)}\n` } },
   { ...routesLesson, Practice: routesPractice, sources: { 'server.ts': null, 'example.tsx': null, 'piece.json': `${JSON.stringify(routesCode2, null, 2)}\n` } },
   { ...mockHostLesson, Practice: mockHostPractice, sources: { 'greet.test.ts': null, 'server.ts': null, 'example.tsx': null } },

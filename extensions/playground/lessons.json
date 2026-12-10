@@ -335,6 +335,22 @@
     ]
   },
   {
+    "id": "server-hooks",
+    "track": "server",
+    "title": "Server hooks",
+    "docs": [
+      "/docs/develop/hooks#server-hooks"
+    ]
+  },
+  {
+    "id": "lifecycle",
+    "track": "server",
+    "title": "Lifecycle",
+    "docs": [
+      "/docs/develop/hooks"
+    ]
+  },
+  {
     "id": "jobs",
     "track": "server",
     "title": "Jobs",
