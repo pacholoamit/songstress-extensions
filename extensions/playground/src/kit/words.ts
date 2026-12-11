@@ -34,7 +34,7 @@ export const WORDS = {
   noLessonText: 'It may have moved. The contents list every lesson.',
   openContents: 'Open the contents',
   heroTitle: 'Learn to build Songstress extensions',
-  heroText: (count: number) => `${lessonsCount(count)}. Each runs here, shows its code, and checks itself when you do it.`,
+  heroText: (count: number) => `${lessonsCount(count)}. Each explains one part, shows the code that runs it, and checks itself when you do it.`,
   guideHeroText: (count: number) => `${lessonsCount(count)}, each with its code. Those that run here check themselves when you do them.`,
   startFirst: 'Start the first lesson',
   next: 'Next',

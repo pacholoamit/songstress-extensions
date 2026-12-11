@@ -32,7 +32,7 @@ describe('the hero', () => {
     const page = await home()
     expect(wordsOf(named(page.tree, 'hero'))).toEqual([
       'Learn to build Songstress extensions',
-      '3 short lessons. Each runs here, shows its code, and checks itself when you do it.',
+      '3 short lessons. Each explains one part, shows the code that runs it, and checks itself when you do it.',
       'Start the first lesson',
     ])
     expect(await page.press('Start the first lesson')).toEqual(lesson('welcome'))
