@@ -1,10 +1,11 @@
 import { songstress } from 'songstress/server'
+import type { ClientInfo } from 'songstress/client'
 import type { MockHost, Mounted } from 'songstress/testing'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import manifest from '../../../songstress.json'
 import { GUIDES } from '../../lessons/guides'
 import { COURSE, placeOf, search } from '../course'
-import { guideContext, serverHost, STORE } from '../testing'
+import { GUIDE_APPS, guideContext, serverHost, STORE } from '../testing'
 import { CODE_KEY, named, nodesOf, showsDone, wordsOf } from '../tree'
 import { elsewhereWords, positionLine, WORDS } from '../words'
 
@@ -119,20 +120,30 @@ describe('the guide', () => {
     await found.unmount()
   })
 
-  it('shows the progress the app keeps, and starts again for the member alone once they said yes', async () => {
+  /** The guide's page drawn again once, in either app: by the app itself, or, in an older app, by the command's
+   * `ui.refresh` alone (`told`, the calls of it since the `since`th call). */
+  function drawnOnce(page: Mounted, told: number, since = 0) {
+    expect(page.renders).toBe(2)
+    expect(host.calls.slice(since).filter((call) => call.member === 'ui.refresh')).toHaveLength(told)
+  }
+
+  /** How many times a command that relies on the app drawing its page tells the page itself, in each app. */
+  const tells = (client: ClientInfo) => (client.capabilities.redraws ? 0 : 1)
+
+  it.each(GUIDE_APPS)('shows the progress the app keeps, and starts again for the member alone once they said yes, in %s', async (_app, client) => {
     await start()
     for (const userId of [MEMBER, 'ana']) {
       await songstress.storage.set('progress', { $version: 1, done: { [COURSE[0]?.id ?? '']: FINISHED }, met: {} }, { userId })
       await songstress.storage.set('lesson/forms', { values: {}, source: 'form' }, { userId })
       await songstress.storage.set('sandbox/notes', 'kept', { userId })
     }
-    const page = await host.mount('page', 'guide', { params: {}, client: STORE })
+    const page = await host.mount('page', 'guide', { params: {}, client })
     expect(named(page.tree, 'progress')).toMatchObject({ label: `1 of ${COURSE.length}` })
     const reset = await page.press(WORDS.reset)
     expect(reset).toMatchObject({ type: 'confirm', destructive: true, action: { type: 'invoke', command: 'guide-reset' } })
-    // It answers nothing: the app draws the page again once it ends, with nothing done.
+    // It answers nothing: the app draws the page again once it ends (an older app, as it tells it), with nothing done.
     expect(await host.run('guide-reset', undefined, { source: 'action' })).toBeUndefined()
-    expect(page.renders).toBe(2)
+    drawnOnce(page, tells(client))
     expect(named(page.tree, 'progress')).toBeUndefined()
     expect(named(page.tree, 'start')).toMatchObject({ title: WORDS.startFirst })
     expect(await kept(MEMBER, 'progress')).toEqual({ $version: 1, done: {}, met: {} })
@@ -184,40 +195,54 @@ describe('the guide', () => {
   /** Whether the lesson page shows the row at `at` met (its check in the success tone). */
   const shownMet = (page: Mounted, at: number) => (named(page.tree, `do-${at + 1}`)?.leading as { tone?: string } | undefined)?.tone === 'success'
 
-  it('is drawn again once Do it again ends, with the rows forgotten', async () => {
+  it.each(GUIDE_APPS)('is drawn again once Do it again ends, with the rows forgotten, in %s', async (_app, client) => {
     await start()
     await songstress.storage.set('progress', { $version: 1, done: {}, met: { forms: [0] } }, { userId: MEMBER })
-    const page = await host.mount('page', 'guide-lesson', guideContext('forms'))
+    const page = await host.mount('page', 'guide-lesson', guideContext('forms', client))
     expect(shownMet(page, 0)).toBe(true)
     const again = await page.press(WORDS.doItAgain)
     expect(again).toEqual({ type: 'invoke', command: 'guide-again', input: { lesson: 'forms' } })
     await host.run('guide-again', { lesson: 'forms' }, { source: 'action' })
-    expect(page.renders).toBe(2)
+    drawnOnce(page, tells(client))
     expect(shownMet(page, 0)).toBe(false)
     expect(named(page.tree, 'again')).toBeUndefined()
     await page.unmount()
   })
 
-  it('is drawn again after a press that meets a row: by the app, or, when the press opens a sheet over it, by guide-do', async () => {
+  it.each(GUIDE_APPS)('is drawn again after a press that meets a row: by the app, or, when the press opens a sheet over it, by guide-do, in %s', async (_app, client) => {
     await start()
-    const page = await host.mount('page', 'guide-lesson', guideContext('server-once'))
+    const page = await host.mount('page', 'guide-lesson', guideContext('server-once', client))
     const press = await page.press('Open the server’s page')
     expect(press).toMatchObject({ type: 'invoke', command: 'guide-do' })
-    const outcome = await host.run('guide-do', (press as { input: unknown }).input, { source: 'action', client: STORE })
-    // The app leaves a page a sheet covers undrawn: guide-do told it first.
+    const outcome = await host.run('guide-do', (press as { input: unknown }).input, { source: 'action' })
+    // No app draws a page a sheet covers: guide-do told it first, once, in either app.
     expect(outcome).toEqual({ action: { type: 'navigate', to: { page: 'server-once' }, present: 'sheet' } })
     expect(host.calls.filter((call) => call.member === 'ui.refresh').map((call) => call.args)).toEqual([[{ page: 'guide-lesson' }, { userId: MEMBER }]])
     expect(page.renders).toBe(2)
     expect(shownMet(page, 0)).toBe(true)
     await page.unmount()
-    const lifecycle = await host.mount('page', 'guide-lesson', guideContext('lifecycle'))
+    const since = host.calls.length
+    const lifecycle = await host.mount('page', 'guide-lesson', guideContext('lifecycle', client))
     const ask = await lifecycle.press('Ask the server what it was told')
-    // Nothing more to do: guide-do answers nothing, and the app draws the page again.
-    expect(await host.run('guide-do', (ask as { input: unknown }).input, { source: 'action', client: STORE })).toBeUndefined()
-    expect(host.calls.filter((call) => call.member === 'ui.refresh')).toHaveLength(1)
-    expect(lifecycle.renders).toBe(2)
+    // Nothing more to do: guide-do answers nothing, and the app draws the page again (an older app, as it tells it).
+    expect(await host.run('guide-do', (ask as { input: unknown }).input, { source: 'action' })).toBeUndefined()
+    drawnOnce(lifecycle, tells(client), since)
     expect(named(lifecycle.tree, 'enabled')).toBeDefined()
     await lifecycle.unmount()
+  })
+
+  it.each(GUIDE_APPS)('is drawn once a run of questions ends, and not between them, in %s', async (_app, client) => {
+    await start()
+    const page = await host.mount('page', 'guide-lesson', guideContext('asking', client))
+    const pick = await page.press('Write to a friend')
+    expect(pick).toMatchObject({ type: 'pick', command: 'asking-picked' })
+    const input = await host.run('asking-picked', undefined, { source: 'pick', answer: 'Reyna' })
+    expect(input?.action).toMatchObject({ type: 'input', command: 'asking-said' })
+    expect(page.renders).toBe(1)
+    await host.run('asking-said', { to: 'Reyna' }, { source: 'input', answer: 'See you at eight' })
+    drawnOnce(page, tells(client))
+    expect(wordsOf(page.tree)).toContain('Reyna got "See you at eight", from an input')
+    await page.unmount()
   })
 
   it('forgets a lesson for the member who asked alone, and nothing for an id no lesson has', async () => {

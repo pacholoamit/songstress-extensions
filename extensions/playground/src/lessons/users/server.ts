@@ -1,4 +1,5 @@
 import { songstress, type User } from 'songstress/server'
+import { drawGuideInOlderApps } from '../../kit/guide/drawn'
 
 /** What the member's last read left: the members, the one asked for by id, or a refusal. */
 export interface Read {
@@ -32,11 +33,13 @@ export async function readUsers(id: string | undefined, userId: string) {
 //   songstress.hooks.onJamChange(async (jam, event) => { ... })
 // #endregion
 
-songstress.commands.register<{ id?: string } | undefined>('users-read', async (input, { userId }) => {
+songstress.commands.register<{ id?: string } | undefined>('users-read', async (input, context) => {
+  const { userId } = context
   try {
     await readUsers(input?.id, userId)
   } catch (error) {
     if ((error as { code?: string }).code !== 'permission-denied') throw error
     await songstress.storage.set(KEY, { refused: 'users.read' }, { userId })
   }
+  await drawGuideInOlderApps(context)
 })

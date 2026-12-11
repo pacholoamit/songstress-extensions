@@ -1,10 +1,10 @@
-import type { Action, FormValues } from 'songstress'
+import type { Action, ClientInfo, FormValues } from 'songstress'
 import { songstress } from 'songstress/server'
 import type { MockHost, MockHostOptions, Mounted } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import { GUIDES } from '../../lessons/guides'
 import { courseLesson } from '../course'
-import { guideContext, serverHost, STORE } from '../testing'
+import { GUIDE_APPS, guideContext, serverHost } from '../testing'
 import { nodesOf, showsDone } from '../tree'
 import type { GuidePart, GuideStep, Step } from '../types'
 import { walk, type WalkOptions } from '../walk'
@@ -14,7 +14,9 @@ import { walk, type WalkOptions } from '../walk'
 // steps on the guide's lesson page, each invoke run as the app runs an
 // action, and its visits to the pages a press there opens, walked there
 // before the lesson is shown again. It ends with the lesson Done, or, where
-// the guide cannot meet every row the lesson needs, with every row it can.
+// the guide cannot meet every row the lesson needs, with every row it can;
+// in an app of API 0.1.17 or later, and in an older one, which draws the
+// guide again only when a command tells it.
 
 const MEMBER = 'member'
 
@@ -54,7 +56,7 @@ afterEach(() => host?.remove())
 /** Where a press of the lesson's page goes: its navigate, or the one guide-do answered. */
 async function opened(on: MockHost, page: Mounted, name: string): Promise<Extract<Action, { type: 'navigate' }>> {
   let action = await page.press(name)
-  if (action?.type === 'invoke') action = (await on.run(action.command, action.input, { source: 'action', client: STORE }))?.action
+  if (action?.type === 'invoke') action = (await on.run(action.command, action.input, { source: 'action' }))?.action
   if (action?.type !== 'navigate' || !('page' in action.to)) throw new Error(`"${name}" opened no page: ${JSON.stringify(action)}`)
   return action
 }
@@ -69,7 +71,7 @@ interface FormScreen {
 /** A form's submit, as the app sends it: the command, with each field's value by its name, what the steps typed
  * and changed laid over the form's own. The mock submits no form screen (a mock gap: a press of its button finds
  * nothing), so the test sends it as the app does. */
-async function submitted(on: MockHost, form: FormScreen, steps: readonly Step[]): Promise<void> {
+async function submitted(on: MockHost, form: FormScreen, steps: readonly Step[], client: ClientInfo): Promise<void> {
   const fields = form.sections.flatMap((section) => section.fields)
   const values: Record<string, unknown> = Object.fromEntries(fields.flatMap((field) => (field.value === undefined ? [] : [[field.name, field.value]])))
   for (const step of steps) {
@@ -77,15 +79,15 @@ async function submitted(on: MockHost, form: FormScreen, steps: readonly Step[])
     const field = fields.find((candidate) => candidate.label === label)
     if (field) values[field.name] = value
   }
-  await on.run(form.submit.command, form.submit.input, { source: 'form', values: values as FormValues, client: STORE })
+  await on.run(form.submit.command, form.submit.input, { source: 'form', values: values as FormValues, client })
 }
 
 /** The page a press opens, walked there; then the lesson is shown again on the way back: a page left is opened anew,
  * and a sheet's lesson page is drawn again only as the commands run in it told it (ui.refresh). */
-async function visit(on: MockHost, page: Mounted, step: Extract<GuideStep, { visit: string }>): Promise<void> {
+async function visit(on: MockHost, page: Mounted, step: Extract<GuideStep, { visit: string }>, client: ClientInfo): Promise<void> {
   const { to, present } = await opened(on, page, step.visit)
   if (!('page' in to)) return
-  const there = await on.mount('page', to.page, { params: to.params ?? {}, client: STORE })
+  const there = await on.mount('page', to.page, { params: to.params ?? {}, client })
   if (step.more) {
     const cursor = nodesOf(there.tree).map((node) => node.nextCursor).find((next) => typeof next === 'string')
     await there.rerender({ cursor: cursor as string })
@@ -93,7 +95,7 @@ async function visit(on: MockHost, page: Mounted, step: Extract<GuideStep, { vis
   const form = (there.tree as { tree?: FormScreen }).tree
   const send = form?.type === 'form' ? step.steps.findIndex((taken) => 'press' in taken && taken.press === form.submit.title) : -1
   await walk(there, send < 0 ? step.steps : step.steps.slice(0, send), { host: on })
-  if (form && send >= 0) await submitted(on, form, step.steps.slice(0, send))
+  if (form && send >= 0) await submitted(on, form, step.steps.slice(0, send), client)
   await there.unmount()
   if (present !== 'sheet') await page.rerender()
 }
@@ -119,16 +121,16 @@ function needed(id: string, part: GuidePart): { rows: number[]; finishes: boolea
 }
 
 for (const [id, part] of Object.entries(GUIDES)) {
-  it(`${id}: walks in the guide as on its own page`, async () => {
+  it.each(GUIDE_APPS)(`${id}: walks in the guide as on its own page, in %s`, async (_app, client) => {
     vi.resetModules()
     const on = await serverHost(HOSTS[id])
     host = on
-    const page = await on.mount('page', 'guide-lesson', guideContext(id))
+    const page = await on.mount('page', 'guide-lesson', guideContext(id, client))
     const options: WalkOptions = { host: on, app: appOf(on), route: routeOf(on) }
     for (const [at, leg] of legs(part.walk).entries()) {
       try {
         if (Array.isArray(leg)) await walk(page, leg, options)
-        else await visit(on, page, leg)
+        else await visit(on, page, leg, client)
       } catch (error) {
         throw new Error(`Guide leg ${at + 1}: ${(error as Error).message}`, { cause: error })
       }

@@ -4,7 +4,8 @@
 // text the server entry holds) and Read more are here. A lesson with a live
 // part in the guide (its guide.tsx) runs it, every handler an action, its rows
 // met by what the lesson keeps; every other lesson says where it runs (the
-// shape's 3.4). The app draws it again once a command run from it ends; what
+// shape's 3.4). The app draws it again once a command run from it ends (an
+// app older than API 0.1.17, as the command tells it: ./drawn.ts); what
 // changes elsewhere (a hook, a route, a sheet over it) tells it with
 // ui.refresh.
 

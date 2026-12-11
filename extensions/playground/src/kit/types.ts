@@ -166,7 +166,7 @@ export interface Lesson extends LessonData {
 /** What the guide's own command (guide-do) does for one press of a lesson's
  * guide part: the row it meets for the member who pressed, and the action the
  * app carries out next, if any, given what the person wrote when an `input`
- * asked. With none, the app draws the page again, as after any command. */
+ * asked. With none, the app draws the page again, as after any command (an older app, as guide-do tells it). */
 export interface GuidePress {
   readonly row: number
   then?(answer: string | undefined): Action

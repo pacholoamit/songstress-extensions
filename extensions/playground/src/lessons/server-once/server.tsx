@@ -28,12 +28,16 @@ songstress.ui.pages.register('server-once', async ({ userId }) => {
 // The value the person chose arrives as input.value.
 songstress.commands.register<{ value: boolean }>(
   'server-once-switch',
-  async (input, { userId }) => {
+  async (input, { userId, client }) => {
     const was = await songstress.storage.get<Kept>(KEY, { userId })
     const runs = (was?.runs ?? 0) + 1
     await songstress.storage.set(KEY, { value: input.value, runs }, { userId })
-    // The app draws this page again once the command ends. A page under it
-    // that the server draws (the guide's) is told.
+    // The app draws this page again once the command ends; an app older
+    // than API 0.1.17 does only when told.
+    if (!client?.capabilities.redraws) {
+      await songstress.ui.refresh({ page: 'server-once' }, { userId })
+    }
+    // A page under it that the server draws (the guide's) is told.
     await songstress.ui.refresh({ page: 'guide-lesson' }, { userId })
   },
 )

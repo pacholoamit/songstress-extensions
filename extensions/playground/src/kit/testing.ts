@@ -16,7 +16,7 @@ import manifest from '../../songstress.json'
 const MEMBER = 'member'
 
 // Each app below is of API 0.1.17 or later: it says `redraws`, and draws a page
-// the server renders again once a command run from it ends.
+// the server renders again once a command run from it ends. OLDER is not.
 
 /** The web app: it draws everything. */
 export const WEB: ClientInfo = { platform: 'web', ui: 3, capabilities: { clientCode: true, views: true, canvas: true, overlays: true, inAppViews: true, redraws: true } }
@@ -31,11 +31,23 @@ export const PHONE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clien
 /** A phone's build from a store: it runs no client code, so the sidebar opens the guide, drawn by the server. */
 export const STORE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: false, views: false, canvas: false, overlays: false, inAppViews: false, redraws: true } }
 
+/** An app older than API 0.1.17 that runs no client code, so the sidebar opens the guide there: a desktop app on
+ * Windows or Linux not yet updated. It leaves `redraws` out: it draws a page the server renders again only when told
+ * (`ui.refresh`, or a command that answers `refresh`), never because a command run from the page ended. */
+export const OLDER: ClientInfo = { platform: 'desktop', ui: 3, capabilities: { clientCode: false, views: false, canvas: false, overlays: false, inAppViews: false } }
+
 /** Every permission Playground's manifest asks for. */
 export const ASKED = Object.keys(manifest.permissions) as PermissionName[]
 
 /** Every permission it asks for but `left`: what a mock host's `granted` or `setGranted` is given to withhold it. */
 export const allBut = (...left: readonly PermissionName[]): PermissionName[] => ASKED.filter((name) => !left.includes(name))
+
+/** The apps the guide is tried in, as a test names each: one that draws a page again once a command run from it
+ * ends, and one older, which draws it only when told. */
+export const GUIDE_APPS: readonly (readonly [string, ClientInfo])[] = [
+  ['an app of API 0.1.17 or later', STORE],
+  ['an app older than API 0.1.17', OLDER],
+]
 
 /** What the guide's lesson page is mounted with, in an app that runs no client code. */
 export const guideContext = (id: string, client: ClientInfo = STORE) => ({ params: { lesson: id }, client })

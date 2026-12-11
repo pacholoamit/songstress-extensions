@@ -1,4 +1,5 @@
 import { songstress } from 'songstress/server'
+import { drawGuideInOlderApps } from '../../kit/guide/drawn'
 
 interface Pair {
   a: number
@@ -14,6 +15,9 @@ songstress.commands.register<Pair>('commands-add', async (input, context) => {
     { sum, source: context.source },
     { userId: context.userId },
   )
+  // Playground's guide shows it on a page the server draws, which an app
+  // older than API 0.1.17 draws again only when told.
+  await drawGuideInOlderApps(context)
   return {
     // What commands.execute resolves to, when code ran it.
     value: sum,

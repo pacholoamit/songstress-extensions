@@ -1,8 +1,8 @@
-import type { JsonValue } from 'songstress/client'
+import type { ClientInfo, JsonValue } from 'songstress/client'
 import { songstress } from 'songstress/server'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
-import { clientHost, lessonContext, serverHost } from '../../kit/testing'
+import { clientHost, GUIDE_APPS, lessonContext, serverHost, STORE } from '../../kit/testing'
 import { liveWordsOf, named, showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
@@ -19,11 +19,11 @@ afterEach(() => host?.remove())
 const OPEN = 0
 const LAST_FLIP = 2
 
-/** The server's page walked through its flips: what the command kept after each, and the page drawn last. */
-async function flippedOnTheServer() {
+/** The server's page walked through its flips in an app: what the command kept after each, and the page drawn last. */
+async function flippedOnTheServer(client: ClientInfo = STORE) {
   vi.resetModules()
   host = await serverHost()
-  const page = await host.mount('page', 'server-once')
+  const page = await host.mount('page', 'server-once', { params: {}, client })
   const kept: (JsonValue | undefined)[] = []
   for (const step of lesson.test.slice(OPEN + 1, LAST_FLIP + 1)) {
     await walk(page, [step], { host })
@@ -31,15 +31,18 @@ async function flippedOnTheServer() {
   }
   const words = liveWordsOf(page.tree)
   const loud = named(page.tree, 'Loud, on the server')?.value
+  const { renders } = page
   host.remove()
-  return { kept, words, loud }
+  return { kept, words, loud, renders }
 }
 
-it('runs the command with each value chosen, and draws the page again with what it kept', async () => {
-  const { kept, words, loud } = await flippedOnTheServer()
+it.each(GUIDE_APPS)('runs the command with each value chosen, and draws the page again with what it kept, in %s', async (_app, client) => {
+  const { kept, words, loud, renders } = await flippedOnTheServer(client)
   expect(kept).toEqual([{ value: true, runs: 1 }, { value: false, runs: 2 }])
   expect(words).toContain('Runs of the command: 2')
   expect(loud).toBe(false)
+  // Shown, then once a flip: by the app, or, in an older app, as the command told it.
+  expect(renders).toBe(3)
 })
 
 it('answers nothing: the app draws the page again once the command ends', async () => {

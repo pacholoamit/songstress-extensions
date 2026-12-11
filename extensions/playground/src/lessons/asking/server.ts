@@ -1,4 +1,5 @@
 import { songstress } from 'songstress/server'
+import { drawGuideInOlderApps } from '../../kit/guide/drawn'
 
 /** What the questions left: the line and who it is for, a picture, or that
  * the line was forgotten. */
@@ -29,25 +30,32 @@ songstress.commands.register('asking-picked', (_input, { answer }) => ({
 }))
 
 // The input's answer is the text; the source says which question asked.
+// (Playground's guide shows what each keeps on a page the server draws,
+// which an app older than API 0.1.17 draws again only when told.)
 songstress.commands.register<{ to: string }>('asking-said', async (input, {
-  userId, source, answer,
+  userId, source, answer, client,
 }) => {
   const line = { to: input.to, said: answer, source }
   await songstress.storage.set(KEY, line, { userId })
+  await drawGuideInOlderApps({ client, userId })
   return { action: { type: 'toast', message: `Sent to ${input.to}` } }
 })
 
 // A confirm hands its action on only after a yes.
-songstress.commands.register('asking-forget', async (_input, { userId }) => {
+songstress.commands.register('asking-forget', async (_input, {
+  userId, client,
+}) => {
   await songstress.storage.set(KEY, { forgotten: true }, { userId })
+  await drawGuideInOlderApps({ client, userId })
 })
 
 // An upload's answer holds the names of the files kept.
 songstress.commands.register('asking-uploaded', async (_input, {
-  userId, answer,
+  userId, answer, client,
 }) => {
   const was = (await songstress.storage.get<Asked>(KEY, { userId })) ?? {}
   const picture = [answer].flat()[0]
   await songstress.storage.set(KEY, { ...was, picture }, { userId })
+  await drawGuideInOlderApps({ client, userId })
 })
 // #endregion

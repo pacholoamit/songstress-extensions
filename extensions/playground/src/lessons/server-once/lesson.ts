@@ -10,6 +10,7 @@ export const lesson: LessonMeta = {
   explain: [
     'The same JSX renders on the server, once, with its first values: a server keeps no state between two looks at a page, and runs no effect. Start the file with `/** @jsxImportSource songstress/ui/server */`.',
     'Its handlers are actions, and a function is refused. A switch’s `invoke` runs the command with the value chosen as `input.value`; the command keeps it, and the app draws the page again once the command ends.',
+    'An app older than API 0.1.17 draws it only when told: the command calls `ui.refresh` when `context.client?.capabilities.redraws` is missing.',
   ],
   do: [{ text: 'Open the server’s page.' }, { text: 'Flip its switch on, then off.' }],
   code: [
