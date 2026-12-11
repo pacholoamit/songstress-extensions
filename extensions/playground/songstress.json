@@ -599,6 +599,10 @@
       {
         "key": "overlay",
         "type": "boolean"
+      },
+      {
+        "key": "scope",
+        "type": "boolean"
       }
     ],
     "overlays": [
@@ -613,6 +617,18 @@
         "anchor": "bottom-end",
         "interactive": true,
         "when": "ctx.overlay"
+      },
+      {
+        "id": "scope",
+        "title": "Playground scope",
+        "view": "scope",
+        "size": {
+          "width": 320,
+          "height": 360
+        },
+        "anchor": "top-end",
+        "interactive": true,
+        "when": "ctx.scope"
       }
     ],
     "views": [

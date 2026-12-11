@@ -1,7 +1,8 @@
 // The live part: the scope view opened and posted to, what its button kept
 // through Playground's server command, and a style weighed as an app weighs
 // a view's. A press of the view's button meets the first row; a post the
-// open view heard the second; a style an app refuses the third.
+// view heard, open in its overlay beside the page, the second; a style an
+// app refuses the third.
 
 import { Stack, Text, TextInput, useEffect, useState, useStored } from 'songstress/ui'
 import { scratchKey } from '../../kit/reset'

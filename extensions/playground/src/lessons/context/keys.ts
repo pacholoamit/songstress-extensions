@@ -1,5 +1,6 @@
 // The practice surfaces the Surfaces lessons turn on in this app: the
-// practice sidebar entry, panels, a status item, menu items, an overlay.
+// practice sidebar entry, panels, a status item, menu items, an overlay, and
+// the In-app views lesson's view in an overlay (its key is declared there).
 // Each shows only while its context key is set (its `when` reads
 // `ctx.<key>`), so Playground adds nothing to Songstress's screens unless a
 // lesson turned it on. A key set by client code lives in this app's memory
@@ -10,7 +11,7 @@ import { songstress } from 'songstress/client'
 import { createStore, useStore } from 'songstress/ui'
 
 /** The keys of `contributes.context` a lesson turns on. */
-export type PracticeKey = 'practice' | 'panels' | 'status' | 'menus' | 'overlay'
+export type PracticeKey = 'practice' | 'panels' | 'status' | 'menus' | 'overlay' | 'scope'
 
 const practiceKeys = createStore<Record<PracticeKey, boolean>>({
   practice: false,
@@ -18,6 +19,7 @@ const practiceKeys = createStore<Record<PracticeKey, boolean>>({
   status: false,
   menus: false,
   overlay: false,
+  scope: false,
 })
 
 // #region example

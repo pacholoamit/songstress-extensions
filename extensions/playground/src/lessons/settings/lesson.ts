@@ -22,7 +22,7 @@ export const lesson: LessonMeta = {
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
     'Declare a setting and Songstress draws it on your extension’s settings page: a `string`, `number`, `boolean`, `select` or `secret`, by `section`. Its `scope` says whose it is: the `server`’s, set by the admin; each member’s (`user`); or each `device`’s.',
-    '`useSetting` follows one in a component, `settings.get` reads it (server code names the member), and `settings.onChange` hears each change. Buttons under the settings are commands in `menus["settings/actions"]`; a `when` such as `setting.greeting` shows one only while it holds.',
+    '`useSetting` follows one in a component, `settings.get` reads it (server code names the member), and `settings.onChange` hears each change: on any page, set at the top level of the client entry. Buttons under the settings are commands in `menus["settings/actions"]`; a `when` such as `setting.greeting` shows one only while it holds.',
   ],
   do: [
     { text: 'Change "Greeting" in Settings ▸ Extensions ▸ Playground.' },
@@ -30,6 +30,7 @@ export const lesson: LessonMeta = {
   ],
   code: [
     { tab: 'Component', file: 'example.tsx' },
+    { tab: 'client.ts', file: 'client.ts' },
     { tab: 'Server', file: 'server.ts' },
     { tab: 'songstress.json', file: 'piece.json' },
   ],

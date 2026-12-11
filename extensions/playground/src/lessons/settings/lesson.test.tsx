@@ -39,3 +39,35 @@ it('is done once a change to Greeting was heard and the button under the setting
   await walk(page, steps.slice(3), { host: app, app: { 'say greeting': () => app.setStored('lesson/settings', { said: 'Good evening' }) } })
   await page.unmount()
 })
+
+it('hears a change to Greeting saved in Settings, the lesson’s page not shown', async () => {
+  const live = liveSettings({ greeting: 'Hello', times: 1, loud: false, explain: 'full', welcome: undefined })
+  const app = clientHost(live.options)
+  host = app
+  vi.resetModules()
+  await import('../../client')
+  const page = await app.mount('page', 'lesson', lessonContext('settings'))
+  // The person leaves the lesson for Settings ▸ Extensions ▸ Playground: its page is no longer shown.
+  await page.unmount()
+  await live.change('greeting', 'Good evening')
+  const back = await app.mount('page', 'lesson', lessonContext('settings'))
+  await walk(back, [{ expect: 'text', text: 'Heard: greeting changed' }])
+  expect(showsDone(back.tree)).toBe(false)
+  await back.unmount()
+})
+
+it('counts a greeting said on the settings page, the lesson’s page not shown', async () => {
+  const live = liveSettings({ greeting: 'Hello', times: 1, loud: false, explain: 'full', welcome: undefined })
+  const app = clientHost(live.options)
+  host = app
+  vi.resetModules()
+  await import('../../client')
+  const page = await app.mount('page', 'lesson', lessonContext('settings'))
+  // Both steps are taken there: Greeting changed, then the button under the settings pressed.
+  await page.unmount()
+  await live.change('greeting', 'Good evening')
+  await app.setStored('lesson/settings', { said: 'Good evening' })
+  const back = await app.mount('page', 'lesson', lessonContext('settings'))
+  await walk(back, [{ expect: 'done' }])
+  await back.unmount()
+})

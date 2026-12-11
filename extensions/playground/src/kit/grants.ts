@@ -15,9 +15,10 @@ export const readGrants = (): Promise<Grants> => songstress.host.permissions()
 
 /**
  * SEAM G2: the extension's own pages are places to go since API 0.1.17,
- * `{ extension: 'settings' }` (the member's: their yeses) and
- * `{ extension: 'manage' }` (the admin's). The guide's ruling keeps the place
- * in words and the callout with no button; each becomes
+ * `{ extension: 'settings' }` (the member's: their settings and sign-in) and
+ * `{ extension: 'manage' }` (the admin's). A member's yes is in Settings ▸
+ * Privacy in every app, which no action opens. The guide's ruling keeps the
+ * place in words and the callout with no button; each becomes
  * `{ type: 'navigate', to: { extension: ... } }` when that ruling changes.
  */
 export const OPEN_SETTINGS: Action | undefined = undefined

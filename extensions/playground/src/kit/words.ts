@@ -45,7 +45,7 @@ export const WORDS = {
   copyCommand: 'Copy the command',
   openDocs: 'Open the docs',
   findLabel: 'Find a lesson',
-  findPlaceholder: 'A lesson, a component or a call',
+  findPlaceholder: 'A lesson or an API call',
   nothingFound: 'No lesson covers that yet',
   reset: 'Reset my progress',
   resetTitle: 'Start Playground again?',
@@ -86,7 +86,7 @@ export function elsewhereWords(runs: { web: boolean; mac: boolean; phone: boolea
 /** The callout of a lesson whose permission is missing. */
 export const NEEDS = {
   memberTitle: 'This lesson needs your yes',
-  memberText: (reason: string) => `${reason} Say yes in Settings ▸ Extensions ▸ Playground.`,
+  memberText: (reason: string) => `${reason} Say yes in Settings ▸ Privacy.`,
   openSettings: 'Open your settings',
   adminTitle: "Your server's admin hasn't allowed this",
   adminText: (reason: string) => `${reason} An admin allows it in Manage ▸ Extensions ▸ Playground.`,

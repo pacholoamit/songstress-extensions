@@ -2,3 +2,4 @@
 
 import './app-events/client'
 import './themes/client'
+import './settings/client'

@@ -6,6 +6,7 @@ import { showsDone, wordsOf } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { LESSONS } from '../index'
 import { lesson } from './lesson'
+import manifest from '../../../songstress.json'
 import html from './scope.html?raw'
 import { weigh } from './weigh'
 
@@ -50,9 +51,18 @@ it('is done once the view was pressed, heard a post, and a style was refused', a
   // The frame, then the view's code: a post now reaches an open view.
   view = openView({ html, view: 'scope' })
   await import('./scope')
-  await walk(page, lesson.test.slice(1, 3), { host })
+  await walk(page, lesson.test.slice(1, 4), { host })
   expect(showsDone(page.tree)).toBe(false)
-  await walk(page, lesson.test.slice(3), { host })
+  await walk(page, lesson.test.slice(4), { host })
+  await page.unmount()
+})
+
+it('draws the view in an overlay beside its page, so a post reaches it while the page shows', async () => {
+  // An app opens a view as a page of its own, the lesson's no longer shown; an overlay holds it beside the page.
+  expect(manifest.contributes.overlays).toContainEqual(expect.objectContaining({ id: 'scope', view: 'scope', interactive: true, when: 'ctx.scope' }))
+  const page = await lessonPage()
+  await walk(page, [{ change: 'Draw it in an overlay', to: true }], { host })
+  expect((host as MockHost).surface().context).toMatchObject({ scope: true })
   await page.unmount()
 })
 

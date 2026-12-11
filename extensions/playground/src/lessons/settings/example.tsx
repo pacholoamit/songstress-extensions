@@ -1,29 +1,20 @@
 // #region example
-import { songstress } from 'songstress/client'
 import {
-  List, ListItem, Stack, Text, useEffect, useSetting, useState,
+  List, ListItem, Stack, Text, useEffect, useSetting, useStore,
 } from 'songstress/ui'
+import { changes } from './changes'
 import { greetingOf } from './greeting'
 
-export function Example({ onChange }: {
-  // How Playground hears a setting change.
-  onChange?: (key: string) => void
-}) {
+export function Example() {
   // Each follows its setting: yours, this device's, the server's.
   const greeting = useSetting<string>('greeting')
   const times = useSetting<number>('times')
   const loud = useSetting<boolean>('loud')
   const explain = useSetting<string>('explain')
   const welcome = useSetting<string>('welcome')
-  const [heard, setHeard] = useState('No change heard yet')
-  useEffect(() => {
-    // Told of each change while this code runs.
-    const told = songstress.settings.onChange((change) => {
-      setHeard(`Heard: ${change.key} changed`)
-      onChange?.(change.key)
-    })
-    return () => told.dispose()
-  }, [])
+  // The last change client.ts heard, kept from the page's first showing on.
+  const heard = useStore(changes, (state) => state.events[0])
+  useEffect(() => changes.getState().listen(true), [])
   return (
     <Stack gap="small">
       <Text style="heading">{greetingOf(greeting, times, loud)}</Text>
@@ -38,7 +29,8 @@ export function Example({ onChange }: {
         <ListItem id="welcome" title="A line for every member, the server’s"
           subtitle={welcome || 'Not set'} />
       </List>
-      <Text tone="muted">{heard}</Text>
+      <Text tone="muted">
+        {heard ? `Heard: ${heard} changed` : 'No change heard yet'}</Text>
     </Stack>
   )
 }

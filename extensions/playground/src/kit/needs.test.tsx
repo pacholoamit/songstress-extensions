@@ -34,10 +34,12 @@ it('says nothing where all it needs is allowed, or it needs nothing', async () =
   await none.unmount()
 })
 
+// Every app keeps a member's yes in Settings ▸ Privacy ("Extensions that ask you first"), not on the extension's own
+// page in Settings ▸ Extensions, which holds their settings and sign-in.
 it("asks for the member's yes, with Playground's reason, where they give it", async () => {
   app(ASKED, [])
   const page = await mount(<Needs needs={['listening.read']} />)
-  await vi.waitFor(() => expect(said(page)).toEqual(['This lesson needs your yes', `${manifest.permissions['listening.read'].reason} Say yes in Settings ▸ Extensions ▸ Playground.`]))
+  await vi.waitFor(() => expect(said(page)).toEqual(['This lesson needs your yes', `${manifest.permissions['listening.read'].reason} Say yes in Settings ▸ Privacy.`]))
   await page.unmount()
 })
 

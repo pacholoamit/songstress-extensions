@@ -166,8 +166,9 @@ import themesCode3 from './themes/file.tsx?raw'
 import themesCode4 from './themes/piece.json?raw'
 import coloursCode0 from './colours/example.tsx?raw'
 import settingsCode0 from './settings/example.tsx?raw'
-import settingsCode1 from './settings/server.ts?raw'
-import settingsCode2 from './settings/piece.json?raw'
+import settingsCode1 from './settings/client.ts?raw'
+import settingsCode2 from './settings/server.ts?raw'
+import settingsCode3 from './settings/piece.json?raw'
 import signInCode0 from './sign-in/server.ts?raw'
 import signInCode1 from './sign-in/example.tsx?raw'
 import signInCode2 from './sign-in/piece.json?raw'
@@ -264,7 +265,7 @@ export const SOURCES: Readonly<Record<string, Readonly<Record<string, string>>>>
   'provider-play': { 'server.ts': providerPlayCode0, 'piece.json': providerPlayCode1 },
   themes: { 'playground.json': themesCode0, 'client.ts': themesCode1, 'example.tsx': themesCode2, 'file.tsx': themesCode3, 'piece.json': themesCode4 },
   colours: { 'example.tsx': coloursCode0 },
-  settings: { 'example.tsx': settingsCode0, 'server.ts': settingsCode1, 'piece.json': settingsCode2 },
+  settings: { 'example.tsx': settingsCode0, 'client.ts': settingsCode1, 'server.ts': settingsCode2, 'piece.json': settingsCode3 },
   'sign-in': { 'server.ts': signInCode0, 'example.tsx': signInCode1, 'piece.json': signInCode2 },
   secrets: { 'server.ts': secretsCode0, 'example.tsx': secretsCode1, 'piece.json': secretsCode2 },
   'mock-host': { 'greet.test.ts': mockHostCode0, 'server.ts': mockHostCode1, 'example.tsx': mockHostCode2 },

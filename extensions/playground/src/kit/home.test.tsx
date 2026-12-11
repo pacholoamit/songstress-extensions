@@ -2,6 +2,7 @@ import type { MockHost } from 'songstress/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clientHost } from './testing'
 import { named, nodesOf, wordsOf } from './tree'
+import { WORDS } from './words'
 
 // Home on three stand-in lessons over two tracks (kit/fixture.tsx), before
 // the first lesson, under way and finished; its search, its contents and
@@ -77,6 +78,11 @@ describe('the contents', () => {
 })
 
 describe('finding a lesson', () => {
+  it('asks in words that fit the app’s search field', () => {
+    // The web app's field fits about 27 characters of its placeholder and cuts the rest, at 1440 wide too.
+    expect(WORDS.findPlaceholder.length).toBeLessThanOrEqual(24)
+  })
+
   it('finds lessons by title and by a name of what they teach, Done where done', async () => {
     const page = await home()
     await kept({ jsx: FINISHED })

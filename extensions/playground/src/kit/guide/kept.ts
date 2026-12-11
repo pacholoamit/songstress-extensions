@@ -19,8 +19,10 @@ const partOf = (userId: string): MemberStore => ({
   delete: (key) => songstress.storage.delete(key, { userId }),
 })
 
-/** What a lesson keeps for the member under its own key (kit/scratch.ts), for its live part in the guide. */
-export const readKept = <Value>(id: string, userId: string) => songstress.storage.get<Value>(scratchKey(id), { userId })
+/** What a lesson keeps for the member under its own key (kit/scratch.ts), for its live part in the guide: undefined
+ * while it keeps nothing, as the SDK says, though a Songstress server answers a key never set with null. */
+export const readKept = async <Value>(id: string, userId: string): Promise<Value | undefined> =>
+  (await songstress.storage.get<Value>(scratchKey(id), { userId })) ?? undefined
 
 /** The member's progress, as kept. */
 export async function readProgress(userId: string): Promise<ProgressData> {
