@@ -21,6 +21,10 @@ songstress.jobs.register('jobs-practice', async (run) => {
 
 // Started for the member who pressed: the run is theirs in Activity.
 songstress.commands.register('jobs-start', async (_input, { userId }) => {
+  // Without the grant, nothing is kept: no start shows that never came.
+  if ((await songstress.host.permissions()).jobs !== 'granted') {
+    return { action: { type: 'toast', message: 'An admin allows jobs first' } }
+  }
   await songstress.storage.set(KEY, { slice: 0 }, { userId })
   const runId = await songstress.jobs.start('jobs-practice', undefined, {
     userId,

@@ -2,7 +2,7 @@ import type { JsonValue } from 'songstress/client'
 import { songstress } from 'songstress/server'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
-import { clientHost, lessonContext, serverHost } from '../../kit/testing'
+import { allBut, clientHost, lessonContext, serverHost } from '../../kit/testing'
 import { showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
@@ -54,6 +54,15 @@ it('tells a member whose start another member’s run answered that it is ahead 
   expect(await songstress.storage.get('lesson/jobs', { userId: 'ana' })).toEqual({ slice: 0 })
   // Ana, starting again her own run, is not told so.
   expect(await host.run('jobs-start', undefined, { userId: 'ana', source: 'action' })).toEqual({ action: { type: 'toast', message: 'Started' } })
+})
+
+it('keeps nothing on a start the admin has not allowed jobs for, so the page shows no start that never came', async () => {
+  vi.resetModules()
+  host = await serverHost({ granted: allBut('jobs') })
+  const outcome = await host.run('jobs-start', undefined, { source: 'action' })
+  expect(outcome).toEqual({ action: { type: 'toast', message: 'An admin allows jobs first' } })
+  expect(host.started).toEqual([])
+  expect(await read()).toBeUndefined()
 })
 
 it('does nothing on a run no member started', async () => {
