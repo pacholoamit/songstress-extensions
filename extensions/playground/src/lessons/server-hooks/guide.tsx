@@ -1,8 +1,8 @@
 /** @jsxImportSource songstress/ui/server */
 // The lesson in the guide: the same hooks, armed for the member by the same
 // command (the app's lesson arms them as it opens; a server's page runs no
-// effect, so here a press does). What they heard meets the rows when this
-// page is drawn again.
+// effect, so here a press does). What they heard meets the rows: the hooks
+// tell this page to draw again (ui.refresh).
 
 import { Button, List, ListItem, Stack, Text } from 'songstress/ui'
 import { readKept } from '../../kit/guide/kept'
@@ -30,5 +30,5 @@ export const guide: GuidePart<Heard[] | undefined> = {
       )}
     </Stack>
   ),
-  walk: [{ press: 'Listen for half an hour' }, { app: 'heart song' }, { press: 'Refresh' }, { expect: 'text', text: 'Marked ' }, { expect: 'done' }],
+  walk: [{ press: 'Listen for half an hour' }, { app: 'heart song' }, { expect: 'text', text: 'Marked ' }, { expect: 'done' }],
 }

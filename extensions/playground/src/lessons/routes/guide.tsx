@@ -1,8 +1,8 @@
 /** @jsxImportSource songstress/ui/server */
 // The lesson in the guide: the command, with the name the member writes when
 // asked, copied by the guide's own command (which meets the first row), and
-// what the route kept when a terminal called it, which meets the second when
-// this page is drawn again.
+// what the route kept when a terminal called it, which meets the second: the
+// route tells this page to draw again (ui.refresh).
 
 import { Button, Stack, Text } from 'songstress/ui'
 import { readKept } from '../../kit/guide/kept'
@@ -25,7 +25,6 @@ export const guide: GuidePart<Heard | undefined> = {
     { press: 'Copy the command' },
     { answer: 'Ana' },
     { api: 'GET', path: '/hello/Ana', has: 'Ana' },
-    { press: 'Refresh' },
     { expect: 'text', text: 'last as hello, Ana' },
     { expect: 'done' },
   ],

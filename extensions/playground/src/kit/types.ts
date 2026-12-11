@@ -165,10 +165,11 @@ export interface Lesson extends LessonData {
 
 /** What the guide's own command (guide-do) does for one press of a lesson's
  * guide part: the row it meets for the member who pressed, and the action the
- * app carries out next, given what the person wrote when an `input` asked. */
+ * app carries out next, if any, given what the person wrote when an `input`
+ * asked. With none, the app draws the page again, as after any command. */
 export interface GuidePress {
   readonly row: number
-  then(answer: string | undefined): Action
+  then?(answer: string | undefined): Action
 }
 
 /** A step of a guide part's walk: a step on the guide's lesson page, or a

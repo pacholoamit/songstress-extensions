@@ -12,8 +12,9 @@ const read = async (userId: string): Promise<Live> =>
   (await songstress.storage.get<Live>(KEY, { userId })) ?? { renders: 0 }
 
 // #region example
-// Rendered when shown, on a refresh action, a pull to refresh, and when
-// code asks with ui.refresh. It counts its renders and shows the posts.
+// Rendered when shown, once a command run from it ends, on a refresh
+// action, a pull to refresh, and when code asks with ui.refresh. It counts
+// its renders and shows the posts.
 songstress.ui.pages.register('live', async ({ userId }) => {
   const was = await read(userId)
   const renders = was.renders + 1

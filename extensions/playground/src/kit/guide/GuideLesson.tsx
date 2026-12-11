@@ -4,11 +4,12 @@
 // text the server entry holds) and Read more are here. A lesson with a live
 // part in the guide (its guide.tsx) runs it, every handler an action, its rows
 // met by what the lesson keeps; every other lesson says where it runs (the
-// shape's 3.4). Refresh draws the page again with what changed, as pulling it
-// down does on a phone.
+// shape's 3.4). The app draws it again once a command run from it ends; what
+// changes elsewhere (a hook, a route, a sheet over it) tells it with
+// ui.refresh.
 
 import type { PermissionName } from 'songstress'
-import { Button, HStack, ProseText, Stack } from 'songstress/ui'
+import { Button, ProseText } from 'songstress/ui'
 import { CodeBlock, CodeSection, NoCode } from '../Code'
 import { lacking, refusedGrants } from '../grants'
 import { LessonLayout } from '../LessonLayout'
@@ -42,7 +43,7 @@ export function GuideLesson({ lesson, part, kept, progress, refused }: GuideLess
       place="guide"
       explain={<ProseText blocks={[...lesson.explain]} />}
       needs={missing ? <Missing name="needs" missing={missing} /> : null}
-      tryIt={part ? <Live part={part} kept={kept} /> : <Elsewhere lesson={lesson} />}
+      tryIt={part ? <part.Try kept={kept} /> : <Elsewhere lesson={lesson} />}
       code={<CodeSection lesson={lesson} body={(code) => <Shown lesson={lesson} part={code} />} />}
       met={met}
       subtitleOf={(row) => (part?.rows.includes(row) ? undefined : away)}
@@ -55,17 +56,4 @@ export function GuideLesson({ lesson, part, kept, progress, refused }: GuideLess
 function Shown({ lesson, part }: { lesson: LessonData; part: CodePart }) {
   const text = shownText(lesson.id, tabId(part))
   return text ? <CodeBlock lesson={lesson} part={part} text={text} /> : <NoCode lesson={lesson} part={part} />
-}
-
-/** The live part, and Refresh under it. */
-function Live({ part, kept }: { part: GuidePart; kept: unknown }) {
-  const { Try } = part
-  return (
-    <Stack gap="medium">
-      <Try kept={kept} />
-      <HStack>
-        <Button key="refresh" title={WORDS.refresh} icon="refresh" emphasis="quiet" onPress={{ type: 'refresh' }} />
-      </HStack>
-    </Stack>
-  )
 }

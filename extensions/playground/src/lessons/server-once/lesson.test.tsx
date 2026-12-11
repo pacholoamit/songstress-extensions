@@ -42,10 +42,10 @@ it('runs the command with each value chosen, and draws the page again with what 
   expect(loud).toBe(false)
 })
 
-it('answers a refresh, and refuses no value', async () => {
+it('answers nothing: the app draws the page again once the command ends', async () => {
   vi.resetModules()
   host = await serverHost()
-  expect(await host.run('server-once-switch', { value: true }, { source: 'action' })).toEqual({ action: { type: 'refresh' } })
+  expect(await host.run('server-once-switch', { value: true }, { source: 'action' })).toBeUndefined()
 })
 
 it('is done once the page was opened and the command ran with both values', async () => {

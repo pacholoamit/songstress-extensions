@@ -1,7 +1,8 @@
 /** @jsxImportSource songstress/ui/server */
 // The lesson in the guide: the same practice form, a page of the server's,
 // opened from here; its Send runs the same command, form-done, which keeps
-// what was sent and meets the second row when this page is drawn again.
+// what was sent, meets the second row and tells this page, under the form's
+// sheet, to draw again.
 
 import { Button, Stack, Text } from 'songstress/ui'
 import { readKept } from '../../kit/guide/kept'

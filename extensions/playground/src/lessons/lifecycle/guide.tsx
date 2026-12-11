@@ -37,6 +37,6 @@ export const guide: GuidePart<Asked> = {
       ) : null}
     </Stack>
   ),
-  presses: { ask: { row: 0, then: () => ({ type: 'refresh' }) } },
+  presses: { ask: { row: 0 } },
   walk: [{ press: 'Ask the server what it was told' }, { expect: 'text', text: 'Switched on' }, { expect: 'done' }],
 }

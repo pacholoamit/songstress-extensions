@@ -34,5 +34,7 @@ songstress.ui.pages.register('form', (): Screen => ({
 songstress.commands.register('form-done', async (_input, context) => {
   const { values = {}, source, userId } = context
   await songstress.storage.set('lesson/forms', { values, source }, { userId })
+  // The page this form was opened over, if the server draws it, is told.
+  await songstress.ui.refresh({ page: 'guide-lesson' }, { userId })
   return { action: { type: 'toast', message: 'Sent' } }
 })

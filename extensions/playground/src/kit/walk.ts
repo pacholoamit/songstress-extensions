@@ -3,7 +3,7 @@
 // lesson.test)`. The Playwright spec and the phones' flows walk the same steps
 // in the apps, so the three never drift.
 
-import type { Action, CommandContext, Notice } from 'songstress/client'
+import type { Action, CommandContext, CommandOutcome, Notice } from 'songstress/client'
 import type { MockHost, MockRouteAnswer, MockUpload, Mounted } from 'songstress/testing'
 import { liveWordsOf, named, showsDone } from './tree'
 import type { AppStep, Step } from './types'
@@ -29,7 +29,7 @@ export interface WalkOptions {
 
 /** Walks the steps in order; answers the page shown at the end. Throws, naming the step, at the first that fails. */
 export async function walk(start: Mounted, steps: readonly Step[], options: WalkOptions = {}): Promise<Mounted> {
-  const state: Walking = { page: start, last: undefined, notice: undefined, options }
+  const state: Walking = { page: start, last: undefined, by: 'page', notice: undefined, options }
   for (const [index, step] of steps.entries()) {
     try {
       await take(state, step)
@@ -44,6 +44,8 @@ interface Walking {
   page: Mounted
   /** What the last press, change, submit or answer asked of the app: its next action. */
   last: Action | undefined
+  /** Who handed `last` back: the page, a command's answer (a question after a question), or a notice's button. */
+  by: 'page' | 'answer' | 'notice'
   /** The notice shown and not yet closed: a press of one of its buttons carries out the button's action. */
   notice: Notice | undefined
   readonly options: WalkOptions
@@ -78,19 +80,33 @@ async function press(state: Walking, name: string): Promise<void> {
   const button = state.notice?.buttons?.find((candidate) => candidate.title === name)
   if (!button) return settle(state, await state.page.press(name))
   state.notice = undefined
-  return settle(state, button.action)
+  return settle(state, button.action, 'notice')
 }
 
-/** What the app does next with what a step answered: a notice is shown, an `invoke` is run, as on a server page,
- * and the page drawn again; a `refresh` draws it again. */
-async function settle(state: Walking, action: Action | undefined): Promise<void> {
+/** What the app does next with what a step answered: a notice is shown, an `invoke` is run, as on a server page. */
+async function settle(state: Walking, action: Action | undefined, by: Walking['by'] = 'page'): Promise<void> {
   state.last = action
+  state.by = by
   if (action?.type === 'notify') state.notice = action
-  if (action?.type === 'refresh') return state.page.rerender()
-  if (action?.type !== 'invoke' || !state.options.host) return
-  await state.options.host.run(action.command, action.input, { source: 'action' })
-  await state.page.rerender()
+  const { host } = state.options
+  if (action?.type === 'invoke' && host) await ran(state, () => host.run(action.command, action.input, { source: 'action' }))
 }
+
+/** Runs the command the last action named, and draws the page as the app does. A server page that handed the
+ * action back itself, the mock draws again once the command ends (a `refresh` it drew as it was pressed). The app
+ * draws it again too after a command a question of a command's named, once the questions end, which the mock does
+ * not: the walk does (the mock drew it after the first command of the questions already). A notice's button draws
+ * no page: its command tells the page with ui.refresh. */
+async function ran(state: Walking, run: () => Promise<CommandOutcome | undefined>): Promise<CommandOutcome | undefined> {
+  const { by } = state
+  const outcome = await run()
+  if (by === 'answer' && !ASKS_ON.has(outcome?.action?.type ?? 'toast')) await state.page.rerender()
+  return outcome
+}
+
+/** What a command's answer may lead on to: another question, a command, or another page; the page is drawn once
+ * what it leads to ends, or not at all when another page opens. */
+const ASKS_ON: ReadonlySet<Action['type']> = new Set(['confirm', 'input', 'pick', 'upload', 'invoke', 'navigate'])
 
 /** Chooses an option by its title: of a select or a segmented control by its label, else a menu's option. */
 async function choose(page: Mounted, control: string, option: string): Promise<Action | undefined> {
@@ -104,7 +120,7 @@ async function choose(page: Mounted, control: string, option: string): Promise<A
 
 /** Says yes to the question a press asked of a server page (a client page's is answered yes as it is pressed). */
 async function confirm(state: Walking): Promise<void> {
-  if (state.last?.type === 'confirm') await settle(state, state.last.action)
+  if (state.last?.type === 'confirm') await settle(state, state.last.action, state.by)
 }
 
 /** Answers an `input` with text, or a `pick` with the item of that title. What the command answers is the app's
@@ -114,9 +130,8 @@ async function asked(state: Walking, kind: 'input' | 'pick', answer: string): Pr
   const host = needed(state.options.host, 'an answer needs the mock host')
   if (action?.type !== kind) throw new Error(`the last step asked no ${kind}`)
   const given = action.type === 'pick' ? needed(action.items.find((item) => item.title === answer), `the pick has no "${answer}"`).id : answer
-  const outcome = await host.run(action.command, action.input, { source: kind, answer: given })
-  await settle(state, outcome?.action)
-  await state.page.rerender()
+  const outcome = await ran(state, () => host.run(action.command, action.input, { source: kind, answer: given }))
+  await settle(state, outcome?.action, 'answer')
 }
 
 /** Picks a file for an `upload` the last step asked for. */
@@ -125,8 +140,7 @@ async function upload(state: Walking, name: string): Promise<void> {
   const host = needed(state.options.host, 'an upload needs the mock host')
   if (action?.type !== 'upload') throw new Error('the last step asked for no file')
   const file = needed(state.options.files?.[name], `the test gives no file "${name}"`)
-  await host.upload(action.command, [file], { folder: action.folder, input: action.input })
-  await state.page.rerender()
+  await ran(state, () => host.upload(action.command, [file], { folder: action.folder, input: action.input }))
 }
 
 async function open(state: Walking, step: Extract<Step, { open: string }>): Promise<void> {
@@ -136,7 +150,6 @@ async function open(state: Walking, step: Extract<Step, { open: string }>): Prom
   }
   const location = step.kind as NonNullable<CommandContext['location']>
   await needed(state.options.host, 'a menu needs the mock host').run(step.command, undefined, { source: 'menu', location })
-  await state.page.rerender()
 }
 
 /** Calls a route as the member, and finds what the step says in what it answers. */
@@ -144,7 +157,6 @@ async function api(state: Walking, step: Extract<Step, { api: string }>): Promis
   const route = step.path.replace(/^\//, '').split('/')[0] ?? ''
   const { options } = state
   const answer = options.route ? await options.route(step.api, step.path) : await needed(options.host, 'a route needs the mock host').request(route, { method: step.api })
-  await state.page.rerender()
   if (answer.status !== 200 || !JSON.stringify(answer.body).includes(step.has)) {
     throw new Error(`${step.api} ${step.path} answered ${answer.status} without "${step.has}"`)
   }

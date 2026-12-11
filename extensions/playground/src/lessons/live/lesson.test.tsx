@@ -18,7 +18,7 @@ afterEach(() => host?.remove())
 
 const kept = () => songstress.storage.get<JsonValue>('lesson/live', { userId: 'member' })
 
-/** The server's side: a post, the page opened, then drawn again. */
+/** The server's side: a post, the page opened, drawn again, then a post from it, after which the app draws it again. */
 async function onTheServer() {
   vi.resetModules()
   host = await serverHost()
@@ -32,8 +32,11 @@ async function onTheServer() {
   const again = await page.press('Draw it again')
   const drawn = await kept()
   const words = wordsOf(page.tree)
+  const post = await page.press('Post from here')
+  if (post?.type === 'invoke') await host.run(post.command, post.input, { source: 'action' })
+  const after = wordsOf(page.tree)
   host.remove()
-  return { posted, posts, opened, first, again, drawn, words }
+  return { posted, posts, opened, first, again, drawn, words, post, after }
 }
 
 it('posts a signal and keeps the count, and the page counts its renders', async () => {
@@ -44,6 +47,9 @@ it('posts a signal and keeps the count, and the page counts its renders', async 
   expect(server.again).toEqual({ type: 'refresh' })
   expect(server.words[0]).toBe('Renders so far: 2')
   expect(server.drawn).toEqual({ renders: 2, posts: 1 })
+  // A post from the page: the command ends, and the page is drawn once more, with it.
+  expect(server.post).toEqual({ type: 'invoke', command: 'live-post' })
+  expect(server.after.slice(0, 2)).toEqual(['Renders so far: 3', 'Posts: 2'])
 })
 
 it('is done once a post was heard and the page drawn twice', async () => {

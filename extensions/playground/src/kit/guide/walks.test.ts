@@ -80,9 +80,10 @@ async function submitted(on: MockHost, form: FormScreen, steps: readonly Step[])
   await on.run(form.submit.command, form.submit.input, { source: 'form', values: values as FormValues, client: STORE })
 }
 
-/** The page a press opens, walked there; then the lesson is shown again, as the app shows it on the way back. */
+/** The page a press opens, walked there; then the lesson is shown again on the way back: a page left is opened anew,
+ * and a sheet's lesson page is drawn again only as the commands run in it told it (ui.refresh). */
 async function visit(on: MockHost, page: Mounted, step: Extract<GuideStep, { visit: string }>): Promise<void> {
-  const { to } = await opened(on, page, step.visit)
+  const { to, present } = await opened(on, page, step.visit)
   if (!('page' in to)) return
   const there = await on.mount('page', to.page, { params: to.params ?? {}, client: STORE })
   if (step.more) {
@@ -94,7 +95,7 @@ async function visit(on: MockHost, page: Mounted, step: Extract<GuideStep, { vis
   await walk(there, send < 0 ? step.steps : step.steps.slice(0, send), { host: on })
   if (form && send >= 0) await submitted(on, form, step.steps.slice(0, send))
   await there.unmount()
-  await page.rerender()
+  if (present !== 'sheet') await page.rerender()
 }
 
 /** The walk in runs: the steps on the lesson's page between two visits are one walk, so a question a step asked is

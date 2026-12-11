@@ -1,8 +1,8 @@
 /** @jsxImportSource songstress/ui/server */
 // The lesson in the guide: the same practice page, opened by an action as a
 // page and as a sheet. Its renderer keeps how it was opened (seen.ts), which
-// meets the rows when this page is drawn again. Opened from here, its way
-// back is the guide's lesson page (params.back).
+// meets the rows, and tells this page, under the sheet, to draw again.
+// Opened from here, its way back is the guide's lesson page (params.back).
 
 import type { Action } from 'songstress'
 import { Button, HStack, Stack, Text } from 'songstress/ui'

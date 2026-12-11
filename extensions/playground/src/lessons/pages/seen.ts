@@ -2,7 +2,8 @@
 // the lesson that opened it (its `params.lesson`): how it was presented, the
 // kinds of screen it answered, and whether the app asked for more rows. The
 // lesson reads it back with `useStored`, live, whether it stayed open under a
-// sheet or was opened again on the way back.
+// sheet or was opened again on the way back; the guide's lesson page, drawn
+// by the server, is told to draw again.
 
 import type { RenderContext } from 'songstress'
 import { songstress } from 'songstress/server'
@@ -33,5 +34,7 @@ export async function noteSeen({ params, cursor, userId }: RenderContext): Promi
     kinds: joined(was.kinds, params.kind ?? 'detail'),
     more: was.more === true || cursor !== undefined,
   }
-  if (JSON.stringify(next) !== JSON.stringify(was)) await songstress.storage.set(key, next, { userId })
+  if (JSON.stringify(next) === JSON.stringify(was)) return
+  await songstress.storage.set(key, next, { userId })
+  await songstress.ui.refresh({ page: 'guide-lesson' }, { userId })
 }

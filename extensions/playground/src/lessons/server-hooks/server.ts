@@ -16,6 +16,9 @@ async function heard(userId: string, at: string, line: string) {
   // Told at least once: an event already kept is done.
   if (was.some((event) => event.at === at && event.line === line)) return
   await songstress.storage.set(KEY, [{ at, line }, ...was].slice(0, 20), user)
+  // useStored shows it on the app's page; a page the server draws (the
+  // guide's) shows it when told.
+  await songstress.ui.refresh({ page: 'guide-lesson' }, user)
 }
 
 const nameOf = (item: MarkedItem) => item.type === 'song' ? item.song.title

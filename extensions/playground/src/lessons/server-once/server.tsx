@@ -32,7 +32,8 @@ songstress.commands.register<{ value: boolean }>(
     const was = await songstress.storage.get<Kept>(KEY, { userId })
     const runs = (was?.runs ?? 0) + 1
     await songstress.storage.set(KEY, { value: input.value, runs }, { userId })
-    // Draw the page again with what is kept: once in five seconds at most.
-    return { action: { type: 'refresh' } }
+    // The app draws this page again once the command ends. A page under it
+    // that the server draws (the guide's) is told.
+    await songstress.ui.refresh({ page: 'guide-lesson' }, { userId })
   },
 )

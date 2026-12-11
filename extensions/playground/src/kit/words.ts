@@ -52,7 +52,6 @@ export const WORDS = {
   resetConfirm: 'Start again',
   inTheDocs: 'Playground in the docs',
   spriteDescription: 'A small dog waves once, then waits',
-  refresh: 'Refresh',
 } as const
 
 /** "Controls and forms · 1 of 8". */

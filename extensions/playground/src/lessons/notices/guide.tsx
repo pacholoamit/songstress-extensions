@@ -1,7 +1,8 @@
 /** @jsxImportSource songstress/ui/server */
 // The lesson in the guide: a notice is an action, so the server's page sends
-// the same one, and its "Answer it" runs the same command. Telling one from
-// code needs client code: that row says where it runs.
+// the same one, and its "Answer it" runs the same command, which tells this
+// page to draw again (a notice's button draws none). Telling one from code
+// needs client code: that row says where it runs.
 
 import { Button, Stack, Text } from 'songstress/ui'
 import { readKept } from '../../kit/guide/kept'

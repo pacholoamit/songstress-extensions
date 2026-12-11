@@ -52,16 +52,16 @@ describe('every lesson in the guide', () => {
       expect(nodesOf(named(tree, CODE_KEY)).filter((node) => node.type === 'text' && node.style === 'code')).toHaveLength(lesson.code.length)
       lesson.docs.forEach((link, at) => expect(named(tree, `docs-${at + 1}`)).toMatchObject({ title: link.title }))
       expect(named(tree, 'next')?.title).toEqual(expect.any(String))
+      // No Refresh: the app draws the page again once a command run from it ends.
+      expect(named(tree, 'refresh')).toBeUndefined()
       const part = GUIDES[lesson.id]
       if (part) {
-        expect(named(tree, 'refresh')).toMatchObject({ title: WORDS.refresh })
         expect(named(tree, 'elsewhere')).toBeUndefined()
         // A row the guide cannot meet says where it runs; one it can says nothing yet.
         const away = lesson.elsewhere ? undefined : elsewhereWords(lesson.runs).row
         lesson.do.forEach((_row, at) => expect(named(tree, `do-${at + 1}`)?.subtitle).toBe(part.rows.includes(at) ? undefined : away))
       } else {
         expect(named(tree, 'elsewhere')).toMatchObject({ type: 'banner', title: (lesson.elsewhere ?? elsewhereWords(lesson.runs)).title })
-        expect(named(tree, 'refresh')).toBeUndefined()
       }
       expect(showsDone(tree)).toBe(false)
       await page.unmount()
@@ -130,7 +130,11 @@ describe('the guide', () => {
     expect(named(page.tree, 'progress')).toMatchObject({ label: `1 of ${COURSE.length}` })
     const reset = await page.press(WORDS.reset)
     expect(reset).toMatchObject({ type: 'confirm', destructive: true, action: { type: 'invoke', command: 'guide-reset' } })
-    expect(await host.run('guide-reset', undefined, { source: 'action' })).toEqual({ action: { type: 'refresh' } })
+    // It answers nothing: the app draws the page again once it ends, with nothing done.
+    expect(await host.run('guide-reset', undefined, { source: 'action' })).toBeUndefined()
+    expect(page.renders).toBe(2)
+    expect(named(page.tree, 'progress')).toBeUndefined()
+    expect(named(page.tree, 'start')).toMatchObject({ title: WORDS.startFirst })
     expect(await kept(MEMBER, 'progress')).toEqual({ $version: 1, done: {}, met: {} })
     expect(await songstress.storage.keys('', { userId: MEMBER })).toEqual(['progress'])
     expect(await kept('ana', 'lesson/forms')).toEqual({ values: {}, source: 'form' })
@@ -177,6 +181,45 @@ describe('the guide', () => {
     expect(await kept('ana', 'progress')).toMatchObject({ met: { 'test-server': [0, 1] }, done: { 'test-server': { on: 'ios' } } })
   })
 
+  /** Whether the lesson page shows the row at `at` met (its check in the success tone). */
+  const shownMet = (page: Mounted, at: number) => (named(page.tree, `do-${at + 1}`)?.leading as { tone?: string } | undefined)?.tone === 'success'
+
+  it('is drawn again once Do it again ends, with the rows forgotten', async () => {
+    await start()
+    await songstress.storage.set('progress', { $version: 1, done: {}, met: { forms: [0] } }, { userId: MEMBER })
+    const page = await host.mount('page', 'guide-lesson', guideContext('forms'))
+    expect(shownMet(page, 0)).toBe(true)
+    const again = await page.press(WORDS.doItAgain)
+    expect(again).toEqual({ type: 'invoke', command: 'guide-again', input: { lesson: 'forms' } })
+    await host.run('guide-again', { lesson: 'forms' }, { source: 'action' })
+    expect(page.renders).toBe(2)
+    expect(shownMet(page, 0)).toBe(false)
+    expect(named(page.tree, 'again')).toBeUndefined()
+    await page.unmount()
+  })
+
+  it('is drawn again after a press that meets a row: by the app, or, when the press opens a sheet over it, by guide-do', async () => {
+    await start()
+    const page = await host.mount('page', 'guide-lesson', guideContext('server-once'))
+    const press = await page.press('Open the server’s page')
+    expect(press).toMatchObject({ type: 'invoke', command: 'guide-do' })
+    const outcome = await host.run('guide-do', (press as { input: unknown }).input, { source: 'action', client: STORE })
+    // The app leaves a page a sheet covers undrawn: guide-do told it first.
+    expect(outcome).toEqual({ action: { type: 'navigate', to: { page: 'server-once' }, present: 'sheet' } })
+    expect(host.calls.filter((call) => call.member === 'ui.refresh').map((call) => call.args)).toEqual([[{ page: 'guide-lesson' }, { userId: MEMBER }]])
+    expect(page.renders).toBe(2)
+    expect(shownMet(page, 0)).toBe(true)
+    await page.unmount()
+    const lifecycle = await host.mount('page', 'guide-lesson', guideContext('lifecycle'))
+    const ask = await lifecycle.press('Ask the server what it was told')
+    // Nothing more to do: guide-do answers nothing, and the app draws the page again.
+    expect(await host.run('guide-do', (ask as { input: unknown }).input, { source: 'action', client: STORE })).toBeUndefined()
+    expect(host.calls.filter((call) => call.member === 'ui.refresh')).toHaveLength(1)
+    expect(lifecycle.renders).toBe(2)
+    expect(named(lifecycle.tree, 'enabled')).toBeDefined()
+    await lifecycle.unmount()
+  })
+
   it('forgets a lesson for the member who asked alone, and nothing for an id no lesson has', async () => {
     await start()
     const [first, second] = COURSE
@@ -187,7 +230,7 @@ describe('the guide', () => {
       await songstress.storage.set(`lesson/${first?.id}/note`, 'kept', { userId })
     }
     expect(await host.run('guide-again', { lesson: '__proto__' }, { source: 'action' })).toBeUndefined()
-    expect(await host.run('guide-again', { lesson: first?.id }, { source: 'action' })).toEqual({ action: { type: 'refresh' } })
+    expect(await host.run('guide-again', { lesson: first?.id }, { source: 'action' })).toBeUndefined()
     expect(await kept(MEMBER, 'progress')).toEqual({ $version: 1, done: {}, met: { [second?.id ?? '']: [0] } })
     expect(await songstress.storage.keys('lesson/', { userId: MEMBER })).toEqual([])
     expect(await kept('ana', 'progress')).toMatchObject({ done: { [first?.id ?? '']: FINISHED }, met: both })

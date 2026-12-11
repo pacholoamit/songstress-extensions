@@ -1,7 +1,8 @@
 /** @jsxImportSource songstress/ui/server */
 // The lesson in the guide: the server's page itself, opened from here, its
-// switch running the same command. The switch starts off, so a second run
-// that ended off went on, then off.
+// switch running the same command, which tells this page, under the sheet,
+// to draw again. The switch starts off, so a second run that ended off went
+// on, then off.
 
 import { Button, Stack, Text } from 'songstress/ui'
 import { readKept } from '../../kit/guide/kept'

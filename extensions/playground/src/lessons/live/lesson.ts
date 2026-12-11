@@ -8,7 +8,7 @@ export const lesson: LessonMeta = {
   runs: { web: true, mac: true, phone: true, store: false },
   since: '0.1.11',
   explain: [
-    'What an extension draws is rendered when it shows, and again on a `refresh` action, a pull to refresh, or `ui.refresh` from code: client code’s at once, the server entry’s for one member at most once in five seconds.',
+    'What an extension draws is rendered when it shows, and again on a `refresh` action, a pull to refresh, or `ui.refresh` from code: client code’s at once, the server entry’s for one member at most once in five seconds. The server entry’s is drawn again, too, once a command run from it ends.',
     '`ui.post` hands the member’s open apps a message from the server entry, which client code hears with `hooks.onMessage`. Nothing is kept or replayed: a message is a signal. What a surface shows belongs in the store.',
   ],
   do: [

@@ -14,6 +14,8 @@ whereGranted('routes', () =>
     const was = await songstress.storage.get<{ times: number }>(key, { userId })
     const times = (was?.times ?? 0) + 1
     await songstress.storage.set(key, { name, times }, { userId })
+    // A page the server draws (the guide's) shows it when told.
+    await songstress.ui.refresh({ page: 'guide-lesson' }, { userId })
     // JSON, and nothing else. Left out, the status is 200.
     return { body: { hello: name, times } }
   }))
