@@ -1,4 +1,5 @@
 import { songstress } from 'songstress/client'
+import { songstress as server } from 'songstress/server'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lessonContext, MAC, PHONE, clientHost } from './testing'
@@ -125,21 +126,93 @@ describe('a lesson that cannot run here', () => {
 })
 
 describe('the code', () => {
-  it('shows the region of the file, where it is, and copies it', async () => {
+  // The server's code-read, stood in for on the mock app: what each tab shows, by lesson and tab.
+  const TEXTS: Readonly<Record<string, string>> = {
+    'welcome/example.tsx': 'const greeting = <Text>Hello</Text>',
+    'create/example.tsx': 'export const created = true',
+    'create/piece.json': '{\n  "contributes": {}\n}',
+  }
+
+  /** Answers code-read as `answer` says (the texts above, left out), and lists what it was asked for. */
+  function serve(answer: (asked: string) => unknown = (asked) => TEXTS[asked]): string[] {
+    const asked: string[] = []
+    server.commands.register<{ lesson: string; part: string }>('code-read', async (input) => {
+      asked.push(`${input.lesson}/${input.part}`)
+      return { value: await answer(`${input.lesson}/${input.part}`) }
+    })
+    return asked
+  }
+
+  const codeOf = (tree: unknown) => nodesOf(tree).filter((node) => node.type === 'text' && node.style === 'code').map((node) => node.text)
+
+  it('asks for nothing until it is opened, then for the file shown; shows where it is, and copies it', async () => {
+    const asked = serve()
     const page = await open('welcome')
-    const text = '  const greeting = <Text>Hello</Text>'.trim()
-    expect(nodesOf(page.tree).some((node) => node.type === 'text' && node.style === 'code' && node.text === text)).toBe(true)
+    expect(named(page.tree, 'code-open')).toMatchObject({ type: 'collapsible', title: 'Show the code' })
+    expect(codeOf(page.tree)).toEqual([])
+    expect(asked).toEqual([])
+    await page.change('Show the code', true)
+    await vi.waitFor(() => expect(codeOf(page.tree)).toEqual([TEXTS['welcome/example.tsx']]))
+    expect(asked).toEqual(['welcome/example.tsx'])
     expect(wordsOf(page.tree)).toContain('extensions/playground/src/lessons/welcome/example.tsx')
-    expect(await page.press('copy-example.tsx')).toEqual({ type: 'copy', text })
+    expect(await page.press('copy-example.tsx')).toEqual({ type: 'copy', text: TEXTS['welcome/example.tsx'] })
+    await page.change('Show the code', false)
+    expect(codeOf(page.tree)).toEqual([])
     await page.unmount()
   })
 
-  it('puts two files in tabs, and offers Copy once a file has its text', async () => {
+  it('puts two files in tabs, and asks only for the tab shown, once', async () => {
+    const asked = serve()
     const page = await open('create')
+    await page.change('Show the code', true)
     const tabs = nodesOf(page.tree).find((node) => node.type === 'tabs')
     expect((tabs?.tabs as { title: string }[] | undefined)?.map((tab) => tab.title)).toEqual(['Component', 'songstress.json'])
+    await vi.waitFor(() => expect(codeOf(page.tree)).toEqual([TEXTS['create/example.tsx']]))
+    expect(asked).toEqual(['create/example.tsx'])
+    await page.press('songstress.json')
+    await vi.waitFor(() => expect(codeOf(page.tree)).toEqual([TEXTS['create/piece.json']]))
+    expect(await page.press('copy-piece.json')).toEqual({ type: 'copy', text: TEXTS['create/piece.json'] })
+    await page.press('Component')
+    await vi.waitFor(() => expect(codeOf(page.tree)).toEqual([TEXTS['create/example.tsx']]))
+    expect(asked).toEqual(['create/example.tsx', 'create/piece.json'])
+    await page.unmount()
+  })
+
+  it('shows the app’s placeholder, and where the file is, while the file comes', async () => {
+    serve(() => new Promise(() => undefined))
+    const page = await open('welcome')
+    await page.change('Show the code', true)
+    const code = named(page.tree, 'the-code')
+    expect(nodesOf(code).some((node) => node.type === 'skeleton')).toBe(true)
+    expect(wordsOf(code)).toContain('extensions/playground/src/lessons/welcome/example.tsx')
+    expect(codeOf(page.tree)).toEqual([])
+    await page.unmount()
+  })
+
+  it('says the server did not answer, and asks again on Try again', async () => {
+    let answers = false
+    const asked = serve((key) => {
+      if (!answers) throw new Error('The server did not answer')
+      return TEXTS[key]
+    })
+    const page = await open('welcome')
+    await page.change('Show the code', true)
+    await vi.waitFor(() => expect(named(page.tree, 'code-failed')).toMatchObject({ title: 'The code did not load' }))
+    expect(wordsOf(named(page.tree, 'the-code'))).toContain('extensions/playground/src/lessons/welcome/example.tsx')
+    answers = true
+    await page.press('Try again')
+    await vi.waitFor(() => expect(codeOf(page.tree)).toEqual([TEXTS['welcome/example.tsx']]))
+    expect(asked).toEqual(['welcome/example.tsx', 'welcome/example.tsx'])
+    await page.unmount()
+  })
+
+  it('says where the file is when the server has no text for it', async () => {
+    serve(() => undefined)
+    const page = await open('welcome')
+    await page.change('Show the code', true)
+    await vi.waitFor(() => expect(named(page.tree, 'code-empty')).toMatchObject({ title: 'No code to show' }))
+    expect(wordsOf(named(page.tree, 'the-code'))).toContain('extensions/playground/src/lessons/welcome/example.tsx')
     expect(named(page.tree, 'copy-example.tsx')).toBeUndefined()
-    expect(await page.press('copy-piece.json')).toEqual({ type: 'copy', text: '{\n  "contributes": {}\n}' })
     await page.unmount()
   })
 })

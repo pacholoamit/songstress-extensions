@@ -3,10 +3,11 @@
 // top to bottom, where the lesson stands, its title (and Done), what it
 // explains, what it needs, Try it, Do this, The code, Read more, the pager.
 // The page's header is the declared title, "Playground"; the lesson's own
-// title leads the body. Each page hands in the parts it draws its own way.
+// title leads the body. Each page hands in the parts it draws its own way:
+// the code too, which the guide's server page holds and the app's page asks
+// the server for (kit/Code.tsx).
 
 import { Badge, HStack, List, ListItem, Section, Stack, Text, type UiElement } from 'songstress/ui'
-import { Code } from './Code'
 import { type Place, placeOf } from './course'
 import { DoList, type DoListProps } from './DoList'
 import { Pager } from './Pager'
@@ -23,9 +24,11 @@ export interface LessonLayoutProps extends Omit<DoListProps, 'lesson'> {
   readonly needs: UiElement | null
   /** Its live part, or where it runs. */
   readonly tryIt: UiElement
+  /** The code that runs it (kit/Code.tsx `CodeSection`). */
+  readonly code: UiElement
 }
 
-export function LessonLayout({ lesson, done, place, explain, needs, tryIt, ...doList }: LessonLayoutProps) {
+export function LessonLayout({ lesson, done, place, explain, needs, tryIt, code, ...doList }: LessonLayoutProps) {
   return (
     <Stack gap="large">
       <Heading lesson={lesson} done={done} />
@@ -33,7 +36,7 @@ export function LessonLayout({ lesson, done, place, explain, needs, tryIt, ...do
       {needs}
       <Section title={WORDS.tryIt}>{tryIt}</Section>
       <DoList lesson={lesson} {...doList} />
-      <Code lesson={lesson} />
+      {code}
       <ReadMore lesson={lesson} />
       <Pager lesson={lesson} done={done} place={place} />
     </Stack>

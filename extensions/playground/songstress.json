@@ -164,6 +164,11 @@
         "run": "server"
       },
       {
+        "id": "code-read",
+        "title": "Read the code a lesson of Playground shows",
+        "run": "server"
+      },
+      {
         "id": "guide-find",
         "title": "Find a lesson in Playground's guide",
         "run": "server"

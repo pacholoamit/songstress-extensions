@@ -5,6 +5,7 @@
 import type { Action, ClientInfo } from 'songstress/client'
 import { Button, Empty, ProseText, useSetting, useState, useStore } from 'songstress/ui'
 import { lessonOf, runsHere } from './catalog'
+import { CodeOnAsk } from './CodeOnAsk'
 import { openHome } from './course'
 import { LessonLayout } from './LessonLayout'
 import { Elsewhere, Needs } from './Needs'
@@ -55,6 +56,7 @@ function LessonBody({ lesson, client, userId }: { lesson: Lesson; client: Client
       explain={<Explain lesson={lesson} />}
       needs={<Needs needs={here ? lesson.needs : undefined} />}
       tryIt={here ? <Practice key={`round-${round}`} lesson={lesson} met={met} meet={meet} note={note} client={client} userId={userId} /> : <Elsewhere lesson={lesson} />}
+      code={<CodeOnAsk lesson={lesson} />}
       met={met}
       subtitleOf={(row) => (here ? notes[row] : away)}
       footer={here && met.length > 0 ? <Button key="again" title={WORDS.doItAgain} emphasis="quiet" onPress={again} /> : null}

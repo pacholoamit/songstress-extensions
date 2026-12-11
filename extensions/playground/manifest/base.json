@@ -50,6 +50,7 @@
     ],
     "commands": [
       { "id": "grants-refused", "title": "Read what this server refused Playground", "run": "server" },
+      { "id": "code-read", "title": "Read the code a lesson of Playground shows", "run": "server" },
       { "id": "guide-find", "title": "Find a lesson in Playground's guide", "run": "server" },
       { "id": "guide-do", "title": "Take a step of a lesson in Playground's guide", "run": "server" },
       { "id": "guide-again", "title": "Start a lesson of Playground's guide again", "run": "server" },

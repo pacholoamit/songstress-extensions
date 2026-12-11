@@ -47,7 +47,9 @@ describe('every lesson in the guide', () => {
       const { track, index, count } = placeOf(lesson)
       expect(words.slice(0, 2)).toEqual([positionLine(track.title, index, count), lesson.title])
       expect(words).toEqual(expect.arrayContaining([WORDS.tryIt, WORDS.doThis, WORDS.theCode, WORDS.readMore, ...lesson.do.map((row) => row.text)]))
-      expect(named(tree, CODE_KEY)).toBeDefined()
+      // Its code, every tab of it, behind "Show the code" (test/code.test.ts holds the text to the files).
+      expect(named(named(tree, CODE_KEY), 'code-open')).toMatchObject({ type: 'collapsible', title: WORDS.showTheCode })
+      expect(nodesOf(named(tree, CODE_KEY)).filter((node) => node.type === 'text' && node.style === 'code')).toHaveLength(lesson.code.length)
       lesson.docs.forEach((link, at) => expect(named(tree, `docs-${at + 1}`)).toMatchObject({ title: link.title }))
       expect(named(tree, 'next')?.title).toEqual(expect.any(String))
       const part = GUIDES[lesson.id]

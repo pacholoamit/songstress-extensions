@@ -152,14 +152,11 @@ export interface PracticeProps {
 /** A lesson's live part: practice.tsx's `Practice`. */
 export type Practice = (props: PracticeProps) => UiElement
 
-/** A lesson as both entries hold it (src/lessons/course.ts): its meta and the
- * text of its code, and no live part, so the server entry carries the words of
- * every lesson and none of their client code. */
-export interface LessonData extends LessonMeta {
-  /** The text of each file its `code` names, by file name; null until
-   * `songstress build` reads a file's text (scripts/manifest.ts, G3). */
-  readonly sources: Readonly<Record<string, string | null>>
-}
+/** A lesson as both entries hold it (src/lessons/course.ts): its words and
+ * facts, with no live part, so the server entry carries none of the lessons'
+ * client code, and no text of its code, which the server entry alone holds
+ * (src/lessons/sources.ts, kit/shownCode.ts). */
+export type LessonData = LessonMeta
 
 /** A lesson as the app's pages use it: its data and its live part. */
 export interface Lesson extends LessonData {

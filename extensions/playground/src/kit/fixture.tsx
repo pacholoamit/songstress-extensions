@@ -28,7 +28,6 @@ export const FIXTURE: readonly Lesson[] = [
     covers: ['songstress'],
     explain: ['The first paragraph.', 'The second paragraph.'],
     do: [{ text: 'Do the first row.' }, { text: 'Look again later.', optional: true }],
-    sources: { 'example.tsx': 'import { Text } from "songstress/ui"\n\n// #region example\n  const greeting = <Text>Hello</Text>\n// #endregion\n' },
   },
   {
     ...base,
@@ -42,7 +41,6 @@ export const FIXTURE: readonly Lesson[] = [
       { tab: 'Component', file: 'example.tsx' },
       { tab: 'songstress.json', file: 'piece.json' },
     ],
-    sources: { 'example.tsx': null, 'piece.json': '{\n  "contributes": {}\n}\n' },
   },
   {
     ...base,
@@ -53,6 +51,5 @@ export const FIXTURE: readonly Lesson[] = [
     runs: { web: true, mac: true, phone: false, store: false },
     explain: ['One paragraph.'],
     do: [{ text: 'Do the first row.' }],
-    sources: { 'example.tsx': null },
   },
 ]

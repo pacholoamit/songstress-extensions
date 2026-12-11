@@ -3,6 +3,7 @@
   "compilerOptions": {
     "types": [
       "node",
+      "songstress/sandbox",
       "songstress/sandbox/canvas"
     ],
     "allowImportingTsExtensions": true,

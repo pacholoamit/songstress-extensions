@@ -5,7 +5,12 @@
 //                           course order; a permission's reason from
 //                           manifest/permissions.json (what the person reads)
 //   src/lessons/course.ts   every written lesson in course order: its words
-//                           and the text of its code, which both entries hold
+//                           and facts, which both entries hold
+//   src/lessons/sources.ts  the text of every file a lesson shows, read with
+//                           ?raw, for the server entry alone: the guide draws
+//                           it, and the app's lesson page asks for the file it
+//                           shows (kit/codeRead.ts), so the package holds one
+//                           copy of it
 //   src/lessons/index.ts    the same lessons with their live parts, for the
 //                           client entry alone
 //   src/lessons/guides.ts   each lesson's live part in the server guide
@@ -28,14 +33,6 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { LessonMeta } from '../src/kit/types.ts'
 import { TRACKS } from '../src/lessons/tracks.ts'
-
-/**
- * SEAM G3 (API 0.1.17): `songstress build` reads `import text from './x.tsx?raw'`
- * as the file's text. Until the SDK does, the index carries no code text (each
- * source is null, and the page shows where the file is); once it does, set this
- * to true and run `pnpm manifest:playground`.
- */
-const READS_RAW = false
 
 /** The folder of the extension. */
 export const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -63,6 +60,7 @@ export async function generate(root = ROOT): Promise<Record<string, string>> {
   const files: Record<string, string> = {
     'songstress.json': `${JSON.stringify(manifestOf(root, folders), null, 2)}\n`,
     'src/lessons/course.ts': courseIndex(folders),
+    'src/lessons/sources.ts': sourcesIndex(folders),
     'src/lessons/index.ts': clientIndex(folders),
     'lessons.json': `${JSON.stringify(
       lessons.map(({ id, track, title, docs }) => ({ id, track, title, docs: docs.map((link) => link.path) })),
@@ -195,28 +193,30 @@ const nameOf = (id: string) => id.replace(/-([a-z0-9])/g, (_, letter: string) =>
 /** A lesson's id as a key of an object in code: quoted when it is no name. */
 const keyOf = (id: string) => (/^[a-z][a-z0-9]*$/i.test(id) ? id : `'${id}'`)
 
-/** src/lessons/course.ts: every lesson's words and the text of its code. */
+/** src/lessons/course.ts: every lesson's words and facts. */
 function courseIndex(folders: readonly Folder[]): string {
   const imports = ["import type { LessonData } from '../kit/types'"]
-  const entries: string[] = []
-  for (const { meta } of folders) {
-    const name = nameOf(meta.id)
-    imports.push(`import { lesson as ${name}Lesson } from './${meta.id}/lesson'`)
+  const names = folders.map(({ meta }) => {
+    imports.push(`import { lesson as ${nameOf(meta.id)}Lesson } from './${meta.id}/lesson'`)
+    return `  ${nameOf(meta.id)}Lesson,`
+  })
+  return `${HEADER}\n${imports.join('\n')}\n\n/** Every written lesson's words and facts, in course order: what both entries hold. */\nexport const COURSE: readonly LessonData[] = [\n${names.join('\n')}\n]\n`
+}
+
+/** src/lessons/sources.ts: the text of every file each lesson shows, as the build reads it (?raw), by lesson and file. */
+function sourcesIndex(folders: readonly Folder[]): string {
+  const imports: string[] = []
+  const entries = folders.map(({ meta }) => {
     // A file shown in parts (a manifest piece's tabs) is read once.
     const files = [...new Set(meta.code.map((part) => part.file))]
-    const sources = files.map((file, index) => {
-      const local = `${name}Code${index}`
-      if (file.endsWith('.json')) {
-        imports.push(`import ${local} from './${meta.id}/${file}'`)
-        return `'${file}': \`\${JSON.stringify(${local}, null, 2)}\\n\``
-      }
-      if (!READS_RAW) return `'${file}': null`
+    const texts = files.map((file, index) => {
+      const local = `${nameOf(meta.id)}Code${index}`
       imports.push(`import ${local} from './${meta.id}/${file}?raw'`)
       return `'${file}': ${local}`
     })
-    entries.push(`  { ...${name}Lesson, sources: { ${sources.join(', ')} } },`)
-  }
-  return `${HEADER}\n${imports.join('\n')}\n\n/** Every written lesson's words, facts and code, in course order: what both entries hold. */\nexport const COURSE: readonly LessonData[] = [\n${entries.join('\n')}\n]\n`
+    return `  ${keyOf(meta.id)}: { ${texts.join(', ')} },`
+  })
+  return `${HEADER}\n${imports.join('\n')}\n\n/** The text of each file every lesson shows, by lesson and file name: the server entry's alone. */\nexport const SOURCES: Readonly<Record<string, Readonly<Record<string, string>>>> = {\n${entries.join('\n')}\n}\n`
 }
 
 /** src/lessons/index.ts: every lesson with its live part, for the client entry. */
