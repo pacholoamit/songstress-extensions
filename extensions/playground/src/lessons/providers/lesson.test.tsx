@@ -2,7 +2,7 @@ import { PROVIDER_KINDS } from 'songstress/manifest'
 import { createMockHost, type MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import manifest from '../../../songstress.json'
-import { clientHost, lessonContext, PHONE, serverHost } from '../../kit/testing'
+import { allBut, clientHost, lessonContext, PHONE, serverHost } from '../../kit/testing'
 import { liveWordsOf, named, showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { declared, KINDS } from './kinds'
@@ -53,9 +53,8 @@ it('declares one practice source under every kind, each run in place by a lesson
 })
 
 it('lets every other lesson’s server code run where the admin did not grant providers', async () => {
-  // On the mock, a permission the manifest does not ask for is refused as one nobody granted is in Songstress.
-  const { providers: _left, ...permissions } = manifest.permissions
-  host = createMockHost({ manifest: { ...manifest, permissions }, side: 'server' })
+  // Asked for and not granted: each provider registers nothing, and the rest of the entry runs.
+  host = createMockHost({ manifest, side: 'server', granted: allBut('providers') })
   vi.resetModules()
   await import('../../server')
   expect(() => host?.provider('search', 'playground')).toThrow()

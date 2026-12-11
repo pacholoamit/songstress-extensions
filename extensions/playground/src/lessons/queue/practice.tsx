@@ -6,7 +6,7 @@
 import { type QueueState, songstress } from 'songstress/client'
 import { Button, HStack, List, ListItem, Stack, Text, useEffect, useState } from 'songstress/ui'
 import { refusedFor } from '../../kit/grants'
-import { Refused } from '../../kit/Needs'
+import { NotYet } from '../../kit/Needs'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
 import { addNext, atTheEnd, onQueue, oursOf, readQueue, swap, takeOut } from './example'
@@ -23,12 +23,12 @@ export function Practice({ meet }: PracticeProps) {
   const [now, setNow] = useState<QueueState | undefined>(undefined)
   const [ours, setOurs] = useState<readonly string[]>([])
   const [said, setSaid] = useState('')
-  const [refused, setRefused] = useState<'listening.read' | 'player.control' | undefined>(undefined)
+  const [refused, setRefused] = useState(false)
   const read = async () => {
     try {
       setNow(await readQueue())
     } catch (error) {
-      if (refusedFor(error)) setRefused('listening.read')
+      if (refusedFor(error)) setRefused(true)
     }
   }
   useEffect(() => {
@@ -42,7 +42,7 @@ export function Practice({ meet }: PracticeProps) {
       setSaid(await doing())
       meet(row)
     } catch (error) {
-      if (refusedFor(error)) setRefused('player.control')
+      if (refusedFor(error)) setRefused(true)
       else setSaid(`Songstress kept the queue as it was: ${(error as Error).message}`)
     }
     await read()
@@ -50,7 +50,7 @@ export function Practice({ meet }: PracticeProps) {
   if (refused) {
     return (
       <TryIt>
-        <Refused name={refused} />
+        <NotYet />
       </TryIt>
     )
   }

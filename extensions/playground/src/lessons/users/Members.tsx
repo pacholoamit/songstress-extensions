@@ -4,7 +4,7 @@
 
 import type { Action } from 'songstress'
 import { Button, List, ListItem, Stack, Text } from 'songstress/ui'
-import { Refused } from '../../kit/Needs'
+import { NotYet } from '../../kit/Needs'
 import type { Read } from './server'
 
 const read = (id?: string): Action => ({ type: 'invoke', command: 'users-read', ...(id === undefined ? {} : { input: { id } }) })
@@ -16,7 +16,7 @@ export function Members({ kept }: { kept: Read | null | undefined }) {
   const members = kept?.members ?? []
   return (
     <Stack gap="medium">
-      {kept?.refused ? <Refused name={kept.refused} /> : null}
+      {kept?.refused ? <NotYet /> : null}
       <Button title="List the members" icon="people" onPress={read()} />
       {members.length > 0 ? (
         <List key="members" title={members.length === 1 ? '1 member' : `${members.length} members`}>

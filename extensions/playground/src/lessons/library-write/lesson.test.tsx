@@ -2,8 +2,9 @@ import type { Song } from 'songstress/client'
 import { songstress } from 'songstress/server'
 import { createMockHost, type MockHost, type MockHostOptions } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
-import { clientHost, lessonContext, onServer, PHONE, serverHost, standIn } from '../../kit/testing'
+import { allBut, clientHost, lessonContext, onServer, PHONE, serverHost, standIn } from '../../kit/testing'
 import { showsDone, wordsOf } from '../../kit/tree'
+import { WORDS } from '../../kit/words'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 import { heartAndRate } from './marks'
@@ -111,11 +112,13 @@ it('asks for the member’s yes when it may not write, and keeps the buttons, on
   expect(recorded[0]?.kept).toMatchObject({ refused: 'library.write' })
   const app = clientHost()
   host = app
+  // The member has not said yes to library.write: host.permissions answers ask-member.
+  app.setGranted(allBut('library.write'), { userId: 'member' })
   vi.resetModules()
   await import('../../client')
   standIn(app, 'library-write', 'lesson/library-write', recorded)
   const page = await app.mount('page', 'lesson', lessonContext('library-write', PHONE))
-  await walk(page, [{ press: 'Make “Playground practice”' }, { expect: 'text', text: 'This lesson needs your yes' }], { host: app })
+  await walk(page, [{ expect: 'text', text: 'This lesson needs your yes' }, { press: 'Make “Playground practice”' }, { expect: 'text', text: WORDS.notYet }], { host: app })
   expect(wordsOf(page.tree)).toContain('Make “Playground practice”')
   await page.unmount()
 })

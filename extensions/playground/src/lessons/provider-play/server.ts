@@ -1,6 +1,5 @@
 import { type DownloadProvider, type PlayProvider, songstress } from 'songstress/server'
 import { PAGE, SOURCE, TRACKS, trackNamed } from '../providers/catalogue'
-import { whereGranted } from '../../kit/guards'
 import { practiceOnly } from '../providers/source'
 
 // #region example
@@ -37,8 +36,6 @@ export const download: DownloadProvider = {
 // Registered for real, they answer Songstress with nothing: there is
 // no audio here to fetch. They run in place, in this lesson.
 const { providers } = songstress
-whereGranted('providers', () => {
-  providers.play.register(SOURCE, practiceOnly('play', play))
-  providers.download.register(SOURCE, practiceOnly('download', download))
-})
+providers.play.register(SOURCE, practiceOnly('play', play))
+providers.download.register(SOURCE, practiceOnly('download', download))
 // #endregion

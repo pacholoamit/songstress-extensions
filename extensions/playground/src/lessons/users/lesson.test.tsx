@@ -1,7 +1,8 @@
 import type { MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
-import { clientHost, lessonContext, onServer, PHONE, standIn } from '../../kit/testing'
+import { allBut, clientHost, lessonContext, onServer, PHONE, standIn } from '../../kit/testing'
 import { showsDone, wordsOf } from '../../kit/tree'
+import { WORDS } from '../../kit/words'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 
@@ -23,8 +24,8 @@ const USERS = {
   'users.get': (id: string) => MEMBERS.find((member) => member.id === id) ?? null,
 }
 
-async function lessonPage(recorded: Awaited<ReturnType<typeof onServer>>, client = lessonContext('users')) {
-  const app = clientHost()
+async function lessonPage(recorded: Awaited<ReturnType<typeof onServer>>, client = lessonContext('users'), options: Parameters<typeof clientHost>[0] = {}) {
+  const app = clientHost(options)
   host = app
   vi.resetModules()
   await import('../../client')
@@ -48,16 +49,10 @@ it('says a member who left is gone, and shows the admin’s callout when refused
   const gone = await onServer('users-read', 'lesson/users', [{ input: { id: 'u9' } }], { answers: USERS })
   expect(gone[0]?.kept).toEqual({ asked: 'No member has that id now' })
   vi.resetModules()
-  const refused = await onServer('users-read', 'lesson/users', [{}], {
-    answers: {
-      'users.list': () => {
-        throw Object.assign(new Error('users.read is not granted'), { code: 'permission-denied' })
-      },
-    },
-  })
+  const refused = await onServer('users-read', 'lesson/users', [{}], { granted: allBut('users.read') })
   expect(refused[0]?.kept).toEqual({ refused: 'users.read' })
-  const { app, page } = await lessonPage(refused, lessonContext('users', PHONE))
-  await walk(page, [{ press: 'List the members' }, { expect: 'text', text: "Your server's admin hasn't allowed this" }], { host: app })
+  const { app, page } = await lessonPage(refused, lessonContext('users', PHONE), { granted: allBut('users.read') })
+  await walk(page, [{ expect: 'text', text: "Your server's admin hasn't allowed this" }, { press: 'List the members' }, { expect: 'text', text: WORDS.notYet }], { host: app })
   expect(showsDone(page.tree)).toBe(false)
   await page.unmount()
 })

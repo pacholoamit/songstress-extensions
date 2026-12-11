@@ -1,25 +1,23 @@
 import { songstress } from 'songstress/server'
-import { whereGranted } from '../../kit/guards'
 
 const KEY = 'lesson/jobs'
 const SLICES = 3
 
 // One run is one slice: do a part, keep your place, and ask to go on.
-// Without the admin's jobs grant the register throws at once: whereGranted
-// (Playground's) leaves it out, so the other lessons' code still runs.
-whereGranted('jobs', () =>
-  songstress.jobs.register('jobs-practice', async (run) => {
-    const userId = run.userId
-    if (!userId) return
-    const kept = await songstress.storage.get<{ slice: number }>(KEY,
-      { userId })
-    const slice = (kept?.slice ?? 0) + 1
-    // Tells Activity how far the run is.
-    run.progress(slice, SLICES, `Slice ${slice} of ${SLICES}`)
-    await songstress.storage.set(KEY, { slice }, { userId })
-    // The next slice in two seconds, with the same input, for the same member.
-    if (slice < SLICES) run.again('2s')
-  }))
+// Without the admin's jobs grant it registers nothing, and lands once the
+// admin grants it.
+songstress.jobs.register('jobs-practice', async (run) => {
+  const userId = run.userId
+  if (!userId) return
+  const kept = await songstress.storage.get<{ slice: number }>(KEY,
+    { userId })
+  const slice = (kept?.slice ?? 0) + 1
+  // Tells Activity how far the run is.
+  run.progress(slice, SLICES, `Slice ${slice} of ${SLICES}`)
+  await songstress.storage.set(KEY, { slice }, { userId })
+  // The next slice in two seconds, with the same input, for the same member.
+  if (slice < SLICES) run.again('2s')
+})
 
 // Started for the member who pressed: the run is theirs in Activity.
 songstress.commands.register('jobs-start', async (_input, { userId }) => {

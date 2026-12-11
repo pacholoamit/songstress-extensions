@@ -22,6 +22,7 @@ export const WORDS = {
   codeFailedTitle: 'The code did not load',
   codeFailedText: 'Songstress’s server did not answer. Try again, or read the file in the repository, at the path below.',
   tryAgain: 'Try again',
+  notYet: 'This part runs once the permission above is allowed.',
   noCodeTitle: 'No code to show',
   noCodeText: 'Songstress’s server has no copy of this file. Read it in the repository, at the path below.',
   readMore: 'Read more',

@@ -1,8 +1,9 @@
 import type { Album, Song } from 'songstress/client'
 import type { MockHost, MockHostOptions } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
-import { clientHost, lessonContext, onServer, PHONE, serverHost, standIn } from '../../kit/testing'
+import { allBut, clientHost, lessonContext, onServer, PHONE, serverHost, standIn } from '../../kit/testing'
 import { showsDone, wordsOf } from '../../kit/tree'
+import { WORDS } from '../../kit/words'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 
@@ -99,7 +100,7 @@ it('lists your own private playlist only with your yes, and reads the same on a 
 })
 
 it('says what it needs when the library may not be read, never an error', async () => {
-  const { page } = await lessonPage({ library: LIBRARY, answers: { 'library.listSongs': () => Promise.reject(Object.assign(new Error('no'), { code: 'permission-denied' })) } })
-  await walk(page, [{ expect: 'text', text: "Your server's admin hasn't allowed this" }])
+  const { page } = await lessonPage({ library: LIBRARY, granted: allBut('library.read') })
+  await walk(page, [{ expect: 'text', text: "Your server's admin hasn't allowed this" }, { expect: 'text', text: WORDS.notYet }])
   await page.unmount()
 })

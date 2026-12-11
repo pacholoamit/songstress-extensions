@@ -7,7 +7,7 @@
 import { type RepeatMode, songstress } from 'songstress/client'
 import { Button, HStack, Segmented, Stack, Switch, Text, useEffect, usePlayer, useState } from 'songstress/ui'
 import { refusedFor } from '../../kit/grants'
-import { Refused } from '../../kit/Needs'
+import { NotYet } from '../../kit/Needs'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
 import { CONTROLS, type Kept, playPractice, putBack, setRepeat, setShuffle } from './example'
@@ -90,7 +90,7 @@ export function Practice({ meet }: PracticeProps) {
   if (refused) {
     return (
       <TryIt knobs={knobs}>
-        <Refused name="player.control" />
+        <NotYet />
       </TryIt>
     )
   }

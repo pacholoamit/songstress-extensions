@@ -8,10 +8,9 @@
 // changes elsewhere (a hook, a route, a sheet over it) tells it with
 // ui.refresh.
 
-import type { PermissionName } from 'songstress'
 import { Button, ProseText } from 'songstress/ui'
 import { CodeBlock, CodeSection, NoCode } from '../Code'
-import { lacking, refusedGrants } from '../grants'
+import { type Grants, lacking } from '../grants'
 import { LessonLayout } from '../LessonLayout'
 import type { ProgressData } from '../met'
 import { Elsewhere, Missing } from '../Needs'
@@ -26,16 +25,16 @@ export interface GuideLessonProps {
   readonly part: GuidePart | undefined
   readonly kept: unknown
   readonly progress: ProgressData
-  /** The permissions the server's own registers were refused for. */
-  readonly refused: readonly PermissionName[]
+  /** Where what its live part needs stands for the member (host.permissions), when it has a live part here. */
+  readonly grants: Grants | undefined
 }
 
 const NONE: readonly number[] = []
 
-export function GuideLesson({ lesson, part, kept, progress, refused }: GuideLessonProps) {
+export function GuideLesson({ lesson, part, kept, progress, grants }: GuideLessonProps) {
   const met = progress.met[lesson.id] ?? NONE
   const away = lesson.elsewhere ? undefined : elsewhereWords(lesson.runs).row
-  const missing = part ? lacking(lesson.needs, refusedGrants(refused)) : undefined
+  const missing = part ? lacking(lesson.needs, grants) : undefined
   return (
     <LessonLayout
       lesson={lesson}

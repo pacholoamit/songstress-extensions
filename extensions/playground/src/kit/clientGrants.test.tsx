@@ -1,88 +1,88 @@
-import { API_PERMISSIONS } from 'songstress'
+import { API_PERMISSIONS, type PermissionName } from 'songstress'
+import { songstress } from 'songstress/client'
 import { createMockHost, type MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import manifest from '../../songstress.json'
 import { courseLesson } from './course'
-import { lessonContext, PHONE } from './testing'
+import { allBut, ASKED, lessonContext, PHONE } from './testing'
 import { walk } from './walk'
 
-// A client register whose permission the member has not given does not stop
-// Playground's client entry in an app. The apps' sandbox (release-R3,
-// packages/app/src/features/extensions/sandbox/prelude.js, `call`, lines
-// 143 to 152; the same prelude runs in the phones' web view) answers such a
-// call by its kind:
-//   - a hook: taken unheard (`unheard`, lines 116 to 123): an inert
-//     Disposable, one warning in the log, and the entry started again with
-//     the hook once the member says yes (sandboxes.ts, lines 366 to 377);
-//   - any other register: permission-denied, thrown in the call (none of the
-//     client's registers needs a permission: members.ts, lines 28 to 104);
-//   - any other call: a promise that rejects with permission-denied.
-// The mock refuses only a permission the manifest does not ask for, and then
-// throws for a hook as a server does, so it cannot hold "asked, and not given
-// yet" (a mock gap). This test puts the app's answer between the SDK and the
-// mock, for each permission in turn, and loads the client entry under it.
+// A client register whose permission is not given registers nothing in an
+// app (API 0.1.17: it is unheard, said once in the log), and the rest of
+// Playground's client entry runs. Once the permission is given, the app
+// starts the entry again and the register lands. Each of the manifest's
+// permissions in turn: withheld by the member, for the five each member says
+// yes to, else by the admin.
 
-const HOST = Symbol.for('songstress.host')
+const MEMBER = 'member'
 
-interface Bridge {
-  call(member: string, args: unknown[]): unknown
+let host: MockHost | undefined
+
+afterEach(() => {
+  host?.remove()
+  host = undefined
+})
+
+/** Playground's client entry started again, as the app starts it when a grant changes. */
+async function start(): Promise<void> {
+  vi.resetModules()
+  await import('../client')
 }
 
-type Slot = { [HOST]?: Bridge }
+/** Withholds `permission` where it is given: the member's own yes when it is theirs to give, else the admin's grant. */
+async function withhold(on: MockHost, permission: PermissionName): Promise<'member' | 'admin'> {
+  on.setGranted(allBut(permission), { userId: MEMBER })
+  if ((await songstress.host.permissions())[permission] === 'ask-member') return 'member'
+  on.setGranted(ASKED, { userId: MEMBER })
+  on.setGranted(allBut(permission))
+  return 'admin'
+}
 
-/** The app's answer to a call that needs `permission`, which the member has not given (prelude.js `call`). */
-function appWithout(permission: string, mock: Bridge): Bridge {
-  const refusal = (member: string) => Object.assign(new Error(`${member} needs the ${permission} permission`), { name: 'SongstressError', code: 'permission-denied' })
-  return {
-    call(member, args) {
-      if (API_PERMISSIONS.client[member] !== permission) return mock.call(member, args)
-      if (member.startsWith('hooks.')) return Object.freeze({ dispose() {} })
-      if (member.endsWith('.register') || member.endsWith('.onChange')) throw refusal(member)
-      return Promise.reject(refusal(member))
-    },
+/** The client entry's registers, as the manifest declares them: its pages and its hooks. */
+const { contributes } = manifest
+const REGISTERS: readonly { member: string; id?: string }[] = [
+  ...contributes.pages.filter((page) => page.render !== 'server').map(({ id }) => ({ member: 'ui.pages.register', id })),
+  ...manifest.hooks.client.map((hook) => ({ member: `hooks.${hook}` })),
+]
+
+/** Whether the entry registered `member` (`id`) as it started. */
+const lands = (on: MockHost, { member, id }: { member: string; id?: string }) => {
+  try {
+    on.registered(member, id)
+    return true
+  } catch {
+    return false
   }
 }
 
-let host: MockHost | undefined
-let mock: Bridge | undefined
+/** The registers the client entry made as it started, by member and id. */
+const landed = (on: MockHost) => REGISTERS.filter((register) => lands(on, register)).map(({ member, id }) => `${member} ${id ?? ''}`.trim())
 
-afterEach(() => {
-  if (mock) (globalThis as Slot)[HOST] = mock
-  host?.remove()
-  host = undefined
-  mock = undefined
-})
+/** The ones that need `permission` (the SDK's table, which the host checks grants by). */
+const needing = (permission: PermissionName) => REGISTERS.filter(({ member }) => API_PERMISSIONS.client[member] === permission).map(({ member, id }) => `${member} ${id ?? ''}`.trim())
 
-/** Playground's client entry loaded in an app, with `permission` not given when one is named. */
-async function clientWithout(permission?: string): Promise<MockHost> {
+it('registers its pages and the hooks its lessons listen for at once, where every permission is given', async () => {
   host = createMockHost({ manifest, side: 'client' })
-  mock = (globalThis as Slot)[HOST]
-  if (permission !== undefined && mock) (globalThis as Slot)[HOST] = appWithout(permission, mock)
-  vi.resetModules()
-  await import('../client')
-  return host
-}
-
-/** What the entry registered as it loaded: each register's member and, where it takes one, its id. */
-const registeredAtLoad = (on: MockHost) =>
-  on.calls.filter(({ member }) => member.startsWith('hooks.') || member.endsWith('.register') || member.endsWith('.onChange')).map(({ member, args }) => `${member} ${typeof args[0] === 'string' ? args[0] : ''}`.trim())
-
-it('registers its pages and hooks as it loads, where the member gave every permission', async () => {
-  const all = registeredAtLoad(await clientWithout())
-  expect(all).toEqual(expect.arrayContaining(['ui.pages.register home', 'ui.pages.register lesson', 'hooks.onFavorite', 'hooks.onNavigate']))
-  // The two of them the member says yes to for themselves (members.ts, lines 31 and 34).
-  expect([API_PERMISSIONS.client['hooks.onFavorite'], API_PERMISSIONS.client['hooks.onNavigate']]).toEqual(['listening.read', 'listening.read'])
+  await start()
+  expect(landed(host)).toEqual(expect.arrayContaining(['ui.pages.register home', 'ui.pages.register lesson', 'hooks.onFavorite', 'hooks.onNavigate']))
+  // What it registers as it starts needs one permission at most: the member's yes to listening.read.
+  expect(ASKED.flatMap(needing)).toEqual(needing('listening.read'))
+  expect(needing('listening.read')).toEqual(expect.arrayContaining(['hooks.onFavorite', 'hooks.onNavigate']))
 })
 
-it.each(Object.keys(manifest.permissions))('loads the client entry with %s not given, and registers all that does not need it', async (permission) => {
-  const all = registeredAtLoad(await clientWithout())
-  host?.remove()
-  const without = await clientWithout(permission)
-  const needs = (entry: string) => API_PERMISSIONS.client[entry.split(' ')[0] ?? ''] === permission
-  // What needs it at load is a hook alone, which an app takes unheard: never a register that throws.
-  expect(all.filter(needs).every((entry) => entry.startsWith('hooks.')), all.filter(needs).join(', ')).toBe(true)
-  expect(registeredAtLoad(without)).toEqual(all.filter((entry) => !needs(entry)))
-  const page = await without.mount('page', 'lesson', lessonContext('app-events', PHONE))
+it.each(ASKED)('starts the client entry with %s not given, registers all that does not need it, and the rest once given', async (permission) => {
+  const on = createMockHost({ manifest, side: 'client' })
+  host = on
+  await start()
+  const all = landed(on)
+  const who = await withhold(on, permission)
+  await start()
+  expect(landed(on)).toEqual(all.filter((entry) => !needing(permission).includes(entry)))
+  const page = await on.mount('page', 'lesson', lessonContext('app-events', PHONE))
   await walk(page, [{ expect: 'text', text: courseLesson('app-events')?.title ?? 'app-events' }])
   await page.unmount()
+  // Given now: the app starts the entry again, and what needed it registers.
+  on.setGranted(ASKED, who === 'member' ? { userId: MEMBER } : {})
+  await start()
+  expect(landed(on)).toEqual(all)
 })

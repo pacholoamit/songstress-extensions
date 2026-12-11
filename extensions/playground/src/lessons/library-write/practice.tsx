@@ -4,7 +4,7 @@
 // second, the playlist deleted the third.
 
 import { Stack, useEffect, useStored } from 'songstress/ui'
-import { Refused } from '../../kit/Needs'
+import { NotYet } from '../../kit/Needs'
 import { scratchKey } from '../../kit/reset'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
@@ -22,7 +22,7 @@ export function Practice({ meet }: PracticeProps) {
   return (
     <TryIt>
       <Stack gap="medium">
-        {written?.refused ? <Refused name={written.refused} /> : null}
+        {written?.refused ? <NotYet /> : null}
         <Example written={written} />
       </Stack>
     </TryIt>

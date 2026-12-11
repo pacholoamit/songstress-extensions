@@ -5,7 +5,7 @@
 import { songstress } from 'songstress/client'
 import { Button, List, ListItem, SearchField, Segmented, Stack, Text, useEffect, useState } from 'songstress/ui'
 import { refusedFor } from '../../kit/grants'
-import { Refused } from '../../kit/Needs'
+import { NotYet } from '../../kit/Needs'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
 import { type Kind, more } from './example'
@@ -55,7 +55,7 @@ function Pages({ kind, meet }: { kind: Kind; meet: PracticeProps['meet'] }) {
   useEffect(() => {
     void load(0)
   }, [])
-  if (refused) return <Refused name="library.read" />
+  if (refused) return <NotYet />
   const open = (row: Row) => async () => {
     const answer = await songstress.commands.execute<Opened | null>('library-open', { kind, id: row.id })
     setOpened(answer ?? null)

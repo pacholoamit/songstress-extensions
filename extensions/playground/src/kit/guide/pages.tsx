@@ -7,7 +7,6 @@
 import { songstress } from 'songstress/server'
 import { Empty } from 'songstress/ui'
 import { courseLesson, openHome } from '../course'
-import { refusedHere } from '../guards'
 import { WORDS } from '../words'
 import { GuideHome } from './GuideHome'
 import { GuideLesson } from './GuideLesson'
@@ -26,5 +25,7 @@ songstress.ui.pages.register('guide-lesson', async ({ userId, client, params }) 
   const kept = part ? await part.read(userId) : undefined
   // The rows what the lesson kept now meets, kept with the member's progress as they are drawn.
   const progress = part ? await meetFor(userId, lesson, part.met(kept), client.platform) : await readProgress(userId)
-  return <GuideLesson lesson={lesson} part={part} kept={kept} progress={progress} refused={refusedHere()} />
+  // Where what its live part needs stands for the member, read each time it is drawn.
+  const grants = part && lesson.needs?.length ? await songstress.host.permissions({ userId }) : undefined
+  return <GuideLesson lesson={lesson} part={part} kept={kept} progress={progress} grants={grants} />
 })

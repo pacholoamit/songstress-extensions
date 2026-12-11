@@ -159,11 +159,6 @@
     ],
     "commands": [
       {
-        "id": "grants-refused",
-        "title": "Read what this server refused Playground",
-        "run": "server"
-      },
-      {
         "id": "code-read",
         "title": "Read the code a lesson of Playground shows",
         "run": "server"

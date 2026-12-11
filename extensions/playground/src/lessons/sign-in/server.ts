@@ -1,13 +1,11 @@
-import { whereGranted } from '../../kit/guards'
 // #region example
 import { ProviderFailure, songstress, urlParam } from 'songstress/server'
 
 const KEY = 'lesson/sign-in'
 
 // Each member signs in for themselves (scope "user"), from Settings. It
-// needs secrets: refused by the admin, the register throws at once, and
-// whereGranted (Playground's) leaves it out, not the whole server entry.
-whereGranted('secrets', () => songstress.signIn.register({
+// needs secrets: until the admin grants it, it registers nothing.
+songstress.signIn.register({
   // A service's page signs the member in, then sends them to redirectUrl
   // with state as it was. The practice service is Playground itself: it
   // sends them straight back, with a code.
@@ -31,7 +29,7 @@ whereGranted('secrets', () => songstress.signIn.register({
     await songstress.secrets.delete('practice-token', { userId })
     await songstress.storage.set(KEY, { signedIn: false }, { userId })
   },
-}))
+})
 // #endregion
 
 // The button under the settings while the member is signed in.

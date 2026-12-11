@@ -1,47 +1,61 @@
+import type { PermissionName } from 'songstress'
 import { createMockHost, mount, type MockHost } from 'songstress/testing'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import manifest from '../../songstress.json'
-import type { Grants } from './grants'
 import { Needs } from './Needs'
+import { allBut, ASKED } from './testing'
 import { wordsOf } from './tree'
 
-// A lesson whose permission is missing says so, and who allows it. Until the
-// SDK answers Playground's own grants (G1), the test answers them here.
+// A lesson whose permission is missing says so, and who allows it, as
+// host.permissions() answers for the member signed in, read each time the
+// lesson shows.
 
-const grants = vi.hoisted(() => ({ now: undefined as Grants | undefined }))
-vi.mock('./grants', async (original) => ({ ...(await original<typeof import('./grants')>()), readGrants: async () => grants.now }))
+let host: MockHost | undefined
 
-let host: MockHost
+afterEach(() => host?.remove())
 
-beforeEach(() => {
-  host = createMockHost({ manifest, side: 'client' })
-})
+/** An app where the admin granted `granted`, and the member said yes to `yes`. */
+function app(granted: readonly PermissionName[] = ASKED, yes: readonly PermissionName[] = ASKED) {
+  host = createMockHost({ manifest, side: 'client', granted: [...granted] })
+  host.setGranted(yes, { userId: 'member' })
+  return host
+}
 
-afterEach(() => host.remove())
+const said = (page: { tree: unknown }) => wordsOf(page.tree)
 
-const REASON = manifest.permissions.storage.reason
-
-it('says nothing while nothing is known, or all is allowed', async () => {
-  grants.now = undefined
-  const unknown = await mount(<Needs needs={['storage']} />)
-  expect(unknown.tree).toEqual({ ok: true, tree: { type: 'detail', children: [] } })
-  await unknown.unmount()
-  grants.now = { storage: 'granted' }
-  const allowed = await mount(<Needs needs={['storage']} />)
-  await vi.waitFor(() => expect(wordsOf(allowed.tree)).toEqual([]))
+it('says nothing where all it needs is allowed, or it needs nothing', async () => {
+  app()
+  const allowed = await mount(<Needs needs={['storage', 'listening.read']} />)
+  await vi.waitFor(() => expect(host?.calls.some((call) => call.member === 'host.permissions')).toBe(true))
+  expect(said(allowed)).toEqual([])
   await allowed.unmount()
+  const none = await mount(<Needs needs={undefined} />)
+  expect(said(none)).toEqual([])
+  await none.unmount()
 })
 
 it("asks for the member's yes, with Playground's reason, where they give it", async () => {
-  grants.now = { storage: 'ask-member' }
-  const page = await mount(<Needs needs={['storage']} />)
-  await vi.waitFor(() => expect(wordsOf(page.tree)).toEqual(['This lesson needs your yes', `${REASON} Say yes in Settings ▸ Extensions ▸ Playground.`]))
+  app(ASKED, [])
+  const page = await mount(<Needs needs={['listening.read']} />)
+  await vi.waitFor(() => expect(said(page)).toEqual(['This lesson needs your yes', `${manifest.permissions['listening.read'].reason} Say yes in Settings ▸ Extensions ▸ Playground.`]))
   await page.unmount()
 })
 
 it("names the admin's place when the admin has not allowed it", async () => {
-  grants.now = { storage: 'ask-admin' }
+  app(allBut('storage'))
   const page = await mount(<Needs needs={['storage']} />)
-  await vi.waitFor(() => expect(wordsOf(page.tree)).toEqual(["Your server's admin hasn't allowed this", `${REASON} An admin allows it in Manage ▸ Extensions ▸ Playground.`]))
+  await vi.waitFor(() => expect(said(page)).toEqual(["Your server's admin hasn't allowed this", `${manifest.permissions.storage.reason} An admin allows it in Manage ▸ Extensions ▸ Playground.`]))
   await page.unmount()
+})
+
+it('reads it again each time the lesson shows', async () => {
+  const on = app(ASKED, [])
+  const before = await mount(<Needs needs={['listening.read']} />)
+  await vi.waitFor(() => expect(said(before)).toContain('This lesson needs your yes'))
+  await before.unmount()
+  on.setGranted(ASKED, { userId: 'member' })
+  const after = await mount(<Needs needs={['listening.read']} />)
+  await vi.waitFor(() => expect(on.calls.filter((call) => call.member === 'host.permissions')).toHaveLength(2))
+  expect(said(after)).toEqual([])
+  await after.unmount()
 })

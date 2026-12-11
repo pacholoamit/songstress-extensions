@@ -2,10 +2,10 @@
 // in the period chosen, their plays page by page, and what they play now. A
 // second period answered meets the first row; an older page, the second.
 
-import type { NowListening, PermissionName, Play, TopItem, TopPeriod } from 'songstress/client'
+import type { NowListening, Play, TopItem, TopPeriod } from 'songstress/client'
 import { Button, List, ListItem, Segmented, Stack, Text, useEffect, useState } from 'songstress/ui'
 import { refusedFor } from '../../kit/grants'
-import { Refused } from '../../kit/Needs'
+import { NotYet } from '../../kit/Needs'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
 import { playingNow, recentPlays, topArtists } from './example'
@@ -17,13 +17,13 @@ const PERIODS: { value: TopPeriod; title: string; words: string }[] = [
   { value: 'all', title: 'All time', words: 'of all time' },
 ]
 
-/** Runs a read; a refusal for a permission says which, as the callout shows it. */
-async function reading<Value>(read: () => Promise<Value>, needs: PermissionName, refuse: (name: PermissionName) => void): Promise<Value | undefined> {
+/** Runs a read; a refusal for a permission answers nothing, and the lesson's callout says which. */
+async function reading<Value>(read: () => Promise<Value>, refuse: () => void): Promise<Value | undefined> {
   try {
     return await read()
   } catch (error) {
     if (!refusedFor(error)) throw error
-    refuse(needs)
+    refuse()
     return undefined
   }
 }
@@ -34,9 +34,10 @@ export function Practice({ meet }: PracticeProps) {
   const [periods, setPeriods] = useState<readonly TopPeriod[]>([])
   const [plays, setPlays] = useState<{ plays: Play[]; next?: string } | undefined>(undefined)
   const [now, setNow] = useState<NowListening | null | undefined>(undefined)
-  const [refused, setRefused] = useState<PermissionName | undefined>(undefined)
+  const [refused, setRefused] = useState(false)
+  const refuse = () => setRefused(true)
   useEffect(() => {
-    void reading(() => topArtists(period), 'listening.history', setRefused).then((answer) => {
+    void reading(() => topArtists(period), refuse).then((answer) => {
       if (!answer) return
       setTop(answer)
       setPeriods((was) => (was.includes(period) ? was : [...was, period]))
@@ -46,11 +47,11 @@ export function Practice({ meet }: PracticeProps) {
     if (periods.length > 1) meet(0)
   }, [periods])
   useEffect(() => {
-    void reading(() => recentPlays(), 'listening.history', setRefused).then((answer) => answer && setPlays(answer))
-    void reading(playingNow, 'listening.read', setRefused).then((answer) => answer !== undefined && setNow(answer))
+    void reading(() => recentPlays(), refuse).then((answer) => answer && setPlays(answer))
+    void reading(playingNow, refuse).then((answer) => answer !== undefined && setNow(answer))
   }, [])
   const older = async () => {
-    const answer = await reading(() => recentPlays(plays?.next), 'listening.history', setRefused)
+    const answer = await reading(() => recentPlays(plays?.next), refuse)
     if (!answer) return undefined
     setPlays((was) => ({ plays: [...(was?.plays ?? []), ...answer.plays], next: answer.next }))
     return meet(1)
@@ -59,7 +60,7 @@ export function Practice({ meet }: PracticeProps) {
   if (refused) {
     return (
       <TryIt knobs={knobs}>
-        <Refused name={refused} />
+        <NotYet />
       </TryIt>
     )
   }

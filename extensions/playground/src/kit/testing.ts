@@ -7,7 +7,7 @@
 // mock host is there at a time, and what the server kept for the member
 // reaches the page by `setStored`.
 
-import type { ClientInfo, CommandContext, CommandOutcome, JsonValue, SettingChange, SettingValue } from 'songstress/client'
+import type { ClientInfo, CommandContext, CommandOutcome, JsonValue, PermissionName, SettingChange, SettingValue } from 'songstress/client'
 import { songstress } from 'songstress/server'
 import { createMockHost, type MockHost, type MockHostOptions } from 'songstress/testing'
 import manifest from '../../songstress.json'
@@ -27,6 +27,12 @@ export const PHONE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clien
 
 /** A phone's build from a store: it runs no client code, so the sidebar opens the guide, drawn by the server. */
 export const STORE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: false, views: false, canvas: false, overlays: false, inAppViews: false } }
+
+/** Every permission Playground's manifest asks for. */
+export const ASKED = Object.keys(manifest.permissions) as PermissionName[]
+
+/** Every permission it asks for but `left`: what a mock host's `granted` or `setGranted` is given to withhold it. */
+export const allBut = (...left: readonly PermissionName[]): PermissionName[] => ASKED.filter((name) => !left.includes(name))
 
 /** What the guide's lesson page is mounted with, in an app that runs no client code. */
 export const guideContext = (id: string, client: ClientInfo = STORE) => ({ params: { lesson: id }, client })

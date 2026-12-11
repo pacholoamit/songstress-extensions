@@ -5,7 +5,7 @@
 
 import { Button, List, ListItem, Stack, Text, useState } from 'songstress/ui'
 import { refusedFor } from '../../kit/grants'
-import { Refused } from '../../kit/Needs'
+import { NotYet } from '../../kit/Needs'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
 import { NowPlaying, stateNow, useHeard } from './example'
@@ -31,7 +31,7 @@ export function Practice({ meet }: PracticeProps) {
   if (refused) {
     return (
       <TryIt>
-        <Refused name="listening.read" />
+        <NotYet />
       </TryIt>
     )
   }
