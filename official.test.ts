@@ -9,11 +9,10 @@
 // its package the same byte for byte every time, as its release carries it.
 // Bugs Music and Melon Music have no port: K-Music carries no licence, Melon
 // times out and Bugs serves a bot challenge. Playground, the course in
-// building extensions, is the one more: it has its icon and its listing's
-// words, it is listed once its release brings its screenshots, and it holds
-// to every other rule here until then. Each is built as anyone's
-// extension would be: its code imports from its own folder and from the SDK
-// (`songstress`), and from nothing else of this repository.
+// building extensions, is the one more, listed as the others are, with its
+// screenshots. Each is built as anyone's extension would be: its code imports
+// from its own folder and from the SDK (`songstress`), and from nothing else
+// of this repository.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -39,7 +38,7 @@ const command = join(here, 'node_modules/.bin/songstress')
 const MARKETPLACE = JSON.parse(readFileSync(join(here, 'marketplace.json'), 'utf8')) as string[]
 
 /** The official extensions not listed yet: each is listed by the release that brings its screenshots. */
-const UNLISTED = ['playground']
+const UNLISTED: string[] = []
 
 function packed(folder: string): Buffer {
   const out = mkdtempSync(join(tmpdir(), 'songstress-official-'))

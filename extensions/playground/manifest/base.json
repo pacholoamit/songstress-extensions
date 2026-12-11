@@ -34,6 +34,12 @@
   "categories": ["library-tools"],
   "keywords": ["sdk", "tutorial", "developer", "learn", "components"],
   "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
+  "screenshots": [
+    { "path": "assets/screenshots/home.webp", "width": 1440, "height": 900, "caption": "Playground's home: 12 tracks, with your progress through them", "platform": "web" },
+    { "path": "assets/screenshots/buttons.webp", "width": 1440, "height": 900, "caption": "The Buttons lesson: a live example, what to do, and its code", "platform": "web" },
+    { "path": "assets/screenshots/canvas.webp", "width": 1440, "height": 900, "caption": "The Canvas lesson, drawing in the app", "platform": "web" },
+    { "path": "assets/screenshots/guide-asking.webp", "width": 1440, "height": 900, "caption": "The guide, as an app that runs no extension code shows it: the Asking lesson", "platform": "web" }
+  ],
   "platforms": ["web", "desktop", "ios", "android"],
   "entry": {
     "client": "dist/client.js"
