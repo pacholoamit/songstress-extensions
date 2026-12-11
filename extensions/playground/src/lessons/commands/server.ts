@@ -15,8 +15,8 @@ songstress.commands.register<Pair>('commands-add', async (input, context) => {
     { sum, source: context.source },
     { userId: context.userId },
   )
-  // Playground's guide shows it on a page the server draws, which an app
-  // older than API 0.1.17 draws again only when told.
+  // Playground's own helper, not the SDK's: one songstress.ui.refresh of
+  // the guide's page if the app lacks redraws; "On the server" writes it out.
   await drawGuideInOlderApps(context)
   return {
     // What commands.execute resolves to, when code ran it.

@@ -30,13 +30,13 @@ songstress.commands.register('asking-picked', (_input, { answer }) => ({
 }))
 
 // The input's answer is the text; the source says which question asked.
-// (Playground's guide shows what each keeps on a page the server draws,
-// which an app older than API 0.1.17 draws again only when told.)
 songstress.commands.register<{ to: string }>('asking-said', async (input, {
   userId, source, answer, client,
 }) => {
   const line = { to: input.to, said: answer, source }
   await songstress.storage.set(KEY, line, { userId })
+  // Playground's own helper, not the SDK's: one songstress.ui.refresh of
+  // the guide's page if the app lacks redraws; "On the server" writes it out.
   await drawGuideInOlderApps({ client, userId })
   return { action: { type: 'toast', message: `Sent to ${input.to}` } }
 })
