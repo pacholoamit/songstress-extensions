@@ -273,7 +273,8 @@ it('adds one at each press', async () => {
 - **A `ui.refresh` at each event**: from the server entry a target is drawn again once every five seconds at most. Let a mounted
   component's state redraw it.
 - **A `refresh` or a `ui.refresh` after a command's own change**: a server page is drawn again once a command run from
-  it ends (0.1.17). Answer the `toast` alone.
+  it ends (0.1.17). Answer the `toast` alone; call `ui.refresh` only where `context.client?.capabilities.redraws` is
+  not true (an app older than 0.1.17).
 - **A colour, a font, a size in pixels**: there is no prop for them. Say a `tone`, a `style`, a step.
 - **`usePlayer` that never moves**: list its client hooks in the manifest and ask for `listening.read`.
 - **`engines.songstress` below `^0.1.12`**: `check` warns of each component and hook imported, and each node only

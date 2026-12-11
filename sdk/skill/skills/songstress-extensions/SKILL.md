@@ -103,8 +103,10 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
    `host.player`, with the hooks an app tells then, `onQueueChange` too: emit none by hand, nor after the code's own
    `playSongs`, `queue.add`, `next` or any other ask of the player, which tells them too), a `navigate`
    (`host.navigated`), a `refresh` and a `confirm`'s yes; run an `invoke`'s command yourself,
-   `host.run(action.command, action.input)`, and a server page that handed it back is rendered again once it ends,
-   as an app renders it: read the tree, no wait, no `rerender`. A `ui.refresh` renders every held target it names
+   `host.run(action.command, action.input)` (told the page's app), and a pick's or an input's command after it with
+   the `answer`; a server page that handed it back is rendered again once, when the last ends, as an app renders it:
+   read the tree, no wait, no `rerender`. Mounted with a `client` leaving out `capabilities.redraws`, it is an app
+   older than 0.1.17, rendered again only on a `refresh`. A `ui.refresh` renders every held target it names
    for the member it names, as the apps do. Its file store reads a PNG's size alone (a JPEG's or a WebP's `width`
    and `height` are left out, where a server measures each).
 
@@ -243,7 +245,9 @@ store.
   is drawn again once a command run from it ends (API 0.1.17), unless it answered a `navigate`; a text field's
   letters and a slider's moves draw nothing more. So a command needs no `refresh` and no `ui.refresh` for its own
   change: answer what it should say (a `toast`), or nothing. A notice's button is not the page's: the command it
-  runs calls `ui.refresh` for what it changed.
+  runs calls `ui.refresh` for what it changed. An app older than 0.1.17 draws it only on a `refresh` and leaves out
+  `client.capabilities.redraws`: one line serves it, `if (!context.client?.capabilities.redraws) await
+  songstress.ui.refresh({ page: 'recent' }, { userId: context.userId })`.
 - **Redraws are paced.** `songstress.ui.refresh(target)` from the server entry draws a page, a panel, a status item
   or an overlay again once every five seconds at most (an ask inside them is drawn once when they end, never lost),
   on every app the member has open; it is for a change that comes from elsewhere (a job, a hook, another member).

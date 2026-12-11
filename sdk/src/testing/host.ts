@@ -40,7 +40,7 @@ import { HOOK_PERMISSIONS } from '../manifest/rules/permissions'
 import { createSent, type MockPost, type MockStartedJob } from './sent'
 import { createSurfaces } from './surfaces'
 import type { SurfaceState } from '../ui/surface'
-import { createWork, crossed, MEMBER, type Declared, type MockJobRun, type MockJobStart, type MockRouteAnswer, type Rendered, type RenderContexts } from './work'
+import { createWork, crossed, MEMBER, ranIn, type Declared, type MockJobRun, type MockJobStart, type MockRouteAnswer, type Rendered, type RenderContexts } from './work'
 import { paceLists } from './lists'
 import { createSettings, toldInApp, toldOnServer } from './settings'
 import { mountRegistered, refreshShown, routePush, settledMounts, type Mounted } from './mounted'
@@ -315,10 +315,12 @@ export interface MockHost {
   setGranted(permissions: readonly PermissionName[], whose?: { userId?: string }): void
   /** Runs a command the code registered, as a person picking it would: a
    * press, unless `source` is `code` (client code ran it, which is none).
-   * `context` is laid over `{ userId: 'member', source: 'menu' }`.
+   * `context` is laid over `{ userId: 'member', source: 'menu', client }`,
+   * `client` the app a mounted target that handed the command back is held
+   * in, else the web (none when `source` is `code`).
    * @param command - The command's id.
    * @param input - What its handler is given as its input.
-   * @param context - Laid over `{ userId: 'member', source: 'menu' }`.
+   * @param context - Laid over `{ userId: 'member', source: 'menu', client }`.
    * @example
    * ```ts
    * import { createMockHost } from 'songstress/testing'
@@ -1108,8 +1110,8 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
       const handler = registry.one('commands.register', command) as CommandHandler
       // Only a command a person ran is a press: one code ran (commands.execute) rides what is left of the last.
       if (context?.source !== 'code') player.press()
-      // A server's target that handed it back renders again once it ends (acts.ts).
-      return carrying.ran(command, async () => handler(input, { userId: MEMBER, source: 'menu', ...context }))
+      // Told the app it was run from; a server's target that led to it renders again once all it led to ends (acts.ts).
+      return carrying.ran(command, async (app) => handler(input, { userId: MEMBER, source: 'menu', ...ranIn(app, context?.source), ...context }))
     },
     get library() {
       return library.state()
@@ -1127,7 +1129,7 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
       const kept = files.upload(picked, upload.folder, upload.userId)
       player.press()
       const context = { userId: upload.userId ?? MEMBER, source: 'upload' as const, answer: kept.map((file) => file.name), files: kept }
-      return carrying.ran(command, async () => handler(upload.input, context))
+      return carrying.ran(command, async (app) => handler(upload.input, { ...ranIn(app, 'upload'), ...context }))
     },
     ...createWork(registry.one, rules.declared, telling, sent.runs),
     mount: (kind, id, context) => mountRegistered(registry.one, rules.declared, side, kind, id, context, telling),

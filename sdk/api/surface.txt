@@ -299,6 +299,7 @@ export interface ClientCapabilities {
     canvas?: boolean;
     overlays?: boolean;
     inAppViews?: boolean;
+    redraws?: boolean;
 }
 
 ClientCommands:

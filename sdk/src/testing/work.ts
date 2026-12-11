@@ -25,13 +25,24 @@ import type { DrawnPanel, DrawnScreen, DrawnStatus, TreeRead } from '../ui/types
 /** The member a call is made for when the test names none. */
 export const MEMBER = 'member'
 
-/** The app a renderer is told of when the test names none: the web, drawing
- * the whole vocabulary, running client code and opening views. */
-const CLIENT: ClientInfo = { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true } }
+/** The app a renderer, or a command a person ran, is told of when the test
+ * names none: the web, drawing the whole vocabulary, running client code,
+ * opening views, and drawing a target of the server entry's again once a
+ * command run from it ends (API 0.1.17). */
+const CLIENT: ClientInfo = { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true, redraws: true } }
 
 /** The app a mounted target stands in: the web, drawing the whole
- * vocabulary, running client code, opening views and drawing canvases. */
-export const MOUNTING_CLIENT: ClientInfo = { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true, canvas: true } }
+ * vocabulary, running client code, opening views, drawing canvases, and
+ * drawing a target of the server entry's again once a command run from it
+ * ends. A test stands in an older app with a `client` of its own. */
+export const MOUNTING_CLIENT: ClientInfo = { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true, canvas: true, redraws: true } }
+
+/** What a command is told of the app it was run from: a person's run (any
+ * `source` but `code`), the app a target that led to it is held in (`app`),
+ * else the web; code's run, none. */
+export function ranIn(app: ClientInfo | undefined, source: string | undefined): { client?: ClientInfo } {
+  return source === 'code' ? {} : { client: app ?? CLIENT }
+}
 
 /** A value as it would arrive after crossing to Songstress: JSON, and a copy. */
 export function crossed(value: unknown): unknown {

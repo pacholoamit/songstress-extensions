@@ -4,14 +4,14 @@
 // host routes here) are read as every app reads them, and a test presses,
 // changes and submits what the tree holds by its name, as a person would.
 
-import type { Action } from '../api/index'
+import type { Action, ClientInfo } from '../api/index'
 import { MOUNT_PUSH, readUpdate, uiRuntimes, type CanvasFrame } from '../ui/protocol'
 import type { CanvasPointer } from '../ui/components/types'
 import { handledOf, withValue } from '../ui/actions'
 import type { Handled } from '../ui/types'
 import type { Side } from '../manifest/types.generated'
 import { HOST_KEY } from '../host'
-import { carrier } from './acts'
+import { carrier, type Owed } from './acts'
 import { contextOf, crossed, DECLARED, MOUNTING_CLIENT, READERS, RENDERERS, toldOf, type Declared, type DeclaredItem, type One, type Rendered, type RenderContexts, type Telling } from './work'
 
 /** A renderer as the host is handed it: a context, and a session or none. */
@@ -42,11 +42,15 @@ export interface Mounted<Kind extends keyof Rendered = 'page'> {
    * then (`onTrackChange`, `onPlay`, `onQueueChange`), a `navigate` in
    * `host.navigated`, a `refresh` rendered again, a `confirm`'s action. The
    * rest (`invoke`, `openUrl`, `copy`, `share`, `toast`, `notify`, `pick`,
-   * `input`, `upload`) is handed back only. Once the test runs the command an
-   * action a server's target handed back names (`host.run`, `host.upload`),
-   * the target renders again, as an app draws it again once that command
-   * ends, unless it answered a navigate (API 0.1.17). Pressing a control
-   * client code hears is a person's press, as in the apps.
+   * `input`, `upload`) is handed back only. The command one names is told
+   * the app the target is held in. Once the test runs it (`host.run`,
+   * `host.upload`), and the command its answer leads to (a pick's or an
+   * input's, a yes's), a server's target renders again, once, as an app draws
+   * it again when all of it has ended, unless one answered a navigate (API
+   * 0.1.17); mounted with a `client` that leaves out `capabilities.redraws`
+   * (an app older than 0.1.17), only when one answered a `refresh`.
+   * Pressing a control client code hears is a person's press, as in the
+   * apps.
    * @param target - What to press.
    * @example
    * ```tsx
@@ -417,12 +421,20 @@ async function fire(holder: Holder<keyof Rendered>, handler: unknown, payload: u
   return valued ? withValue(handled as Action, payload) : (handled as Action)
 }
 
-/** What the mock app carries out of what a use gave back (acts.ts), and what the target drew after it. A server's
- * target is owed a render once the command it handed back has run, unless the use was a paced change (a text
- * field's letters, a slider's moves), as in the apps. */
+/** What a server's target is owed once the commands a use of it led to have run (acts.ts), as the app it is held in
+ * owes it: a render at the end in an app that says `redraws` (API 0.1.17), one on a `refresh` answer in an older
+ * one; nothing after a paced change (a text field's letters, a slider's moves), nor for client code's target. */
+function owedTo(holder: Holder<keyof Rendered>, client: ClientInfo | undefined, paced: boolean): Owed {
+  if (!holder.once || paced) return 'nothing'
+  return client?.capabilities.redraws === true ? 'end' : 'refresh'
+}
+
+/** What the mock app carries out of what a use gave back (acts.ts), and what the target drew after it. */
 async function carried(holder: Holder<keyof Rendered>, action: Action | undefined, paced = false): Promise<Action | undefined> {
   if (action === undefined) return undefined
-  await carrier()?.carry(action, () => (holder.ended ? Promise.resolve() : renderAgain(holder)), holder.once && !paced)
+  const client = (holder.context as { client?: ClientInfo }).client
+  const refresh = () => (holder.ended ? Promise.resolve() : renderAgain(holder))
+  await carrier()?.carry(action, { refresh, client, owed: owedTo(holder, client, paced) })
   flushAll()
   await settled()
   return action

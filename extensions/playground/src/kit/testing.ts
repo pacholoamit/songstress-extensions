@@ -15,18 +15,21 @@ import manifest from '../../songstress.json'
 /** The member a mock host runs code for. */
 const MEMBER = 'member'
 
+// Each app below is of API 0.1.17 or later: it says `redraws`, and draws a page
+// the server renders again once a command run from it ends.
+
 /** The web app: it draws everything. */
-export const WEB: ClientInfo = { platform: 'web', ui: 3, capabilities: { clientCode: true, views: true, canvas: true, overlays: true, inAppViews: true } }
+export const WEB: ClientInfo = { platform: 'web', ui: 3, capabilities: { clientCode: true, views: true, canvas: true, overlays: true, inAppViews: true, redraws: true } }
 
 /** The macOS app, before 13.3: no canvas, and an in-app view opens in the browser (SPEC section 6), as in every
  * desktop app. */
-export const MAC: ClientInfo = { platform: 'desktop', ui: 3, capabilities: { clientCode: true, views: true, canvas: false, overlays: true, inAppViews: false } }
+export const MAC: ClientInfo = { platform: 'desktop', ui: 3, capabilities: { clientCode: true, views: true, canvas: false, overlays: true, inAppViews: false, redraws: true } }
 
 /** A phone that runs client code: no canvas, overlay or in-app view. */
-export const PHONE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: true, views: true, canvas: false, overlays: false, inAppViews: false } }
+export const PHONE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: true, views: true, canvas: false, overlays: false, inAppViews: false, redraws: true } }
 
 /** A phone's build from a store: it runs no client code, so the sidebar opens the guide, drawn by the server. */
-export const STORE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: false, views: false, canvas: false, overlays: false, inAppViews: false } }
+export const STORE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: false, views: false, canvas: false, overlays: false, inAppViews: false, redraws: true } }
 
 /** Every permission Playground's manifest asks for. */
 export const ASKED = Object.keys(manifest.permissions) as PermissionName[]

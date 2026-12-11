@@ -23,6 +23,23 @@ export interface ClientCapabilities {
    * (the web and the macOS desktop); elsewhere they open in the browser.
    * Left out by an app older than API 0.1.13. */
   inAppViews?: boolean
+  /** It draws a page, a panel, a status item or an overlay the server entry
+   * renders again once a command run from it ends (the web, the desktop and
+   * the phones; SPEC.md section 10, Actions). Left out by an app older than
+   * API 0.1.17, which draws one again only on a `refresh`: there, a command
+   * that changes what its target shows asks for it with `ui.refresh`.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.commands.register('mark-heard', async (_input, context) => {
+   *   // … what the command changes, which its page shows …
+   *   // An app older than API 0.1.17 draws the page again only when asked:
+   *   if (!context.client?.capabilities.redraws) await songstress.ui.refresh({ page: 'heard' }, { userId: context.userId })
+   * })
+   * ```
+   */
+  redraws?: boolean
 }
 
 /** An app that draws an extension's interface or runs its client code. */

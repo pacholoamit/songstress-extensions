@@ -31,7 +31,7 @@ describe('render', () => {
     expect(await made.render('page', 'recent')).toEqual({ ok: true, tree: LIST })
     await made.render('page', 'recent', { userId: 'ana', params: { period: 'week' } })
     expect(told).toEqual([
-      { userId: 'member', client: { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true } }, params: {} },
+      { userId: 'member', client: { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true, redraws: true } }, params: {} },
       expect.objectContaining({ userId: 'ana', params: { period: 'week' } }),
     ])
   })
