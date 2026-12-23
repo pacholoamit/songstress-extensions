@@ -1,0 +1,51 @@
+{
+  "$schema": "https://songstress.app/schema/extension/v1.json",
+  "manifestVersion": 1,
+  "id": "songstress.melon-music",
+  "name": "Melon Music",
+  "version": "1.0.0",
+  "description": "Search Melon's songs, albums and artists, open its links, and bring lyrics to songs that have none.",
+  "engines": { "songstress": "^0.1.10" },
+  "license": "MIT",
+  "repository": "https://github.com/pacholoamit/songstress-extensions",
+  "support": "https://github.com/pacholoamit/songstress-extensions/issues",
+  "about": [
+    "Melon Music adds Korea's Melon catalogue to Songstress's search: its songs, albums and artists appear beside what your library and your other sources find.",
+    "A Melon link to a song, an album or an artist is read by Songstress. An artist opens with their own releases and their most played songs.",
+    "It can also bring **lyrics**, as plain lines, to songs of yours that have none, once an admin turns it on under Manage, Acquisition, Enrichment."
+  ],
+  "useCases": [
+    "Find a Korean release in Melon's catalogue, and add it to your library.",
+    "Open a melon.com link someone sent you.",
+    "Fill in the lyrics of Korean songs that have none."
+  ],
+  "howItWorks": [
+    "Your server reads the pages Melon makes for phones, and its cover images, from melon.com and melon.co.kr. It needs no account.",
+    "For lyrics your server sends Melon a song's title and artist, and nothing about you. It takes the lyrics of a song only when the title, the artist and the length agree.",
+    "It finds and opens music: it doesn't play or download it. Its results sit beside Songstress's own sources, never in their place."
+  ],
+  "categories": ["sources"],
+  "keywords": ["melon", "k-pop", "korea", "lyrics"],
+  "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
+  "screenshots": [
+    { "path": "assets/screenshots/albums.webp", "width": 1440, "height": 900, "caption": "Albums and artists from Melon Music in Search", "platform": "web" },
+    { "path": "assets/screenshots/artists.webp", "width": 1440, "height": 900, "caption": "Search for “TWICE”, Melon Music alone", "platform": "web" },
+    { "path": "assets/screenshots/extension.webp", "width": 1440, "height": 900, "caption": "Melon Music under Manage, Extensions: what it may do", "platform": "web" }
+  ],
+  "entry": { "server": "dist/server.js" },
+  "permissions": {
+    "network": {
+      "reason": "Read Melon's search results, its songs, albums and artists, and its cover images.",
+      "hosts": ["m.app.melon.com", "m2.melon.com", "cdnimg.melon.co.kr"]
+    },
+    "providers": { "reason": "Add Melon's results and lyrics beside Songstress's own." }
+  },
+  "contributes": {
+    "providers": {
+      "search": [{ "id": "melon-music", "types": ["track", "album", "artist"] }],
+      "lookup": [{ "id": "melon-music", "types": ["track", "album", "artist"] }],
+      "links": [{ "id": "melon-music", "patterns": ["melon.com/song/", "melon.com/album/", "melon.com/artist/"] }],
+      "lyrics": [{ "id": "melon-music" }]
+    }
+  }
+}

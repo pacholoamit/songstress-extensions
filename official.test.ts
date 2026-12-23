@@ -1,17 +1,17 @@
 // The official extensions, one folder each at the repository's root (the
-// "several" layout, sdk/SPEC.md "A release"): the five ports and the three
-// themes. Each manifest passes the install profile a server holds it to, is
+// "several" layout, sdk/SPEC.md "A release"): the music sources, the themes,
+// and Codex Pets, a pet above the app that plays what the music does. Each
+// manifest passes the install profile a server holds it to, is
 // Songstress's own (songstress.<folder>), and passes the listing rules whole
 // (its screenshots among them), so marketplace.json, which says what
 // songstress.app's Marketplace shows, names every one of them and nothing
 // else; each theme's looks pass the rules the apps hold a look to before
 // they show it (theme/, the apps' own engine); and `songstress pack` makes
 // its package the same byte for byte every time, as its release carries it.
-// Bugs Music and Melon Music have no port: K-Music carries no licence, Melon
-// times out and Bugs serves a bot challenge. Codex Pets, a pet above the app
-// that plays what the music does, is the one more. Each is built as anyone's
-// extension would be: its code imports from its own folder and from the SDK
-// (`songstress`), and from nothing else of this repository.
+// Bugs Music is not among them: it answers a server's request with a check
+// meant for a browser. Each is built as anyone's extension would be: its code
+// imports from its own folder and from the SDK (`songstress`), and from
+// nothing else of this repository.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -77,8 +77,8 @@ const ORIGINALS = ['glacier', 'nocturne', 'studio']
 const THEMES = [...PALETTES, ...ORIGINALS].sort()
 
 describe('the official extensions', () => {
-  it('are seven ports less the two that cannot be (Bugs, Melon), the themes, and Codex Pets', () => {
-    expect(EXTENSIONS.filter((folder) => !THEMES.includes(folder))).toEqual(['apple-music', 'codex-pets', 'genie-music', 'jiosaavn', 'soundcloud', 'spotify-web'])
+  it('are the music sources (Bugs Music cannot be one), the themes, and Codex Pets', () => {
+    expect(EXTENSIONS.filter((folder) => !THEMES.includes(folder))).toEqual(['apple-music', 'codex-pets', 'genie-music', 'jiosaavn', 'melon-music', 'soundcloud', 'spotify-web'])
     expect(EXTENSIONS.filter((folder) => THEMES.includes(folder))).toEqual(THEMES)
   })
 
