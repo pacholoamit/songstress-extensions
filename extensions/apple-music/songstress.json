@@ -3,25 +3,29 @@
   "manifestVersion": 1,
   "id": "songstress.apple-music",
   "name": "Apple Music",
-  "version": "1.0.2",
-  "description": "Search Apple Music beside iTunes, open its songs, albums, playlists and artists from a link, and find synced lyrics.",
-  "engines": { "songstress": "^0.1.10" },
+  "version": "1.1.0",
+  "description": "Search Apple Music beside iTunes, follow its charts and playlists, find songs like yours, and bring synced lyrics.",
+  "engines": { "songstress": "^0.1.12" },
   "license": "LGPL-3.0-only",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
   "support": "https://github.com/pacholoamit/songstress-extensions/issues",
   "about": [
     "Apple Music adds Apple's catalogue to Songstress's search. Songs, albums, playlists and artists from Apple Music appear beside what your library and iTunes find, and a music.apple.com link opens as its page in Songstress.",
     "With an Apple Music subscription it also brings **synced lyrics**, line by line, and can add Apple's translation or a romanised pronunciation under each line.",
-    "Search and links need no account. Only lyrics ask for your Media User Token."
+    "A page of its own shows the top albums, songs and playlists of your storefront, and the daily Top 100 of the world, its countries and its cities. Import a chart or a playlist by its link, and your copy follows it as it changes.",
+    "Radio and Auto DJ can draw on the albums Apple sets beside a song's own, once you turn Apple Music on under Settings, Playback, Recommendations.",
+    "Search, charts and links need no account. Only lyrics ask for your Media User Token."
   ],
   "useCases": [
     "Find a release that isn't in your library yet, and add it.",
+    "Keep a playlist that follows Apple's Top 100 of your country.",
     "Open a music.apple.com link someone sent you.",
     "Sing along with synced lyrics, a translation under each line.",
     "Fill in a track's details from Apple's catalogue."
   ],
   "howItWorks": [
-    "Your server, never your phone or browser, asks music.apple.com for the token its web player uses, and keeps it until it expires. Searches, lookups and lyrics go from your server to Apple's catalogue with that token.",
+    "Your server, never your phone or browser, asks music.apple.com for the token its web player uses, and keeps it until it expires. Searches, lookups and lyrics go from your server to Apple's catalogue with that token. What its page shows is kept for half an hour.",
+    "For songs like yours your server sends Apple the title and the artist of the song you start from, and nothing about you.",
     "The **Storefront** setting picks the country whose catalogue is searched, and no VPN is needed. Lyrics use your *Media User Token*, kept as a secret on your server: on music.apple.com, the browser console's `MusicKit.getInstance().musicUserToken`.",
     "Its results sit beside Songstress's own sources, never in their place."
   ],
@@ -40,7 +44,7 @@
       "hosts": ["music.apple.com", "amp-api.music.apple.com", "*.mzstatic.com"]
     },
     "providers": { "reason": "Add Apple Music's results and lyrics beside Songstress's own." },
-    "storage": { "reason": "Keep the token music.apple.com hands out until it expires." }
+    "storage": { "reason": "Keep the token music.apple.com hands out until it expires, and the charts for half an hour." }
   },
   "contributes": {
     "settings": [
@@ -48,7 +52,7 @@
         "key": "storefront",
         "type": "select",
         "title": "Storefront",
-        "description": "The country whose Apple Music catalogue is searched. No VPN is needed.",
+        "description": "The country whose Apple Music catalogue is searched, and whose charts its page shows. No VPN is needed.",
         "scope": "server",
         "default": "us",
         "options": [
@@ -100,7 +104,12 @@
       "lookup": [{ "id": "apple-music", "group": "itunes", "types": ["track", "album", "artist", "playlist"] }],
       "links": [{ "id": "apple-music", "group": "itunes", "patterns": ["music.apple.com"] }],
       "metadata": [{ "id": "apple-music", "group": "itunes", "supports": ["enrich"] }],
+      "recommend": [{ "id": "apple-music", "modes": ["track"] }],
       "lyrics": [{ "id": "apple-music" }]
-    }
+    },
+    "pages": [
+      { "id": "browse", "title": "Apple Music", "render": "server", "sidebar": true },
+      { "id": "collection", "title": "On Apple Music", "render": "server" }
+    ]
   }
 }

@@ -31,6 +31,20 @@ const SONG = {
     url: 'https://music.apple.com/us/album/stub-song/1499378600?i=1499378615',
   },
 }
+/** Another song: SONG with other words on it. */
+const song = (id: string, attributes: Record<string, unknown>) => ({ ...SONG, id, attributes: { ...SONG.attributes, ...attributes } })
+const album = (id: string, name: string, attributes: Record<string, unknown> = {}, tracks: unknown[] = []) => ({
+  id,
+  type: 'albums',
+  attributes: { name, artistName: 'Stub Band', releaseDate: '2020-03-20', recordLabel: 'Stub Records', artwork: SONG.attributes.artwork, url: `https://music.apple.com/us/album/x/${id}`, ...attributes },
+  relationships: { tracks: { data: tracks } },
+})
+const CHART = {
+  id: 'pl.d25f5d1181894928af76c85c967f8f31',
+  type: 'playlists',
+  attributes: { name: 'Top 100: Global', curatorName: 'Apple Music', artwork: SONG.attributes.artwork, url: 'https://music.apple.com/us/playlist/top-100-global/pl.d25f5d1181894928af76c85c967f8f31' },
+}
+const CHARTS = { results: { songs: [{ data: [SONG] }], albums: [{ data: [album('1499378600', 'Stub Album')] }], playlists: [{ data: [] }], dailyGlobalTopCharts: [{ data: [CHART] }] } }
 const TTML =
   '<tt xmlns="http://www.w3.org/ns/ttml" itunes:timing="Line"><head><metadata><iTunesMetadata><translations>' +
   '<translation xml:lang="es"><text for="L1">Hola</text></translation></translations></iTunesMetadata></metadata></head>' +
@@ -161,5 +175,89 @@ describe('the Apple Music port', () => {
     const link = await mock.provider('links', 'apple-music').resolve('https://music.apple.com/gb/album/stub-song/1499378600?i=1499378615', {})
     expect(link).toMatchObject({ type: 'track', track: { id: '1499378615' } })
     expect(asked(mock, '/catalog/gb/songs/1499378615')).toBe(true)
+  })
+
+  /** Search finds these songs, whatever is asked. */
+  const holds = (...songs: unknown[]) => routes.unshift([/v1\/catalog\/us\/search\?/, ok({ results: { songs: { data: songs } } })])
+
+  it('never takes another version for the song', async () => {
+    const mock = await apple({ storefront: 'us' })
+    holds(song('1', { name: 'Stub Song (Live)' }), song('2', { name: 'Stub Song (Cake Remix)' }), song('3', { name: 'Stub Song (2022 Remaster)' }))
+    routes.push(...['1', '2', '3'].map((id): [RegExp, Answer] => [new RegExp(`/catalog/us/songs/${id}\\?`), ok({ data: [song(id, {})] })]))
+    const itunesId = async (title: string) => (await mock.provider('metadata', 'apple-music').enrich!({ title, artist: 'Stub Band' }, {}))?.ids?.itunes
+    expect(await itunesId('Stub Song')).toBe('3')
+    expect(await itunesId('Stub Song - Live')).toBe('1')
+    expect(await itunesId('Stub Song (Cake Remix)')).toBe('2')
+    expect(await itunesId('Stub Song (Other Remix)')).toBeUndefined()
+  })
+
+  it("says a song's genre and its album's label, but not a compilation's", async () => {
+    const mock = await apple({ storefront: 'us' })
+    routes.unshift([/\/catalog\/us\/albums\?/, ok({ data: [album('1499378600', 'Stub Album (Deluxe)', { releaseDate: '2020-04-01' })] })])
+    routes.push([/\/catalog\/us\/songs\/1499378615\?/, ok({ data: [song('1499378615', { genreNames: ['Pop', 'Music', 'Holiday'] })] })])
+    const facts = (on: string) => mock.provider('metadata', 'apple-music').enrich!({ title: 'Stub Song', artist: 'Stub Band', album: on, ids: { itunes: '1499378615' } }, {})
+    expect(await facts('Stub Album')).toMatchObject({ genre: 'Pop; Holiday', label: 'Stub Records', releaseDate: '2020-04-01' })
+    const elsewhere = await facts('Now 104')
+    expect(elsewhere).toMatchObject({ genre: 'Pop; Holiday', releaseDate: '2020-03-20' })
+    expect(elsewhere?.label).toBeUndefined()
+  })
+
+  it('finds the words of a song Apple has under another ISRC', async () => {
+    const mock = await apple({ storefront: 'us', mediaUserToken: 'mut-123' })
+    const wanted = { title: 'Stub Song', artist: 'Stub Band', durationS: 200, isrc: 'GBSTB2000009' }
+    expect(await mock.provider('lyrics', 'apple-music').find(wanted, {})).toMatchObject({ status: 'found' })
+    // Its facts are that release's, not this one's.
+    expect(await mock.provider('metadata', 'apple-music').enrich!(wanted, {})).toBeNull()
+  })
+
+  it('recommends a song of each album Apple sets beside its own, the one it is named after first', async () => {
+    const mock = await apple({ storefront: 'us' })
+    const beach = album('2', 'Plastic Beach (Deluxe Version)', {}, [song('21', { name: 'Orchestral Intro' }), song('22', { name: 'Plastic Beach (feat. Mick Jones)' })])
+    const heat = album('3', 'Heatwave - Single', {}, [song('31', { name: 'Heatwave' })])
+    routes.push([/\/catalog\/us\/albums\/1499378600\/view\/you-might-also-like\?/, ok({ data: [beach, heat] })])
+    const similar = (title: string) => mock.provider('recommend', 'apple-music').similarTracks!({ title, artist: 'Stub Band' }, 20, {})
+    expect((await similar('Stub Song')).map((found) => found.title)).toEqual(['Plastic Beach (feat. Mick Jones)', 'Heatwave', 'Orchestral Intro'])
+    expect(await similar('Another Song Entirely')).toEqual([])
+  })
+
+  it("lists every release of an artist, past Apple's first page, by what each is", async () => {
+    const mock = await apple({ storefront: 'us' })
+    const next = '/v1/catalog/us/artists/5/albums?offset=100'
+    const artist = { id: '5', type: 'artists', attributes: { name: 'Stub Band' }, relationships: { albums: { data: [album('1', 'Stub Album')], next } } }
+    routes.push([/\/artists\/5\/albums\?offset=100/, ok({ data: [album('2', 'Knights - EP'), album('3', 'Best Of', { isCompilation: true }), album('4', 'Heatwave - Single', { isSingle: true })] })], [/\/artists\/5\?/, ok({ data: [artist] })])
+    const found = await mock.provider('lookup', 'apple-music').artist!('5', {})
+    expect(found?.albums.map(({ id, kind }) => [id, kind])).toEqual([['1', 'album'], ['2', 'ep'], ['3', 'compilation'], ['4', 'single']])
+  })
+})
+
+describe("Apple Music's page", () => {
+  const drawn = async (page: string, params?: Record<string, string>) => JSON.stringify(await host!.render('page', page, { params }))
+
+  it("shows the storefront's charts, and asks once in a while", async () => {
+    const mock = await apple({ storefront: 'us' })
+    routes.push([/\/catalog\/us\/charts\?/, ok(CHARTS)])
+    const page = await drawn('browse')
+    for (const words of ['Top albums', 'Stub Album', 'Daily Top 100', 'Top 100: Global', 'Top songs', '1. Stub Song']) expect(page).toContain(words)
+    for (const words of ['Top playlists', 'City charts']) expect(page).not.toContain(words)
+    const before = mock.requests.length
+    expect(await drawn('browse')).toBe(page)
+    expect(mock.requests).toHaveLength(before)
+  })
+
+  it('opens an album and a chart with their songs and their link', async () => {
+    await apple({ storefront: 'us' })
+    routes.push([/\/catalog\/us\/albums\/1499378600\?/, ok({ data: [album('1499378600', 'Stub Album', {}, [SONG])] })])
+    routes.push([/\/catalog\/us\/playlists\/pl\.d25f/, ok({ data: [{ ...CHART, relationships: { tracks: { data: [SONG] } } }] })])
+    const opened = await drawn('collection', { kind: 'album', id: '1499378600' })
+    for (const words of ['Stub Band, 1 song', '1. Stub Song', 'https://music.apple.com/us/album/x/1499378600']) expect(opened).toContain(words)
+    const chart = await drawn('collection', { kind: 'playlist', id: CHART.id })
+    for (const words of ['Apple Music, 1 song', CHART.attributes.url, 'follows this one']) expect(chart).toContain(words)
+    expect(await drawn('collection', { kind: 'album', id: '404' })).toContain('no longer on Apple Music')
+  })
+
+  it("says so when Apple can't be reached", async () => {
+    await apple({ storefront: 'us' })
+    routes.unshift([/amp-api/, { status: 503, body: 'busy' }])
+    expect(await drawn('browse')).toContain("can't be reached")
   })
 })
