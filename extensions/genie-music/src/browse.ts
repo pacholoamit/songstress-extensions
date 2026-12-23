@@ -2,7 +2,7 @@
 // editors' playlists, each opening with its songs and the link that keeps it
 // (Songstress follows a playlist by its link).
 
-import { KeptValue, type Block, type CatalogTrack, type DetailScreen, type RenderContext, type Row } from 'songstress/server'
+import { type Block, type CatalogTrack, type DetailScreen, type RenderContext, type Row } from 'songstress/server'
 import { album, CHARTS, editorsPlaylists, newAlbums, playlist } from './catalogue'
 
 const NAME = 'Genie Music'
@@ -25,7 +25,13 @@ interface Shelves {
   playlists: Card[]
 }
 
-const kept = new KeptValue<Shelves>('shelves')
+/** What Genie last said, in memory: the extension has no store of its own. */
+let kept: { value: Shelves; until: number } | null = null
+
+/** A cover at the size a card draws it, which Genie makes of any of its
+ * pictures: a page asks for all of its own at once, and one that waits too
+ * long stays blank. */
+const small = (url: string) => ({ url: `${url}/dims/resize/300x300` })
 
 async function readShelves(): Promise<{ value: Shelves; until: number }> {
   const [albums, playlists] = await Promise.all([newAlbums(), editorsPlaylists()])
@@ -49,7 +55,7 @@ function shelf(title: string, kind: Kind, cards: Card[]): Block[] {
     id,
     title: name,
     subtitle: by || undefined,
-    image: coverUrl ? { url: coverUrl } : undefined,
+    image: coverUrl ? small(coverUrl) : undefined,
     action: open(kind, id),
   }))
   return [{ type: 'shelf', title, items }]
@@ -69,7 +75,8 @@ export async function browsePage(): Promise<DetailScreen> {
     items: CHARTS.map(({ id, title }) => ({ type: 'row', id, title, subtitle: 'The first 100 songs', icon: 'chart', action: open('playlist', id) })),
   }
   try {
-    const { albums, playlists } = await kept.getOr(readShelves)
+    if (!kept || Date.now() >= kept.until) kept = await readShelves()
+    const { albums, playlists } = kept.value
     return { type: 'detail', children: [charts, ...shelf('New albums', 'album', albums), ...shelf("Editors' playlists", 'playlist', playlists)] }
   } catch (error) {
     return { type: 'detail', children: [charts, unreachable(error)] }
@@ -111,16 +118,6 @@ const KEEP: Record<Kind, string> = {
   playlist: 'To keep it, copy its link and paste it in Playlists, under Import from link. Your copy follows this one as it changes.',
 }
 
-function header(kind: Kind, { title, by, coverUrl, tracks }: Collection): Block {
-  const cover: Block[] = coverUrl ? [{ type: 'image', source: { url: coverUrl }, description: `The cover of ${title}` }] : []
-  const lines: Block[] = [
-    { type: 'text', text: title, style: 'title' },
-    { type: 'text', text: [by, `${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join(', '), tone: 'muted' },
-    { type: 'text', text: KEEP[kind], style: 'caption', tone: 'muted' },
-  ]
-  return { type: 'stack', direction: 'horizontal', align: 'center', gap: 'large', children: [...cover, { type: 'stack', gap: 'small', grow: true, children: lines }] }
-}
-
 function buttons(url: string): Block {
   return {
     type: 'stack',
@@ -133,6 +130,17 @@ function buttons(url: string): Block {
   }
 }
 
+function header(kind: Kind, { title, by, coverUrl, url, tracks }: Collection): Block {
+  const cover: Block[] = coverUrl ? [{ type: 'image', source: { url: coverUrl }, description: `The cover of ${title}` }] : []
+  const lines: Block[] = [
+    { type: 'text', text: title, style: 'title' },
+    { type: 'text', text: [by, `${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join(', '), tone: 'muted' },
+    { type: 'text', text: KEEP[kind], style: 'caption', tone: 'muted' },
+    ...(url ? [buttons(url)] : []),
+  ]
+  return { type: 'stack', direction: 'horizontal', align: 'center', gap: 'large', children: [...cover, { type: 'stack', gap: 'small', grow: true, children: lines }] }
+}
+
 /** One album, playlist or chart, with its songs. */
 export async function collectionPage({ params }: RenderContext): Promise<DetailScreen> {
   const kind: Kind = params.kind === 'album' ? 'album' : 'playlist'
@@ -140,7 +148,7 @@ export async function collectionPage({ params }: RenderContext): Promise<DetailS
     const found = await collection(kind, params.id ?? '')
     if (!found) return { type: 'detail', children: [{ type: 'empty', title: `This ${kind} is no longer on ${NAME}`, icon: kind }] }
     const songs: Block = { type: 'list', items: found.tracks.slice(0, ROWS).map((song, at) => row(song, at, found.by)), empty: { title: 'No songs here' } }
-    return { type: 'detail', children: [header(kind, found), ...(found.url ? [buttons(found.url)] : []), songs] }
+    return { type: 'detail', children: [header(kind, found), songs] }
   } catch (error) {
     return { type: 'detail', children: [unreachable(error)] }
   }

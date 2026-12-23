@@ -20,6 +20,10 @@ interface Page {
 
 const kept = new KeptValue<Page>('charts')
 
+/** A cover at the size it is drawn, of the many Apple makes: a page asks for
+ * all of its pictures at once, and one that waits too long stays blank. */
+const cover = (url: string | undefined, px: 100 | 300 | 600) => (url ? { url: url.replace('/1200x1200', `/${px}x${px}`) } : undefined)
+
 interface Item {
   id: string
   title: string
@@ -33,7 +37,7 @@ function shelf<T extends Item>(title: string, kind: 'album' | 'playlist', items:
     id: item.id,
     title: item.title,
     subtitle: by?.(item) || undefined,
-    image: item.coverUrl ? { url: item.coverUrl } : undefined,
+    image: cover(item.coverUrl, 300),
     action: { type: 'navigate' as const, to: { page: 'collection', params: { kind, id: item.id } } },
   }))
   return [{ type: 'shelf', title, items: cards }]
@@ -52,7 +56,7 @@ function songs(tracks: CatalogTrack[], covers: boolean, title?: string): Block {
     id: `${id}-${at}`,
     title: `${at + 1}. ${name}`,
     subtitle: artists.join(', ') || undefined,
-    image: covers && coverUrl ? { url: coverUrl } : undefined,
+    image: covers ? cover(coverUrl, 100) : undefined,
     menu: linkEntries(url),
   })
   return { type: 'list', title, items: tracks.slice(0, ROWS).map(row), empty: { title: 'No songs here' } }
@@ -106,8 +110,9 @@ function heading(found: CatalogAlbumDetail | CatalogPlaylistDetail): Block {
       { type: 'stack', direction: 'horizontal', gap: 'small', children: linkEntries(url).map((entry, at) => ({ type: 'button', emphasis: at === 0 ? 'primary' : undefined, ...entry })) },
     ],
   }
-  const cover: Block[] = coverUrl ? [{ type: 'image', source: { url: coverUrl }, description: `The cover of ${title}` }] : []
-  return { type: 'stack', direction: 'horizontal', align: 'center', gap: 'large', children: [...cover, beside] }
+  const front = cover(coverUrl, 600)
+  const picture: Block[] = front ? [{ type: 'image', source: front, description: `The cover of ${title}` }] : []
+  return { type: 'stack', direction: 'horizontal', align: 'center', gap: 'large', children: [...picture, beside] }
 }
 
 async function collectionBlocks({ kind, id = '' }: RenderContext['params']): Promise<Block[]> {

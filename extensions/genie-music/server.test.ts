@@ -185,7 +185,7 @@ describe("Genie's page", () => {
   it('shows the charts, the new albums and the playlists, and asks Genie once in a while', async () => {
     const genieMusic = await genie()
     const page = await drawn('browse')
-    for (const words of ['Genie live chart', 'New albums', 'The Winning', "Editors' playlists", 'DJ 감또']) expect(page).toContain(words)
+    for (const words of ['Genie live chart', 'New albums', 'The Winning', "Editors' playlists", 'DJ 감또', '.JPG/dims/resize/300x300']) expect(page).toContain(words)
     expect(await drawn('browse')).toBe(page)
     expect(genieMusic.requests.length).toBe(2)
   })

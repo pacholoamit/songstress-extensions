@@ -161,7 +161,9 @@ describe('the SoundCloud port', () => {
     ['a cover', { title: 'Midnight Drive (cover)' }],
     ['a sped up copy', { title: 'Stub Artist - Midnight Drive [sped up]' }],
     ["a namesake by someone else", { user: { id: 7, username: 'Another' }, publisher_metadata: {} }],
-    ['an hour of it', { duration: 3_600_000 }],
+    ['an hour of it', { duration: 3_600_000, full_duration: 3_600_000 }],
+    ["a stranger's version in another language", { title: '[Stub Artist на русском] Midnight Drive', user: { id: 7, username: 'Another' }, publisher_metadata: {} }],
+    ["a cover its release names", { title: 'Stub Artist - Midnight Drive', publisher_metadata: { artist: 'Another', isrc: 'QZHZD1990824' } }],
   ])('takes %s for no song', async (_, differs) => {
     const mock = await soundcloud()
     const song = { title: 'Midnight Drive', artist: 'Stub Artist', durationS: 2 }
@@ -195,11 +197,23 @@ describe('the SoundCloud port', () => {
     expect(mock.requests.filter((request) => request.url.includes('/search/tracks')).length).toBe(2)
   })
 
-  it('suggests the whole tracks SoundCloud relates to a song, by their own names', async () => {
+  it("reads a song's facts off its artist's own track, though SoundCloud only previews it", async () => {
+    const mock = await soundcloud()
+    const own = { ...TRACK, policy: 'SNIP', duration: 30_000, full_duration: 214_000 }
+    const fan = { ...TRACK, id: 6, title: 'Stub Artist - Midnight Drive', genre: 'Lofi', user: { id: 7, username: 'Another' }, publisher_metadata: { isrc: 'QZHPJ2094570' } }
+    const song = { title: 'Midnight Drive', artist: 'Stub Artist', durationS: 213 }
+    const facts = () => mock.provider('metadata', 'soundcloud').enrich!(song, {})
+    routes.unshift([/\/search\/tracks\?/, ok({ collection: [fan, own] })])
+    expect(await facts()).toMatchObject({ isrc: 'QZABC2500001', genre: 'Synthwave' })
+    routes.unshift([/\/search\/tracks\?/, ok({ collection: [{ ...fan, full_duration: 214_000 }] })])
+    expect(await facts()).toBeNull()
+  })
+
+  it('suggests the tracks SoundCloud relates to a song, by their own names', async () => {
     const mock = await soundcloud()
     const related = [
       { ...TRACK, id: 2, title: 'San Holo - Light', user: { id: 3, username: 'San Holo' }, publisher_metadata: { artist: 'San Holo', isrc: 'NLRD51630379' } },
-      { ...TRACK, id: 3, title: 'Only a taste', policy: 'SNIP' },
+      { ...TRACK, id: 3, title: 'Only a taste', policy: 'SNIP', duration: 30_000, full_duration: 200_000 },
       { ...TRACK, id: 8, title: 'Illenium - Crawl Outta Love (ft. Annika Wells)', publisher_metadata: { artist: 'Illenium, Annika Wells' } },
       { ...TRACK, id: 4, title: 'Neon' },
     ]
@@ -207,6 +221,7 @@ describe('the SoundCloud port', () => {
     const recommend = mock.provider('recommend', 'soundcloud')
     expect(await recommend.similarTracks!({ title: 'Midnight Drive', artist: 'Stub Artist' }, 5, {})).toMatchObject([
       { title: 'Light', artist: 'San Holo', isrc: 'NLRD51630379' },
+      { title: 'Only a taste', artist: 'Stub Artist', durationS: 200 },
       { title: 'Crawl Outta Love (ft. Annika Wells)', artist: 'Illenium, Annika Wells' },
       { title: 'Neon', artist: 'Stub Artist' },
     ])

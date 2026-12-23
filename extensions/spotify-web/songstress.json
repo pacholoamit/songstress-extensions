@@ -30,6 +30,7 @@
   "keywords": ["spotify"],
   "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
   "screenshots": [
+    { "path": "assets/screenshots/page.webp", "width": 1440, "height": 900, "caption": "Spotify Web's page: popular albums, charts and songs", "platform": "web" },
     { "path": "assets/screenshots/albums.webp", "width": 1440, "height": 900, "caption": "Albums and artists from Spotify in Search", "platform": "web" },
     { "path": "assets/screenshots/artists.webp", "width": 1440, "height": 900, "caption": "Search for “Daft Punk”, Spotify Web alone", "platform": "web" },
     { "path": "assets/screenshots/extension.webp", "width": 1440, "height": 900, "caption": "Spotify Web under Manage, Extensions: what it may do", "platform": "web" }

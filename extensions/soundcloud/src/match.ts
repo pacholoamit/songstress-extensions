@@ -9,8 +9,9 @@ import { foldText, type TrackQuery } from 'songstress/server'
 /** What an upload says of itself. */
 export interface Upload {
   title: string
-  /** Everyone it names: the release's artist, the uploader. */
-  names: string[]
+  /** Who its release says plays it, where it says. */
+  by?: string
+  uploader: string
   durationS?: number
 }
 
@@ -55,17 +56,31 @@ export function songName(title: string, artist: string): string {
   return by && rest.length > 0 && letters(first).includes(by) ? rest.join(' - ') : title
 }
 
-/** Whether the upload names the song's artist, in its title or as its own. */
-function names(artist: string, upload: Upload): boolean {
-  const wanted = letters(artist)
-  if (letters([upload.title, ...upload.names].join(' ')).includes(wanted)) return true
-  return upload.names.map(letters).some((name) => name.length > 2 && wanted.includes(name))
+/** Whether a name is the artist's, alone or among others: either may name
+ * more people than the other does. */
+export function isArtist(artist: string, name: string): boolean {
+  const [wanted, said] = [letters(artist), letters(name)]
+  return said.includes(wanted) || (said.length > 2 && wanted.includes(said))
+}
+
+/** What a title may add to a song's name and stay that song's. */
+const NOISE = /^(?:official|original|audio|video|music|lyrics?|visuali[sz]er|h[qd]|free|download|dl|out|now|premiere|release|mix|remaster|remastered|version|album|single|explicit|clean|the|and|by|\d{4})$/
+
+/** Whether the upload is the artist's. Its release says whose it is, else
+ * whoever uploads it; a stranger's names the artist in its title, and calls
+ * the song by no word it does not have: covers name the artist too. */
+function byArtist({ title, artist }: TrackQuery, upload: Upload): boolean {
+  if (upload.by) return isArtist(artist, upload.by)
+  if (isArtist(artist, upload.uploader)) return true
+  const known = new Set(foldText(`${title} ${artist} ${upload.uploader}`).split(' '))
+  const words = foldText(plainTitle(songName(upload.title, artist))).split(' ')
+  return letters(upload.title).includes(letters(artist)) && words.every((word) => known.has(word) || NOISE.test(word))
 }
 
 /** Whether the upload may be the song's own recording: the same version, by
  * the same artist, as long. */
 export function sameRecording(song: TrackQuery, upload: Upload): boolean {
   if (versionOf(song.title) !== versionOf(upload.title) || !namesVersions(song.title, upload.title)) return false
-  if (!names(song.artist, upload)) return false
+  if (!byArtist(song, upload)) return false
   return !song.durationS || !upload.durationS || Math.abs(song.durationS - upload.durationS) <= LENGTH_GAP_S
 }

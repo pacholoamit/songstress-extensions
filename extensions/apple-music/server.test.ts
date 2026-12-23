@@ -239,6 +239,10 @@ describe("Apple Music's page", () => {
     const page = await drawn('browse')
     for (const words of ['Top albums', 'Stub Album', 'Daily Top 100', 'Top 100: Global', 'Top songs', '1. Stub Song']) expect(page).toContain(words)
     for (const words of ['Top playlists', 'City charts']) expect(page).not.toContain(words)
+    // Its covers at the size drawn: every one of them is asked for at once.
+    expect(page).toContain('/300x300bb.jpg')
+    expect(page).toContain('/100x100bb.jpg')
+    expect(page).not.toContain('1200x1200')
     const before = mock.requests.length
     expect(await drawn('browse')).toBe(page)
     expect(mock.requests).toHaveLength(before)

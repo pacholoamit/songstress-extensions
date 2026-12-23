@@ -39,7 +39,7 @@ import {
   type SearchResults,
   type TrackQuery,
 } from 'songstress/server'
-import { plainTitle, sameRecording, songName } from './match'
+import { isArtist, plainTitle, sameRecording, songName, type Upload } from './match'
 
 const SOURCE = 'soundcloud'
 const API = 'https://api-v2.soundcloud.com'
@@ -155,8 +155,18 @@ function artwork(url: string | undefined, size: 'original' | 't500x500'): string
   return url ? url.replace('-large.', `-${size}.`) : undefined
 }
 
+/** Who a track's release says plays it, where it says. */
+function releasedBy(t: ScTrack): string | undefined {
+  return t.publisher_metadata?.artist || t.metadata_artist || undefined
+}
+
+/** How long the whole track is, in seconds: a preview says both lengths. */
+function lengthOf(t: ScTrack): number | undefined {
+  return (t.full_duration || t.duration || 0) / 1000 || undefined
+}
+
 function artistOfTrack(t: ScTrack): string {
-  return t.publisher_metadata?.artist || t.metadata_artist || t.user?.username || ''
+  return releasedBy(t) || t.user?.username || ''
 }
 
 /** The day of the first of the dates SoundCloud gives. */
@@ -188,7 +198,7 @@ function trackOf(t: ScTrack): CatalogTrack | null {
     artists: artist ? [artist] : [],
     artistId: idOf(t.user),
     albumArtist: t.user?.username,
-    durationS: (t.full_duration || t.duration || 0) / 1000 || undefined,
+    durationS: lengthOf(t),
     releaseDate: dayOf(t.release_date, t.display_date, t.created_at),
     coverUrl: coverOf(t.artwork_url, t.user),
     url: t.permalink_url,
@@ -362,19 +372,18 @@ function whole(t: ScTrack | null): t is ScTrack {
   return !!t && t.streamable !== false && (t.access ?? 'playable') === 'playable' && !['SNIP', 'BLOCK'].includes(t.policy ?? '')
 }
 
-function uploadOf(t: ScTrack): { title: string; names: string[]; durationS?: number } {
-  const names = [t.publisher_metadata?.artist, t.metadata_artist, t.user?.username].filter((name): name is string => !!name)
-  return { title: t.title ?? '', names, durationS: (t.duration ?? 0) / 1000 || undefined }
+function uploadOf(t: ScTrack): Upload {
+  return { title: t.title ?? '', by: releasedBy(t), uploader: t.user?.username ?? '', durationS: lengthOf(t) }
 }
 
-/** The whole track that is the song: asked for by its title as it is, then,
- * where that finds none, without who features on it. */
-async function find(song: TrackQuery, min: number): Promise<ScTrack | null> {
+/** The track that is the song, among those `fit` takes: asked for by its
+ * title as it is, then, where that finds none, without who features on it. */
+async function find(song: TrackQuery, min: number, fit: (t: ScTrack) => boolean): Promise<ScTrack | null> {
   if (!song.title) return null
   const wanted = { title: plainTitle(song.title), artist: song.artist, durationS: song.durationS }
   for (const title of new Set([song.title, wanted.title])) {
-    const page = await api<Page<ScTrack>>('search/tracks', { q: `${title} ${song.artist}`.trim(), limit: 20, access: 'playable' })
-    const same = (page?.collection ?? []).filter((t) => whole(t) && sameRecording(song, uploadOf(t)))
+    const page = await api<Page<ScTrack>>('search/tracks', { q: `${title} ${song.artist}`.trim(), limit: 20 })
+    const same = (page?.collection ?? []).filter((t) => fit(t) && sameRecording(song, uploadOf(t)))
     // The artist's own upload before another's that names them in its title.
     const best = (by: (t: ScTrack) => string): ScTrack | null =>
       bestMatch(wanted, same, (t) => ({ ...uploadOf(t), title: plainTitle(songName(t.title ?? '', song.artist)), artist: by(t) }), min)
@@ -383,6 +392,10 @@ async function find(song: TrackQuery, min: number): Promise<ScTrack | null> {
   }
   return null
 }
+
+/** The artist's own track of the song, for what SoundCloud knows of it: a
+ * preview tells as much as the whole, a stranger's upload nothing. */
+const findOwn = (song: TrackQuery): Promise<ScTrack | null> => find(song, 65, (t) => isArtist(song.artist, artistOfTrack(t)))
 
 function recommendedOf(t: ScTrack): RecommendedTrack | null {
   const track = trackOf(t)
@@ -394,10 +407,10 @@ function recommendedOf(t: ScTrack): RecommendedTrack | null {
 
 /** The tracks SoundCloud relates to the song, where it has the song. */
 async function similar(song: TrackQuery, limit: number): Promise<RecommendedTrack[]> {
-  const found = await find(song, 65)
+  const found = await findOwn(song)
   if (!found) return []
   const page = await api<Page<ScTrack>>(`tracks/${found.id}/related`, { limit })
-  return present((page?.collection ?? []).filter(whole).map(recommendedOf)).slice(0, limit)
+  return present((page?.collection ?? []).map(recommendedOf)).slice(0, limit)
 }
 
 // ── links ───────────────────────────────────────────────────────────────────
@@ -598,7 +611,7 @@ registerCatalog(SOURCE, {
 
 songstress.providers.metadata.register(SOURCE, {
   enrich: async (track) => {
-    const found = await find(track, 60)
+    const found = await findOwn(track)
     if (!found) return null
     return { isrc: releaseOf(found).isrc, genre: found.genre || undefined, label: found.label_name || undefined }
   },
@@ -610,7 +623,7 @@ songstress.providers.recommend.register(SOURCE, {
 
 songstress.providers.download.register(SOURCE, {
   check: async (track) => {
-    const found = await find(track, 65)
+    const found = await find(track, 65, whole)
     return found ? { available: true, id: String(found.id) } : { available: false }
   },
   locate: (request) => locate(request.id),

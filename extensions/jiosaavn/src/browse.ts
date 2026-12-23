@@ -2,7 +2,7 @@
 // picks in the languages chosen, each opening with its songs and the link
 // that keeps it (Songstress follows a playlist by its link).
 
-import { KeptValue, type Block, type CatalogTrack, type DetailScreen, type RenderContext, type Row } from 'songstress/server'
+import { type Block, type CatalogTrack, type DetailScreen, type RenderContext, type Row } from 'songstress/server'
 import { fetchAlbum, fetchPlaylist, home, languages, type HomeItem } from './catalogue'
 
 /** How long the page's lists are shown again before JioSaavn is asked anew. */
@@ -22,9 +22,12 @@ interface Home {
   /** The languages it was read in: other ones have another home page. */
   lang: string
   lists: Block[]
+  /** When JioSaavn is asked again. */
+  until: number
 }
 
-const kept = new KeptValue<Home>('home')
+/** The home page last read, in memory: the extension has no store of its own. */
+let kept: Home | null = null
 
 /** Copies a link, or opens it at JioSaavn. */
 function linkMenu(url = ''): Row['menu'] {
@@ -42,16 +45,16 @@ function homeRow({ kind, item }: HomeItem): Row {
   return { ...row, subtitle: by || undefined, icon: kind, action: { type: 'navigate', to: { page: 'collection', params: { kind, id: item.id } } } }
 }
 
-async function readHome(lang: string): Promise<{ value: Home; until: number }> {
+async function readHome(lang: string): Promise<Home> {
   const holds = await home()
   const lists = PARTS.map(({ part, title }) => ({ type: 'list' as const, title, items: holds(part).slice(0, ROWS).map(homeRow) }))
-  return { value: { lang, lists: lists.filter(({ items }) => items.length > 0) }, until: Date.now() + KEPT_MS }
+  return { lang, lists: lists.filter(({ items }) => items.length > 0), until: Date.now() + KEPT_MS }
 }
 
 async function homeLists(): Promise<Block[]> {
   const lang = await languages()
-  if ((await kept.get())?.lang !== lang) await kept.delete()
-  return (await kept.getOr(() => readHome(lang))).lists
+  if (kept?.lang !== lang || Date.now() >= kept.until) kept = await readHome(lang)
+  return kept.lists
 }
 
 /** A page, or what it says when JioSaavn could not be asked. */

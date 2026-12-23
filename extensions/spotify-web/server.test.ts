@@ -210,7 +210,7 @@ describe("Spotify Web's page", () => {
   it('shows what Spotify has today, with the covers it may show, and asks once in a while', async () => {
     const mock = await spotify()
     const page = await drawn('browse')
-    for (const words of ['Trending songs', 'Together Forever', 'Popular albums and singles', 'Whenever You Need Somebody', 'Rick Astley Radio', 'i.scdn.co']) expect(page).toContain(words)
+    for (const words of ['Trending songs', 'Together Forever', 'Popular albums and singles', 'Whenever You Need Somebody', 'Rick Astley Radio', 'i.scdn.co/image/ab67616d00001e02abc', 'i.scdn.co/image/ab67616d00004851abc']) expect(page).toContain(words)
     for (const words of ['Popular artists', 'spotifycdn']) expect(page).not.toContain(words)
     const asked = mock.requests.length
     expect(await drawn('browse')).toBe(page)

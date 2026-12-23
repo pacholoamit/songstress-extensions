@@ -33,6 +33,7 @@
   "keywords": ["apple-music", "itunes", "lyrics"],
   "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
   "screenshots": [
+    { "path": "assets/screenshots/page.webp", "width": 1440, "height": 900, "caption": "Apple Music's page: its top albums and the daily charts", "platform": "web" },
     { "path": "assets/screenshots/albums.webp", "width": 1440, "height": 900, "caption": "Albums from Apple Music in Search", "platform": "web" },
     { "path": "assets/screenshots/artists.webp", "width": 1440, "height": 900, "caption": "Search for “Coldplay”, Apple Music alone", "platform": "web" },
     { "path": "assets/screenshots/extension.webp", "width": 1440, "height": 900, "caption": "Apple Music under Manage, Extensions: what it may do", "platform": "web" }

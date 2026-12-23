@@ -12,10 +12,15 @@ const ROWS = 200
 
 const kept = new KeptValue<Block[]>('home')
 
-/** A cover a page may show: those on the hosts the manifest names. Spotify
- * keeps the covers it draws for a radio on another. */
-function picture(url = ''): { url: string } | undefined {
-  return parseUrl(url)?.host.endsWith('.scdn.co') ? { url } : undefined
+/** The start of a cover's name at Spotify says its size: 64, 300 or 640. */
+const SIZES = { row: 'ab67616d00004851', card: 'ab67616d00001e02', page: 'ab67616d0000b273' }
+
+/** A cover a page may show, at the size it is drawn (a page asks for all of
+ * its pictures at once, and one that waits too long stays blank): those on
+ * the hosts the manifest names. Spotify keeps the covers it draws for a
+ * radio on another. */
+function picture(size: keyof typeof SIZES, url = ''): { url: string } | undefined {
+  return parseUrl(url)?.host.endsWith('.scdn.co') ? { url: url.replace('ab67616d000082c1', SIZES[size]) } : undefined
 }
 
 function songRow({ id, title, artists, coverUrl, url = '' }: CatalogTrack, at: number, pictured: boolean): Row {
@@ -24,7 +29,7 @@ function songRow({ id, title, artists, coverUrl, url = '' }: CatalogTrack, at: n
     id: `${id}-${at}`,
     title: `${at + 1}. ${title}`,
     subtitle: artists.join(', ') || undefined,
-    image: pictured ? picture(coverUrl) : undefined,
+    image: pictured ? picture('row', coverUrl) : undefined,
     menu: [
       { title: 'Copy link', icon: 'copy', action: { type: 'copy', text: url } },
       { title: 'Open on Spotify', icon: 'external', action: { type: 'openUrl', url } },
@@ -42,7 +47,7 @@ interface Entry {
 }
 
 function entry(kind: 'album' | 'playlist', { id, title, coverUrl }: { id: string; title: string; coverUrl?: string }, by?: string): Entry {
-  return { id, title, subtitle: by || undefined, image: picture(coverUrl), action: { type: 'navigate', to: { page: 'collection', params: { kind, id } } } }
+  return { id, title, subtitle: by || undefined, image: picture('card', coverUrl), action: { type: 'navigate', to: { page: 'collection', params: { kind, id } } } }
 }
 
 /** Entries as a shelf of covers, or as a list where there is none to show. */
@@ -116,7 +121,7 @@ async function collection(kind: string | undefined, id: string): Promise<Found |
 }
 
 function header({ title, by, coverUrl, url = '', tracks, keep }: Found): Block {
-  const cover = picture(coverUrl)
+  const cover = picture('page', coverUrl)
   const count = `${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`
   const words: Block = {
     type: 'stack',
