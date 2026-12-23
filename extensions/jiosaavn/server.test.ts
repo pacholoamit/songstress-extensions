@@ -29,6 +29,34 @@ const SONG = {
   },
 }
 
+const UNSEALED = 'https://aac.saavncdn.com/123/0123456789abcdef0123456789abcdef_96.mp4'
+/** SONG as JioSaavn lists it again: under another title, on another album. */
+const again = (id: string, title: string, album: string, duration = '262') => ({ ...SONG, id, title, more_info: { ...SONG.more_info, album, duration } })
+const PLAYLIST = {
+  id: '1134543272',
+  title: 'Hindi: India Superhits Top 50',
+  type: 'playlist',
+  list_count: '1',
+  perma_url: 'https://www.jiosaavn.com/featured/hindi-india-superhits-top-50/zlJfJYVuyjpxWb5,FqsjKg__',
+  more_info: { firstname: 'JioSaavn' },
+}
+const ALBUM = {
+  id: '1139549',
+  title: 'Aashiqui 2',
+  type: 'album',
+  perma_url: 'https://www.jiosaavn.com/album/aashiqui-2/-iNdCmFNV9o_',
+  more_info: { song_count: '10', release_date: '2013-04-04', artistMap: { primary_artists: [{ id: '702592', name: 'Mithoon' }] } },
+}
+const LAUNCH = {
+  charts: [PLAYLIST],
+  new_albums: [ALBUM, { ...SONG, id: 'NewSong1', title: 'Humdard &amp; More' }],
+  top_playlists: [],
+  new_trending: [{ id: '9', title: 'A show', type: 'show' }],
+  radio: [{ id: 'r', title: 'Arijit Radio', type: 'radio_station' }],
+}
+
+/** While true, JioSaavn answers nothing but errors. */
+let down = false
 /** JioSaavn's answers, by address: any other is a 404. */
 let routes: [RegExp, unknown][] = []
 let host: MockHost
@@ -42,8 +70,9 @@ async function jiosaavn(): Promise<MockHost> {
     manifest,
     settings: { lang: 'hindi, english' },
     fetch: (url) => {
+      if (down) return { status: 503, body: 'busy' }
       const found = routes.find(([address]) => address.test(url))
-      return found ? { body: JSON.stringify(found[1]), headers: { 'content-type': 'application/json' } } : { status: 404, body: 'not found' }
+      return found ? { body: found[1] === '' ? '' : JSON.stringify(found[1]), headers: { 'content-type': 'application/json' } } : { status: 404, body: 'not found' }
     },
   })
   vi.resetModules()
@@ -51,7 +80,13 @@ async function jiosaavn(): Promise<MockHost> {
   return host
 }
 
-afterEach(() => host.remove())
+afterEach(() => {
+  down = false
+  host.remove()
+})
+
+/** Search answers these songs, whatever is asked. */
+const holds = (...songs: unknown[]) => routes.unshift([/__call=search\.getResults&/, { results: songs }])
 
 describe('the JioSaavn port', () => {
   it('searches, in the languages the admin chose', async () => {
@@ -94,5 +129,101 @@ describe('the JioSaavn port', () => {
     routes.push([/__call=webapi\.get&.*token=EToxUyFpcwQ/, { songs: [SONG] }])
     const link = await saavn.provider('links', 'jiosaavn').resolve('https://www.jiosaavn.com/song/tum-hi-ho/EToxUyFpcwQ', {})
     expect(link).toMatchObject({ type: 'track', track: { id: 'AbCdEf12', title: 'Tum Hi Ho' } })
+  })
+
+  it('hands out no more than was asked for, though its first page always holds ten', async () => {
+    const saavn = await jiosaavn()
+    holds(...Array.from({ length: 10 }, (_, n) => again(`Song000${n}`, `Song ${n}`, 'Album')))
+    const found = await saavn.provider('search', 'jiosaavn').search({ text: 'song', types: ['track'], limit: 5, offset: 0 }, {})
+    expect(found.tracks?.map((track) => track.id)).toEqual(['Song0000', 'Song0001', 'Song0002', 'Song0003', 'Song0004'])
+  })
+
+  it('knows a song under the name its film gives it, and takes it from the album wanted', async () => {
+    const saavn = await jiosaavn()
+    const download = saavn.provider('download', 'jiosaavn')
+    const song = { title: 'Tum Hi Ho (From "Aashiqui 2")', artist: 'Arijit Singh', durationS: 262 }
+    holds(again('Collect1', 'Tum Hi Ho', 'Love Songs'), again('AbCdEf12', 'Tum Hi Ho', 'Aashiqui 2'))
+    expect(await download.check(song, {})).toEqual({ available: true, id: 'Collect1' })
+    expect(await download.check({ ...song, album: 'Aashiqui 2' }, {})).toEqual({ available: true, id: 'AbCdEf12' })
+    // Another version is another recording, however alike the rest.
+    holds(again('Remix001', 'Tum Hi Ho (Remix)', 'Aashiqui 2'))
+    expect(await download.check(song, {})).toEqual({ available: false })
+  })
+
+  it('searches again without what a title says in brackets', async () => {
+    const saavn = await jiosaavn()
+    routes = [[/search\.getResults&.*q=Tum(?:%20|\+)Hi(?:%20|\+)Ho(?:%20|\+)Arijit/, { results: [SONG] }]]
+    const found = await saavn.provider('download', 'jiosaavn').check({ title: 'Tum Hi Ho (feat. Mithoon)', artist: 'Arijit Singh', durationS: 262 }, {})
+    expect(found).toEqual({ available: true, id: 'AbCdEf12' })
+    expect(saavn.requests).toHaveLength(2)
+  })
+
+  it('recommends what JioSaavn relates to a song, by the names a library has them under', async () => {
+    const saavn = await jiosaavn()
+    routes.push([/__call=reco\.getreco&.*ctx=android.*pid=AbCdEf12/, { AbCdEf12: [again('Other001', 'Humdard (From &quot;Ek Villain&quot;)', 'Ek Villain')] }])
+    const recommend = saavn.provider('recommend', 'jiosaavn')
+    const found = await recommend.similarTracks!({ title: 'Tum Hi Ho', artist: 'Arijit Singh' }, 20, {})
+    expect(found).toEqual([expect.objectContaining({ title: 'Humdard', artist: 'Arijit Singh', album: 'Ek Villain', durationS: 262 })])
+    expect(await recommend.similarTracks!({ title: 'Something Else', artist: 'Arijit Singh' }, 20, {})).toEqual([])
+  })
+
+  it("reads an artist's life, and says a release of one song is a single", async () => {
+    const saavn = await jiosaavn()
+    const bio = JSON.stringify([{ text: 'He sings "softly" &amp; well.', sequence: 1 }, { text: 'More.', sequence: 2 }])
+    const single = { ...ALBUM, id: '2', title: 'Bandeya', more_info: { ...ALBUM.more_info, song_count: '1' } }
+    routes.push([/artist\.getArtistPageDetails&.*artistId=459320/, { artistId: '459320', name: 'Arijit Singh', bio, topAlbums: [ALBUM, single], topSongs: [SONG] }])
+    const artist = await saavn.provider('lookup', 'jiosaavn').artist!('459320', {})
+    expect(artist?.biography).toBe('He sings "softly" & well.')
+    expect(artist?.albums.map(({ title, kind }) => [title, kind])).toEqual([['Aashiqui 2', 'album'], ['Bandeya', 'single']])
+  })
+
+  it('names the composer where a film names nobody else, and takes an empty answer for nothing there', async () => {
+    const saavn = await jiosaavn()
+    const score = { ...ALBUM, title: 'Avengers:  Doomsday', more_info: { artistMap: { primary_artists: [], artists: [{ name: 'Alan Silvestri', role: 'music' }, { name: 'Alan Silvestri', role: 'music' }, { name: 'An Actor', role: 'starring' }] } } }
+    routes.push([/webapi\.get&.*token=here_/, { ...score, list: [] }], [/webapi\.get&.*token=gone_/, ''])
+    const links = saavn.provider('links', 'jiosaavn')
+    expect(await links.resolve('https://www.jiosaavn.com/album/avengers-doomsday/here_', {})).toMatchObject({ album: { title: 'Avengers: Doomsday', artists: ['Alan Silvestri'] } })
+    expect(await links.resolve('https://www.jiosaavn.com/album/nothing/gone_', {})).toBeNull()
+  })
+
+  it('auditions a song, and says a failure of JioSaavn is one', async () => {
+    const saavn = await jiosaavn()
+    const played = await saavn.provider('play', 'jiosaavn').resolve({ id: 'AbCdEf12', title: 'Tum Hi Ho', artists: ['Arijit Singh'] }, {})
+    expect(played).toMatchObject({ url: UNSEALED.replace('_96', '_160'), container: 'm4a' })
+    down = true
+    await expect(saavn.provider('search', 'jiosaavn').search({ text: 'x', types: ['track'], limit: 5, offset: 0 }, {})).rejects.toThrow()
+  })
+})
+
+describe("JioSaavn's page", () => {
+  const drawn = async (page: string, params?: Record<string, string>) => JSON.stringify(await host.render('page', page, { params }))
+
+  it('shows its charts and new releases, and asks once in a while', async () => {
+    const saavn = await jiosaavn()
+    routes.push([/__call=webapi\.getLaunchData&/, LAUNCH])
+    const page = await drawn('browse')
+    for (const words of ['Top charts', 'India Superhits Top 50', 'New releases', 'Aashiqui 2', 'Humdard & More']) expect(page).toContain(words)
+    // Nothing for a part that is empty, nor for what Songstress can't open.
+    for (const words of ["Editors' picks", 'Trending now', 'Arijit Radio']) expect(page).not.toContain(words)
+    expect(await drawn('browse')).toBe(page)
+    expect(saavn.requests).toHaveLength(1)
+  })
+
+  it('opens an album and a chart with their songs and their link', async () => {
+    const saavn = await jiosaavn()
+    routes.push([/content\.getAlbumDetails&.*albumid=1139549/, { ...ALBUM, list: [SONG] }], [/playlist\.getDetails&.*listid=1134543272/, { ...PLAYLIST, list: [SONG] }])
+    const album = await drawn('collection', { kind: 'album', id: '1139549' })
+    for (const words of ['Mithoon, 1 song', '1. Tum Hi Ho', ALBUM.perma_url]) expect(album).toContain(words)
+    const chart = await drawn('collection', { kind: 'playlist', id: '1134543272' })
+    for (const words of ['1. Tum Hi Ho', PLAYLIST.perma_url, 'follows this one']) expect(chart).toContain(words)
+    expect(await drawn('collection', { kind: 'album', id: '404' })).toContain('no longer on JioSaavn')
+    expect(saavn.requests.every(({ url }) => url.startsWith('https://www.jiosaavn.com/'))).toBe(true)
+  })
+
+  it("says so when JioSaavn can't be reached", async () => {
+    await jiosaavn()
+    down = true
+    expect(await drawn('browse')).toContain("can't be reached")
+    expect(await drawn('collection', { kind: 'playlist', id: '1134543272' })).toContain("can't be reached")
   })
 })
