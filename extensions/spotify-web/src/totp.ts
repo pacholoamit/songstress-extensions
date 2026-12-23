@@ -3,7 +3,7 @@
 // player derives from a published list of bytes. The engine has no
 // crypto.subtle, so SHA-1 is written out here (FIPS 180-4).
 //
-// From the Mornye "spotify-web" extension 1.10.4 (Copyright 2026 zarzet,
+// From the Mornye "spotify-web" extension 1.10.9 (Copyright 2026 zarzet,
 // LGPL-3.0-only; see NOTICE): the secrets and their derivation as it wrote
 // them.
 
