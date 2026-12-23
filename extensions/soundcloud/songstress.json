@@ -3,24 +3,27 @@
   "manifestVersion": 1,
   "id": "songstress.soundcloud",
   "name": "SoundCloud",
-  "version": "1.0.2",
-  "description": "Search SoundCloud, open its tracks, sets and artists from a link, and acquire the tracks it streams in full.",
+  "version": "1.1.0",
+  "description": "Search SoundCloud, open its tracks, sets and artists from a link, find songs like yours, and acquire the tracks it streams in full.",
   "engines": { "songstress": "^0.1.10" },
   "license": "LGPL-3.0-only",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
   "support": "https://github.com/pacholoamit/songstress-extensions/issues",
   "about": [
     "SoundCloud adds SoundCloud to Songstress's search: tracks, sets and artists, beside your library and your other sources. A soundcloud.com link, a short on.soundcloud.com one included, opens as its page.",
-    "Tracks SoundCloud streams in full can be **acquired** into your library, once an admin turns that on. A preview is never taken for the whole song."
+    "Radio and Auto DJ can draw on the tracks SoundCloud relates to a song, once you turn SoundCloud on under Settings, Playback, Recommendations.",
+    "Tracks SoundCloud streams in full can be **acquired** into your library, once an admin turns that on. A preview is never taken for the whole song, nor a remix, a cover or a live take for the song itself."
   ],
   "useCases": [
     "Find a DJ mix, a remix or a live set that other catalogues don't carry.",
     "Open a SoundCloud link someone sent you.",
+    "Start a radio that goes where SoundCloud's listeners go next.",
     "Keep a set's tracks in your own library."
   ],
   "howItWorks": [
     "Your server reads soundcloud.com once for the client id its site uses, keeps it, and asks SoundCloud's API with it, so a search doesn't fetch the site each time. It needs no SoundCloud account.",
-    "Playing and downloading reach the servers SoundCloud's audio streams from, and are off until an admin turns them on. Its results sit beside Songstress's own sources, never in their place."
+    "Songs like yours come from SoundCloud's own related tracks. For those your server sends it the title and the artist of the song you start from, and nothing about you.",
+    "Downloading reaches the servers SoundCloud's audio streams from, and is off until an admin turns it on. SoundCloud streams in short segments, so a track plays once it is in your library, not before. Its results sit beside Songstress's own sources, never in their place."
   ],
   "categories": ["sources"],
   "keywords": ["soundcloud"],
@@ -36,7 +39,7 @@
       "reason": "Reach SoundCloud's site and API, and the servers its audio streams from.",
       "hosts": ["soundcloud.com", "api-v2.soundcloud.com", "on.soundcloud.com", "m.soundcloud.com", "*.sndcdn.com", "*.media-streaming.soundcloud.cloud"]
     },
-    "providers": { "reason": "Add SoundCloud's results beside Songstress's own sources." },
+    "providers": { "reason": "Add SoundCloud's results and its related tracks beside Songstress's own sources." },
     "storage": { "reason": "Keep the client id SoundCloud's site hands out, rather than ask for it on every search." }
   },
   "contributes": {
@@ -45,7 +48,7 @@
       "lookup": [{ "id": "soundcloud", "types": ["track", "album", "artist", "playlist"] }],
       "links": [{ "id": "soundcloud", "patterns": ["soundcloud.com"] }],
       "metadata": [{ "id": "soundcloud", "supports": ["enrich"] }],
-      "play": [{ "id": "soundcloud" }],
+      "recommend": [{ "id": "soundcloud", "modes": ["track"] }],
       "download": [{ "id": "soundcloud", "qualities": [{ "id": "aac-160", "title": "AAC up to 160 kbps" }] }]
     }
   }
