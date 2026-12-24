@@ -29,7 +29,7 @@ export const lesson: LessonMeta = {
   },
   since: '0.1.13',
   explain: [
-    'A view is the extension’s own HTML file. With `inApp`, `songstress build` makes it from `src/<name>.html` and `.ts`: the markup drawn inside the app as `VIEW_MARKUP` allows, styled with the theme’s `VIEW_TOKENS`, within `VIEW_CAPS`.',
+    'A view is the extension’s own HTML file. With `inApp`, `songstress build` makes it from `src/<name>.html`, `.css` and `.ts`: the markup drawn inside the app as `VIEW_MARKUP` allows, styled with the theme’s `VIEW_TOKENS`, within `VIEW_CAPS`.',
     'Its code runs in a worker with `songstress/view`: `update` changes an element by id, `on` hears the person, the theme and `ui.views.post`, and `drawCanvas` draws. `openView` holds one for a test.',
     'Opened, a view is a page of its own; an overlay naming it (`overlays[].view`) draws it beside the page that posts to it.',
   ],

@@ -4,7 +4,7 @@
 
 import type { Platform } from 'songstress/client'
 import { CLIENT_HOOKS, SERVER_HOOKS } from 'songstress/manifest'
-import { createStoredStore, Segmented, Stack, Text, useEffect, useState, useStore } from 'songstress/ui'
+import { createStoredStore, ProseText, Segmented, Stack, useEffect, useState, useStore } from 'songstress/ui'
 import { scratchKey } from '../../kit/reset'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
@@ -46,7 +46,7 @@ export function Practice({ meet, note, client }: PracticeProps) {
       <TryIt knobs={knobs}>
         <Example onInfo={() => meet(0)} />
       </TryIt>
-      <Text style="code">{HOOKS[side].join(', ')}</Text>
+      <ProseText blocks={[HOOKS[side].map((hook) => `\`${hook}\``).join(', ')]} />
     </Stack>
   )
 }

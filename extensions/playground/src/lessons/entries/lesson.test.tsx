@@ -1,14 +1,19 @@
 import { API_VERSION } from 'songstress'
+import { CLIENT_HOOKS, SERVER_HOOKS } from 'songstress/manifest'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext, PHONE } from '../../kit/testing'
-import { showsDone, wordsOf } from '../../kit/tree'
+import { nodesOf, showsDone, wordsOf } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 
 // The lesson walked as a person takes it, on a mock app.
 
 let host: MockHost
+
+/** The paragraphs a page shows: a list of names wraps in one, where a line of code would run on. */
+const paragraphsOf = (tree: unknown) => nodesOf(tree).flatMap((node) => (node.type === 'prose' ? (node.blocks as string[]) : []))
+const listed = (hooks: readonly string[]) => hooks.map((hook) => `\`${hook}\``).join(', ')
 
 beforeEach(async () => {
   host = clientHost()
@@ -33,8 +38,8 @@ it('keeps the apps it was opened in, and lists the hooks of each side', async ()
   const phone = await host.mount('page', 'lesson', lessonContext('entries', PHONE))
   await vi.waitFor(() => expect(wordsOf(phone.tree)).toContain('Opened in the web app and an iPhone or iPad'))
   expect(showsDone(phone.tree)).toBe(false)
-  expect(wordsOf(phone.tree).some((word) => word.startsWith('onPlay, onScrobble'))).toBe(true)
+  expect(paragraphsOf(phone.tree)).toContain(listed(SERVER_HOOKS))
   await phone.change('Hooks an entry may list', 'client')
-  expect(wordsOf(phone.tree).some((word) => word.startsWith('onPlay, onPause'))).toBe(true)
+  expect(paragraphsOf(phone.tree)).toContain(listed(CLIENT_HOOKS))
   await phone.unmount()
 })

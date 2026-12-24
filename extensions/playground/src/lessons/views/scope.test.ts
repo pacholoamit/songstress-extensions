@@ -37,8 +37,9 @@ it('answers the person, the app and Playground', async () => {
 })
 
 it('holds to what an app keeps of its markup and its theme', () => {
-  const kept = new Set<string>(
-    ['html', 'head', 'body', ...VIEW_MARKUP.elements])
+  // The markup alone: of a whole document the build takes what its body
+  // holds, so a style in its head would be lost.
+  const kept = new Set<string>(VIEW_MARKUP.elements)
   const tags = [...html.matchAll(/<([a-z][a-z0-9]*)/g)].map((tag) => tag[1])
   expect(tags.filter((tag) => !kept.has(tag ?? ''))).toEqual([])
   const tokens = new Set<string>(VIEW_TOKENS)

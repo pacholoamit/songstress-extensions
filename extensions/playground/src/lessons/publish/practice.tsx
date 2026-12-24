@@ -15,7 +15,7 @@ import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
 import { blocksOf, Example } from './example'
 
-const START = 'Night Radio plays something quiet from your library when the evening comes, **and stops at midnight**.'
+const START = 'Night Radio plays something quiet from your library in the evening, **and stops at midnight**.'
 
 /** Each field of a listing: what it holds, the six a listing needs first. */
 const FIELDS: Readonly<Record<string, string>> = {

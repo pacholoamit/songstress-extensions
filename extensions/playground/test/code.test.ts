@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { songstress } from 'songstress/server'
 import type { MockHost } from 'songstress/testing'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { COURSE } from '../src/kit/course'
 import { shownOf, tabId } from '../src/kit/region'
 import { shownText } from '../src/kit/shownCode'
@@ -86,9 +86,19 @@ describe('the app’s lesson page', () => {
 })
 
 describe('the package', () => {
-  it('holds each file’s text once, in the server entry, and none in the client entry', { timeout: 120_000 }, () => {
+  beforeAll(() => {
     const sdk = dirname(createRequire(import.meta.url).resolve('songstress/package.json'))
     execFileSync(process.execPath, [join(sdk, 'src/cli/main.ts'), 'build', ROOT], { stdio: 'pipe' })
+  }, 120_000)
+
+  it('holds its view as the lesson shows it, the style with the markup', () => {
+    const views = COURSE.find((each) => each.id === 'views') as LessonData
+    const markup = fileOf(views, 'scope.html').trim()
+    expect(markup).toMatch(/^<style>/)
+    expect(readFileSync(join(ROOT, 'dist/lessons/views/scope.html'), 'utf8')).toContain(markup)
+  })
+
+  it('holds each file’s text once, in the server entry, and none in the client entry', () => {
     const server = readFileSync(join(ROOT, 'dist/server.js'), 'utf8')
     const client = readFileSync(join(ROOT, 'dist/client.js'), 'utf8')
     // A comment the bundler leaves out of code: in a bundle only a file read as text holds it.
