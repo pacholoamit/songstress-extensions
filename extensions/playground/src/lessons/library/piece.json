@@ -1,0 +1,9 @@
+{
+  "permissions": { "library.read": {}, "listening.playlists": {} },
+  "contributes": {
+    "commands": [
+      { "id": "library-open", "title": "Open an item of the library on the server", "run": "server" },
+      { "id": "library-search", "title": "Search the library on the server", "run": "server" }
+    ]
+  }
+}

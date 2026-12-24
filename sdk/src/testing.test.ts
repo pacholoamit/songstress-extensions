@@ -110,8 +110,11 @@ describe('the mock host with a manifest', () => {
       code: 'permission-denied',
       message: 'secrets.get needs the permission "secrets", which the manifest does not ask for.',
     })
-    // A registration is refused at once, as on a real host.
-    expect(() => server.jobs.register('sync', () => undefined)).toThrow(/needs the permission "jobs"/)
+    // A registration whose permission the manifest does not ask for is refused at once, as on a real host: it can
+    // never work (testdata/data/refused-registers.json).
+    expect(() => server.jobs.register('sync', () => undefined)).toThrow(
+      'jobs.register needs the jobs permission, which songstress.json does not ask for: add "jobs" to its permissions',
+    )
     await expect(server.storage.get('waiting')).resolves.toBeUndefined()
     expect((await server.host.info()).extension).toEqual({ id: 'acme.tunelog', version: '1.2.0' })
   })

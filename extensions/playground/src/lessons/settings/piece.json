@@ -1,0 +1,11 @@
+{
+  "contributes": {
+    "settings": [
+      { "key": "greeting", "type": "string", "title": "Greeting", "scope": "user", "section": "Practice", "default": "Hello" },
+      { "key": "times", "type": "number", "title": "Times to say it", "scope": "user", "section": "Practice", "default": 1, "maximum": 3 },
+      { "key": "loud", "type": "boolean", "title": "Say it in capitals", "scope": "user", "section": "Practice" }
+    ],
+    "commands": [{ "id": "settings-say", "title": "Say my greeting", "run": "server" }],
+    "menus": { "settings/actions": [{ "command": "settings-say", "when": "setting.greeting" }] }
+  }
+}

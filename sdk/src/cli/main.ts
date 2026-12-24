@@ -66,7 +66,7 @@ interface Run {
 /** Each command, by its name: its exit code. */
 const COMMANDS: Readonly<Record<string, (run: Run) => Promise<number>>> = {
   async build({ folder, say }) {
-    for (const entry of await build(folder)) say(`built ${entry}`)
+    for (const built of await build(folder)) say(`built ${built.path}`)
     return 0
   },
   async check({ folder, values, say }) {
@@ -75,8 +75,7 @@ const COMMANDS: Readonly<Record<string, (run: Run) => Promise<number>>> = {
     return ok ? 0 : 1
   },
   async pack({ folder, values, say }) {
-    await build(folder)
-    const { name, archive } = await pack(folder)
+    const { name, archive } = await pack(folder, await build(folder))
     const out = values.out ?? join(process.cwd(), name)
     await writeFile(out, archive)
     say(`packed ${out} (${archive.length} bytes)`)

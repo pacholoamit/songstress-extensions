@@ -1,0 +1,6 @@
+{
+  "contributes": {
+    "pages": [{ "id": "form", "title": "Practice form", "render": "server", "icon": "edit" }],
+    "commands": [{ "id": "form-done", "title": "Send the practice form", "run": "server" }]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://songstress.app/schema/extension/v1.json",
+  "manifestVersion": 1,
+  "id": "songstress.playground",
+  "name": "Playground",
+  "version": "1.0.0",
+  "description": "Learn to build Songstress extensions in short lessons, one part of the SDK at a time, each with the code that runs it.",
+  "engines": {
+    "songstress": "^0.1.17"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/pacholoamit/songstress-extensions",
+  "support": "https://github.com/pacholoamit/songstress-extensions/issues",
+  "about": [
+    "Playground teaches you to build Songstress extensions, inside Songstress. Its 87 short lessons, in 12 tracks, cover every part of the SDK an extension uses: components, controls and forms, state, the surfaces an extension adds to the apps, the server, Songstress's data, providers, themes, settings and sign-in, and testing and shipping.",
+    "Each lesson explains one part in a few lines, runs it live on the page, and shows the code that runs it, as it is in the extension's repository, with a button that copies it. It asks one to three things of you, such as a press, a choice or a line to type, checks each one as you do it, and marks the lesson \"Done\".",
+    "Lessons run in place in the apps that run extension code: the web app, the macOS app, and phone builds that are not from an app store. Canvas, overlays and in-app views need a computer, and their lessons say where to open them. In other apps, Playground opens as a guide your server draws, with every lesson's words and 12 lessons you can try there.",
+    "Your progress is kept for you and follows you to every device. \"Reset my progress\", on the course's home, starts it again."
+  ],
+  "useCases": [
+    "Learn the SDK one part at a time, trying each part as you read about it.",
+    "Find the lesson for a component, a hook or a call by its name.",
+    "Try hooks, jobs, routes and practice music sources on your own server before you write your own.",
+    "Start your own extension when you finish: the course's home then gives the command that writes one."
+  ],
+  "howItWorks": [
+    "Playground draws its lessons in client code, with Songstress's own components. Its server code draws the guide, runs each lesson's server part (commands, hooks, jobs, routes, a practice sign-in and practice music sources), and holds the code the lessons show: a lesson's page asks it for a file when you open the code.",
+    "It keeps your progress, and what you make in the lessons, in your own part of its store, and \"Reset my progress\" forgets both. The one exception is the practice playlist a lesson makes in your name: delete it in that lesson, or as any playlist of yours.",
+    "Its panels, menu entries, status item and overlay show only once you turn them on in their lessons, and its practice theme only once you pick it.",
+    "It asks for many permissions because its lessons use what they teach, and each reason says what for. An admin can leave any of them off and Playground still loads: the lessons that need what was left off say who can allow it, and the others can be tried.",
+    "Its practice music sources answer with made-up songs, and only for a member who turned their lesson on. It brings no music onto your server, reaches no site but songstress.app (one small file, in the Network lesson), and never stops what you are playing.",
+    "It is made to test Songstress's extension platform too. Every lesson lists the steps it asks of you as data, its tests walk those steps on the SDK's stand-in Songstress (`songstress/testing`), and its `/progress` route answers which lessons a member has finished."
+  ],
+  "categories": ["library-tools"],
+  "keywords": ["sdk", "tutorial", "developer", "learn", "components"],
+  "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
+  "screenshots": [
+    { "path": "assets/screenshots/home.webp", "width": 1440, "height": 900, "caption": "Playground's home: 12 tracks, with your progress through them", "platform": "web" },
+    { "path": "assets/screenshots/buttons.webp", "width": 1440, "height": 900, "caption": "The Buttons lesson: a live example, what to do, and its code", "platform": "web" },
+    { "path": "assets/screenshots/canvas.webp", "width": 1440, "height": 900, "caption": "The Canvas lesson, drawing in the app", "platform": "web" },
+    { "path": "assets/screenshots/guide-asking.webp", "width": 1440, "height": 900, "caption": "The guide, as an app that runs no extension code shows it: the Asking lesson", "platform": "web" }
+  ],
+  "platforms": ["web", "desktop", "ios", "android"],
+  "entry": {
+    "client": "dist/client.js"
+  },
+  "permissions": {
+    "storage": {}
+  },
+  "contributes": {
+    "pages": [
+      { "id": "home", "title": "Playground", "render": "client", "icon": "extension" },
+      { "id": "lesson", "title": "Playground", "render": "client", "icon": "extension" },
+      { "id": "guide", "title": "Playground", "render": "server", "icon": "extension" },
+      { "id": "guide-lesson", "title": "Playground", "render": "server", "icon": "extension" }
+    ],
+    "commands": [
+      { "id": "code-read", "title": "Read the code a lesson of Playground shows", "run": "server" },
+      { "id": "guide-find", "title": "Find a lesson in Playground's guide", "run": "server" },
+      { "id": "guide-do", "title": "Take a step of a lesson in Playground's guide", "run": "server" },
+      { "id": "guide-again", "title": "Start a lesson of Playground's guide again", "run": "server" },
+      { "id": "guide-reset", "title": "Start Playground's guide again", "run": "server" }
+    ],
+    "sidebar": [
+      { "id": "playground", "title": "Playground", "icon": "extension", "page": "home", "when": "clientCode", "order": 0 },
+      { "id": "guide", "title": "Playground", "icon": "extension", "page": "guide", "when": "!clientCode", "order": 0 }
+    ],
+    "settings": [
+      {
+        "key": "explain",
+        "type": "select",
+        "title": "How much each lesson says",
+        "scope": "device",
+        "default": "full",
+        "options": [
+          { "value": "full", "title": "Every paragraph" },
+          { "value": "short", "title": "The first paragraph" }
+        ]
+      },
+      {
+        "key": "welcome",
+        "type": "string",
+        "title": "A line for every member at the top of Playground",
+        "scope": "server",
+        "maxLength": 200
+      }
+    ],
+    "assets": [
+      { "path": "assets/sprite.webp", "width": 1536, "height": 1872 }
+    ]
+  }
+}

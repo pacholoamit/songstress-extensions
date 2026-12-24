@@ -1,0 +1,9 @@
+{
+  "permissions": { "network": {} },
+  "contributes": {
+    "commands": [
+      { "id": "network-fetch", "title": "Fetch one small file from songstress.app", "run": "server" },
+      { "id": "network-sign", "title": "Sign a message with a practice key", "run": "server" }
+    ]
+  }
+}

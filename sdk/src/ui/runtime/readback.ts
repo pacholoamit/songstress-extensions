@@ -155,13 +155,13 @@ class Reader {
   /** A slot: its nodes under its name, one node or a list; a list the reader
    * counts as a level of depth (`level`) is one here too, and a part it
    * counts as none of the nodes (`uncounted`) is none here, though what
-   * stands inside it is. */
+   * stands inside it is; a list that must hold `some` is left out empty. */
   slot(slot: DocumentNode, out: Record<string, unknown>, level: number): void {
-    const { name, one, deeper, uncounted } = (slot.p ?? {}) as { name: string; one?: boolean; deeper?: boolean; uncounted?: boolean }
+    const { name, one, deeper, uncounted, some } = (slot.p ?? {}) as { name: string; one?: boolean; deeper?: boolean; uncounted?: boolean; some?: boolean }
     const list = this.list(slot, deeper ? level + 1 : level, !uncounted)
-    if (one) {
-      if (list.length > 0) out[name] = list[0]
-    } else out[name] = [...((out[name] as unknown[] | undefined) ?? []), ...list]
+    if (list.length === 0 && (one || some)) return
+    if (one) out[name] = list[0]
+    else out[name] = [...((out[name] as unknown[] | undefined) ?? []), ...list]
   }
 
   /** A value of a node's props, copied: a function is a handler. */

@@ -114,7 +114,7 @@ export interface MenuEntry {
 export interface Row {
   /** Always `"row"`: which kind this is. */
   type: 'row'
-  /** Unique among the rows of its list. */
+  /** Unique among the rows of its list. A row with none is drawn by no app, and the SDK's log says which (API 0.1.17). */
   id: string
   /** Its title. */
   title: string
@@ -146,7 +146,7 @@ export interface Row {
 export interface Card extends Placed {
   /** Always `"card"`: which kind this is. */
   type: 'card'
-  /** Unique among the cards beside it. */
+  /** Unique among the cards beside it. A card with none is drawn by no app, and the SDK's log says which (API 0.1.17). */
   id: string
   /** Its title. */
   title: string
@@ -904,7 +904,7 @@ export interface FormScreen {
 export interface TreeNode {
   /** Always `"node"`: which kind this is. */
   type: 'node'
-  /** Unique in the tree. */
+  /** Unique in the tree. A node with none is drawn by no app, and the SDK's log says which (API 0.1.17). */
   id: string
   /** Its title. */
   title: string
@@ -920,12 +920,13 @@ export interface TreeNode {
   action?: Action
   /** Its menu. */
   menu?: MenuEntry[]
-  /** The nodes under it, given now. */
+  /** The nodes under it, given now. An empty list is none given. */
   children?: (TreeNode | SongRow)[]
   /** It has nodes under it that are not given now: when the person opens
    * it, the page is rendered again with its id in `RenderContext.node`, and
-   * the answer's `nodes` are drawn under it. Left out when `children` is
-   * given. */
+   * the answer's `nodes` are drawn under it. Left out when `children` holds
+   * a node; kept when `children` is an empty list (API 0.1.17: an older app
+   * reads such a node as one with nothing under it). */
   expandable?: boolean
   /** Open at first, on the web and the desktop; then the app keeps what
    * the person opens and closes. A phone opens a node with nodes under it as
@@ -993,12 +994,23 @@ export interface StatusContent {
  * playlist. */
 export type Playable = { songIds: string[] } | { albumId: string } | { artistId: string } | { playlistId: string }
 
-/** Where a tap can lead: a page or a view of the extension's own, or
- * Songstress's page for something in the library. */
+/** The extension's own page in one of Songstress's: the member's, in
+ * Settings (their yes to its permissions, their settings, their sign-in), or
+ * the admin's, in Manage, Extensions (its grants, the server's settings, its
+ * log). API 0.1.17. */
+export type OwnPage = 'settings' | 'manage'
+
+/** Where a tap can lead: a page or a view of the extension's own, Songstress's
+ * page for something in the library, or the extension's own page in Settings
+ * or in Manage (`{ extension: 'settings' }`, `{ extension: 'manage' }`, API
+ * 0.1.17): each app opens it its own way (the web's sidebar, a phone's
+ * Settings tab). Manage opens for an admin; for a member it opens nothing. An
+ * app older than API 0.1.17 does nothing, as with any action it cannot read. */
 export type Destination =
   | { page: string; params?: Record<string, string> }
   | { view: string; params?: Record<string, string> }
   | { library: LibraryType; id: string }
+  | { extension: OwnPage }
 
 /** Runs one of the extension's commands, handing it `input` (JSON). */
 export interface InvokeAction {
@@ -1010,7 +1022,8 @@ export interface InvokeAction {
   input?: unknown
 }
 
-/** Opens one of the extension's pages or views, or Songstress's own page for something in the library: as a page, or as a sheet. */
+/** Opens one of the extension's pages or views, Songstress's own page for something in the library, or the
+ * extension's own page in Settings or in Manage: as a page, or as a sheet (a sheet is for the extension's pages). */
 export interface NavigateAction {
   /** Always `"navigate"`: which kind this is. */
   type: 'navigate'
@@ -1656,9 +1669,11 @@ export interface ServerUi extends Ui {
    * ```
    */
   notify(notice: Notice, user: ForUser): Promise<void>
-  /** Has the member's open apps render a page, a panel or a status item
-   * again, where it is showing. At most once every five seconds for one
-   * target: more are let go.
+  /** Has the member's open apps render a page, a panel, a status item or an
+   * overlay again, where it is showing. For one member and one target it is
+   * told at most once every five seconds: asked again sooner, however many
+   * times, it is rendered once more when the five seconds end, so the last
+   * ask is never lost.
    * @param target - What to render again.
    * @param user - The member whose apps render it.
    * @example
@@ -1716,7 +1731,9 @@ export interface ClientUi extends Ui {
    * ```
    */
   notify(notice: Notice): Promise<void>
-  /** Renders a page, a panel or a status item again, where it is showing.
+  /** Renders a page, a panel, a status item or an overlay again, where it is
+   * showing, at once: asked again while that render is on its way, it is
+   * rendered once more when it answers, however many asks came.
    * @param target - What to render again.
    * @example
    * ```ts
@@ -1728,10 +1745,12 @@ export interface ClientUi extends Ui {
    * ```
    */
   refresh(target: RefreshTarget): Promise<void>
-  /** Opens one of the extension's pages or views, or Songstress's page for
-   * something of the library, as the `navigate` action does: only when a
-   * person pressed something of the extension's in this app in the last five
-   * seconds (else `not-available`, and the screen stays), once a second at most.
+  /** Opens one of the extension's pages or views, Songstress's page for
+   * something of the library, or the extension's own page in Settings or in
+   * Manage (API 0.1.17), as the `navigate` action does: only when a person
+   * pressed something of the extension's in this app in the last five
+   * seconds (else `not-available`, and the screen stays), once a second at
+   * most. A destination an app cannot read is `invalid`.
    * @param to - Where to go.
    * @param options - As a page (left out) or as a sheet.
    * @example
@@ -1741,6 +1760,10 @@ export interface ClientUi extends Ui {
    * songstress.commands.register('open-album', async () => {
    *   const { song } = await songstress.player.getState()
    *   if (song?.albumId) await songstress.ui.navigate({ library: 'album', id: song.albumId })
+   * })
+   * songstress.commands.register('allow-listening', async () => {
+   *   const permissions = await songstress.host.permissions()
+   *   if (permissions['listening.read'] === 'ask-member') await songstress.ui.navigate({ extension: 'settings' })
    * })
    * ```
    */

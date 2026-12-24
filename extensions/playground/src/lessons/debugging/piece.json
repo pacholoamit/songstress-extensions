@@ -1,0 +1,5 @@
+{
+  "contributes": {
+    "commands": [{ "id": "debugging-write", "title": "Write a line in Playground's log", "run": "server" }]
+  }
+}

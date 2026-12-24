@@ -1,0 +1,6 @@
+{
+  "hooks": { "server": ["onInstall", "onUpdate", "onEnable", "onDisable", "onUninstall"] },
+  "contributes": {
+    "commands": [{ "id": "lifecycle-read", "title": "Say what Playground was told of itself", "run": "server" }]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "contributes": {
+    "views": [{ "id": "scope", "title": "Playground scope", "path": "dist/lessons/views/scope.html", "inApp": true }],
+    "overlays": [
+      {
+        "id": "scope",
+        "title": "Playground scope",
+        "view": "scope",
+        "size": { "width": 320, "height": 360 },
+        "anchor": "top-end",
+        "interactive": true,
+        "when": "ctx.scope"
+      }
+    ],
+    "context": [{ "key": "scope", "type": "boolean" }],
+    "commands": [{ "id": "views-ping", "title": "Tell Playground from the view", "run": "server" }]
+  }
+}

@@ -28,7 +28,8 @@ no song (from 0.1.14; before it `library.read` was enough for a status item). Dr
   `total`, `nextOffset`), `getLyrics` (what the library holds; never a lookup); `listening.history` (newest first,
   `before` = the page's `next`), `listening.top(kind, { period })`, `listening.now`. 60 a minute about one member; pages of the catalogue and lyrics 120 a minute.
   From client code these lists, lyrics, history, top lists and files read are ten at once, then one a second, two
-  waiting at once. A shared smart playlist read with `{ userId }` uses that member's marks only with their yes to
+  waiting at once; one past either waits its turn (API 0.1.17), so `Promise.all` of many lists is fine, each with 20
+  seconds from when it was asked. A shared smart playlist read with `{ userId }` uses that member's marks only with their yes to
   `listening.read` and `listening.history` too; otherwise no one's.
 - **The player, client code** (`player.control`): `play`, `pause`, `next`, `previous`, `seek`, `setVolume`,
   `setShuffle`, `setRepeat` and `queue.add` act on this device's own player at any time (a sleep timer pauses).
@@ -68,8 +69,12 @@ no song (from 0.1.14; before it `library.read` was enough for a status item). Dr
 `createMockHost({ library, player })`: `library` seeds songs, playlists (`ownerId`, `songIds`, `smart`), plays, top
 lists, `now`, each member's `yes` (left out: every member said yes to all) and `dailyAdds`; `player` seeds this
 device's queue, `index`, `playing` and the `library` songs `playSongs` may name. Read back `host.library` (favourites,
-ratings, playlists, `asked`), `host.player`, `host.navigated`, `host.files(userId)`. `host.press()` is a person's press
-(`host.run` is one); `host.upload(command, files, { folder })` carries out an upload action. `net.sha256` and
+ratings, playlists, `asked`), `host.player`, `host.navigated` (`ui.navigate`'s pages, and a pressed `navigate`
+action's), `host.files(userId)`. `host.press()` is a person's press (`host.run` is one, and so is a mounted control's
+use that client code hears); a pressed `play` or `queue` action, and the code's own asks of the player, change
+`host.player` and tell its hooks as an app does, in its order (`onTrackChange`, `onPlay` or `onPause`,
+`onVolumeChange`, `onQueueChange`, `onShuffleChange`, `onRepeatChange`, `onSeek`; `next` from the last song goes to
+the first, as the app's Next); `host.upload(command, files, { folder })` carries out an upload action. `net.sha256` and
 `net.hmacSha256` answer as the server does. The mock is held to the apps' own tables (`testdata/data/` in the package).
 Its file store reads a PNG's size alone: a JPEG or a WebP is kept with no `width` or `height`, where the server
 measures each. Code that judges an uploaded image by its size is tested with the size the server would tell laid

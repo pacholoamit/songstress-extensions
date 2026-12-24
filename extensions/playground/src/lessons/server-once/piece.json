@@ -1,0 +1,6 @@
+{
+  "contributes": {
+    "pages": [{ "id": "server-once", "title": "On the server", "render": "server", "icon": "server" }],
+    "commands": [{ "id": "server-once-switch", "title": "Keep the server page's switch", "run": "server" }]
+  }
+}

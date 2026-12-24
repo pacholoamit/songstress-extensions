@@ -57,7 +57,8 @@ const SHARED: Members<SharedApi> = {
   },
   // The user's own network needs `network.local` instead: the address decides.
   net: { fetch: 'network' },
-  host: { info: null },
+  // Where its own permissions stand (API 0.1.17): it tells nothing of another's.
+  host: { info: null, permissions: null },
 }
 
 /** A notice, rendering again, and what code sets of its surfaces (status,

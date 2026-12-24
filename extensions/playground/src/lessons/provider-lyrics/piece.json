@@ -1,0 +1,7 @@
+{
+  "contributes": {
+    "providers": {
+      "lyrics": [{ "id": "playground", "name": "Playground practice" }]
+    }
+  }
+}

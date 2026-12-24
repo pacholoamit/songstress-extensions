@@ -59,6 +59,7 @@ it('is all of songstress/ui too, with the components and their runtime, and noth
     'ui/runtime/preact.js',
     'ui/runtime/readback.ts',
     'ui/runtime/schedule.ts',
+    'ui/runtime/unnamed.ts',
     'ui/runtime/zustand.js',
     'ui/stores.ts',
     'zustand/vanilla',

@@ -4,6 +4,7 @@ import type {
   Destination,
   InputAction,
   NotifyAction,
+  OwnPage,
   PickAction,
   PickItem,
   Playable,
@@ -58,10 +59,16 @@ function paramsOf(value: unknown): Record<string, string> | undefined {
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
-/** Where a tap leads: one of the extension's own pages or views, or
- * Songstress's page for something in the library. */
+/** The extension's own pages in Songstress's: the member's in Settings, the admin's in Manage (API 0.1.17). */
+const OWN_PAGES: readonly OwnPage[] = ['settings', 'manage']
+
+/** Where a tap leads: one of the extension's own pages or views,
+ * Songstress's page for something in the library, or the extension's own
+ * page in Settings or Manage. */
 function destinationOf(value: unknown): Destination | null {
   const raw = objectOf(value)
+  const own = choice(raw.extension, OWN_PAGES)
+  if (own) return { extension: own }
   const params = paramsOf(raw.params)
   const page = clipped(raw.page, 40)
   if (page) return params ? { page, params } : { page }

@@ -95,11 +95,14 @@ function wantedShape(song: WantedSong, i: number): void {
 
 /** Whether what `userId` plays may be told an extension that holds `listening.read`: they said yes to it, and do
  * not listen privately (testdata/data/contexts.json). */
-export const playingTold = (seed: MockLibrary, userId: string): boolean =>
-  !seed.privately?.includes(userId) && (!seed.yes || seed.yes[userId]?.includes('listening.read') === true)
+export const playingTold = (seed: MockLibrary, said: SaidYes, userId: string): boolean =>
+  !seed.privately?.includes(userId) && said(userId, 'listening.read')
+
+/** Whether a member said yes to a permission (the mock host's grants, which host.setGranted changes). */
+type SaidYes = (userId: string, permission: PermissionName) => boolean
 
 /** The mock's library: its answers, and what a test reads of it. */
-export function createLibrary(seed: MockLibrary = {}, member: () => string, side: 'server' | 'client' = 'server') {
+export function createLibrary(seed: MockLibrary, said: SaidYes, member: () => string, side: 'server' | 'client' = 'server') {
   const playlists: MockPlaylist[] = (seed.playlists ?? []).map((p) => ({ ...p, songIds: [...(p.songIds ?? [])] }))
   const favorites: Record<string, string[]> = {}
   const ratings: Record<string, Record<string, number>> = {}
@@ -110,7 +113,7 @@ export function createLibrary(seed: MockLibrary = {}, member: () => string, side
   // The member a call is about: named on the server, else the test's own.
   const whose = (user?: Partial<ForUser>) => user?.userId ?? member()
   const needs = (userId: string, permission: PermissionName) => {
-    if (seed.yes && !seed.yes[userId]?.includes(permission)) throw refuse('permission-denied', `${userId} has not said yes to ${permission}`)
+    if (!said(userId, permission)) throw refuse('permission-denied', `${userId} has not said yes to ${permission}`)
   }
   const page = <T>(items: readonly T[], options?: { offset?: number; limit?: number }): ListPage<T> => {
     const offset = Math.max(options?.offset ?? 0, 0)
@@ -160,7 +163,7 @@ export function createLibrary(seed: MockLibrary = {}, member: () => string, side
     'library.listPlaylists': (options?: { offset?: number; limit?: number } & Partial<ForUser>) => {
       // In an app the member signed in; on the server the one named, if any.
       const userId = side === 'client' ? member() : options?.userId
-      const mine = userId !== undefined && (!seed.yes || seed.yes[userId]?.includes('listening.playlists'))
+      const mine = userId !== undefined && said(userId, 'listening.playlists')
       return page(playlists.filter((p) => p.public || (mine && p.ownerId === userId)).map(withoutSongs), options)
     },
     'library.getLyrics': (songId: string) => seed.lyrics?.[songId] ?? null,

@@ -184,7 +184,8 @@
           "views": true,
           "canvas": true,
           "overlays": true,
-          "inAppViews": true
+          "inAppViews": true,
+          "redraws": true
         }
       },
       "place": {
@@ -251,7 +252,8 @@
           "views": true,
           "canvas": false,
           "overlays": false,
-          "inAppViews": false
+          "inAppViews": false,
+          "redraws": true
         }
       },
       "place": {
@@ -312,7 +314,8 @@
           "views": true,
           "canvas": true,
           "overlays": true,
-          "inAppViews": true
+          "inAppViews": true,
+          "redraws": true
         }
       },
       "place": {

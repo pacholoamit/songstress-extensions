@@ -1,17 +1,18 @@
 // The official extensions, one folder each at the repository's root (the
 // "several" layout, sdk/SPEC.md "A release"): the music sources, the themes,
-// and Codex Pets, a pet above the app that plays what the music does. Each
-// manifest passes the install profile a server holds it to, is
-// Songstress's own (songstress.<folder>), and passes the listing rules whole
-// (its screenshots among them), so marketplace.json, which says what
-// songstress.app's Marketplace shows, names every one of them and nothing
-// else; each theme's looks pass the rules the apps hold a look to before
-// they show it (theme/, the apps' own engine); and `songstress pack` makes
-// its package the same byte for byte every time, as its release carries it.
-// Bugs Music is not among them: it answers a server's request with a check
-// meant for a browser. Each is built as anyone's extension would be: its code
-// imports from its own folder and from the SDK (`songstress`), and from
-// nothing else of this repository.
+// Codex Pets, a pet above the app that plays what the music does, and
+// Playground, the course in building extensions. Each manifest passes the
+// install profile a server holds it to, is Songstress's own
+// (songstress.<folder>), and passes the listing rules whole (its screenshots
+// among them), so marketplace.json, which says what songstress.app's
+// Marketplace shows, names every one of them and nothing else; each theme's
+// looks pass the rules the apps hold a look to before they show it (theme/,
+// the apps' own engine); and `songstress pack` makes its package the same byte
+// for byte every time, as its release carries it. Bugs Music is not among
+// them: it answers a server's request with a check meant for a browser. Each
+// is built as anyone's extension would be: its code imports from its own
+// folder and from the SDK (`songstress`), and from nothing else of this
+// repository.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -56,14 +57,17 @@ function codeIn(folder: string): string[] {
 
 /** Each import of a file that leaves the extension's folder, as `file: module`.
  * The SDK is anyone's; a test may also import its runner and Node's own
- * modules. TypeScript reads the imports: static, dynamic and re-exports. */
+ * modules, and a script of the extension's tooling (scripts/, run by Node,
+ * never packed) Node's own. TypeScript reads the imports: static, dynamic and
+ * re-exports. */
 function importsLeaving(folder: string): string[] {
   const left: string[] = []
   for (const file of codeIn(folder)) {
     const test = /\.test\.[cm]?[jt]sx?$/.test(file)
+    const tooling = relative(folder, file).startsWith('scripts/')
     for (const { fileName: module } of ts.preProcessFile(readFileSync(file, 'utf8'), true, true).importedFiles) {
       const sdk = module === 'songstress' || module.startsWith('songstress/')
-      const runner = test && (module === 'vitest' || module.startsWith('node:'))
+      const runner = (test && module === 'vitest') || ((test || tooling) && module.startsWith('node:'))
       const inside = module.startsWith('.') && !relative(folder, resolve(dirname(file), module)).startsWith('..')
       if (!sdk && !runner && !inside) left.push(`${relative(folder, file)}: ${module}`)
     }
@@ -77,8 +81,8 @@ const ORIGINALS = ['glacier', 'nocturne', 'studio']
 const THEMES = [...PALETTES, ...ORIGINALS].sort()
 
 describe('the official extensions', () => {
-  it('are the music sources (Bugs Music cannot be one), the themes, and Codex Pets', () => {
-    expect(EXTENSIONS.filter((folder) => !THEMES.includes(folder))).toEqual(['apple-music', 'codex-pets', 'genie-music', 'jiosaavn', 'melon-music', 'soundcloud', 'spotify-web'])
+  it('are the music sources (Bugs Music cannot be one), the themes, Codex Pets and Playground', () => {
+    expect(EXTENSIONS.filter((folder) => !THEMES.includes(folder))).toEqual(['apple-music', 'codex-pets', 'genie-music', 'jiosaavn', 'melon-music', 'playground', 'soundcloud', 'spotify-web'])
     expect(EXTENSIONS.filter((folder) => THEMES.includes(folder))).toEqual(THEMES)
   })
 

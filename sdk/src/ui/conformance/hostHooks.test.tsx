@@ -1,10 +1,13 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { PlayerState, Song } from '../../api/index'
+import type { PlayerState, SettingChange, SettingValue, Song } from '../../api/index'
+import { songstress as server } from '../../server'
 import { createMockHost, mount, type MockHost } from '../../testing'
 import { Button, Stack, Text, usePlayer, useSetting, useState, useStored } from '../../ui'
 
 // Conformance cases 54 to 56 (design section 9): the hooks that need a
-// host, on the mock host.
+// host, on the mock host; and 102, what a server entry's settings.onChange
+// is told, the mock held to the server's table.
 
 let host: MockHost | undefined
 afterEach(() => {
@@ -106,4 +109,22 @@ describe('the hooks that need a host', () => {
     await vi.waitFor(() => expect(said(page.tree)).toContain('b 0 read'))
     await page.unmount()
   })
+
+  it('102. settings.onChange in a server entry: the mock tells each save as the server does (testdata/data/settings-changes.json)', async () => {
+    host = createMockHost({ manifest: { contributes: { settings: SETTINGS_TABLE.settings } } })
+    const heard: SettingChange[] = []
+    server.settings.onChange((change) => void heard.push(change))
+    const want: SettingChange[] = []
+    for (const { save, told } of SETTINGS_TABLE.saves) {
+      await host.setSetting(save.key, save.value ?? undefined, save.userId === undefined ? {} : { userId: save.userId })
+      if (told) want.push(told)
+    }
+    expect(heard).toEqual(want)
+  })
 })
+
+/** The server's side of settings.onChange, as the server's settings_told_test.go reads it too. */
+const SETTINGS_TABLE = JSON.parse(readFileSync(new URL('../../../testdata/data/settings-changes.json', import.meta.url), 'utf8')) as {
+  settings: object[]
+  saves: { save: { key: string; value: SettingValue | null; userId?: string }; told: SettingChange | null }[]
+}

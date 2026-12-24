@@ -1,0 +1,6 @@
+{
+  "permissions": { "providers": {} },
+  "contributes": {
+    "commands": [{ "id": "provider-run", "title": "Run a practice provider in place", "run": "server" }]
+  }
+}

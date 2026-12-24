@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<style>
+main {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  font-family: var(--songstress-font);
+}
+p { margin: 0; color: var(--songstress-text-muted); }
+canvas { width: 100%; height: 96px; }
+input, button {
+  padding: 8px 12px;
+  border: 1px solid var(--songstress-border);
+  border-radius: var(--songstress-radius);
+}
+button {
+  background: var(--songstress-accent-fill);
+  color: var(--songstress-accent-on-fill);
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Playground scope</h1>
+  <p id="size">Opening</p>
+  <p id="said">Nothing posted yet</p>
+  <canvas id="wave" width="320" height="96"></canvas>
+  <label for="name">Your name</label>
+  <input id="name" type="text">
+  <p id="hello" hidden></p>
+  <button id="ping" type="button">Tell Playground</button>
+</main>
+</body>
+</html>

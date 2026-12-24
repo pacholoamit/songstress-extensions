@@ -17,6 +17,14 @@
 //   device's at all.
 // - The player's changes are five a second (the volume twenty); more answer
 //   `limit-exceeded`.
+// - After each change, whoever made it (code's ask, or a person's `play` or
+//   `queue` action), code hears the hooks an app tells then, in the app's
+//   order (packages/app's sandbox/followPlayer.ts): onTrackChange, onPlay or
+//   onPause, onVolumeChange, onQueueChange, onShuffleChange,
+//   onRepeatChange, onSeek. `next` and `previous` move as the app's own
+//   buttons do (player/store.ts): `next` from the last song goes to the
+//   first, `previous` past a song's first seconds starts it again and
+//   leaves it playing or paused, and from the first song goes to the last.
 
 import type { Destination, PlayerState, QueueState, RepeatMode, Song } from '../api/index'
 import { SongstressError } from '../api/common'
@@ -73,6 +81,25 @@ const PRESS_MS = 5000
 const PRESS_EDITS = 10
 /** How far into a song `previous` starts it again rather than go back. */
 const RESTART_S = 3
+/** A seek, as the apps tell one: the place moved back by more than this, or on by more than SEEK_S (the mock's place
+ * does not move on by playing). */
+const BACK_S = 0.5
+const SEEK_S = 2
+
+/** A hook the app tells, with its arguments. */
+export type Told = readonly [hook: string, args: readonly unknown[]]
+
+/** The player as a change found it, to tell what the change did. */
+interface Was {
+  readonly song: string | null
+  readonly playing: boolean
+  /** How many times the queue's songs had changed. */
+  readonly writes: number
+  readonly positionS: number
+  readonly volume: number
+  readonly shuffle: boolean
+  readonly repeat: RepeatMode
+}
 
 const invalid = (message: string) => new SongstressError('invalid', message)
 const notAvailable = (message: string) => new SongstressError('not-available', message)
@@ -97,8 +124,39 @@ function bucket(size: number, perSecond: number): (count?: number) => boolean {
   }
 }
 
-/** The mock's player: its answers, and what a test reads of it. */
-export function createPlayer(seed: MockPlayer = {}) {
+/** The player's modes and place, as a change is told against them. */
+const pick = (s: Pick<Was, 'positionS' | 'volume' | 'shuffle' | 'repeat'>) => ({ positionS: s.positionS, volume: s.volume, shuffle: s.shuffle, repeat: s.repeat })
+
+/** A song that became the current one, started, or paused (followPlayer.ts's playEvents). */
+function playTold(before: Was, now: PlayerState): Told[] {
+  const id = now.song?.id ?? null
+  const changed = id !== before.song
+  const told: Told[] = changed ? [['onTrackChange', [now.song, now]]] : []
+  if (now.playing && (!before.playing || changed)) told.push(['onPlay', [now.song, now]])
+  else if (before.playing && !now.playing && !changed && id !== null) told.push(['onPause', [now.song, now]])
+  return told
+}
+
+/** The volume, the queue, shuffle and repeat (followPlayer.ts's stateEvents and modeEvents). */
+function stateTold(before: Was, after: Omit<Was, 'song' | 'playing'>, queueState: () => QueueState): Told[] {
+  const told: Told[] = []
+  if (after.volume !== before.volume) told.push(['onVolumeChange', [after.volume]])
+  if (after.writes !== before.writes) told.push(['onQueueChange', [queueState()]])
+  if (after.shuffle !== before.shuffle) told.push(['onShuffleChange', [after.shuffle]])
+  if (after.repeat !== before.repeat) told.push(['onRepeatChange', [after.repeat]])
+  return told
+}
+
+/** The place moved in the same song as no playing moves it (followPlayer.ts's placeEvents). */
+function seekTold(before: Was, now: PlayerState): Told[] {
+  const moved = now.positionS - before.positionS
+  const same = now.song !== null && now.song.id === before.song
+  return same && (moved < -BACK_S || moved > SEEK_S) ? [['onSeek', [now.positionS, now]]] : []
+}
+
+/** The mock's player: its answers, and what a test reads of it. `tell` tells a hook as the app would, after each
+ * change. */
+export function createPlayer(seed: MockPlayer = {}, tell: (told: Told) => Promise<void> = async () => undefined) {
   const queue = [...(seed.queue ?? [])]
   const known = new Map([...(seed.library ?? []), ...queue].map((song) => [song.id, song]))
   const state = {
@@ -119,6 +177,12 @@ export function createPlayer(seed: MockPlayer = {}) {
   const added = bucket(ADDED_A_MINUTE, ADDED_A_MINUTE / 60)
   const navigated: Destination[] = []
   let navigatedAt = Number.NEGATIVE_INFINITY
+  // Each change of the queue's songs, as the app's store makes a new queue for each (followPlayer.ts's queueMoved).
+  let writes = 0
+  const rewrite = (start: number, count: number, songs: readonly Song[] = []) => {
+    queue.splice(start, count, ...songs)
+    writes++
+  }
 
   // Every ask is counted, carried out or refused, as the apps count them
   // (sandbox/rate.ts): a code that retries a refusal at once meets the limit.
@@ -163,6 +227,29 @@ export function createPlayer(seed: MockPlayer = {}) {
     spend('edit', what, 'Songstress changes what is still to come only right after a person pressed')
   }
   const goTo = (index: number) => Object.assign(state, { index, positionS: 0, playing: true })
+  const playerState = (): PlayerState => {
+    const song = queue[state.index] ?? null
+    return { song, playing: sounding(), positionS: state.positionS, durationS: song?.durationS ?? 0, volume: state.volume, shuffle: state.shuffle, repeat: state.repeat }
+  }
+  const queueState = (): QueueState => ({ songs: [...queue], index: queue[state.index] ? state.index : -1 })
+  const was = (): Was => ({ song: queue[state.index]?.id ?? null, playing: sounding(), writes, ...pick(state) })
+  // The hooks the apps tell after a change of the player (sandbox/followPlayer.ts's eventsBetween), in their order:
+  // the one function every change of the mock's goes through.
+  const toldSince = (before: Was): Told[] => {
+    const now = playerState()
+    return [...playTold(before, now), ...stateTold(before, { ...pick(state), writes }, queueState), ...seekTold(before, now)]
+  }
+  const tellSince = async (before: Was): Promise<void> => {
+    for (const told of toldSince(before)) await tell(told)
+  }
+  // A change of the player's: carried out at once (a refusal thrown as it is asked), then told.
+  const telling =
+    (act: (...args: never[]) => void) =>
+    (...args: never[]): Promise<void> => {
+      const before = was()
+      act(...args)
+      return tellSince(before)
+    }
 
   const transport: Record<string, (...args: never[]) => void> = {
     'player.play': () => {
@@ -175,12 +262,16 @@ export function createPlayer(seed: MockPlayer = {}) {
     },
     'player.next': () => {
       beyondHere('player.next', true)
-      if (state.index + 1 < queue.length) goTo(state.index + 1)
+      // As the app's Next: from the last song, the first (store.ts's followingIndex, a skip wraps).
+      if (queue.length > 0) goTo((state.index + 1) % queue.length)
     },
     'player.previous': () => {
       beyondHere('player.previous', true)
       if (queue.length === 0) return
-      goTo(state.positionS > RESTART_S || state.index <= 0 ? Math.max(state.index, 0) : state.index - 1)
+      // As the app's Previous: past a song's first seconds it starts again, playing or paused as it was; else the
+      // song before, from the first the last (store.ts's prev and retreatPosSkippingDead).
+      if (state.positionS > RESTART_S) state.positionS = 0
+      else goTo(state.index <= 0 ? queue.length - 1 : state.index - 1)
     },
     'player.seek': (positionS: number) => {
       if (typeof positionS !== 'number' || !(positionS >= 0)) throw invalid('player.seek takes seconds from the start')
@@ -188,16 +279,8 @@ export function createPlayer(seed: MockPlayer = {}) {
       state.positionS = positionS
     },
   }
-  const answers: Record<string, (...args: never[]) => unknown> = {
-    'player.getState': (): PlayerState => {
-      counted(reads, 'player.getState')
-      const song = queue[state.index] ?? null
-      return { song, playing: sounding(), positionS: state.positionS, durationS: song?.durationS ?? 0, volume: state.volume, shuffle: state.shuffle, repeat: state.repeat }
-    },
-    'queue.get': (): QueueState => {
-      counted(reads, 'queue.get')
-      return { songs: [...queue], index: queue[state.index] ? state.index : -1 }
-    },
+  // Each change code may ask of the player, carried out; `telling` tells what it did.
+  const changing: Record<string, (...args: never[]) => void> = {
     ...Object.fromEntries(
       Object.entries(transport).map(([member, act]) => [
         member,
@@ -236,7 +319,7 @@ export function createPlayer(seed: MockPlayer = {}) {
         spend('replace', 'player.playSongs', 'Songstress replaces the queue only right after a person pressed, or when it holds no song: queue.add(ids) then player.next() plays them after it')
       }
       if (songs.length === 0) return
-      queue.splice(0, queue.length, ...songs)
+      rewrite(0, queue.length, songs)
       goTo(Math.max(0, songs.findIndex((song) => song.id === ids[start])))
     },
     'queue.add': (ids: string[], options?: { next?: boolean }) => {
@@ -252,13 +335,13 @@ export function createPlayer(seed: MockPlayer = {}) {
       if (!shared && !spendLeft() && !added(songs.length)) {
         throw new SongstressError('limit-exceeded', `queue.add: ${ADDED_A_MINUTE} songs a minute with no press`)
       }
-      queue.splice(options?.next ? state.index + 1 : queue.length, 0, ...songs)
+      rewrite(options?.next ? state.index + 1 : queue.length, 0, songs)
       if (state.index < 0 && queue.length) state.index = 0
     },
     'queue.remove': (index: number, songId: string) => {
       const place = toCome(index, songId, 'index')
       edit('queue.remove')
-      queue.splice(place, 1)
+      rewrite(place, 1)
     },
     'queue.move': (from: number, to: number, songId: string) => {
       const place = toCome(from, songId, 'from')
@@ -266,13 +349,25 @@ export function createPlayer(seed: MockPlayer = {}) {
         throw invalid('to is a place still to come, after the song playing')
       }
       edit('queue.move')
-      const [song] = queue.splice(place, 1)
-      queue.splice(to, 0, song as Song)
+      const song = queue[place] as Song
+      queue.splice(place, 1)
+      rewrite(to, 0, [song])
     },
     'queue.clear': () => {
       edit('queue.clear')
-      queue.splice(state.index + 1)
+      rewrite(state.index + 1, queue.length)
     },
+  }
+  const answers: Record<string, (...args: never[]) => unknown> = {
+    'player.getState': (): PlayerState => {
+      counted(reads, 'player.getState')
+      return playerState()
+    },
+    'queue.get': (): QueueState => {
+      counted(reads, 'queue.get')
+      return queueState()
+    },
+    ...Object.fromEntries(Object.entries(changing).map(([member, act]) => [member, telling(act)])),
     'ui.navigate': (to: Destination) => {
       if (Date.now() - navigatedAt < 1000) throw new SongstressError('limit-exceeded', 'one page a second')
       spend('replace', 'ui.navigate', 'a page opens from code only right after a person pressed')
@@ -283,6 +378,25 @@ export function createPlayer(seed: MockPlayer = {}) {
   return {
     answers,
     navigated: navigated as readonly Destination[],
+    /** The songs a `play` or a `queue` action may name, beside the library's: the player's library, the queue's. */
+    known: (): Song[] => [...known.values()],
+    /** What the app does for a person's `play` or `queue` action (ui/playable.ts): `songs` play from the first, or
+     * join what is still to come, next or last; no rule of the code's asks holds it, and nothing of a press is
+     * spent. Resolves once the hooks the app then tells are told. */
+    async carry(play: boolean, songs: readonly Song[], next: boolean): Promise<void> {
+      const before = was()
+      for (const song of songs) known.set(song.id, song)
+      if (play) {
+        rewrite(0, queue.length, songs)
+        goTo(0)
+      } else {
+        rewrite(next ? state.index + 1 : queue.length, 0, songs)
+        if (state.index < 0) state.index = 0
+      }
+      await tellSince(before)
+    },
+    /** A page a person's `navigate` action opened. */
+    opened: (to: Destination) => void navigated.push(to),
     /** A person pressed something of the extension's: a fresh press, unspent. */
     press: () => void Object.assign(press, { at: Date.now(), replaced: false, edits: 0 }),
     // What MockPlayerState names, each by name: the mock's own place in the queue is none of it.

@@ -1,0 +1,855 @@
+{
+  "$schema": "https://songstress.app/schema/extension/v1.json",
+  "manifestVersion": 1,
+  "id": "songstress.playground",
+  "name": "Playground",
+  "version": "1.0.0",
+  "description": "Learn to build Songstress extensions in short lessons, one part of the SDK at a time, each with the code that runs it.",
+  "engines": {
+    "songstress": "^0.1.17"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/pacholoamit/songstress-extensions",
+  "support": "https://github.com/pacholoamit/songstress-extensions/issues",
+  "about": [
+    "Playground teaches you to build Songstress extensions, inside Songstress. Its 87 short lessons, in 12 tracks, cover every part of the SDK an extension uses: components, controls and forms, state, the surfaces an extension adds to the apps, the server, Songstress's data, providers, themes, settings and sign-in, and testing and shipping.",
+    "Each lesson explains one part in a few lines, runs it live on the page, and shows the code that runs it, as it is in the extension's repository, with a button that copies it. It asks one to three things of you, such as a press, a choice or a line to type, checks each one as you do it, and marks the lesson \"Done\".",
+    "Lessons run in place in the apps that run extension code: the web app, the macOS app, and phone builds that are not from an app store. Canvas, overlays and in-app views need a computer, and their lessons say where to open them. In other apps, Playground opens as a guide your server draws, with every lesson's words and 12 lessons you can try there.",
+    "Your progress is kept for you and follows you to every device. \"Reset my progress\", on the course's home, starts it again."
+  ],
+  "useCases": [
+    "Learn the SDK one part at a time, trying each part as you read about it.",
+    "Find the lesson for a component, a hook or a call by its name.",
+    "Try hooks, jobs, routes and practice music sources on your own server before you write your own.",
+    "Start your own extension when you finish: the course's home then gives the command that writes one."
+  ],
+  "howItWorks": [
+    "Playground draws its lessons in client code, with Songstress's own components. Its server code draws the guide, runs each lesson's server part (commands, hooks, jobs, routes, a practice sign-in and practice music sources), and holds the code the lessons show: a lesson's page asks it for a file when you open the code.",
+    "It keeps your progress, and what you make in the lessons, in your own part of its store, and \"Reset my progress\" forgets both. The one exception is the practice playlist a lesson makes in your name: delete it in that lesson, or as any playlist of yours.",
+    "Its panels, menu entries, status item and overlay show only once you turn them on in their lessons, and its practice theme only once you pick it.",
+    "It asks for many permissions because its lessons use what they teach, and each reason says what for. An admin can leave any of them off and Playground still loads: the lessons that need what was left off say who can allow it, and the others can be tried.",
+    "Its practice music sources answer with made-up songs, and only for a member who turned their lesson on. It brings no music onto your server, reaches no site but songstress.app (one small file, in the Network lesson), and never stops what you are playing.",
+    "It is made to test Songstress's extension platform too. Every lesson lists the steps it asks of you as data, its tests walk those steps on the SDK's stand-in Songstress (`songstress/testing`), and its `/progress` route answers which lessons a member has finished."
+  ],
+  "categories": [
+    "library-tools"
+  ],
+  "keywords": [
+    "sdk",
+    "tutorial",
+    "developer",
+    "learn",
+    "components"
+  ],
+  "icon": {
+    "path": "assets/icon.png",
+    "width": 512,
+    "height": 512
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshots/home.webp",
+      "width": 1440,
+      "height": 900,
+      "caption": "Playground's home: 12 tracks, with your progress through them",
+      "platform": "web"
+    },
+    {
+      "path": "assets/screenshots/buttons.webp",
+      "width": 1440,
+      "height": 900,
+      "caption": "The Buttons lesson: a live example, what to do, and its code",
+      "platform": "web"
+    },
+    {
+      "path": "assets/screenshots/canvas.webp",
+      "width": 1440,
+      "height": 900,
+      "caption": "The Canvas lesson, drawing in the app",
+      "platform": "web"
+    },
+    {
+      "path": "assets/screenshots/guide-asking.webp",
+      "width": 1440,
+      "height": 900,
+      "caption": "The guide, as an app that runs no extension code shows it: the Asking lesson",
+      "platform": "web"
+    }
+  ],
+  "platforms": [
+    "web",
+    "desktop",
+    "ios",
+    "android"
+  ],
+  "entry": {
+    "server": "dist/server.js",
+    "client": "dist/client.js"
+  },
+  "permissions": {
+    "storage": {
+      "reason": "Keep your progress through the lessons and what you make in them, until you reset it or remove Playground."
+    },
+    "listening.read": {
+      "reason": "Follow what you play and which page you have open, so a lesson knows when you have done its step, and tell the practice scrobble source of your plays while you turn its lesson on."
+    },
+    "library.read": {
+      "reason": "Show songs, albums and playlists from your library in the library lessons."
+    },
+    "users.read": {
+      "reason": "List the members of this server by the names they show, in the Members lesson, and hear when one joins or a Jam starts, in the Server hooks lesson."
+    },
+    "jobs": {
+      "reason": "Run the short practice job of the Jobs lesson, and tidy Playground's own notes once a day."
+    },
+    "routes": {
+      "reason": "Answer the practice routes of the Routes lesson, for members who are signed in."
+    },
+    "network": {
+      "reason": "Fetch one small file from songstress.app in the Network lesson, and nothing else.",
+      "hosts": [
+        "songstress.app"
+      ]
+    },
+    "listening.playlists": {
+      "reason": "Show your own playlists, private ones too, in the Library lesson and its playlist panel."
+    },
+    "listening.history": {
+      "reason": "Show your own top artists and recent plays in the Listening lesson."
+    },
+    "library.write": {
+      "reason": "Make, change and delete one practice playlist of your own. Nothing else of yours is changed."
+    },
+    "player.control": {
+      "reason": "Play practice songs only into an empty player, pause or skip only those, add songs to play next and take out only those, and set shuffle or repeat when you ask. Your music never stops."
+    },
+    "providers": {
+      "reason": "Answer as a practice source in the Providers lessons, with made-up songs: in your search, and told of your plays, only while you turn a lesson on. Nothing of yours changes."
+    },
+    "secrets": {
+      "reason": "Keep the token of the Sign-in lesson's practice account and the Secrets lesson's practice token, sealed, until you sign out or forget it."
+    }
+  },
+  "contributes": {
+    "pages": [
+      {
+        "id": "home",
+        "title": "Playground",
+        "render": "client",
+        "icon": "extension"
+      },
+      {
+        "id": "lesson",
+        "title": "Playground",
+        "render": "client",
+        "icon": "extension"
+      },
+      {
+        "id": "guide",
+        "title": "Playground",
+        "render": "server",
+        "icon": "extension"
+      },
+      {
+        "id": "guide-lesson",
+        "title": "Playground",
+        "render": "server",
+        "icon": "extension"
+      },
+      {
+        "id": "form",
+        "title": "Practice form",
+        "render": "server",
+        "icon": "edit"
+      },
+      {
+        "id": "server-once",
+        "title": "On the server",
+        "render": "server",
+        "icon": "server"
+      },
+      {
+        "id": "screen",
+        "title": "Practice screen",
+        "render": "server",
+        "icon": "list"
+      },
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "render": "server",
+        "icon": "sparkles"
+      },
+      {
+        "id": "live",
+        "title": "Live practice",
+        "render": "server",
+        "icon": "refresh"
+      }
+    ],
+    "commands": [
+      {
+        "id": "code-read",
+        "title": "Read the code a lesson of Playground shows",
+        "run": "server"
+      },
+      {
+        "id": "guide-find",
+        "title": "Find a lesson in Playground's guide",
+        "run": "server"
+      },
+      {
+        "id": "guide-do",
+        "title": "Take a step of a lesson in Playground's guide",
+        "run": "server"
+      },
+      {
+        "id": "guide-again",
+        "title": "Start a lesson of Playground's guide again",
+        "run": "server"
+      },
+      {
+        "id": "guide-reset",
+        "title": "Start Playground's guide again",
+        "run": "server"
+      },
+      {
+        "id": "debugging-write",
+        "title": "Write a line in Playground's log",
+        "run": "server"
+      },
+      {
+        "id": "handlers-echo",
+        "title": "Say what a switch handed over",
+        "run": "server"
+      },
+      {
+        "id": "form-done",
+        "title": "Send the practice form",
+        "run": "server"
+      },
+      {
+        "id": "stored-poke",
+        "title": "Change the note from the server",
+        "run": "server"
+      },
+      {
+        "id": "storage-add",
+        "title": "Add one to the practice count",
+        "run": "server"
+      },
+      {
+        "id": "storage-forget",
+        "title": "Forget the Storage lesson's keys",
+        "run": "server"
+      },
+      {
+        "id": "server-once-switch",
+        "title": "Keep the server page's switch",
+        "run": "server"
+      },
+      {
+        "id": "status-tap",
+        "title": "Tap the practice status",
+        "run": "server"
+      },
+      {
+        "id": "menus-try",
+        "title": "Try it in Playground",
+        "run": "server"
+      },
+      {
+        "id": "notices-answer",
+        "title": "Answer the practice notice",
+        "run": "server"
+      },
+      {
+        "id": "asking-picked",
+        "title": "Ask for a line to a friend",
+        "run": "server"
+      },
+      {
+        "id": "asking-said",
+        "title": "Keep the line to a friend",
+        "run": "server"
+      },
+      {
+        "id": "asking-forget",
+        "title": "Forget the line to a friend",
+        "run": "server"
+      },
+      {
+        "id": "asking-uploaded",
+        "title": "Keep the practice picture",
+        "run": "server"
+      },
+      {
+        "id": "overlays-done",
+        "title": "Finish the practice overlay",
+        "run": "server"
+      },
+      {
+        "id": "views-ping",
+        "title": "Tell Playground from the view",
+        "run": "server"
+      },
+      {
+        "id": "live-post",
+        "title": "Post a practice message",
+        "run": "server"
+      },
+      {
+        "id": "commands-add",
+        "title": "Add two numbers on the server",
+        "run": "server"
+      },
+      {
+        "id": "server-hooks-arm",
+        "title": "Listen on the server for the Server hooks lesson",
+        "run": "server"
+      },
+      {
+        "id": "lifecycle-read",
+        "title": "Say what Playground was told of itself",
+        "run": "server"
+      },
+      {
+        "id": "jobs-start",
+        "title": "Start the practice job",
+        "run": "server"
+      },
+      {
+        "id": "network-fetch",
+        "title": "Fetch one small file from songstress.app",
+        "run": "server"
+      },
+      {
+        "id": "network-sign",
+        "title": "Sign a message with a practice key",
+        "run": "server"
+      },
+      {
+        "id": "helpers-score",
+        "title": "Score two titles against each other",
+        "run": "server"
+      },
+      {
+        "id": "library-open",
+        "title": "Open an item of the library on the server",
+        "run": "server"
+      },
+      {
+        "id": "library-search",
+        "title": "Search the library on the server",
+        "run": "server"
+      },
+      {
+        "id": "library-write",
+        "title": "Change Playground's practice playlist in your name",
+        "run": "server"
+      },
+      {
+        "id": "files-added",
+        "title": "Keep a picture in Playground's files",
+        "run": "server"
+      },
+      {
+        "id": "users-read",
+        "title": "Read the members of this server",
+        "run": "server"
+      },
+      {
+        "id": "provider-run",
+        "title": "Run a practice provider in place",
+        "run": "server"
+      },
+      {
+        "id": "settings-say",
+        "title": "Say my greeting",
+        "run": "server"
+      },
+      {
+        "id": "sign-in-check",
+        "title": "Check my practice account",
+        "run": "server",
+        "icon": "key"
+      },
+      {
+        "id": "secrets-keep",
+        "title": "Keep a practice token",
+        "run": "server"
+      },
+      {
+        "id": "secrets-ask",
+        "title": "Say how long the practice secrets are",
+        "run": "server"
+      },
+      {
+        "id": "secrets-forget",
+        "title": "Forget the practice token",
+        "run": "server"
+      },
+      {
+        "id": "mock-host-greet",
+        "title": "Greet with the server's welcome line",
+        "run": "server"
+      }
+    ],
+    "sidebar": [
+      {
+        "id": "playground",
+        "title": "Playground",
+        "icon": "extension",
+        "page": "home",
+        "when": "clientCode",
+        "order": 0
+      },
+      {
+        "id": "guide",
+        "title": "Playground",
+        "icon": "extension",
+        "page": "guide",
+        "when": "!clientCode",
+        "order": 0
+      },
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "icon": "sparkles",
+        "page": "practice",
+        "when": "ctx.practice",
+        "order": 1
+      }
+    ],
+    "settings": [
+      {
+        "key": "explain",
+        "type": "select",
+        "title": "How much each lesson says",
+        "scope": "device",
+        "default": "full",
+        "options": [
+          {
+            "value": "full",
+            "title": "Every paragraph"
+          },
+          {
+            "value": "short",
+            "title": "The first paragraph"
+          }
+        ]
+      },
+      {
+        "key": "welcome",
+        "type": "string",
+        "title": "A line for every member at the top of Playground",
+        "scope": "server",
+        "maxLength": 200
+      },
+      {
+        "key": "greeting",
+        "type": "string",
+        "title": "Greeting",
+        "scope": "user",
+        "section": "Practice",
+        "default": "Hello"
+      },
+      {
+        "key": "times",
+        "type": "number",
+        "title": "Times to say it",
+        "scope": "user",
+        "section": "Practice",
+        "default": 1,
+        "maximum": 3
+      },
+      {
+        "key": "loud",
+        "type": "boolean",
+        "title": "Say it in capitals",
+        "scope": "user",
+        "section": "Practice"
+      },
+      {
+        "key": "practiceSecret",
+        "type": "secret",
+        "title": "Practice secret",
+        "scope": "user",
+        "section": "Practice",
+        "placeholder": "Anything: it is never shown again"
+      }
+    ],
+    "assets": [
+      {
+        "path": "assets/sprite.webp",
+        "width": 1536,
+        "height": 1872
+      },
+      {
+        "path": "src/lessons/images/glass.webp",
+        "width": 1500,
+        "height": 500
+      }
+    ],
+    "panels": [
+      {
+        "id": "practice-home",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "home",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-now-playing",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "now-playing",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-album",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "album",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-artist",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "artist",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-playlist",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "playlist",
+        "when": "ctx.panels"
+      }
+    ],
+    "status": [
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "render": "server",
+        "icon": "sparkles",
+        "when": "ctx.status"
+      }
+    ],
+    "menus": {
+      "song/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "album/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "artist/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "playlist/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "genre/context": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "queue/item": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "search/result": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus && kind == 'song'"
+        }
+      ],
+      "player/actions": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus && favorite"
+        }
+      ],
+      "sidebar": [
+        {
+          "command": "menus-try",
+          "when": "ctx.menus"
+        }
+      ],
+      "overlay/menu": [
+        {
+          "command": "overlays-done",
+          "when": "overlay == 'practice'"
+        }
+      ],
+      "settings/actions": [
+        {
+          "command": "settings-say",
+          "when": "setting.greeting"
+        },
+        {
+          "command": "sign-in-check",
+          "when": "signedIn"
+        }
+      ]
+    },
+    "context": [
+      {
+        "key": "practice",
+        "type": "boolean"
+      },
+      {
+        "key": "panels",
+        "type": "boolean"
+      },
+      {
+        "key": "status",
+        "type": "boolean"
+      },
+      {
+        "key": "menus",
+        "type": "boolean"
+      },
+      {
+        "key": "overlay",
+        "type": "boolean"
+      },
+      {
+        "key": "scope",
+        "type": "boolean"
+      }
+    ],
+    "overlays": [
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "size": {
+          "width": 280,
+          "height": 140
+        },
+        "render": "server",
+        "anchor": "bottom-end",
+        "interactive": true,
+        "when": "ctx.overlay"
+      },
+      {
+        "id": "scope",
+        "title": "Playground scope",
+        "view": "scope",
+        "size": {
+          "width": 320,
+          "height": 360
+        },
+        "anchor": "top-end",
+        "interactive": true,
+        "when": "ctx.scope"
+      }
+    ],
+    "views": [
+      {
+        "id": "scope",
+        "title": "Playground scope",
+        "path": "dist/lessons/views/scope.html",
+        "inApp": true
+      }
+    ],
+    "jobs": [
+      {
+        "id": "tidy",
+        "title": "Playground tidies its notes",
+        "at": "04:00"
+      },
+      {
+        "id": "jobs-practice",
+        "title": "Playground practice"
+      }
+    ],
+    "routes": [
+      {
+        "id": "hello",
+        "method": "GET",
+        "path": "/hello/:name"
+      },
+      {
+        "id": "progress",
+        "method": "GET",
+        "path": "/progress"
+      }
+    ],
+    "providers": {
+      "search": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "types": [
+            "track",
+            "album",
+            "artist"
+          ]
+        }
+      ],
+      "lookup": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "types": [
+            "track",
+            "album",
+            "artist"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "patterns": [
+            "playground.example"
+          ]
+        }
+      ],
+      "lyrics": [
+        {
+          "id": "playground",
+          "name": "Playground practice"
+        }
+      ],
+      "metadata": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "supports": [
+            "discography",
+            "enrich"
+          ]
+        }
+      ],
+      "artwork": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "supports": [
+            "artist-photo",
+            "album-cover"
+          ]
+        }
+      ],
+      "artistInfo": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "supports": [
+            "biography",
+            "similar"
+          ]
+        }
+      ],
+      "scrobble": [
+        {
+          "id": "playground",
+          "name": "Playground practice"
+        }
+      ],
+      "recommend": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "modes": [
+            "track",
+            "artist"
+          ]
+        }
+      ],
+      "play": [
+        {
+          "id": "playground",
+          "name": "Playground practice"
+        }
+      ],
+      "download": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "qualities": [
+            {
+              "id": "lossless",
+              "title": "Lossless",
+              "lossless": true
+            },
+            {
+              "id": "high",
+              "title": "High"
+            }
+          ]
+        }
+      ]
+    },
+    "themes": [
+      {
+        "id": "playground",
+        "label": "Playground",
+        "appearance": "both",
+        "path": "src/lessons/themes/playground.json"
+      }
+    ],
+    "signIn": {
+      "scope": "user",
+      "title": "Playground practice service"
+    }
+  },
+  "hooks": {
+    "client": [
+      "onTrackChange",
+      "onQueueChange",
+      "onMessage",
+      "onLyricsLine",
+      "onPlay",
+      "onPause",
+      "onSeek",
+      "onProgress",
+      "onVolumeChange",
+      "onPlaybackState",
+      "onShuffleChange",
+      "onRepeatChange",
+      "onNavigate",
+      "onAppearanceChange",
+      "onVisibilityChange",
+      "onConnectionChange",
+      "onFavorite"
+    ],
+    "server": [
+      "onPlay",
+      "onScrobble",
+      "onFavorite",
+      "onRating",
+      "onPlaylistChange",
+      "onLibraryChange",
+      "onScanComplete",
+      "onAcquired",
+      "onAcquireFailed",
+      "onUserChange",
+      "onJamChange",
+      "onInstall",
+      "onUpdate",
+      "onEnable",
+      "onDisable",
+      "onUninstall"
+    ]
+  }
+}

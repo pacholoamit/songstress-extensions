@@ -95,7 +95,10 @@
 			keys: "storage"
 		},
 		net: { fetch: "network" },
-		host: { info: null }
+		host: {
+			info: null,
+			permissions: null
+		}
 	};
 	const UI_TOLD = {
 		...SHARED.ui,

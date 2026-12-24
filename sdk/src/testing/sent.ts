@@ -6,7 +6,7 @@
 import type { ForUser, JobStartOptions, JsonValue } from '../api/index'
 import { SongstressError } from '../api/common'
 import { utf8Length } from '../manifest/scan'
-import { crossed, type Declared } from './work'
+import { crossed, type Declared, type OpenRuns } from './work'
 
 /** A run `jobs.start` queued, as the mock host keeps it. */
 export interface MockStartedJob {
@@ -52,18 +52,41 @@ function heldAfter(after: string | undefined): void {
 export function createSent(declared: Declared, lists: Lists) {
   const started: MockStartedJob[] = []
   const posts: MockPost[] = []
+  // Each job's open run by its id (waiting or running), and the waiting ones.
+  const open = new Map<string, string>()
+  const waiting = new Map<string, MockStartedJob>()
+  const runs: OpenRuns = {
+    take(job) {
+      const run = waiting.get(job)
+      waiting.delete(job)
+      return run
+    },
+    running(job, runId) {
+      open.set(job, runId)
+      // Only its own: a run of the job started beside it holds the job's place until it ends.
+      return () => {
+        if (open.get(job) === runId) open.delete(job)
+      }
+    },
+  }
   const answers = {
     'jobs.start': (id: string, input?: unknown, options: JobStartOptions = {}) => {
       declared('jobs', id)
       heldAfter(options.after)
+      const json = input === undefined ? undefined : (crossed(input) as JsonValue)
+      // A job already waiting or running is not queued twice: its run's id is the answer (SPEC.md section 9).
+      const held = open.get(id)
+      if (held !== undefined) return held
       const run: MockStartedJob = {
         job: id,
         runId: `queued-${started.length + 1}`,
-        ...(input === undefined ? {} : { input: crossed(input) as JsonValue }),
+        ...(json === undefined ? {} : { input: json }),
         ...(options.after === undefined ? {} : { after: options.after }),
         ...(options.userId === undefined ? {} : { userId: options.userId }),
       }
       started.push(run)
+      open.set(id, run.runId)
+      waiting.set(id, run)
       return run.runId
     },
     'ui.post': (message: unknown, user?: ForUser) => {
@@ -76,5 +99,5 @@ export function createSent(declared: Declared, lists: Lists) {
       posts.push({ userId: user.userId, message: json })
     },
   }
-  return { answers, started: started as readonly MockStartedJob[], posts: posts as readonly MockPost[] }
+  return { answers, runs, started: started as readonly MockStartedJob[], posts: posts as readonly MockPost[] }
 }

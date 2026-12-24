@@ -1,0 +1,766 @@
+[
+  {
+    "id": "welcome",
+    "track": "start",
+    "title": "Extensions",
+    "docs": [
+      "/docs/develop",
+      "/docs/develop/manifest"
+    ]
+  },
+  {
+    "id": "create",
+    "track": "start",
+    "title": "The starter",
+    "docs": [
+      "/docs/develop/quickstart",
+      "/docs/develop/cli#create-songstress-extension"
+    ]
+  },
+  {
+    "id": "manifest",
+    "track": "start",
+    "title": "The manifest",
+    "docs": [
+      "/docs/develop/manifest",
+      "/docs/develop/validation"
+    ]
+  },
+  {
+    "id": "entries",
+    "track": "start",
+    "title": "Entries",
+    "docs": [
+      "/docs/develop#where-each-part-works",
+      "/docs/develop/manifest#code"
+    ]
+  },
+  {
+    "id": "permissions",
+    "track": "start",
+    "title": "Permissions",
+    "docs": [
+      "/docs/develop/permissions",
+      "/docs/develop/api#every-call-and-its-permission"
+    ]
+  },
+  {
+    "id": "sandbox",
+    "track": "start",
+    "title": "The sandbox",
+    "docs": [
+      "/docs/develop#the-sandbox",
+      "/docs/develop/api#limits"
+    ]
+  },
+  {
+    "id": "errors",
+    "track": "start",
+    "title": "Errors",
+    "docs": [
+      "/docs/develop/api#rules-for-every-call",
+      "/docs/develop/api#limits"
+    ]
+  },
+  {
+    "id": "debugging",
+    "track": "start",
+    "title": "Logs",
+    "docs": [
+      "/docs/develop/testing#debug-on-your-own-server",
+      "/docs/develop/cli"
+    ]
+  },
+  {
+    "id": "jsx",
+    "track": "components",
+    "title": "Components and JSX",
+    "docs": [
+      "/docs/develop/components",
+      "/docs/develop/components#set-up"
+    ]
+  },
+  {
+    "id": "stacks",
+    "track": "components",
+    "title": "Stacks",
+    "docs": [
+      "/docs/develop/components/layout#stack",
+      "/docs/develop/components/layout#spacer"
+    ]
+  },
+  {
+    "id": "boxes",
+    "track": "components",
+    "title": "Grids and boxes",
+    "docs": [
+      "/docs/develop/components/layout#grid",
+      "/docs/develop/components/layout#box"
+    ]
+  },
+  {
+    "id": "tabs",
+    "track": "components",
+    "title": "Tabs and collapsibles",
+    "docs": [
+      "/docs/develop/components/layout#tabs",
+      "/docs/develop/components/layout#collapsible"
+    ]
+  },
+  {
+    "id": "text",
+    "track": "components",
+    "title": "Text",
+    "docs": [
+      "/docs/develop/components/content#text",
+      "/docs/develop/components/content#prosetext"
+    ]
+  },
+  {
+    "id": "glyphs",
+    "track": "components",
+    "title": "Icons and badges",
+    "docs": [
+      "/docs/develop/components/content#glyph",
+      "/docs/develop/components/content#badge"
+    ]
+  },
+  {
+    "id": "images",
+    "track": "components",
+    "title": "Images",
+    "docs": [
+      "/docs/develop/components/content#image",
+      "/docs/develop/components#your-packages-own-images",
+      "/docs/develop/components/content#cover"
+    ]
+  },
+  {
+    "id": "sprites",
+    "track": "components",
+    "title": "Sprites",
+    "docs": [
+      "/docs/develop/components/content#sprite",
+      "/docs/develop/components#your-packages-own-images"
+    ]
+  },
+  {
+    "id": "feedback",
+    "track": "components",
+    "title": "Progress and states",
+    "docs": [
+      "/docs/develop/components/content#progress",
+      "/docs/develop/components/content#callout",
+      "/docs/develop/components/content#empty"
+    ]
+  },
+  {
+    "id": "buttons",
+    "track": "controls",
+    "title": "Buttons",
+    "docs": [
+      "/docs/develop/components/controls#button",
+      "/docs/develop/interface#asking"
+    ]
+  },
+  {
+    "id": "toggles",
+    "track": "controls",
+    "title": "Switches and checkboxes",
+    "docs": [
+      "/docs/develop/components/controls#switch",
+      "/docs/develop/components/controls#checkbox"
+    ]
+  },
+  {
+    "id": "slider",
+    "track": "controls",
+    "title": "Sliders",
+    "docs": [
+      "/docs/develop/components/controls#slider"
+    ]
+  },
+  {
+    "id": "choices",
+    "track": "controls",
+    "title": "Choosing",
+    "docs": [
+      "/docs/develop/components/controls#select",
+      "/docs/develop/components/controls#segmented",
+      "/docs/develop/components/controls#menu"
+    ]
+  },
+  {
+    "id": "text-input",
+    "track": "controls",
+    "title": "Text fields",
+    "docs": [
+      "/docs/develop/components/controls#textinput",
+      "/docs/develop/components/controls#searchfield"
+    ]
+  },
+  {
+    "id": "dates",
+    "track": "controls",
+    "title": "Dates",
+    "docs": [
+      "/docs/develop/components/controls#datepicker"
+    ]
+  },
+  {
+    "id": "handlers",
+    "track": "controls",
+    "title": "Handlers",
+    "docs": [
+      "/docs/develop/state#handlers",
+      "/docs/develop/interface#actions"
+    ]
+  },
+  {
+    "id": "forms",
+    "track": "controls",
+    "title": "Form screens",
+    "docs": [
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
+    "id": "lists",
+    "track": "collections",
+    "title": "Lists",
+    "docs": [
+      "/docs/develop/components/collections#list",
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
+    "id": "tables",
+    "track": "collections",
+    "title": "Tables",
+    "docs": [
+      "/docs/develop/components/collections#table"
+    ]
+  },
+  {
+    "id": "trees",
+    "track": "collections",
+    "title": "Trees",
+    "docs": [
+      "/docs/develop/components/collections#tree",
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
+    "id": "shelves",
+    "track": "collections",
+    "title": "Shelves and cards",
+    "docs": [
+      "/docs/develop/components/collections#shelf",
+      "/docs/develop/interface#pages"
+    ]
+  },
+  {
+    "id": "library-items",
+    "track": "collections",
+    "title": "Songstress's own items",
+    "docs": [
+      "/docs/develop/components/library",
+      "/docs/develop/components/library#playbutton"
+    ]
+  },
+  {
+    "id": "use-state",
+    "track": "state",
+    "title": "A component's state",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "effects",
+    "track": "state",
+    "title": "Effects",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "async",
+    "track": "state",
+    "title": "Waiting on promises",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "stores",
+    "track": "state",
+    "title": "Shared state",
+    "docs": [
+      "/docs/develop/state#state"
+    ]
+  },
+  {
+    "id": "stored",
+    "track": "state",
+    "title": "Kept and live",
+    "docs": [
+      "/docs/develop/state#kept-and-live"
+    ]
+  },
+  {
+    "id": "storage",
+    "track": "state",
+    "title": "The store itself",
+    "docs": [
+      "/docs/develop/state#kept-and-live",
+      "/docs/develop/api#storage-and-secrets"
+    ]
+  },
+  {
+    "id": "server-once",
+    "track": "state",
+    "title": "On the server",
+    "docs": [
+      "/docs/develop/state#on-the-server-once"
+    ]
+  },
+  {
+    "id": "pages",
+    "track": "surfaces",
+    "title": "Pages",
+    "docs": [
+      "/docs/develop/interface#pages",
+      "/docs/develop/interface#actions"
+    ]
+  },
+  {
+    "id": "screens",
+    "track": "surfaces",
+    "title": "Screens",
+    "docs": [
+      "/docs/develop/interface#pages",
+      "/docs/develop/components/collections"
+    ]
+  },
+  {
+    "id": "panels",
+    "track": "surfaces",
+    "title": "Panels",
+    "docs": [
+      "/docs/develop/interface#panels",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
+    "id": "status",
+    "track": "surfaces",
+    "title": "Status items",
+    "docs": [
+      "/docs/develop/status-and-context",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
+    "id": "sidebar",
+    "track": "surfaces",
+    "title": "Sidebar and badges",
+    "docs": [
+      "/docs/develop/sidebar",
+      "/docs/develop/status-and-context"
+    ]
+  },
+  {
+    "id": "menus",
+    "track": "surfaces",
+    "title": "Menus",
+    "docs": [
+      "/docs/develop/commands#menus",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
+    "id": "context",
+    "track": "surfaces",
+    "title": "Context and conditions",
+    "docs": [
+      "/docs/develop/status-and-context",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
+    "id": "notices",
+    "track": "surfaces",
+    "title": "Notices",
+    "docs": [
+      "/docs/develop/interface#notices",
+      "/docs/develop/interface#actions"
+    ]
+  },
+  {
+    "id": "asking",
+    "track": "surfaces",
+    "title": "Asking",
+    "docs": [
+      "/docs/develop/interface#asking",
+      "/docs/develop/commands"
+    ]
+  },
+  {
+    "id": "overlays",
+    "track": "surfaces",
+    "title": "Overlays",
+    "docs": [
+      "/docs/develop/overlays",
+      "/docs/develop/testing"
+    ]
+  },
+  {
+    "id": "canvas",
+    "track": "surfaces",
+    "title": "Canvas",
+    "docs": [
+      "/docs/develop/canvas"
+    ]
+  },
+  {
+    "id": "views",
+    "track": "surfaces",
+    "title": "In-app views",
+    "docs": [
+      "/docs/develop/views",
+      "/docs/develop/testing"
+    ]
+  },
+  {
+    "id": "live",
+    "track": "surfaces",
+    "title": "Live",
+    "docs": [
+      "/docs/develop/interface#live",
+      "/docs/develop/state"
+    ]
+  },
+  {
+    "id": "commands",
+    "track": "server",
+    "title": "Commands",
+    "docs": [
+      "/docs/develop/commands",
+      "/docs/develop/interface#actions"
+    ]
+  },
+  {
+    "id": "server-hooks",
+    "track": "server",
+    "title": "Server hooks",
+    "docs": [
+      "/docs/develop/hooks#server-hooks"
+    ]
+  },
+  {
+    "id": "lifecycle",
+    "track": "server",
+    "title": "Lifecycle",
+    "docs": [
+      "/docs/develop/hooks"
+    ]
+  },
+  {
+    "id": "jobs",
+    "track": "server",
+    "title": "Jobs",
+    "docs": [
+      "/docs/develop/jobs-and-routes#long-work-in-slices",
+      "/docs/develop/jobs-and-routes#jobs"
+    ]
+  },
+  {
+    "id": "routes",
+    "track": "server",
+    "title": "Routes",
+    "docs": [
+      "/docs/develop/jobs-and-routes#routes",
+      "/docs/develop/cli"
+    ]
+  },
+  {
+    "id": "network",
+    "track": "server",
+    "title": "The network",
+    "docs": [
+      "/docs/develop/api#the-network"
+    ]
+  },
+  {
+    "id": "helpers",
+    "track": "server",
+    "title": "Server helpers",
+    "docs": [
+      "/docs/develop/providers#helpers"
+    ]
+  },
+  {
+    "id": "library",
+    "track": "data",
+    "title": "The library",
+    "docs": [
+      "/docs/develop/data#reading-more-on-either-side",
+      "/docs/develop/api#the-library-and-members"
+    ]
+  },
+  {
+    "id": "listening",
+    "track": "data",
+    "title": "Your listening",
+    "docs": [
+      "/docs/develop/data#reading-more-on-either-side",
+      "/docs/develop/data#listening-privately"
+    ]
+  },
+  {
+    "id": "lyrics",
+    "track": "data",
+    "title": "Lyrics",
+    "docs": [
+      "/docs/develop/data#reading-more-on-either-side",
+      "/docs/develop/hooks#client-hooks"
+    ]
+  },
+  {
+    "id": "library-write",
+    "track": "data",
+    "title": "In your name",
+    "docs": [
+      "/docs/develop/data#a-members-library-in-their-name"
+    ]
+  },
+  {
+    "id": "acquire",
+    "track": "data",
+    "title": "Asking for songs",
+    "docs": [
+      "/docs/develop/data#songs-asked-for",
+      "/docs/develop/permissions"
+    ]
+  },
+  {
+    "id": "files",
+    "track": "data",
+    "title": "Files",
+    "docs": [
+      "/docs/develop/data#files-and-uploads",
+      "/docs/develop/interface#asking"
+    ]
+  },
+  {
+    "id": "player-read",
+    "track": "data",
+    "title": "Following the player",
+    "docs": [
+      "/docs/develop/hooks#client-hooks",
+      "/docs/develop/api#the-player-and-the-queue"
+    ]
+  },
+  {
+    "id": "player-ask",
+    "track": "data",
+    "title": "Asking the player",
+    "docs": [
+      "/docs/develop/data#the-player-asked",
+      "/docs/develop/api#the-player-and-the-queue"
+    ]
+  },
+  {
+    "id": "queue",
+    "track": "data",
+    "title": "The queue",
+    "docs": [
+      "/docs/develop/data#the-player-asked",
+      "/docs/develop/api#the-player-and-the-queue"
+    ]
+  },
+  {
+    "id": "app-events",
+    "track": "data",
+    "title": "The app’s events",
+    "docs": [
+      "/docs/develop/data#the-apps-events",
+      "/docs/develop/hooks#client-hooks"
+    ]
+  },
+  {
+    "id": "users",
+    "track": "data",
+    "title": "Members",
+    "docs": [
+      "/docs/develop/api#the-library-and-members",
+      "/docs/develop/hooks#server-hooks"
+    ]
+  },
+  {
+    "id": "providers",
+    "track": "providers",
+    "title": "Providers",
+    "docs": [
+      "/docs/develop/providers#the-kinds",
+      "/docs/develop/providers#every-source",
+      "/docs/develop/providers#failure"
+    ]
+  },
+  {
+    "id": "provider-search",
+    "track": "providers",
+    "title": "Catalogue sources",
+    "docs": [
+      "/docs/develop/providers#a-search-source",
+      "/docs/develop/providers#what-your-code-answers"
+    ]
+  },
+  {
+    "id": "provider-lyrics",
+    "track": "providers",
+    "title": "Lyrics sources",
+    "docs": [
+      "/docs/develop/providers#lyrics",
+      "/docs/develop/providers#the-rules"
+    ]
+  },
+  {
+    "id": "provider-metadata",
+    "track": "providers",
+    "title": "Facts and pictures",
+    "docs": [
+      "/docs/develop/providers#metadata",
+      "/docs/develop/providers#artwork",
+      "/docs/develop/providers#artistinfo"
+    ]
+  },
+  {
+    "id": "provider-scrobble",
+    "track": "providers",
+    "title": "Scrobbles and radio",
+    "docs": [
+      "/docs/develop/providers#scrobble",
+      "/docs/develop/providers#recommend"
+    ]
+  },
+  {
+    "id": "provider-play",
+    "track": "providers",
+    "title": "Play and download",
+    "docs": [
+      "/docs/develop/providers#play",
+      "/docs/develop/providers#download"
+    ]
+  },
+  {
+    "id": "themes",
+    "track": "themes",
+    "title": "Themes",
+    "docs": [
+      "/docs/develop/themes"
+    ]
+  },
+  {
+    "id": "colours",
+    "track": "themes",
+    "title": "Colours",
+    "docs": [
+      "/docs/develop/themes#colours"
+    ]
+  },
+  {
+    "id": "settings",
+    "track": "settings",
+    "title": "Settings",
+    "docs": [
+      "/docs/develop/commands#settings",
+      "/docs/develop/interface#conditions"
+    ]
+  },
+  {
+    "id": "sign-in",
+    "track": "settings",
+    "title": "Sign-in",
+    "docs": [
+      "/docs/develop/api#sign-in"
+    ]
+  },
+  {
+    "id": "secrets",
+    "track": "settings",
+    "title": "Secrets",
+    "docs": [
+      "/docs/develop/api#storage-and-secrets"
+    ]
+  },
+  {
+    "id": "mock-host",
+    "track": "shipping",
+    "title": "The mock host",
+    "docs": [
+      "/docs/develop/testing"
+    ]
+  },
+  {
+    "id": "mount",
+    "track": "shipping",
+    "title": "Mounting in tests",
+    "docs": [
+      "/docs/develop/state#test-it"
+    ]
+  },
+  {
+    "id": "test-server",
+    "track": "shipping",
+    "title": "Testing the server",
+    "docs": [
+      "/docs/develop/testing"
+    ]
+  },
+  {
+    "id": "check",
+    "track": "shipping",
+    "title": "The check",
+    "docs": [
+      "/docs/develop/testing#check-before-you-push",
+      "/docs/develop/validation"
+    ]
+  },
+  {
+    "id": "versions",
+    "track": "shipping",
+    "title": "Versions",
+    "docs": [
+      "/docs/develop/versions",
+      "/docs/develop/versions#when-to-raise-it"
+    ]
+  },
+  {
+    "id": "dev-pack",
+    "track": "shipping",
+    "title": "Build and release",
+    "docs": [
+      "/docs/develop/cli#songstress",
+      "/docs/develop/publish#a-release"
+    ]
+  },
+  {
+    "id": "publish",
+    "track": "shipping",
+    "title": "The listing",
+    "docs": [
+      "/docs/develop/publish#getting-listed",
+      "/docs/develop/manifest#the-extensions-page"
+    ]
+  },
+  {
+    "id": "agents",
+    "track": "shipping",
+    "title": "Coding agents",
+    "docs": [
+      "/docs/develop/ai-agents"
+    ]
+  }
+]

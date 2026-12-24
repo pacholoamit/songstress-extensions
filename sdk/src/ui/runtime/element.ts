@@ -30,10 +30,12 @@ function stamped(element: unknown): UiElement {
 }
 
 /** Children read back under their parent's key `name`: a list, or one node
- * (`one`); `deeper` when the reader counts the list as a level of depth. */
-export function slot(name: string, children: unknown, options: { one?: boolean; deeper?: boolean; uncounted?: boolean } = {}): unknown {
+ * (`one`); `deeper` when the reader counts the list as a level of depth;
+ * `some` when a list that holds nothing is left out, as children never given
+ * are (a lazy tree node's `{list?.map(...)}`). */
+export function slot(name: string, children: unknown, options: { one?: boolean; deeper?: boolean; uncounted?: boolean; some?: boolean } = {}): unknown {
   if (children === undefined || children === null) return null
-  const p = { name, one: options.one === true, deeper: options.deeper === true, uncounted: options.uncounted === true }
+  const p = { name, one: options.one === true, deeper: options.deeper === true, uncounted: options.uncounted === true, some: options.some === true }
   return createElement('$slot', { p }, toChild(children))
 }
 
@@ -88,7 +90,11 @@ export function jsx(type: unknown, props: Record<string, unknown> | null, key?: 
     if (isOurs(type)) rest[KEY] = String(key)
   }
   const made = typeof type === 'function' && type !== PreactFragment && !isOurs(type) ? wrapped(type as (props: Record<string, unknown>) => unknown) : type
-  return stamped(children === undefined ? createElement(made, rest) : createElement(made, rest, children))
+  if (children === undefined) return stamped(createElement(made, rest))
+  // A Fragment's children are drawn as they are: taken as a child is (toChild), so a hand-written node in it is a
+  // node, as anywhere else a component's output stands. Left to Preact, a plain object there was no child: it was
+  // dropped, and the next render failed on what it had left.
+  return stamped(createElement(made, rest, made === PreactFragment ? toChild(children) : children))
 }
 
 /** The JSX factory of an element with several children, which a compiler

@@ -1,0 +1,42 @@
+{
+  "storage": {
+    "reason": "Keep your progress through the lessons and what you make in them, until you reset it or remove Playground."
+  },
+  "secrets": {
+    "reason": "Keep the token of the Sign-in lesson's practice account and the Secrets lesson's practice token, sealed, until you sign out or forget it."
+  },
+  "library.read": {
+    "reason": "Show songs, albums and playlists from your library in the library lessons."
+  },
+  "users.read": {
+    "reason": "List the members of this server by the names they show, in the Members lesson, and hear when one joins or a Jam starts, in the Server hooks lesson."
+  },
+  "player.control": {
+    "reason": "Play practice songs only into an empty player, pause or skip only those, add songs to play next and take out only those, and set shuffle or repeat when you ask. Your music never stops."
+  },
+  "jobs": {
+    "reason": "Run the short practice job of the Jobs lesson, and tidy Playground's own notes once a day."
+  },
+  "routes": {
+    "reason": "Answer the practice routes of the Routes lesson, for members who are signed in."
+  },
+  "network": {
+    "reason": "Fetch one small file from songstress.app in the Network lesson, and nothing else.",
+    "hosts": ["songstress.app"]
+  },
+  "listening.read": {
+    "reason": "Follow what you play and which page you have open, so a lesson knows when you have done its step, and tell the practice scrobble source of your plays while you turn its lesson on."
+  },
+  "listening.history": {
+    "reason": "Show your own top artists and recent plays in the Listening lesson."
+  },
+  "listening.playlists": {
+    "reason": "Show your own playlists, private ones too, in the Library lesson and its playlist panel."
+  },
+  "library.write": {
+    "reason": "Make, change and delete one practice playlist of your own. Nothing else of yours is changed."
+  },
+  "providers": {
+    "reason": "Answer as a practice source in the Providers lessons, with made-up songs: in your search, and told of your plays, only while you turn a lesson on. Nothing of yours changes."
+  }
+}

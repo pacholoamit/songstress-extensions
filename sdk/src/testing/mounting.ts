@@ -18,7 +18,9 @@ export interface MountOptions<Kind extends keyof Rendered = 'page'> {
   /** Where it renders: client code (mounted, functions allowed) or the server (one pass each render; a function
    * handler is refused there, `not-available`). Left out, the client. */
   side?: 'client' | 'server'
-  /** The app it stands in, laid over the web drawing the whole vocabulary, running client code and drawing canvases. */
+  /** The app it stands in, laid over the web drawing the whole vocabulary, running client code, drawing canvases and
+   * drawing a server's target again after its command (`redraws`; `{ capabilities: { redraws: false } }`, an app older
+   * than API 0.1.17). */
   client?: Partial<ClientInfo>
 }
 

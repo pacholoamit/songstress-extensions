@@ -1,0 +1,10 @@
+{
+  "contributes": {
+    "commands": [
+      { "id": "asking-picked", "title": "Ask for a line to a friend", "run": "server" },
+      { "id": "asking-said", "title": "Keep the line to a friend", "run": "server" },
+      { "id": "asking-forget", "title": "Forget the line to a friend", "run": "server" },
+      { "id": "asking-uploaded", "title": "Keep the practice picture", "run": "server" }
+    ]
+  }
+}

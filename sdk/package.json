@@ -1,6 +1,6 @@
 {
   "name": "songstress",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "description": "The Songstress extension SDK: the manifest's schema and validator, the API an extension is written against, and the songstress command that builds, packs and pushes an extension.",
   "license": "MIT",
   "author": "Pacholo Amit",
@@ -25,6 +25,7 @@
   },
   "files": [
     "dist",
+    "api/surface.txt",
     "schema",
     "corpus",
     "examples",

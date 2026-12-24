@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMockHost, type MockHost } from '../testing'
 
 // The caps an app holds client code to, beside the player's (SPEC.md section 2, "Limits in an app"): the kit holds
@@ -8,22 +8,48 @@ let host: MockHost | undefined
 afterEach(() => {
   host?.remove()
   host = undefined
+  vi.useRealTimers()
 })
 
 describe('the caps an app holds client code to', () => {
-  it('reads the extension’s own files ten at once, then one a second, as the catalogue’s lists', async () => {
+  it('reads the extension’s own files ten at once, then one a second, as the catalogue’s lists: the next waits its second', async () => {
+    vi.useFakeTimers()
     host = createMockHost({ side: 'client' })
     const { songstress } = await import('../client')
     for (let at = 0; at < 10; at++) await songstress.storage.files.list()
-    await expect(songstress.storage.files.read('pets/prince.png')).rejects.toMatchObject({ code: 'limit-exceeded' })
+    let read = false
+    const eleventh = songstress.storage.files.list().then(() => (read = true))
+    await vi.advanceTimersByTimeAsync(999)
+    expect(read).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    await eleventh
+    expect(read).toBe(true)
   })
 
-  it('has two of those reads out at once at most: a third while two are out is refused, not queued', async () => {
-    host = createMockHost({ side: 'client' })
+  it('has two of those reads out at once at most: one past them waits its turn, and every one is answered', async () => {
+    const out = { now: 0, most: 0 }
+    const listSongs = async () => {
+      out.most = Math.max(out.most, ++out.now)
+      await new Promise<void>((resolve) => setImmediate(resolve))
+      out.now -= 1
+      return { items: [], nextCursor: null }
+    }
+    host = createMockHost({ side: 'client', answers: { 'library.listSongs': listSongs } })
     const { songstress } = await import('../client')
-    const outcomes = await Promise.allSettled([songstress.storage.files.list(), songstress.library.listSongs(), songstress.storage.files.list()])
-    expect(outcomes.map((outcome) => outcome.status)).toEqual(['fulfilled', 'fulfilled', 'rejected'])
-    expect((outcomes[2] as PromiseRejectedResult).reason).toMatchObject({ code: 'limit-exceeded' })
+    const outcomes = await Promise.allSettled(Array.from({ length: 4 }, () => songstress.library.listSongs()))
+    expect(outcomes.map((outcome) => outcome.status)).toEqual(['fulfilled', 'fulfilled', 'fulfilled', 'fulfilled'])
+    expect(out.most).toBe(2)
+  })
+
+  it('lets a list go that finds no turn and no answer in twenty seconds from when it was asked, saying so', async () => {
+    vi.useFakeTimers()
+    host = createMockHost({ side: 'client', answers: { 'library.listSongs': () => new Promise(() => undefined) } })
+    const { songstress } = await import('../client')
+    const asked = Promise.allSettled(Array.from({ length: 3 }, () => songstress.library.listSongs()))
+    await vi.advanceTimersByTimeAsync(20_000)
+    const [first, , third] = await asked
+    expect(first).toMatchObject({ status: 'rejected', reason: { code: 'limit-exceeded', message: 'library.listSongs: no answer in 20 seconds' } })
+    expect(third).toMatchObject({ status: 'rejected', reason: { code: 'limit-exceeded' } })
   })
 
   it('takes 64 listeners of a hook, and stops the code at the next', async () => {

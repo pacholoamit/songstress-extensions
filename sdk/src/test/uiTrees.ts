@@ -124,6 +124,8 @@ const detail: DetailScreen = {
         { title: 'Share', action: { type: 'share', title: 'ada', text: 'My profile', url: 'https://tunelog.example/ada' } },
         { title: 'Open the album', action: { type: 'navigate', to: { library: 'album', id: 'al-1' } } },
         { title: 'Open the visualiser', action: { type: 'navigate', to: { view: 'visualiser' } } },
+        { title: 'Your settings of it', action: { type: 'navigate', to: { extension: 'settings' } } },
+        { title: 'Its page in Manage', action: { type: 'navigate', to: { extension: 'manage' } } },
       ],
     },
     {

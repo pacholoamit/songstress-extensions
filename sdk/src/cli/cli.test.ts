@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { runInNewContext } from 'node:vm'
 import { crc32 } from 'node:zlib'
 import { afterEach, describe, expect, it } from 'vitest'
 import { unzip } from '../test/unzip'
@@ -45,6 +46,9 @@ function folderOf(files: Record<string, string | null>): string {
 }
 
 const bytes = (text: string) => new TextEncoder().encode(text)
+
+/** The paths of what the build wrote. */
+const builtPaths = async (folder: string) => (await build(folder)).map((built) => built.path)
 
 describe('the archive', () => {
   it('stores each file, in the order of its path, the same bytes every time', () => {
@@ -115,7 +119,7 @@ describe('the build', () => {
       'src/server.ts': "import { said } from './said.ts'\nconsole.log(said)\n",
       'src/said.ts': "export const said: string = 'built from source'\n",
     })
-    expect(await build(folder)).toEqual(['dist/server.js'])
+    expect(await builtPaths(folder)).toEqual(['dist/server.js'])
     const code = readFileSync(join(folder, 'dist/server.js'), 'utf8')
     expect(code).toContain('built from source')
     expect(code).not.toMatch(/^\s*(import|export)\b/m)
@@ -130,9 +134,42 @@ describe('the build', () => {
     expect(existsSync(join(folder, 'src/x.js'))).toBe(false)
   })
 
+  // A file's text, as Vite reads `?raw` (API 0.1.17): the code a page shows is the file that runs.
+  it('builds a file imported with ?raw as its text, a .json too, never as its code', async () => {
+    const example = "export const greet = (name: string) => `Hi ${name}`\n// #region shown\nconsole.log(greet('Ana'))\n"
+    const folder = folderOf({
+      'src/server.ts': "import shown from './lessons/example.tsx?raw'\nimport data from './piece.json?raw'\nconsole.log(shown, data)\n",
+      'src/lessons/example.tsx': example,
+      'src/piece.json': '{ "id": "welcome" }\n',
+    })
+    expect(await build(folder)).toEqual([{ path: 'dist/server.js', raw: [{ path: 'src/lessons/example.tsx', bytes: example.length }, { path: 'src/piece.json', bytes: 20 }] }])
+    // Run as a sandbox runs it, its log the one thing it touches: each import is the file's own text.
+    const logged: unknown[][] = []
+    runInNewContext(readFileSync(join(folder, 'dist/server.js'), 'utf8'), { console: { log: (...args: unknown[]) => logged.push(args) } })
+    expect(logged).toEqual([[example, '{ "id": "welcome" }\n']])
+  })
+
+  it('fails a ?raw import of a file that is not there, naming it', async () => {
+    const folder = folderOf({ 'src/server.ts': "import gone from './gone.tsx?raw'\nconsole.log(gone)\n" })
+    await expect(build(folder)).rejects.toThrow(/gone\.tsx\?raw/)
+  })
+
+  // Written once all of it built: the last good files stay, and `dev`'s watcher hears no write of a failed round
+  // (which it would build again, and fail again, on and on).
+  it('writes nothing when a later entry fails: the files of the last good build stay as they were', async () => {
+    const folder = folderOf({
+      'songstress.json': JSON.stringify({ ...MANIFEST, entry: { server: 'dist/server.js', client: 'dist/client.js' } }),
+      'src/server.ts': "console.log('builds')\n",
+      'src/client.ts': "import gone from './gone.md?raw'\nconsole.log(gone)\n",
+    })
+    await expect(build(folder)).rejects.toThrow(/gone\.md\?raw/)
+    expect(readFileSync(join(folder, 'dist/server.js'), 'utf8')).toBe('void 0;')
+    expect(existsSync(join(folder, 'dist/client.js'))).toBe(false)
+  })
+
   it('leaves an entry with no source as the extension built it', async () => {
     const folder = folderOf({})
-    expect(await build(folder)).toEqual([])
+    expect(await builtPaths(folder)).toEqual([])
     expect(readFileSync(join(folder, 'dist/server.js'), 'utf8')).toBe('void 0;')
   })
 })
@@ -140,6 +177,8 @@ describe('the build', () => {
 /** A stand-in Songstress server: PocketBase's sign-in, the development push, the log. */
 function standIn(answer: (pushed: number) => { status: number; body: unknown }) {
   const pushes: { type: string; auth: string; archive: Buffer }[] = []
+  // Who waits for the push of each count, told as it arrives.
+  const waiting: { count: number; arrived: (archive: Buffer) => void }[] = []
   let logged = false
   const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const chunks: Buffer[] = []
@@ -153,7 +192,9 @@ function standIn(answer: (pushed: number) => { status: number; body: unknown }) 
       if (req.url === '/api/songstress/extensions/v1/dev') {
         pushes.push({ type: String(req.headers['content-type']), auth: String(req.headers.authorization), archive: Buffer.concat(chunks) })
         const { status, body } = answer(pushes.length)
-        return reply(status, body)
+        reply(status, body)
+        for (const wait of waiting.filter((one) => one.count === pushes.length)) wait.arrived(Buffer.concat(chunks))
+        return
       }
       if (req.url?.startsWith('/api/songstress/extensions/v1/installs/acme.recorder/logs')) {
         const first = !logged
@@ -163,13 +204,19 @@ function standIn(answer: (pushed: number) => { status: number; body: unknown }) 
       reply(404, { message: 'Not Found' })
     })
   })
-  return new Promise<{ url: string; pushes: typeof pushes; close: () => void }>((resolve) => {
+  /** The archive of the push of this count, once it has arrived. */
+  const pushed = (count: number) =>
+    new Promise<Buffer>((arrived) => (pushes.length >= count ? arrived(pushes[count - 1]!.archive) : waiting.push({ count, arrived })))
+  return new Promise<{ url: string; pushes: typeof pushes; pushed: typeof pushed; close: () => void }>((resolve) => {
     server.listen(0, '127.0.0.1', () => {
       const { port } = server.address() as AddressInfo
-      resolve({ url: `http://127.0.0.1:${port}`, pushes, close: () => server.close() })
+      resolve({ url: `http://127.0.0.1:${port}`, pushes, pushed, close: () => server.close() })
     })
   })
 }
+
+/** The server entry an archive carries, as text. */
+const serverEntry = (archive: Buffer) => new TextDecoder().decode(unzip(new Uint8Array(archive)).find((entry) => entry.path === 'dist/server.js')?.data)
 
 /** Waits until `ok`, ten seconds at most; `nudge`, when given, is done again each second until then. */
 const until = async (what: string, ok: () => boolean, nudge?: () => void) => {
@@ -222,6 +269,26 @@ describe('songstress dev', () => {
     }
     expect(await done).toBe(0)
     expect(lines.join('\n')).toContain('ID_RESERVED at /id: The publisher is Songstress’s own.')
+  })
+
+  // The watcher is live before the first build, so a file saved while the first round still runs (here, while its
+  // push is answered) is built next, never lost: the test waits for each push to arrive, never for a time.
+  it('builds and pushes again when a file it imports with ?raw changes, on the watcher’s event, during the first round too', { timeout: 30_000 }, async () => {
+    const folder = folderOf({ 'dist/server.js': null, 'src/server.ts': "import lesson from './lesson.md?raw'\nconsole.log(lesson)\n", 'src/lesson.md': 'the first draft' })
+    const remote = await standIn((count) => {
+      if (count === 1) writeFileSync(join(folder, 'src/lesson.md'), 'the second draft')
+      return { status: 200, body: { id: 'acme.recorder', version: '1.0.0', status: '' } }
+    })
+    const stop = new AbortController()
+    const done = main(['dev', folder, '--server', remote.url], { SONGSTRESS_TOKEN: 'session' }, () => {}, stop.signal)
+    try {
+      expect(serverEntry(await remote.pushed(1))).toContain('the first draft')
+      expect(serverEntry(await remote.pushed(2))).toContain('the second draft')
+    } finally {
+      stop.abort()
+      remote.close()
+    }
+    expect(await done).toBe(0)
   })
 })
 

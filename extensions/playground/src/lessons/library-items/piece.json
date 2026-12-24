@@ -1,0 +1,4 @@
+{
+  "permissions": { "library.read": {}, "listening.read": {} },
+  "hooks": { "client": ["onQueueChange", "onTrackChange"] }
+}

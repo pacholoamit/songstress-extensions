@@ -1,0 +1,7 @@
+{
+  "hooks": { "client": ["onMessage"] },
+  "contributes": {
+    "pages": [{ "id": "live", "title": "Live practice", "render": "server", "icon": "refresh" }],
+    "commands": [{ "id": "live-post", "title": "Post a practice message", "run": "server" }]
+  }
+}
