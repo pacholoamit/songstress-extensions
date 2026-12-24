@@ -3,29 +3,34 @@
   "manifestVersion": 1,
   "id": "songstress.spotify-web",
   "name": "Spotify Web",
-  "version": "1.0.2",
-  "description": "Search Spotify's catalogue beside Songstress's Spotify, open its links, and fill a track with the ISRC Spotify keeps.",
-  "engines": { "songstress": "^0.1.10" },
+  "version": "1.1.0",
+  "description": "Search Spotify's catalogue with no account, follow its charts and playlists, find songs like yours, and fill in a track's ISRC.",
+  "engines": { "songstress": "^0.1.12" },
   "license": "LGPL-3.0-only",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
   "support": "https://github.com/pacholoamit/songstress-extensions/issues",
   "about": [
     "Spotify Web searches Spotify's catalogue through its web player, beside the Spotify connection Songstress has of its own, and opens Spotify links (open.spotify.com, play.spotify.com and spotify: links) as their pages.",
-    "It also fills in a track's **ISRC**, the code that names one recording, from what Spotify keeps, which helps Songstress match a song across sources."
+    "It also fills in a track's **ISRC**, the code that names one recording, from what Spotify keeps, which helps Songstress match a song across sources.",
+    "A page of its own shows the popular albums, radios, charts and songs Spotify has today, each album and playlist with its songs and its link. Import a playlist by its link, and your copy follows it as it changes.",
+    "Radio and Auto DJ can draw on Spotify's own radio of a song or an artist, once you turn Spotify Web on under Settings, Playback, Recommendations."
   ],
   "useCases": [
     "Search Spotify's catalogue with no Spotify account.",
+    "Keep a playlist that follows one of Spotify's charts.",
     "Open a Spotify link someone sent you.",
     "Match a song across sources by its ISRC."
   ],
   "howItWorks": [
-    "Your server opens an anonymous session with Spotify's web player, as a browser would, and keeps it until its tokens expire. Searches, lookups and metadata go from your server to Spotify with it.",
+    "Your server opens an anonymous session with Spotify's web player, as a browser would, and keeps it until its tokens expire. Searches, lookups and metadata go from your server to Spotify with it. What its page shows is kept for half an hour.",
+    "Songs like yours come from a radio Spotify makes. For those your server sends it the title and the artist of the song you start from, and nothing about you.",
     "For a track's id elsewhere, it asks Deezer by the track's ISRC. It finds and opens music: it doesn't play or download it. Its results sit beside Songstress's own sources, never in their place."
   ],
   "categories": ["sources"],
   "keywords": ["spotify"],
   "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
   "screenshots": [
+    { "path": "assets/screenshots/page.webp", "width": 1440, "height": 900, "caption": "Spotify Web's page: popular albums, charts and songs", "platform": "web" },
     { "path": "assets/screenshots/albums.webp", "width": 1440, "height": 900, "caption": "Albums and artists from Spotify in Search", "platform": "web" },
     { "path": "assets/screenshots/artists.webp", "width": 1440, "height": 900, "caption": "Search for “Daft Punk”, Spotify Web alone", "platform": "web" },
     { "path": "assets/screenshots/extension.webp", "width": 1440, "height": 900, "caption": "Spotify Web under Manage, Extensions: what it may do", "platform": "web" }
@@ -37,14 +42,19 @@
       "hosts": ["open.spotify.com", "*.spotify.com", "api-partner.spotify.com", "clienttoken.spotify.com", "*.scdn.co", "api.deezer.com"]
     },
     "providers": { "reason": "Add Spotify's results beside Songstress's own Spotify." },
-    "storage": { "reason": "Keep the web player's session until its tokens expire." }
+    "storage": { "reason": "Keep the web player's session until its tokens expire, and what the page shows for half an hour." }
   },
   "contributes": {
     "providers": {
       "search": [{ "id": "spotify-web", "group": "spotify", "types": ["track", "album", "artist", "playlist"] }],
       "lookup": [{ "id": "spotify-web", "group": "spotify", "types": ["track", "album", "artist", "playlist"] }],
       "links": [{ "id": "spotify-web", "group": "spotify", "patterns": ["open.spotify.com", "play.spotify.com", "embed.spotify.com", "spotify:"] }],
-      "metadata": [{ "id": "spotify-web", "group": "spotify", "supports": ["enrich"] }]
-    }
+      "metadata": [{ "id": "spotify-web", "group": "spotify", "supports": ["enrich"] }],
+      "recommend": [{ "id": "spotify-web", "modes": ["track", "artist"] }]
+    },
+    "pages": [
+      { "id": "browse", "title": "Spotify Web", "render": "server", "sidebar": true },
+      { "id": "collection", "title": "On Spotify", "render": "server" }
+    ]
   }
 }

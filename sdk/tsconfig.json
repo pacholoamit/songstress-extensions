@@ -7,7 +7,9 @@
     "types": [
       "node"
     ],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "songstress/ui"
   },
   "include": [
     "src",

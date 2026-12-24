@@ -1,0 +1,62 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.example",
+  "name": "Example",
+  "version": "1.0.0",
+  "description": "An example extension.",
+  "engines": {
+    "songstress": "^0.1.0"
+  },
+  "contributes": {
+    "views": [
+      {
+        "id": "scope",
+        "title": "Scope",
+        "path": "dist/views/scope.html",
+        "inApp": true
+      }
+    ],
+    "sidebar": [
+      {
+        "id": "scope",
+        "title": "Scope",
+        "view": "scope"
+      },
+      {
+        "id": "scope",
+        "title": "Scope again",
+        "view": "scope"
+      }
+    ],
+    "overlays": [
+      {
+        "id": "pet",
+        "title": "Pet",
+        "view": "scope",
+        "size": {
+          "width": 160,
+          "height": 160
+        }
+      },
+      {
+        "id": "pet",
+        "title": "Pet again",
+        "view": "scope",
+        "size": {
+          "width": 96,
+          "height": 64
+        }
+      }
+    ],
+    "context": [
+      {
+        "key": "mood",
+        "type": "string"
+      },
+      {
+        "key": "mood",
+        "type": "boolean"
+      }
+    ]
+  }
+}

@@ -16,7 +16,14 @@ const ENTRIES: readonly (readonly [name: string, file: string])[] = [
   ['songstress', 'src/index.ts'],
   ['songstress/server', 'src/server.ts'],
   ['songstress/client', 'src/client.ts'],
+  ['songstress/view', 'src/view.ts'],
   ['songstress/prose', 'src/prose.ts'],
+  ['songstress/ui', 'src/ui.ts'],
+  ['songstress/ui/reader', 'src/ui/reader.ts'],
+  ['songstress/ui/jsx-runtime', 'src/ui/jsx-runtime.ts'],
+  ['songstress/ui/jsx-dev-runtime', 'src/ui/jsx-dev-runtime.ts'],
+  ['songstress/ui/server/jsx-runtime', 'src/ui/server/jsx-runtime.ts'],
+  ['songstress/ui/server/jsx-dev-runtime', 'src/ui/server/jsx-dev-runtime.ts'],
   ['songstress/manifest', 'src/manifest.ts'],
   ['songstress/testing', 'src/testing.ts'],
   ['songstress/theme', 'src/theme.ts'],
@@ -97,6 +104,9 @@ function print(node: ts.Declaration): string {
   return printer.printNode(ts.EmitHint.Unspecified, whole, node.getSourceFile())
 }
 
+/** The names an entry declares as its own, differing from another entry's. */
+const EACH_ENTRYS_OWN = new Set(['songstress', 'JSX'])
+
 /** Each export of `source` under its name, as its declaration. An export an
  * earlier entry already showed with the same declaration is only named: the
  * three code entries share most of their types. */
@@ -110,9 +120,11 @@ function exportsOf(checker: ts.TypeChecker, source: ts.SourceFile, shown: Map<st
       const declarations = (target.declarations ?? []).map(print).join('\n')
       if (declarations === '') throw new Error(`${source.fileName}: the export ${symbol.name} has no declaration`)
       if (shown.get(symbol.name) === declarations) return `${symbol.name}: as above`
-      // One name means one thing in every entry. `songstress` alone differs:
-      // it is each entry's own API.
-      if (shown.has(symbol.name) && symbol.name !== 'songstress') {
+      // One name means one thing in every entry. Two names differ by design:
+      // `songstress`, each entry's own API, and `JSX`, each JSX runtime's own
+      // (TypeScript reads it from the runtime a file names: the server's
+      // refuses a function handler, client code's takes one).
+      if (shown.has(symbol.name) && !EACH_ENTRYS_OWN.has(symbol.name)) {
         throw new Error(`${symbol.name} is exported by two entries with two different declarations`)
       }
       shown.set(symbol.name, declarations)

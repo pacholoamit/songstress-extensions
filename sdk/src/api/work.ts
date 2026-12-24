@@ -17,13 +17,53 @@ export interface JobRun {
    * @param done - How much is done.
    * @param total - How much there is, when known.
    * @param note - A few words for Activity.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.jobs.register('mark-live', async (run) => {
+   *   run.progress(0, 100, 'Starting')
+   * })
+   * ```
    */
   progress(done: number, total?: number, note?: string): void
+  /** Runs the job again once this run ends well, with the same input and for
+   * the same member: the next slice of long work, which goes on from where
+   * this one kept its place in storage. `after` waits first: a number and
+   * `s`, `m` or `h` (`30s`, `10m`), a day at most; at once when left out. A
+   * run that throws, or that a person cancels in Activity, is not run again.
+   * Called twice in one run, the last call counts.
+   * @param after - How long to wait before the next run.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.jobs.register('index-all', async (run) => {
+   *   const from = (await songstress.storage.get<number>('index-from')) ?? 0
+   *   const { songs } = await songstress.library.search('', { types: ['song'], limit: 100 })
+   *   const slice = songs.slice(from, from + 20)
+   *   for (const song of slice) await songstress.storage.set(`indexed:${song.id}`, true)
+   *   await songstress.storage.set('index-from', from + slice.length)
+   *   if (slice.length === 20) run.again()
+   * })
+   * ```
+   */
+  again(after?: string): void
+}
+
+/** When and for whom `jobs.start` runs a job. */
+export interface JobStartOptions {
+  /** Wait first: a number and `s`, `m`, `h` or `d` (`10m`), a week at most.
+   * Left out, the run is queued at once. */
+  after?: string
+  /** The member who asked for it: the run is theirs in Activity (their
+   * timeline shows it), and `run.userId`. */
+  userId?: string
 }
 
 /** Does one run. A run has a deadline of the host's: do a slice, keep where
- * you are in storage, and let the next run go on. Throwing marks the run as
- * failed, with the error's message. */
+ * you are in storage, and call `run.again()` to go on in the next run.
+ * Throwing marks the run as failed, with the error's message. */
 export type JobHandler = (run: JobRun) => Awaitable<void>
 
 /** Jobs (the manifest's `contributes.jobs`), each shown in Activity while it
@@ -46,11 +86,12 @@ export interface Jobs {
    * ```
    */
   register(id: string, handler: JobHandler): Disposable
-  /** Queues a run of one of the extension's jobs, with `input` (JSON) for
-   * its handler; resolves to the run's id. A job already waiting or running
-   * is not queued twice.
+  /** Queues a run of one of the extension's jobs, with `input` (JSON, 8 KiB
+   * at most) for its handler; resolves to the run's id. A job already
+   * waiting or running is not queued twice: its run's id is the answer.
    * @param id - The id of one of the extension's jobs.
    * @param input - JSON for the run's handler, as `run.input`.
+   * @param options - When to run it (`after`), and for whom (`userId`).
    * @example
    * ```ts
    * import { songstress } from 'songstress/server'
@@ -61,7 +102,7 @@ export interface Jobs {
    * })
    * ```
    */
-  start(id: string, input?: unknown): Promise<string>
+  start(id: string, input?: unknown, options?: JobStartOptions): Promise<string>
 }
 
 /** A request to one of the extension's routes. */

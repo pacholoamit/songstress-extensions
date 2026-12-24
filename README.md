@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>More music. Your colours. Your code.</b><br />
-  The official extensions for <a href="https://songstress.app">Songstress</a>: more places to find music, and thirteen themes.<br />
+  The official extensions for <a href="https://songstress.app">Songstress</a>: more places to find music, thirteen themes, and a pet.<br />
   Nothing here is built in. Your server installs what you choose, and you can build your own.
 </p>
 
 <p align="center">
   <a href="https://github.com/pacholoamit/songstress-extensions/actions/workflows/ports.yml"><img src="https://github.com/pacholoamit/songstress-extensions/actions/workflows/ports.yml/badge.svg" alt="The ports check on main" /></a>
-  <a href="#music-sources"><img src="https://img.shields.io/badge/music%20sources-5-e50043" alt="Five music sources" /></a>
+  <a href="#music-sources"><img src="https://img.shields.io/badge/music%20sources-6-e50043" alt="Six music sources" /></a>
   <a href="#themes"><img src="https://img.shields.io/badge/themes-13-ff464a" alt="Thirteen themes" /></a>
   <a href="sdk/README.md"><img src="https://img.shields.io/badge/SDK-MIT-4c4c58" alt="The SDK is MIT licensed" /></a>
 </p>
@@ -22,6 +22,7 @@
   <a href="#install-an-extension">Install</a> &nbsp;•&nbsp;
   <a href="#music-sources">Music sources</a> &nbsp;•&nbsp;
   <a href="#themes">Themes</a> &nbsp;•&nbsp;
+  <a href="#codex-pets">Codex Pets</a> &nbsp;•&nbsp;
   <a href="#build-your-own">Build your own</a> &nbsp;•&nbsp;
   <a href="#working-in-this-repository">Contribute</a>
 </p>
@@ -51,15 +52,16 @@ Each one adds a catalogue to Search and opens its links. Songstress's own source
 
 | | Extension | What it adds | Licence |
 |:-:|---|---|---|
-| <img src="extensions/apple-music/assets/icon.png" width="44" height="44" alt="" /> | **Apple Music**<br /><sub>`songstress.apple-music`</sub> | Search Apple Music beside iTunes, and open its songs, albums, playlists and artists from a link. Adds each song's ISRC, and synced lyrics with your own Media User Token. | LGPL-3.0 |
-| <img src="extensions/spotify-web/assets/icon.png" width="44" height="44" alt="" /> | **Spotify Web**<br /><sub>`songstress.spotify-web`</sub> | Search Spotify's web catalogue beside Songstress's Spotify, and open its links, `spotify:` ones too. Fills in each track's ISRC and Deezer id. | LGPL-3.0 |
-| <img src="extensions/soundcloud/assets/icon.png" width="44" height="44" alt="" /> | **SoundCloud**<br /><sub>`songstress.soundcloud`</sub> | Search tracks, sets and artists, and open them from a link. It can stream a track to try it and acquire its AAC stream, both off until an admin turns them on. | LGPL-3.0 |
-| <img src="extensions/jiosaavn/assets/icon.png" width="44" height="44" alt="" /> | **JioSaavn**<br /><sub>`songstress.jiosaavn`</sub> | Search songs, albums, playlists and artists in the languages you choose, and open them from a link. It can stream a song to try it and acquire it in five AAC qualities, both off until an admin turns them on. | LGPL-3.0 |
-| <img src="extensions/genie-music/assets/icon.png" width="44" height="44" alt="" /> | **Genie Music**<br /><sub>`songstress.genie-music`</sub> | Search Genie Music's songs, albums and artists, and open them from a link. | MIT |
+| <img src="extensions/apple-music/assets/icon.png" width="44" height="44" alt="" /> | **Apple Music**<br /><sub>`songstress.apple-music`</sub> | Search Apple Music beside iTunes, open its links, and follow its charts and playlists. It suggests songs like yours, once you turn that on, and adds each song's ISRC, and synced lyrics with your own Media User Token. | LGPL-3.0 |
+| <img src="extensions/spotify-web/assets/icon.png" width="44" height="44" alt="" /> | **Spotify Web**<br /><sub>`songstress.spotify-web`</sub> | Search Spotify's web catalogue beside Songstress's Spotify, open its links, `spotify:` ones too, and follow its charts and playlists. It suggests songs like yours, once you turn that on, and fills in each track's ISRC and Deezer id. | LGPL-3.0 |
+| <img src="extensions/soundcloud/assets/icon.png" width="44" height="44" alt="" /> | **SoundCloud**<br /><sub>`songstress.soundcloud`</sub> | Search tracks, sets and artists, and open them from a link. It suggests songs like yours, once you turn that on, and can acquire a track's AAC stream, off until an admin turns it on. | LGPL-3.0 |
+| <img src="extensions/jiosaavn/assets/icon.png" width="44" height="44" alt="" /> | **JioSaavn**<br /><sub>`songstress.jiosaavn`</sub> | Search songs, albums, playlists and artists in the languages you choose, follow its charts and playlists, and find songs like yours. It can stream a song to try it and acquire it in five AAC qualities, both off until an admin turns them on. | LGPL-3.0 |
+| <img src="extensions/genie-music/assets/icon.png" width="44" height="44" alt="" /> | **Genie Music**<br /><sub>`songstress.genie-music`</sub> | Search Genie Music's songs, albums and artists, and follow its charts and its editors' playlists as playlists of your own. | MIT |
+| <img src="extensions/melon-music/assets/icon.png" width="44" height="44" alt="" /> | **Melon Music**<br /><sub>`songstress.melon-music`</sub> | Search Melon's songs, albums and artists, and open its links. It can bring lyrics to songs that have none, once an admin turns that on. | MIT |
 
-The four LGPL-3.0 sources are ports from Songstress's earlier extension system; each folder's `NOTICE` names their original authors. Genie Music was written anew from Genie's own pages.
+The four LGPL-3.0 sources are ports from Songstress's earlier extension system; each folder's `NOTICE` names their original authors. Genie Music and Melon Music were written anew, each from its service's own pages.
 
-**Bugs Music and Melon Music aren't here.** Their earlier versions publish no licence, so they couldn't be ported. Bugs answers bots with a challenge, and Melon's site doesn't answer outside Korea, so neither could be written and checked yet.
+**Bugs Music isn't here.** Bugs answers a server's ordinary request with a check meant for a browser. An extension doesn't get round one, so this one couldn't be written.
 
 ## Themes
 
@@ -105,6 +107,14 @@ Each picture is Songstress's Home with the theme installed, its looks side by si
 </table>
 
 Each theme's README lists any colour moved off its palette so that it reads where the apps draw it, and why.
+
+## Codex Pets
+
+| | Extension | What it adds | Licence |
+|:-:|---|---|---|
+| <img src="extensions/codex-pets/assets/icon.png" width="44" height="44" alt="" /> | **Codex Pets**<br /><sub>`songstress.codex-pets`</sub> | A small dog above the web and desktop app that plays what your music does: it runs while a song plays, waves at a new one, and jumps when you like one. Prince and Reyna come with it, or add a pet of your own in the Codex pet format. Its Pets page is in every app. | MIT |
+
+It began as `pacholoamit.codex-pets` in a repository of its own. To a server that's a different extension: remove it, install this one, and choose your pet again.
 
 ## Build your own
 
@@ -274,7 +284,8 @@ Besides the releases, it says what three files on `main` say, each changed throu
 ```sh
 SONGSTRESS=../songstress   # the Songstress checkout to take the SDK from
 rsync -a --delete --exclude node_modules --exclude dist --exclude .vitest-cache --exclude .turbo \
-  "$SONGSTRESS/packages/extensions/" sdk/
+  --exclude src/fixtures.test.ts "$SONGSTRESS/packages/extensions/" sdk/
+rsync -a --delete "$SONGSTRESS/packages/theme/src/" theme/src/
 node -e '
 const fs = require("node:fs")
 const pkg = JSON.parse(fs.readFileSync("sdk/package.json", "utf8"))
@@ -288,6 +299,8 @@ fs.writeFileSync("sdk/tsconfig.json", JSON.stringify(config, null, 2) + "\n")
 pnpm install && pnpm verify
 ```
 
+`theme/` is the theme engine the SDK's `check` carries (`@songstress/theme`): its sources come with the SDK's. `src/fixtures.test.ts` stays in Songstress: it holds the files Songstress's own server tests read, written from Songstress's layout (a bundle that names `../../node_modules`, the starter's view beside the SDK), so it can only pass there.
+
 Those are the copy's only differences from Songstress's: `git diff --stat sdk` should show the SDK's own changes and nothing else. Commit `sdk/` on its own, naming the Songstress commit it came from. Once `songstress` is on npm, `sdk/` goes, and the root's `songstress` devDependency names the published version instead.
 
 </details>
@@ -299,7 +312,7 @@ This repository has no single licence. Each part carries its own:
 | Part | Licence |
 |---|---|
 | Apple Music, Spotify Web, SoundCloud and JioSaavn | LGPL-3.0-only, ported from Songstress's earlier extension system (each folder's `COPYING`, `LICENSE` and `NOTICE`) |
-| Genie Music | MIT (`LICENSE`) |
+| Genie Music, Melon Music and Codex Pets | MIT (`LICENSE`) |
 | The themes | MIT (`LICENSE`), with each palette's own licence in its `NOTICE` |
 | `sdk/` and `theme/` | MIT (their `LICENSE`) |
 | `index/` | MIT |

@@ -88,7 +88,17 @@
       "onFavorite",
       "onPlaylistChange",
       "onLibraryChange",
-      "onScanComplete"
+      "onScanComplete",
+      "onRating",
+      "onAcquired",
+      "onAcquireFailed",
+      "onUserChange",
+      "onJamChange",
+      "onInstall",
+      "onUpdate",
+      "onEnable",
+      "onDisable",
+      "onUninstall"
     ],
     "client": [
       "onPlay",
@@ -97,7 +107,17 @@
       "onSeek",
       "onVolumeChange",
       "onQueueChange",
-      "onProgress"
+      "onProgress",
+      "onMessage",
+      "onPlaybackState",
+      "onShuffleChange",
+      "onRepeatChange",
+      "onLyricsLine",
+      "onNavigate",
+      "onAppearanceChange",
+      "onVisibilityChange",
+      "onConnectionChange",
+      "onFavorite"
     ]
   },
   "permissions": {
@@ -122,6 +142,18 @@
     },
     "listening.read": {
       "reason": "Count what you play."
+    },
+    "listening.playlists": {
+      "reason": "Needed for what the extension does."
+    },
+    "listening.history": {
+      "reason": "Show each member what they played this year."
+    },
+    "library.write": {
+      "reason": "Put a member's playlists back from a backup."
+    },
+    "library.acquire": {
+      "reason": "Ask for the songs a backup names that the library lacks."
     },
     "player.control": {
       "reason": "Start a chart from its page."
@@ -209,6 +241,23 @@
           "command": "refresh",
           "when": "signedIn && setting.period != 'day'"
         }
+      ],
+      "genre/context": [
+        {
+          "command": "add-to-chart"
+        }
+      ],
+      "search/result": [
+        {
+          "command": "add-to-chart",
+          "when": "kind == 'song' && !favorite"
+        }
+      ],
+      "overlay/menu": [
+        {
+          "command": "open-charts",
+          "when": "overlay == 'pet'"
+        }
       ]
     },
     "settings": [
@@ -271,6 +320,22 @@
             "title": "This year"
           }
         ]
+      }
+    ],
+    "context": [
+      {
+        "key": "asleep",
+        "type": "boolean"
+      },
+      {
+        "key": "mood",
+        "type": "string",
+        "default": "calm"
+      },
+      {
+        "key": "minutesLeft",
+        "type": "number",
+        "default": 0
       }
     ],
     "pages": [
@@ -336,6 +401,50 @@
         "render": "client"
       }
     ],
+    "sidebar": [
+      {
+        "id": "inbox",
+        "title": "Inbox",
+        "icon": "inbox",
+        "order": 1,
+        "when": "ctx.mood != 'away'",
+        "page": "live"
+      },
+      {
+        "id": "scope",
+        "title": "Scope",
+        "view": "scope"
+      },
+      {
+        "id": "sync",
+        "title": "Sync now",
+        "command": "refresh"
+      }
+    ],
+    "overlays": [
+      {
+        "id": "pet",
+        "title": "Prince",
+        "render": "client",
+        "size": {
+          "width": 160,
+          "height": 160
+        },
+        "anchor": "bottom-end",
+        "when": "playing && !ctx.asleep"
+      },
+      {
+        "id": "scope-box",
+        "title": "Scope",
+        "view": "scope",
+        "size": {
+          "width": 240,
+          "height": 120
+        },
+        "anchor": "top-start",
+        "interactive": true
+      }
+    ],
     "views": [
       {
         "id": "wall",
@@ -343,6 +452,24 @@
         "path": "views/wall.html",
         "icon": "layout-grid",
         "sidebar": true
+      },
+      {
+        "id": "scope",
+        "title": "Scope",
+        "path": "dist/views/scope.html",
+        "inApp": true
+      }
+    ],
+    "assets": [
+      {
+        "path": "assets/pet.webp",
+        "width": 1536,
+        "height": 1872
+      },
+      {
+        "path": "assets/mark.png",
+        "width": 256,
+        "height": 256
       }
     ],
     "themes": [

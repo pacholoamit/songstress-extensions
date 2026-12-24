@@ -1,0 +1,82 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.example",
+  "name": "Example",
+  "version": "1.0.0",
+  "description": "An example extension.",
+  "engines": {
+    "songstress": "^0.1.0"
+  },
+  "entry": {
+    "server": "dist/server.js"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "id": "go",
+        "title": "Go",
+        "run": "server"
+      }
+    ],
+    "views": [
+      {
+        "id": "scope",
+        "title": "Scope",
+        "path": "dist/views/scope.html",
+        "inApp": true
+      }
+    ],
+    "context": [
+      {
+        "key": "mood",
+        "type": "string"
+      }
+    ],
+    "menus": {
+      "song/context": [
+        {
+          "command": "go",
+          "when": "overlay == 'pet'"
+        }
+      ],
+      "overlay/menu": [
+        {
+          "command": "go",
+          "when": "favorite"
+        }
+      ],
+      "search/result": [
+        {
+          "command": "go",
+          "when": "kind == 'song' || overlay == 'pet'"
+        }
+      ],
+      "genre/context": [
+        {
+          "command": "go",
+          "when": "ctx.mood == 'calm'"
+        }
+      ]
+    },
+    "sidebar": [
+      {
+        "id": "scope",
+        "title": "Scope",
+        "view": "scope",
+        "when": "ctx.nope"
+      }
+    ],
+    "overlays": [
+      {
+        "id": "pet",
+        "title": "Pet",
+        "view": "scope",
+        "size": {
+          "width": 160,
+          "height": 160
+        },
+        "when": "kind == 'song'"
+      }
+    ]
+  }
+}

@@ -406,6 +406,17 @@ export interface ArtistQuery {
   ids?: CatalogIds
 }
 
+/** Who made a picture or wrote words, as its licence may ask to be said:
+ * shown with it wherever an app shows it. */
+export interface Credit {
+  /** Who to credit, in a line: "Photo: Jane Doe", "From Wikipedia". At most 200 characters. */
+  text: string
+  /** The page it is from, for a link back. At most 2000 characters. */
+  url?: string
+  /** Its licence, by name: "CC BY-SA 4.0". At most 100 characters. */
+  license?: string
+}
+
 /** One photo in up to three sizes, as addresses. */
 export interface ArtistPhoto {
   /** The picture's address at a large size. */
@@ -414,6 +425,16 @@ export interface ArtistPhoto {
   medium?: string
   /** The picture's address at a small size. */
   small?: string
+  /** Who made it, when its licence asks that they be named. */
+  credit?: Credit
+}
+
+/** An album's cover with who made it, when its licence asks that they be named. */
+export interface AlbumCover {
+  /** The cover's address. */
+  url: string
+  /** Who made it. */
+  credit?: Credit
 }
 
 /** Pictures. Implement the method for each kind the manifest lists under
@@ -425,11 +446,12 @@ export interface ArtworkProvider {
    * @param context - Who the answer is for.
    */
   artistPhoto?(artist: ArtistQuery, context: ProviderContext): Awaitable<ArtistPhoto | null>
-  /** The address of the album's cover; null when the source lists none.
+  /** The address of the album's cover, or the address with its credit;
+   * null when the source lists none.
    * @param album - The album's artist and title.
    * @param context - Who the answer is for.
    */
-  albumCover?(album: { artist: string; title: string }, context: ProviderContext): Awaitable<string | null>
+  albumCover?(album: { artist: string; title: string }, context: ProviderContext): Awaitable<string | AlbumCover | null>
 }
 
 /** Who an artist is, in a source's words. */
@@ -441,6 +463,8 @@ export interface ArtistBiography {
   url?: string
   /** The language the words are in, as a BCP 47 tag: "en", "pt-BR". */
   language?: string
+  /** Who wrote them, and under which licence, when it asks that they be named. */
+  credit?: Credit
 }
 
 /** Words about an artist. Implement the method for each thing the manifest

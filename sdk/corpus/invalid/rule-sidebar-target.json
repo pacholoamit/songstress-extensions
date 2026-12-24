@@ -1,0 +1,56 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.example",
+  "name": "Example",
+  "version": "1.0.0",
+  "description": "An example extension.",
+  "engines": {
+    "songstress": "^0.1.0"
+  },
+  "entry": {
+    "server": "dist/server.js"
+  },
+  "contributes": {
+    "pages": [
+      {
+        "id": "home",
+        "title": "Home",
+        "render": "server"
+      }
+    ],
+    "views": [
+      {
+        "id": "wall",
+        "title": "Wall",
+        "path": "views/wall.html"
+      }
+    ],
+    "sidebar": [
+      {
+        "id": "none",
+        "title": "Nothing"
+      },
+      {
+        "id": "two",
+        "title": "Two",
+        "page": "home",
+        "view": "wall"
+      },
+      {
+        "id": "away",
+        "title": "Away",
+        "page": "away"
+      },
+      {
+        "id": "sync",
+        "title": "Sync",
+        "command": "sync"
+      },
+      {
+        "id": "wall",
+        "title": "Wall",
+        "view": "wall"
+      }
+    ]
+  }
+}

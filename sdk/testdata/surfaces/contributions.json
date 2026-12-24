@@ -1,0 +1,367 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/surfaces.ts. Never edit it by hand.",
+  "contributions": [
+    {
+      "id": "acme.pet",
+      "name": "Pet",
+      "version": "1.0.0",
+      "platforms": [
+        "web",
+        "desktop",
+        "ios",
+        "android"
+      ],
+      "commands": [
+        {
+          "id": "sync",
+          "title": "Sync now",
+          "run": "server"
+        },
+        {
+          "id": "feed",
+          "title": "Feed",
+          "run": "client"
+        }
+      ],
+      "menus": {
+        "sidebar": [
+          {
+            "command": "feed"
+          }
+        ],
+        "overlay/menu": [
+          {
+            "command": "feed",
+            "when": "overlay == 'pet'"
+          }
+        ]
+      },
+      "pages": [
+        {
+          "id": "den",
+          "title": "Den",
+          "render": "server",
+          "sidebar": true
+        },
+        {
+          "id": "tricks",
+          "title": "Tricks",
+          "render": "client",
+          "sidebar": true
+        }
+      ],
+      "panels": [],
+      "status": [
+        {
+          "id": "mood",
+          "title": "Mood",
+          "render": "client"
+        }
+      ],
+      "views": [
+        {
+          "id": "scope",
+          "title": "Scope",
+          "sidebar": true,
+          "inApp": true,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "grants": [
+            "listening.read"
+          ]
+        },
+        {
+          "id": "wall",
+          "title": "Wall",
+          "sidebar": true
+        }
+      ],
+      "client": {
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hooks": [
+          "onTrackChange"
+        ],
+        "grants": [
+          "listening.read"
+        ]
+      },
+      "assets": [
+        {
+          "path": "assets/pet.webp",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "width": 1536,
+          "height": 1872
+        }
+      ],
+      "sidebar": [
+        {
+          "id": "den",
+          "title": "Den",
+          "page": "den",
+          "order": 2
+        },
+        {
+          "id": "inbox",
+          "title": "Inbox",
+          "icon": "inbox",
+          "command": "sync",
+          "order": 1,
+          "when": "ctx.awake"
+        },
+        {
+          "id": "scope",
+          "title": "Scope",
+          "view": "scope"
+        }
+      ],
+      "overlays": [
+        {
+          "id": "pet",
+          "title": "Prince",
+          "render": "client",
+          "size": {
+            "width": 160,
+            "height": 160
+          },
+          "anchor": "bottom-end",
+          "when": "!ctx.asleep"
+        }
+      ],
+      "contextKeys": [
+        {
+          "key": "awake",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "asleep",
+          "type": "boolean"
+        }
+      ],
+      "state": {
+        "badges": {
+          "inbox": 3,
+          "den": "dot"
+        },
+        "context": {
+          "awake": true
+        },
+        "status": {},
+        "overlays": {}
+      }
+    },
+    {
+      "id": "acme.zed",
+      "name": "Zed",
+      "version": "2.0.0",
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "commands": [],
+      "menus": {},
+      "pages": [
+        {
+          "id": "home",
+          "title": "Home",
+          "render": "server",
+          "sidebar": true,
+          "when": "admin"
+        }
+      ],
+      "panels": [],
+      "status": [],
+      "views": []
+    }
+  ],
+  "cases": [
+    {
+      "name": "the web, as the admin",
+      "client": {
+        "platform": "web",
+        "ui": 3,
+        "capabilities": {
+          "clientCode": true,
+          "views": true,
+          "canvas": true,
+          "overlays": true,
+          "inAppViews": true
+        }
+      },
+      "place": {
+        "admin": true,
+        "playing": false
+      },
+      "device": {
+        "badges": {},
+        "context": {},
+        "status": {},
+        "overlays": {}
+      },
+      "entries": [
+        {
+          "extension": "acme.pet",
+          "kind": "command",
+          "target": "sync",
+          "title": "Inbox",
+          "icon": "inbox",
+          "badge": 3
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "page",
+          "target": "den",
+          "title": "Den",
+          "badge": "dot"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "view",
+          "target": "scope",
+          "title": "Scope",
+          "opens": "app"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "page",
+          "target": "tricks",
+          "title": "Tricks"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "view",
+          "target": "wall",
+          "title": "Wall",
+          "opens": "browser"
+        },
+        {
+          "extension": "acme.zed",
+          "kind": "page",
+          "target": "home",
+          "title": "Home"
+        }
+      ]
+    },
+    {
+      "name": "an iPhone, as a member: views in the browser, Zed not made for it",
+      "client": {
+        "platform": "ios",
+        "ui": 3,
+        "capabilities": {
+          "clientCode": true,
+          "views": true,
+          "canvas": false,
+          "overlays": false,
+          "inAppViews": false
+        }
+      },
+      "place": {
+        "admin": false,
+        "playing": false
+      },
+      "device": {
+        "badges": {},
+        "context": {},
+        "status": {},
+        "overlays": {}
+      },
+      "entries": [
+        {
+          "extension": "acme.pet",
+          "kind": "command",
+          "target": "sync",
+          "title": "Inbox",
+          "icon": "inbox",
+          "badge": 3
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "page",
+          "target": "den",
+          "title": "Den",
+          "badge": "dot"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "view",
+          "target": "scope",
+          "title": "Scope",
+          "opens": "browser"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "page",
+          "target": "tricks",
+          "title": "Tricks"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "view",
+          "target": "wall",
+          "title": "Wall",
+          "opens": "browser"
+        }
+      ]
+    },
+    {
+      "name": "the web, as a member, with client code having put the pet to sleep on this device",
+      "client": {
+        "platform": "web",
+        "ui": 3,
+        "capabilities": {
+          "clientCode": true,
+          "views": true,
+          "canvas": true,
+          "overlays": true,
+          "inAppViews": true
+        }
+      },
+      "place": {
+        "admin": false,
+        "playing": false
+      },
+      "device": {
+        "badges": {},
+        "context": {
+          "awake": false
+        },
+        "status": {},
+        "overlays": {}
+      },
+      "entries": [
+        {
+          "extension": "acme.pet",
+          "kind": "page",
+          "target": "den",
+          "title": "Den",
+          "badge": "dot"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "view",
+          "target": "scope",
+          "title": "Scope",
+          "opens": "app"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "page",
+          "target": "tricks",
+          "title": "Tricks"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "view",
+          "target": "wall",
+          "title": "Wall",
+          "opens": "browser"
+        },
+        {
+          "extension": "acme.pet",
+          "kind": "command",
+          "target": "feed",
+          "title": "Feed"
+        }
+      ]
+    }
+  ]
+}

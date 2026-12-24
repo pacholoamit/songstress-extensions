@@ -28,7 +28,19 @@
     "users.read": {
       "reason": "Needed for what the extension does."
     },
+    "listening.playlists": {
+      "reason": "Needed for what the extension does."
+    },
     "secrets": {
+      "reason": "Needed for what the extension does."
+    },
+    "listening.history": {
+      "reason": "Needed for what the extension does."
+    },
+    "library.write": {
+      "reason": "Needed for what the extension does."
+    },
+    "library.acquire": {
       "reason": "Needed for what the extension does."
     }
   }

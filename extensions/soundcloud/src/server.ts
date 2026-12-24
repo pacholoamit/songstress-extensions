@@ -1,8 +1,10 @@
 // SoundCloud, as a Songstress source: search, its tracks, sets and artists
-// by id or by link, an ISRC for a track that lacks one, a progressive
-// stream to audition, and a track it streams in full to acquire.
+// by id or by link, an ISRC for a track that lacks one, songs like a song,
+// and a track it streams in full to acquire. It plays nothing before a song
+// is in the library: SoundCloud streams every track in segments now, and
+// Songstress plays one whole file.
 //
-// A port of the Mornye "soundcloud" extension 1.0.12 (Copyright 2026
+// A port of the Mornye "soundcloud" extension 1.0.16 (Copyright 2026
 // zarzet, LGPL-3.0-only; see NOTICE). SoundCloud's api-v2 needs a client id,
 // which its own site hands out in its page or its script bundles
 // (findInAnswer: the one that holds it is larger than the extension host
@@ -32,11 +34,12 @@ import {
   type CatalogTrack,
   type DownloadLocation,
   type LinkResult,
+  type RecommendedTrack,
   type SearchQuery,
   type SearchResults,
-  type StreamLocation,
   type TrackQuery,
 } from 'songstress/server'
+import { isArtist, plainTitle, sameRecording, songName, type Upload } from './match'
 
 const SOURCE = 'soundcloud'
 const API = 'https://api-v2.soundcloud.com'
@@ -110,10 +113,13 @@ interface ScTrack {
   duration?: number
   full_duration?: number
   access?: string
+  /** What SoundCloud lets a listener here have of it: `SNIP` is a preview, `BLOCK` nothing. */
+  policy?: string
   streamable?: boolean
   track_authorization?: string
   permalink_url?: string
   artwork_url?: string
+  release_date?: string | null
   display_date?: string
   created_at?: string
   genre?: string
@@ -133,6 +139,7 @@ interface ScSet {
   set_type?: string
   artwork_url?: string
   permalink_url?: string
+  release_date?: string | null
   display_date?: string
   published_at?: string
   created_at?: string
@@ -148,12 +155,33 @@ function artwork(url: string | undefined, size: 'original' | 't500x500'): string
   return url ? url.replace('-large.', `-${size}.`) : undefined
 }
 
-function artistOfTrack(t: ScTrack): string {
-  return t.publisher_metadata?.artist || t.metadata_artist || t.user?.username || ''
+/** Who a track's release says plays it, where it says. */
+function releasedBy(t: ScTrack): string | undefined {
+  return t.publisher_metadata?.artist || t.metadata_artist || undefined
 }
 
-function dateOf(value: string | undefined): string | undefined {
-  return value ? value.slice(0, 10) : undefined
+/** How long the whole track is, in seconds: a preview says both lengths. */
+function lengthOf(t: ScTrack): number | undefined {
+  return (t.full_duration || t.duration || 0) / 1000 || undefined
+}
+
+function artistOfTrack(t: ScTrack): string {
+  return releasedBy(t) || t.user?.username || ''
+}
+
+/** The day of the first of the dates SoundCloud gives. */
+function dayOf(...dates: (string | null | undefined)[]): string | undefined {
+  return dates.find((date) => !!date)?.slice(0, 10)
+}
+
+function idOf(user: ScUser | undefined): string | undefined {
+  return user?.id ? String(user.id) : undefined
+}
+
+/** What the track's label says of its release. */
+function releaseOf(t: ScTrack): Pick<CatalogTrack, 'album' | 'isrc' | 'explicit'> {
+  const meta = t.publisher_metadata ?? {}
+  return { album: meta.album_title || meta.release_title || undefined, isrc: meta.isrc || t.isrc || undefined, explicit: meta.explicit }
 }
 
 function coverOf(artworkUrl: string | undefined, user: ScUser | undefined): string | undefined {
@@ -163,18 +191,15 @@ function coverOf(artworkUrl: string | undefined, user: ScUser | undefined): stri
 function trackOf(t: ScTrack): CatalogTrack | null {
   if (!t.id || !t.title) return null
   const artist = artistOfTrack(t)
-  const meta = t.publisher_metadata ?? {}
   return {
+    ...releaseOf(t),
     id: String(t.id),
     title: t.title,
     artists: artist ? [artist] : [],
-    artistId: t.user?.id ? String(t.user.id) : undefined,
-    album: meta.album_title || meta.release_title || undefined,
+    artistId: idOf(t.user),
     albumArtist: t.user?.username,
-    durationS: (t.full_duration || t.duration || 0) / 1000 || undefined,
-    releaseDate: dateOf(t.display_date || t.created_at),
-    isrc: meta.isrc || t.isrc || undefined,
-    explicit: meta.explicit,
+    durationS: lengthOf(t),
+    releaseDate: dayOf(t.release_date, t.display_date, t.created_at),
     coverUrl: coverOf(t.artwork_url, t.user),
     url: t.permalink_url,
   }
@@ -186,14 +211,14 @@ function isAlbum(s: ScSet): boolean {
 
 function albumOf(s: ScSet): CatalogAlbum | null {
   if (!s.id || !s.title) return null
-  const kind = s.set_type === 'compilation' || s.set_type === 'single' || s.set_type === 'ep' ? s.set_type : 'album'
+  const kind = (['compilation', 'single', 'ep'] as const).find((type) => type === s.set_type) ?? 'album'
   return {
     id: String(s.id),
     title: s.title,
     artists: s.user?.username ? [s.user.username] : [],
-    artistId: s.user?.id ? String(s.user.id) : undefined,
+    artistId: idOf(s.user),
     kind,
-    releaseDate: dateOf(s.display_date || s.published_at || s.created_at),
+    releaseDate: dayOf(s.release_date, s.display_date, s.published_at, s.created_at),
     trackCount: s.track_count,
     coverUrl: coverOf(s.artwork_url, s.user),
     url: s.permalink_url,
@@ -228,6 +253,30 @@ function present<T>(items: (T | null)[]): T[] {
 
 interface Page<T> {
   collection?: T[]
+  /** The next page's address, null on the last. */
+  next_href?: string | null
+}
+
+/** Where the page after this one starts, as SoundCloud says it. */
+function nextOffset(page: Page<unknown> | null): string | undefined {
+  const query = parseUrl(page?.next_href ?? '')?.query ?? ''
+  const offset = /(?:^|&)offset=([^&]+)/.exec(query)?.[1]
+  return offset ? decodeURIComponent(offset) : undefined
+}
+
+/** A list SoundCloud hands out in pages, read to its end or to `pages` of
+ * them. A page that fails ends the list with what came before it. */
+async function everyPage<T>(path: string, params: Record<string, string>, pages: number): Promise<T[]> {
+  const items: T[] = []
+  let offset: string | undefined
+  for (let read = 0; read < pages; read++) {
+    const page = await api<Page<T>>(path, { ...params, limit: 50, offset }).catch(() => null)
+    items.push(...(page?.collection ?? []))
+    const next = nextOffset(page)
+    if (!next || next === offset) break
+    offset = next
+  }
+  return items
 }
 
 async function fetchTrack(id: string): Promise<ScTrack | null> {
@@ -277,10 +326,11 @@ async function artistDetail(id: string): Promise<CatalogArtistDetail | null> {
   if (!artist) return null
   const top = (await api<Page<ScTrack>>(`users/${id}/toptracks`, { limit: 20 }).catch(() => null)) ??
     (await api<Page<ScTrack>>(`users/${id}/tracks`, { limit: 20 }).catch(() => null))
-  const albums = await api<Page<ScSet>>(`users/${id}/albums`, { limit: 50 }).catch(() => null)
+  // Without their tracks: a page of 50 with them is a megabyte.
+  const albums = await everyPage<ScSet>(`users/${id}/albums`, { representation: 'mini' }, 4)
   return {
     ...artist,
-    albums: present((albums?.collection ?? []).map(albumOf)),
+    albums: present(albums.map(albumOf)),
     topTracks: present((top?.collection ?? []).map(trackOf)),
   }
 }
@@ -317,18 +367,50 @@ async function search({ text, types, limit, offset }: SearchQuery): Promise<Sear
   return out
 }
 
-/** SoundCloud's playable tracks most like the song, best first. */
-async function find(song: TrackQuery, min: number): Promise<ScTrack | null> {
-  const words = `${song.title} ${song.artist}`.trim()
-  if (!words) return null
-  const page = await api<Page<ScTrack>>('search/tracks', { q: words, limit: 5, access: 'playable' })
-  const wanted = { title: song.title, artist: song.artist, durationS: song.durationS }
-  return bestMatch(
-    wanted,
-    page?.collection ?? [],
-    (t) => ({ title: t.title ?? '', artist: artistOfTrack(t), durationS: (t.duration ?? 0) / 1000 }),
-    min,
-  )
+/** Whether a listener here gets the whole track, never a preview of it. */
+function whole(t: ScTrack | null): t is ScTrack {
+  return !!t && t.streamable !== false && (t.access ?? 'playable') === 'playable' && !['SNIP', 'BLOCK'].includes(t.policy ?? '')
+}
+
+function uploadOf(t: ScTrack): Upload {
+  return { title: t.title ?? '', by: releasedBy(t), uploader: t.user?.username ?? '', durationS: lengthOf(t) }
+}
+
+/** The track that is the song, among those `fit` takes: asked for by its
+ * title as it is, then, where that finds none, without who features on it. */
+async function find(song: TrackQuery, min: number, fit: (t: ScTrack) => boolean): Promise<ScTrack | null> {
+  if (!song.title) return null
+  const wanted = { title: plainTitle(song.title), artist: song.artist, durationS: song.durationS }
+  for (const title of new Set([song.title, wanted.title])) {
+    const page = await api<Page<ScTrack>>('search/tracks', { q: `${title} ${song.artist}`.trim(), limit: 20 })
+    const same = (page?.collection ?? []).filter((t) => fit(t) && sameRecording(song, uploadOf(t)))
+    // The artist's own upload before another's that names them in its title.
+    const best = (by: (t: ScTrack) => string): ScTrack | null =>
+      bestMatch(wanted, same, (t) => ({ ...uploadOf(t), title: plainTitle(songName(t.title ?? '', song.artist)), artist: by(t) }), min)
+    const found = best(artistOfTrack) ?? best(() => song.artist)
+    if (found) return found
+  }
+  return null
+}
+
+/** The artist's own track of the song, for what SoundCloud knows of it: a
+ * preview tells as much as the whole, a stranger's upload nothing. */
+const findOwn = (song: TrackQuery): Promise<ScTrack | null> => find(song, 65, (t) => isArtist(song.artist, artistOfTrack(t)))
+
+function recommendedOf(t: ScTrack): RecommendedTrack | null {
+  const track = trackOf(t)
+  const artist = track?.artists[0]
+  if (!track || !artist) return null
+  const { album, isrc, durationS, coverUrl } = track
+  return { title: songName(track.title, artist), artist, album, isrc, durationS, coverUrl }
+}
+
+/** The tracks SoundCloud relates to the song, where it has the song. */
+async function similar(song: TrackQuery, limit: number): Promise<RecommendedTrack[]> {
+  const found = await findOwn(song)
+  if (!found) return []
+  const page = await api<Page<ScTrack>>(`tracks/${found.id}/related`, { limit })
+  return present((page?.collection ?? []).map(recommendedOf)).slice(0, limit)
 }
 
 // ── links ───────────────────────────────────────────────────────────────────
@@ -397,10 +479,10 @@ function containerOf(t: Transcoding): Container | null {
 
 /** The whole-track transcodings, best first: AAC, then Opus, then MP3,
  * the higher bitrate first. A preview (snipped) never counts. */
-function ranked(t: ScTrack, protocol?: string): Transcoding[] {
+function ranked(t: ScTrack): Transcoding[] {
   const order = { m4a: 60, opus: 40, mp3: 20 }
   return (t.media?.transcodings ?? [])
-    .filter((x) => x.url && !x.snipped && !/preview/.test(x.preset ?? '') && containerOf(x) && (!protocol || x.format?.protocol === protocol))
+    .filter((x) => x.url && !x.snipped && !/preview/.test(x.preset ?? '') && containerOf(x))
     .filter((x) => x.format?.protocol === 'hls' || x.format?.protocol === 'progressive')
     .map((x) => {
       const kbps = /_(\d+)k/.exec(x.preset ?? '')
@@ -408,10 +490,6 @@ function ranked(t: ScTrack, protocol?: string): Transcoding[] {
     })
     .sort((a, b) => b.score - a.score)
     .map((r) => r.x)
-}
-
-function playable(t: ScTrack | null): t is ScTrack {
-  return !!t && t.streamable !== false && (!t.access || t.access === 'playable')
 }
 
 /** The address a transcoding streams from, for this track. */
@@ -441,6 +519,17 @@ async function readPlaylist(url: string, depth = 0): Promise<Playlist> {
   return read.out
 }
 
+/** What Songstress does not take, as a playlist's tags say it. */
+const REFUSED: readonly [RegExp, string][] = [
+  [/^#EXT-X-KEY:(?!.*METHOD=NONE)/, 'the stream is encrypted'],
+  [/^#EXT-X-BYTERANGE/, 'the stream is in byte ranges'],
+]
+
+/** One attribute of a tag, "" where it has none. */
+function attribute(tag: string, pattern: RegExp): string {
+  return pattern.exec(tag)?.[1] ?? ''
+}
+
 /** A playlist's lines, read in order. */
 class PlaylistReader {
   readonly variants: { url: string; bandwidth: number }[] = []
@@ -462,44 +551,42 @@ class PlaylistReader {
   }
 
   private tag(line: string): void {
-    if (line.startsWith('#EXT-X-STREAM-INF:')) this.variant = Number(/BANDWIDTH=(\d+)/.exec(line)?.[1] ?? 0)
-    else if (line.startsWith('#EXT-X-KEY:') && !/METHOD=NONE/.test(line)) throw new ProviderFailure('unavailable', { message: 'the stream is encrypted' })
-    else if (line.startsWith('#EXT-X-BYTERANGE')) throw new ProviderFailure('unavailable', { message: 'the stream is in byte ranges' })
-    else if (line.startsWith('#EXT-X-MAP:')) this.out.initUrl = resolveUrl(/URI="([^"]+)"/.exec(line)?.[1] ?? '', this.base)
+    const refused = REFUSED.find(([tag]) => tag.test(line))
+    if (refused) throw new ProviderFailure('unavailable', { message: refused[1] })
+    if (line.startsWith('#EXT-X-STREAM-INF:')) this.variant = Number(attribute(line, /BANDWIDTH=(\d+)/))
+    else if (line.startsWith('#EXT-X-MAP:')) this.out.initUrl = resolveUrl(attribute(line, /URI="([^"]+)"/), this.base)
     else if (line.startsWith('#EXTINF:')) this.out.durationS += Number(line.slice(8).split(',')[0]) || 0
     else if (line === '#EXT-X-ENDLIST') this.ended = true
   }
 }
 
+/** Where one transcoding's audio is. One as long as a preview, whatever it
+ * says of itself, is not the track. */
+async function locationOf(x: Transcoding, t: ScTrack): Promise<DownloadLocation> {
+  const container = containerOf(x)!
+  const address = await streamAddress(x, t)
+  if (x.format?.protocol === 'progressive') return { kind: 'file', url: address, container }
+  const hls = await readPlaylist(address)
+  const expected = (t.duration ?? 0) / 1000
+  if (expected > 0 && Math.abs(hls.durationS - expected) > Math.max(5, expected * 0.02)) {
+    throw new ProviderFailure('unavailable', { message: 'the stream is not the whole track' })
+  }
+  return { kind: 'segments', urls: hls.urls, initUrl: hls.initUrl, container }
+}
+
 async function locate(id: string): Promise<{ location: DownloadLocation; tags?: { isrc?: string } } | null> {
   const t = await fetchTrack(id)
-  if (!playable(t)) return null
-  const expected = (t.duration ?? 0) / 1000
+  if (!whole(t)) return null
   let lastFailure: unknown = null
   for (const x of ranked(t).slice(0, 6)) {
     try {
-      const container = containerOf(x)!
-      const address = await streamAddress(x, t)
-      const tags = { isrc: trackOf(t)?.isrc }
-      if (x.format?.protocol === 'progressive') return { location: { kind: 'file', url: address, container }, tags }
-      const hls = await readPlaylist(address)
-      if (expected > 0 && Math.abs(hls.durationS - expected) > Math.max(5, expected * 0.02)) {
-        throw new ProviderFailure('unavailable', { message: 'the stream is not the whole track' })
-      }
-      return { location: { kind: 'segments', urls: hls.urls, initUrl: hls.initUrl, container }, tags }
+      return { location: await locationOf(x, t), tags: { isrc: releaseOf(t).isrc } }
     } catch (error) {
       lastFailure = error
     }
   }
   if (lastFailure) throw lastFailure
   return null
-}
-
-async function stream(id: string): Promise<StreamLocation | null> {
-  const t = await fetchTrack(id)
-  if (!playable(t)) return null
-  const progressive = ranked(t, 'progressive')[0]
-  return progressive ? { url: await streamAddress(progressive, t), container: containerOf(progressive)! } : null
 }
 
 // ── the providers ───────────────────────────────────────────────────────────
@@ -524,18 +611,20 @@ registerCatalog(SOURCE, {
 
 songstress.providers.metadata.register(SOURCE, {
   enrich: async (track) => {
-    const found = await find(track, 60)
+    const found = await findOwn(track)
     if (!found) return null
-    return { isrc: trackOf(found)?.isrc, genre: found.genre || undefined, label: found.label_name || undefined }
+    return { isrc: releaseOf(found).isrc, genre: found.genre || undefined, label: found.label_name || undefined }
   },
 })
 
-songstress.providers.play.register(SOURCE, { resolve: (track) => stream(track.id) })
+songstress.providers.recommend.register(SOURCE, {
+  similarTracks: async ({ title = '', artist = '' }, limit) => similar({ title, artist }, limit),
+})
 
 songstress.providers.download.register(SOURCE, {
   check: async (track) => {
-    const found = await find(track, 65)
-    return playable(found) ? { available: true, id: String(found.id) } : { available: false }
+    const found = await find(track, 65, whole)
+    return found ? { available: true, id: String(found.id) } : { available: false }
   },
   locate: (request) => locate(request.id),
 })

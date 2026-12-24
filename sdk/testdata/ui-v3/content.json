@@ -1,0 +1,270 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "page",
+  "readers": [
+    "apps",
+    "server"
+  ],
+  "assets": [
+    {
+      "path": "assets/pet.webp",
+      "width": 1536,
+      "height": 1872
+    },
+    {
+      "path": "assets/mark.png",
+      "width": 256,
+      "height": 256
+    }
+  ],
+  "trees": [
+    {
+      "type": "detail",
+      "children": [
+        {
+          "type": "text",
+          "text": "A title",
+          "style": "title"
+        },
+        {
+          "type": "text",
+          "text": "A heading",
+          "style": "heading",
+          "tone": "accent"
+        },
+        {
+          "type": "text",
+          "text": "Body words that run on for a while",
+          "style": "body",
+          "lines": 2
+        },
+        {
+          "type": "text",
+          "text": "A caption",
+          "style": "caption",
+          "tone": "muted"
+        },
+        {
+          "type": "text",
+          "text": "A label",
+          "style": "label"
+        },
+        {
+          "type": "text",
+          "text": "songstress dev --server http://nas.local",
+          "style": "code",
+          "lines": 1
+        },
+        {
+          "type": "prose",
+          "blocks": [
+            "A paragraph with *emphasis*.",
+            "- one",
+            "- two",
+            "Read [the docs](https://songstress.app/docs)."
+          ]
+        },
+        {
+          "type": "icon",
+          "name": "music",
+          "size": "small"
+        },
+        {
+          "type": "icon",
+          "name": "heart",
+          "size": "medium",
+          "tone": "danger"
+        },
+        {
+          "type": "icon",
+          "name": "star",
+          "size": "large"
+        },
+        {
+          "type": "image",
+          "source": {
+            "cover": "album",
+            "id": "al-1"
+          },
+          "description": "The album",
+          "shape": "square"
+        },
+        {
+          "type": "image",
+          "source": {
+            "url": "https://img.example/wide.png"
+          },
+          "description": "A wide picture",
+          "shape": "wide"
+        },
+        {
+          "type": "image",
+          "source": {
+            "asset": "assets/mark.png"
+          },
+          "description": "The mark",
+          "shape": "circle"
+        },
+        {
+          "type": "image",
+          "source": {
+            "asset": "assets/pet.webp"
+          },
+          "description": "The pet"
+        },
+        {
+          "type": "sprite",
+          "source": {
+            "asset": "assets/pet.webp"
+          },
+          "frameWidth": 192,
+          "frameHeight": 208,
+          "frames": 6,
+          "row": 1,
+          "rate": 10,
+          "loop": false,
+          "then": {
+            "row": 0,
+            "frames": 6,
+            "rate": 8,
+            "loop": true
+          },
+          "playing": true,
+          "size": "large",
+          "description": "The pet waves, then sits"
+        },
+        {
+          "type": "sprite",
+          "source": {
+            "asset": "assets/pet.webp"
+          },
+          "frameWidth": 192,
+          "frameHeight": 208,
+          "frames": 8,
+          "playing": false
+        },
+        {
+          "type": "sprite",
+          "source": {
+            "asset": "assets/pet.webp"
+          },
+          "frameWidth": 192,
+          "frameHeight": 208,
+          "frames": 6,
+          "durations": [
+            280,
+            110,
+            110,
+            140,
+            140,
+            320
+          ],
+          "loop": false,
+          "then": {
+            "row": 1,
+            "frames": 4,
+            "durations": [
+              140,
+              140,
+              140,
+              280
+            ]
+          },
+          "description": "The pet idles, each frame as long as its own, then waves"
+        },
+        {
+          "type": "cover",
+          "of": "song",
+          "id": "so-1",
+          "size": "small"
+        },
+        {
+          "type": "cover",
+          "of": "album",
+          "id": "al-1",
+          "size": "medium",
+          "description": "Kind of Blue"
+        },
+        {
+          "type": "cover",
+          "of": "artist",
+          "id": "ar-1",
+          "size": "large"
+        },
+        {
+          "type": "cover",
+          "of": "playlist",
+          "id": "pl-1"
+        },
+        {
+          "type": "badge",
+          "text": "Beta",
+          "tone": "warning"
+        },
+        {
+          "type": "progress",
+          "value": 0.4,
+          "label": "Synced"
+        },
+        {
+          "type": "progress",
+          "value": 1,
+          "variant": "ring"
+        },
+        {
+          "type": "progress",
+          "label": "Working"
+        },
+        {
+          "type": "banner",
+          "tone": "success",
+          "title": "All synced",
+          "text": "Nothing left to send.",
+          "button": {
+            "title": "Open",
+            "action": {
+              "type": "navigate",
+              "to": {
+                "page": "recent"
+              }
+            }
+          }
+        },
+        {
+          "type": "empty",
+          "title": "Nothing played yet",
+          "text": "Play a song to see it here.",
+          "icon": "music",
+          "button": {
+            "title": "Refresh",
+            "action": {
+              "type": "refresh"
+            }
+          }
+        },
+        {
+          "type": "empty",
+          "title": "No results"
+        },
+        {
+          "type": "skeleton"
+        },
+        {
+          "type": "skeleton",
+          "shape": "row",
+          "count": 4
+        },
+        {
+          "type": "skeleton",
+          "shape": "card",
+          "count": 2
+        },
+        {
+          "type": "skeleton",
+          "shape": "image",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

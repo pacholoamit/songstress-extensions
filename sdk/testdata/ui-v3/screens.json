@@ -1,0 +1,101 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "page",
+  "readers": [
+    "apps",
+    "server"
+  ],
+  "trees": [
+    {
+      "type": "list",
+      "sections": [
+        {
+          "title": "Today",
+          "items": [
+            {
+              "type": "row",
+              "id": "s1",
+              "key": "play-s1",
+              "title": "Blue Monday",
+              "leading": {
+                "type": "cover",
+                "of": "album",
+                "id": "al-1",
+                "size": "small"
+              },
+              "trailing": {
+                "type": "text",
+                "text": "3:52"
+              }
+            },
+            {
+              "type": "row",
+              "id": "s2",
+              "key": "play-s2",
+              "title": "Elsewhere",
+              "leading": {
+                "type": "icon",
+                "name": "music"
+              },
+              "trailing": {
+                "type": "icon-button",
+                "icon": "heart",
+                "label": "Love",
+                "action": {
+                  "type": "invoke",
+                  "command": "love",
+                  "input": {
+                    "id": "s2"
+                  }
+                }
+              },
+              "disabled": true
+            },
+            {
+              "type": "song",
+              "songId": "so-1",
+              "key": "song-so-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tree",
+      "nodes": [
+        {
+          "type": "node",
+          "id": "y1",
+          "key": "y-2026",
+          "title": "2026",
+          "leading": {
+            "type": "icon",
+            "name": "folder"
+          },
+          "trailing": {
+            "type": "badge",
+            "text": "12"
+          },
+          "children": [
+            {
+              "type": "node",
+              "id": "y1-1",
+              "key": "y-2026-11",
+              "title": "November",
+              "trailing": {
+                "type": "progress",
+                "value": 0.3
+              },
+              "expandable": true
+            }
+          ]
+        },
+        {
+          "type": "song",
+          "songId": "so-2",
+          "key": "song-so-2"
+        }
+      ]
+    }
+  ]
+}

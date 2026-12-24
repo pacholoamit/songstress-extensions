@@ -1,0 +1,36 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "panel",
+  "readers": [
+    "apps"
+  ],
+  "trees": [
+    {
+      "children": [
+        {
+          "type": "canvas",
+          "height": 160,
+          "description": "The pet, running while a song plays",
+          "draw": {
+            "$handler": 1
+          },
+          "onPointer": {
+            "$handler": 2
+          },
+          "key": "pet"
+        },
+        {
+          "type": "canvas",
+          "height": 240,
+          "width": 320,
+          "context": "webgl2",
+          "motion": "essential",
+          "description": "A visualiser of the song playing",
+          "draw": {
+            "$handler": 3
+          }
+        }
+      ]
+    }
+  ]
+}

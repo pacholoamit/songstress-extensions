@@ -40,11 +40,15 @@ export const MANIFEST_ERROR_CODES = {
   // ── rules ─────────────────────────────────────────────────────────────────
   TEXT_UNSAFE: 'Text holds a control, invisible or direction-changing character.',
   ID_RESERVED: "The id's publisher is a name Songstress keeps for its own API.",
+  // Kept for the answers of songstress 0.1.14 and servers before 0.56.1: no validator from 0.1.15 on raises it.
+  NAME_RESERVED: 'The name held Songstress. Only songstress 0.1.14 and servers before 0.56.1 raise this: an extension may have any name.',
   VERSION_INVALID: 'version is not a semantic version.',
   ENGINE_RANGE_INVALID: 'engines.songstress is not a range the specification allows.',
   ENGINE_UNSUPPORTED: 'engines.songstress leaves out the extension API of the host that is checking.',
   PATH_OUTSIDE_PACKAGE: 'A file path is not a plain path inside the package.',
   BANNER_NOT_16_9: "The banner's declared size is not 16:9.",
+  ASSET_TYPE: "An asset's path does not end in .png, .jpg, .jpeg or .webp: a package's own images are PNG, JPEG or WebP.",
+  ASSET_DUPLICATE: 'Two assets name the same file. The pointer names the later one.',
   ENTRY_REQUIRED: 'Something needs code in an entry the manifest does not declare.',
   ENTRY_UNUSED: 'An entry is declared but nothing in the manifest would ever start it.',
   PERMISSION_REQUIRED: 'Something needs a permission the manifest does not ask for.',
@@ -53,7 +57,10 @@ export const MANIFEST_ERROR_CODES = {
   DUPLICATE_ID:
     'Two contributions of one kind share an id or a key, or a menu names one command twice. The pointer names the later one.',
   MENU_COMMAND_UNKNOWN: 'A menu item names a command the manifest does not declare.',
+  SIDEBAR_TARGET: 'A sidebar entry names not exactly one of page, view and command, or one the manifest does not declare.',
+  OVERLAY_CONTENT: 'An overlay names not exactly one of render and view, or a view that is not an in-app one (views[].inApp).',
   ROUTE_DUPLICATE: 'Two routes answer the same method and path. The pointer names the later one.',
+  JOB_SCHEDULE: 'A job runs by itself either every so often (every) or at a time of day (at), not both. The pointer names the job.',
   LINK_PATTERN_TOO_BROAD: 'A link pattern would claim every web link.',
   PROVIDER_PLAY_NEEDS_SEARCH: 'A play provider has no search provider of the same id whose results it could play.',
   PROVIDER_MISMATCH: 'One source is given two names or two groups under different kinds. The pointer names the later one.',

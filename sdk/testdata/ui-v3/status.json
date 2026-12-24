@@ -1,0 +1,58 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "kind": "status",
+  "readers": [
+    "apps",
+    "server"
+  ],
+  "assets": [
+    {
+      "path": "assets/pet.webp",
+      "width": 1536,
+      "height": 1872
+    }
+  ],
+  "trees": [
+    {
+      "text": "Asleep",
+      "icon": "moon",
+      "sprite": {
+        "type": "sprite",
+        "source": {
+          "asset": "assets/pet.webp"
+        },
+        "frameWidth": 192,
+        "frameHeight": 208,
+        "frames": 6,
+        "durations": [
+          280,
+          110,
+          110,
+          140,
+          140,
+          320
+        ]
+      }
+    },
+    {
+      "sprite": {
+        "type": "sprite",
+        "source": {
+          "asset": "assets/pet.webp"
+        },
+        "frameWidth": 192,
+        "frameHeight": 208,
+        "frames": 8,
+        "row": 2,
+        "rate": 12
+      },
+      "tooltip": "Prince runs while a song plays"
+    },
+    {
+      "text": "12 min left",
+      "icon": "clock",
+      "tone": "info",
+      "progress": 0.4
+    }
+  ]
+}

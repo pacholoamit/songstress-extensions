@@ -1,4 +1,4 @@
-// DUPLICATE_ID, MENU_COMMAND_UNKNOWN, ROUTE_DUPLICATE, LINK_PATTERN_TOO_BROAD,
+// DUPLICATE_ID, MENU_COMMAND_UNKNOWN, ROUTE_DUPLICATE, JOB_SCHEDULE, LINK_PATTERN_TOO_BROAD,
 // PROVIDER_PLAY_NEEDS_SEARCH and PROVIDER_MISMATCH: what one contribution says
 // about another.
 
@@ -19,7 +19,7 @@ function repeats(list: Named[], report: Report, code: ManifestErrorCode, what: s
   }
 }
 
-type Listed = 'commands' | 'pages' | 'panels' | 'status' | 'views' | 'themes' | 'jobs' | 'routes'
+type Listed = 'commands' | 'pages' | 'panels' | 'status' | 'sidebar' | 'overlays' | 'views' | 'themes' | 'jobs' | 'routes'
 
 function ids(contributes: Contributes, kind: Listed): Named[] {
   return (contributes[kind] ?? []).map((item, index) => [item.id, pointerOf('contributes', kind, index, 'id')])
@@ -45,16 +45,20 @@ export const duplicateIds: Rule = (manifest, report) => {
     setting.key,
     pointerOf('contributes', 'settings', index, 'key'),
   ])
+  const context = (contributes.context ?? []).map<Named>((key, index) => [key.key, pointerOf('contributes', 'context', index, 'key')])
   const groups: Named[][] = [
     ids(contributes, 'commands'),
     // A page and a view are opened by the same kind of address.
     [...ids(contributes, 'pages'), ...ids(contributes, 'views')],
     ids(contributes, 'panels'),
     ids(contributes, 'status'),
+    ids(contributes, 'sidebar'),
+    ids(contributes, 'overlays'),
     ids(contributes, 'themes'),
     ids(contributes, 'jobs'),
     ids(contributes, 'routes'),
     settings,
+    context,
     ...providerIds(contributes),
   ]
   for (const group of groups) repeats(group, report, 'DUPLICATE_ID', 'the name of an earlier one of its kind')
@@ -91,6 +95,15 @@ export const duplicateRoutes: Rule = (manifest, report) => {
     pointerOf('contributes', 'routes', index),
   ])
   repeats(routes, report, 'ROUTE_DUPLICATE', 'answered by an earlier route')
+}
+
+/** A job runs by itself every so often or at a time of day, not both. */
+export const jobSchedules: Rule = (manifest, report) => {
+  manifest.contributes?.jobs?.forEach((job, index) => {
+    if (job.every !== undefined && job.at !== undefined) {
+      report('JOB_SCHEDULE', pointerOf('contributes', 'jobs', index), `"${job.id}" names both every and at: keep one.`)
+    }
+  })
 }
 
 const EVERY_WEB_LINK = ['http:', 'https:']

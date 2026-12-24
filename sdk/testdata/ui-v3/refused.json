@@ -1,0 +1,5406 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/test/uiTreesV3.ts. Never edit it by hand.",
+  "readers": [
+    "apps",
+    "server"
+  ],
+  "cases": [
+    {
+      "name": "a tree 17 deep",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "stack",
+                "children": [
+                  {
+                    "type": "stack",
+                    "children": [
+                      {
+                        "type": "stack",
+                        "children": [
+                          {
+                            "type": "stack",
+                            "children": [
+                              {
+                                "type": "stack",
+                                "children": [
+                                  {
+                                    "type": "stack",
+                                    "children": [
+                                      {
+                                        "type": "stack",
+                                        "children": [
+                                          {
+                                            "type": "stack",
+                                            "children": [
+                                              {
+                                                "type": "stack",
+                                                "children": [
+                                                  {
+                                                    "type": "stack",
+                                                    "children": [
+                                                      {
+                                                        "type": "stack",
+                                                        "children": [
+                                                          {
+                                                            "type": "stack",
+                                                            "children": [
+                                                              {
+                                                                "type": "stack",
+                                                                "children": [
+                                                                  {
+                                                                    "type": "stack",
+                                                                    "children": [
+                                                                      {
+                                                                        "type": "stack",
+                                                                        "children": [
+                                                                          {
+                                                                            "type": "text",
+                                                                            "text": "Deep"
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "apps": "too-large",
+      "server": "too-large"
+    },
+    {
+      "name": "301 handlers",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 1
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 2
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 3
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 4
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 5
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 6
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 7
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 8
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 9
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 10
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 11
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 12
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 13
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 14
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 15
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 16
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 17
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 18
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 19
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 20
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 21
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 22
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 23
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 24
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 25
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 26
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 27
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 28
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 29
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 30
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 31
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 32
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 33
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 34
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 35
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 36
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 37
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 38
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 39
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 40
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 41
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 42
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 43
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 44
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 45
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 46
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 47
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 48
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 49
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 50
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 51
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 52
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 53
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 54
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 55
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 56
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 57
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 58
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 59
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 60
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 61
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 62
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 63
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 64
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 65
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 66
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 67
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 68
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 69
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 70
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 71
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 72
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 73
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 74
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 75
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 76
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 77
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 78
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 79
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 80
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 81
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 82
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 83
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 84
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 85
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 86
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 87
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 88
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 89
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 90
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 91
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 92
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 93
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 94
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 95
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 96
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 97
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 98
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 99
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 100
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 101
+                }
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 102
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 103
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 104
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 105
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 106
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 107
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 108
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 109
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 110
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 111
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 112
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 113
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 114
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 115
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 116
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 117
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 118
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 119
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 120
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 121
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 122
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 123
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 124
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 125
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 126
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 127
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 128
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 129
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 130
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 131
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 132
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 133
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 134
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 135
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 136
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 137
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 138
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 139
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 140
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 141
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 142
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 143
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 144
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 145
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 146
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 147
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 148
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 149
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 150
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 151
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 152
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 153
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 154
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 155
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 156
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 157
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 158
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 159
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 160
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 161
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 162
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 163
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 164
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 165
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 166
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 167
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 168
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 169
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 170
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 171
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 172
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 173
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 174
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 175
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 176
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 177
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 178
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 179
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 180
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 181
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 182
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 183
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 184
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 185
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 186
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 187
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 188
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 189
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 190
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 191
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 192
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 193
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 194
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 195
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 196
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 197
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 198
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 199
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 200
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 201
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 202
+                }
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 203
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 204
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 205
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 206
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 207
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 208
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 209
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 210
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 211
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 212
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 213
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 214
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 215
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 216
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 217
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 218
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 219
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 220
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 221
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 222
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 223
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 224
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 225
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 226
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 227
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 228
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 229
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 230
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 231
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 232
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 233
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 234
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 235
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 236
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 237
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 238
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 239
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 240
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 241
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 242
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 243
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 244
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 245
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 246
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 247
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 248
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 249
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 250
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 251
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 252
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 253
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 254
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 255
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 256
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 257
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 258
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 259
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 260
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 261
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 262
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 263
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 264
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 265
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 266
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 267
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 268
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 269
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 270
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 271
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 272
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 273
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 274
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 275
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 276
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 277
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 278
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 279
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 280
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 281
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 282
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 283
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 284
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 285
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 286
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 287
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 288
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 289
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 290
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 291
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 292
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 293
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 294
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 295
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 296
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 297
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 298
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 299
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 300
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 301
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 302
+                }
+              },
+              {
+                "type": "button",
+                "title": "Go",
+                "action": {
+                  "$handler": 303
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "apps": "too-large",
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "section",
+            "children": []
+          },
+          {
+            "type": "section",
+            "children": []
+          },
+          {
+            "type": "section",
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "7 tabs",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "tabs",
+            "tabs": [
+              {
+                "id": "t0",
+                "title": "Tab 0",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "A tab"
+                  }
+                ]
+              },
+              {
+                "id": "t1",
+                "title": "Tab 1",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "A tab"
+                  }
+                ]
+              },
+              {
+                "id": "t2",
+                "title": "Tab 2",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "A tab"
+                  }
+                ]
+              },
+              {
+                "id": "t3",
+                "title": "Tab 3",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "A tab"
+                  }
+                ]
+              },
+              {
+                "id": "t4",
+                "title": "Tab 4",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "A tab"
+                  }
+                ]
+              },
+              {
+                "id": "t5",
+                "title": "Tab 5",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "A tab"
+                  }
+                ]
+              },
+              {
+                "id": "t6",
+                "title": "Tab 6",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "A tab"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "apps": "too-large",
+      "server": "too-large"
+    },
+    {
+      "name": "9 columns",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "table",
+            "columns": [
+              {
+                "id": "c0",
+                "title": "Column 0"
+              },
+              {
+                "id": "c1",
+                "title": "Column 1"
+              },
+              {
+                "id": "c2",
+                "title": "Column 2"
+              },
+              {
+                "id": "c3",
+                "title": "Column 3"
+              },
+              {
+                "id": "c4",
+                "title": "Column 4"
+              },
+              {
+                "id": "c5",
+                "title": "Column 5"
+              },
+              {
+                "id": "c6",
+                "title": "Column 6"
+              },
+              {
+                "id": "c7",
+                "title": "Column 7"
+              },
+              {
+                "id": "c8",
+                "title": "Column 8"
+              }
+            ],
+            "rows": []
+          }
+        ]
+      },
+      "apps": "too-large",
+      "server": "too-large"
+    },
+    {
+      "name": "3 canvases",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "canvas",
+            "height": 40,
+            "description": "Pixels",
+            "draw": {
+              "$handler": 40
+            }
+          },
+          {
+            "type": "canvas",
+            "height": 41,
+            "description": "Pixels",
+            "draw": {
+              "$handler": 41
+            }
+          },
+          {
+            "type": "canvas",
+            "height": 42,
+            "description": "Pixels",
+            "draw": {
+              "$handler": 42
+            }
+          }
+        ]
+      },
+      "apps": "too-large",
+      "server": {
+        "type": "detail",
+        "children": []
+      }
+    },
+    {
+      "name": "a text with a colour, a size and a style of its own",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Plain",
+            "color": "#ff00ff",
+            "fontSize": 40,
+            "style": "giant"
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Plain"
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Plain"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a gap in pixels",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "stack",
+            "gap": "12px",
+            "children": [
+              {
+                "type": "text",
+                "text": "Close"
+              }
+            ]
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "text",
+                "text": "Close"
+              }
+            ]
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "text",
+                "text": "Close"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a sprite of 65 frames and one with a frame 300 wide",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "sprite",
+            "source": {
+              "asset": "assets/pet.webp"
+            },
+            "frameWidth": 20,
+            "frameHeight": 20,
+            "frames": 65
+          },
+          {
+            "type": "sprite",
+            "source": {
+              "asset": "assets/pet.webp"
+            },
+            "frameWidth": 300,
+            "frameHeight": 20,
+            "frames": 2
+          },
+          {
+            "type": "text",
+            "text": "After them"
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "After them"
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "After them"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a canvas 2,000 high",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "canvas",
+            "height": 2000,
+            "description": "Pixels",
+            "draw": {
+              "$handler": 2000
+            }
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": []
+      },
+      "server": {
+        "type": "detail",
+        "children": []
+      }
+    },
+    {
+      "name": "an asset path that climbs out, and an address that runs code",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "image",
+            "source": {
+              "asset": "../secrets.png"
+            },
+            "description": "x"
+          },
+          {
+            "type": "image",
+            "source": {
+              "asset": "/etc/mark.png"
+            },
+            "description": "x"
+          },
+          {
+            "type": "image",
+            "source": {
+              "url": "javascript:alert(1)"
+            },
+            "description": "x"
+          },
+          {
+            "type": "text",
+            "text": "Still here"
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Still here"
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Still here"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a switch with no label",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "switch",
+            "value": true,
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Beside it"
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Beside it"
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Beside it"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a segmented control and tabs that repeat themselves",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "segmented",
+            "label": "Range",
+            "value": "a",
+            "options": [
+              {
+                "value": "a",
+                "title": "Day"
+              },
+              {
+                "value": "b",
+                "title": "Day"
+              },
+              {
+                "value": "c",
+                "title": "Week"
+              }
+            ]
+          },
+          {
+            "type": "tabs",
+            "tabs": [
+              {
+                "id": "x",
+                "title": "One",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "1"
+                  }
+                ]
+              },
+              {
+                "id": "x",
+                "title": "Two",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "2"
+                  }
+                ]
+              },
+              {
+                "id": "y",
+                "title": "Three",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "segmented",
+            "label": "Range",
+            "value": "a",
+            "options": [
+              {
+                "value": "a",
+                "title": "Day"
+              },
+              {
+                "value": "c",
+                "title": "Week"
+              }
+            ]
+          },
+          {
+            "type": "tabs",
+            "tabs": [
+              {
+                "id": "x",
+                "title": "One",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "1"
+                  }
+                ]
+              },
+              {
+                "id": "y",
+                "title": "Three",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "segmented",
+            "label": "Range",
+            "value": "a",
+            "options": [
+              {
+                "value": "a",
+                "title": "Day"
+              },
+              {
+                "value": "c",
+                "title": "Week"
+              }
+            ]
+          },
+          {
+            "type": "tabs",
+            "tabs": [
+              {
+                "id": "x",
+                "title": "One",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "1"
+                  }
+                ]
+              },
+              {
+                "id": "y",
+                "title": "Three",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "handler ids that are no whole number from 1",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "type": "row",
+                "id": "a",
+                "title": "Minus one",
+                "action": {
+                  "$handler": -1
+                }
+              },
+              {
+                "type": "row",
+                "id": "b",
+                "title": "A half",
+                "action": {
+                  "$handler": 1.5
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "type": "row",
+                "id": "a",
+                "title": "Minus one"
+              },
+              {
+                "type": "row",
+                "id": "b",
+                "title": "A half"
+              }
+            ]
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "type": "row",
+                "id": "a",
+                "title": "Minus one"
+              },
+              {
+                "type": "row",
+                "id": "b",
+                "title": "A half"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a node of a type nobody knows",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "hologram",
+            "depth": 3
+          },
+          {
+            "type": "text",
+            "text": "Still here"
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "unknown",
+            "name": "hologram"
+          },
+          {
+            "type": "text",
+            "text": "Still here"
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Still here"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sliders whose numbers a 32-bit float cannot carry, beside ones of many steps",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "slider",
+            "label": "Past a float",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 1e+39
+          },
+          {
+            "type": "slider",
+            "label": "Bounds a float makes one",
+            "value": 1,
+            "minimum": 1,
+            "maximum": 1.00000001
+          },
+          {
+            "type": "slider",
+            "label": "A value past a float",
+            "minimum": 0,
+            "maximum": 1,
+            "value": -1e+39
+          },
+          {
+            "type": "slider",
+            "label": "A step a float makes nothing",
+            "value": 0.5,
+            "minimum": 0,
+            "maximum": 1,
+            "step": 1e-46
+          },
+          {
+            "type": "slider",
+            "label": "Seek",
+            "value": 61000,
+            "minimum": 0,
+            "maximum": 300000,
+            "step": 1
+          },
+          {
+            "type": "slider",
+            "label": "A billion steps",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 1000000000,
+            "step": 1
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "slider",
+            "label": "A step a float makes nothing",
+            "value": 0.5,
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "type": "slider",
+            "label": "Seek",
+            "value": 61000,
+            "minimum": 0,
+            "maximum": 300000,
+            "step": 1
+          },
+          {
+            "type": "slider",
+            "label": "A billion steps",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 1000000000,
+            "step": 1
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "slider",
+            "label": "A step a float makes nothing",
+            "value": 0.5,
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "type": "slider",
+            "label": "Seek",
+            "value": 61000,
+            "minimum": 0,
+            "maximum": 300000,
+            "step": 1
+          },
+          {
+            "type": "slider",
+            "label": "A billion steps",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 1000000000,
+            "step": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a form’s sliders whose numbers a 32-bit float cannot carry, beside ones of many steps",
+      "kind": "page",
+      "tree": {
+        "type": "form",
+        "sections": [
+          {
+            "fields": [
+              {
+                "type": "slider",
+                "label": "Past a float",
+                "value": 0,
+                "minimum": 0,
+                "maximum": 1e+39,
+                "name": "a"
+              },
+              {
+                "type": "slider",
+                "label": "Bounds a float makes one",
+                "value": 1,
+                "minimum": 1,
+                "maximum": 1.00000001,
+                "name": "b"
+              },
+              {
+                "type": "slider",
+                "label": "A value past a float",
+                "minimum": 0,
+                "maximum": 1,
+                "value": -1e+39,
+                "name": "c"
+              },
+              {
+                "type": "slider",
+                "label": "A step a float makes nothing",
+                "value": 0.5,
+                "minimum": 0,
+                "maximum": 1,
+                "step": 1e-46,
+                "name": "d"
+              },
+              {
+                "type": "slider",
+                "label": "Seek",
+                "value": 61000,
+                "minimum": 0,
+                "maximum": 300000,
+                "step": 1,
+                "name": "e"
+              },
+              {
+                "type": "slider",
+                "label": "A billion steps",
+                "value": 0,
+                "minimum": 0,
+                "maximum": 1000000000,
+                "step": 1,
+                "name": "f"
+              }
+            ]
+          }
+        ],
+        "submit": {
+          "title": "Save",
+          "command": "save"
+        }
+      },
+      "apps": {
+        "type": "form",
+        "sections": [
+          {
+            "fields": [
+              {
+                "type": "slider",
+                "label": "A value past a float",
+                "minimum": 0,
+                "maximum": 1,
+                "name": "c"
+              },
+              {
+                "type": "slider",
+                "label": "A step a float makes nothing",
+                "value": 0.5,
+                "minimum": 0,
+                "maximum": 1,
+                "name": "d"
+              },
+              {
+                "type": "slider",
+                "label": "Seek",
+                "value": 61000,
+                "minimum": 0,
+                "maximum": 300000,
+                "step": 1,
+                "name": "e"
+              },
+              {
+                "type": "slider",
+                "label": "A billion steps",
+                "value": 0,
+                "minimum": 0,
+                "maximum": 1000000000,
+                "step": 1,
+                "name": "f"
+              }
+            ]
+          }
+        ],
+        "submit": {
+          "title": "Save",
+          "command": "save"
+        }
+      },
+      "server": {
+        "type": "form",
+        "sections": [
+          {
+            "fields": [
+              {
+                "type": "slider",
+                "label": "A value past a float",
+                "minimum": 0,
+                "maximum": 1,
+                "name": "c"
+              },
+              {
+                "type": "slider",
+                "label": "A step a float makes nothing",
+                "value": 0.5,
+                "minimum": 0,
+                "maximum": 1,
+                "name": "d"
+              },
+              {
+                "type": "slider",
+                "label": "Seek",
+                "value": 61000,
+                "minimum": 0,
+                "maximum": 300000,
+                "step": 1,
+                "name": "e"
+              },
+              {
+                "type": "slider",
+                "label": "A billion steps",
+                "value": 0,
+                "minimum": 0,
+                "maximum": 1000000000,
+                "step": 1,
+                "name": "f"
+              }
+            ]
+          }
+        ],
+        "submit": {
+          "title": "Save",
+          "command": "save"
+        }
+      }
+    },
+    {
+      "name": "a slider bound just past the largest float, beside the largest itself",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "slider",
+            "label": "Just past",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 3.4028235e+38
+          },
+          {
+            "type": "slider",
+            "label": "The largest",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 3.4028234663852886e+38
+          },
+          {
+            "type": "slider",
+            "label": "The lowest",
+            "value": 0,
+            "minimum": -3.4028234663852886e+38,
+            "maximum": 0
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "slider",
+            "label": "The largest",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 3.4028234663852886e+38
+          },
+          {
+            "type": "slider",
+            "label": "The lowest",
+            "value": 0,
+            "minimum": -3.4028234663852886e+38,
+            "maximum": 0
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "slider",
+            "label": "The largest",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 3.4028234663852886e+38
+          },
+          {
+            "type": "slider",
+            "label": "The lowest",
+            "value": 0,
+            "minimum": -3.4028234663852886e+38,
+            "maximum": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a collapsible with no title and 201 children, and a menu with no title and 11 entries",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "collapsible",
+            "children": [
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              },
+              {
+                "type": "text",
+                "text": "Inside"
+              }
+            ]
+          },
+          {
+            "type": "menu",
+            "items": [
+              {
+                "title": "Entry 0",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 1",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 2",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 3",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 4",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 5",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 6",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 7",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 8",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 9",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              },
+              {
+                "title": "Entry 10",
+                "action": {
+                  "type": "invoke",
+                  "command": "pick"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Beside them"
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Beside them"
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Beside them"
+          }
+        ]
+      }
+    },
+    {
+      "name": "days that are no real day",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "date-picker",
+            "label": "Late",
+            "maximum": "2028-02-29",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            },
+            "value": "9999-99-99",
+            "minimum": "2026-02-29"
+          },
+          {
+            "type": "date-picker",
+            "label": "Early",
+            "value": "0001-01-01",
+            "maximum": "2000-02-29",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            },
+            "minimum": "1900-02-29"
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "date-picker",
+            "label": "Late",
+            "maximum": "2028-02-29",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "date-picker",
+            "label": "Early",
+            "value": "0001-01-01",
+            "maximum": "2000-02-29",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "date-picker",
+            "label": "Late",
+            "maximum": "2028-02-29",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "date-picker",
+            "label": "Early",
+            "value": "0001-01-01",
+            "maximum": "2000-02-29",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "instants that are no real instant, or that engines read apart",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "table",
+            "columns": [
+              {
+                "id": "at",
+                "title": "When"
+              }
+            ],
+            "rows": [
+              {
+                "id": "i0",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2026-11-26T22:05:30.123+08:00"
+                  }
+                ]
+              },
+              {
+                "id": "i1",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2028-02-29T00:00Z"
+                  }
+                ]
+              },
+              {
+                "id": "i2",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2026-02-30T10:00Z"
+                  }
+                ]
+              },
+              {
+                "id": "i3",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2026-11-26T24:00Z"
+                  }
+                ]
+              },
+              {
+                "id": "i4",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2026-11-26T22:05:60Z"
+                  }
+                ]
+              },
+              {
+                "id": "i5",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2026-11-26T22:05:30.5+08:00"
+                  }
+                ]
+              },
+              {
+                "id": "i6",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2026-11-26T22:05+24:00"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "table",
+            "columns": [
+              {
+                "id": "at",
+                "title": "When"
+              }
+            ],
+            "rows": [
+              {
+                "id": "i0",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2026-11-26T22:05:30.123+08:00"
+                  }
+                ]
+              },
+              {
+                "id": "i1",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2028-02-29T00:00Z"
+                  }
+                ]
+              },
+              {
+                "id": "i2",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": "i3",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": "i4",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": "i5",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": "i6",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "table",
+            "columns": [
+              {
+                "id": "at",
+                "title": "When"
+              }
+            ],
+            "rows": [
+              {
+                "id": "i0",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2026-11-26T22:05:30.123+08:00"
+                  }
+                ]
+              },
+              {
+                "id": "i1",
+                "cells": [
+                  {
+                    "type": "time",
+                    "at": "2028-02-29T00:00Z"
+                  }
+                ]
+              },
+              {
+                "id": "i2",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": "i3",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": "i4",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": "i5",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": "i6",
+                "cells": [
+                  {
+                    "type": "text",
+                    "text": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an overlay of 61 nodes",
+      "kind": "overlay",
+      "tree": {
+        "children": [
+          {
+            "type": "text",
+            "text": "Line 0"
+          },
+          {
+            "type": "text",
+            "text": "Line 1"
+          },
+          {
+            "type": "text",
+            "text": "Line 2"
+          },
+          {
+            "type": "text",
+            "text": "Line 3"
+          },
+          {
+            "type": "text",
+            "text": "Line 4"
+          },
+          {
+            "type": "text",
+            "text": "Line 5"
+          },
+          {
+            "type": "text",
+            "text": "Line 6"
+          },
+          {
+            "type": "text",
+            "text": "Line 7"
+          },
+          {
+            "type": "text",
+            "text": "Line 8"
+          },
+          {
+            "type": "text",
+            "text": "Line 9"
+          },
+          {
+            "type": "text",
+            "text": "Line 10"
+          },
+          {
+            "type": "text",
+            "text": "Line 11"
+          },
+          {
+            "type": "text",
+            "text": "Line 12"
+          },
+          {
+            "type": "text",
+            "text": "Line 13"
+          },
+          {
+            "type": "text",
+            "text": "Line 14"
+          },
+          {
+            "type": "text",
+            "text": "Line 15"
+          },
+          {
+            "type": "text",
+            "text": "Line 16"
+          },
+          {
+            "type": "text",
+            "text": "Line 17"
+          },
+          {
+            "type": "text",
+            "text": "Line 18"
+          },
+          {
+            "type": "text",
+            "text": "Line 19"
+          },
+          {
+            "type": "text",
+            "text": "Line 20"
+          },
+          {
+            "type": "text",
+            "text": "Line 21"
+          },
+          {
+            "type": "text",
+            "text": "Line 22"
+          },
+          {
+            "type": "text",
+            "text": "Line 23"
+          },
+          {
+            "type": "text",
+            "text": "Line 24"
+          },
+          {
+            "type": "text",
+            "text": "Line 25"
+          },
+          {
+            "type": "text",
+            "text": "Line 26"
+          },
+          {
+            "type": "text",
+            "text": "Line 27"
+          },
+          {
+            "type": "text",
+            "text": "Line 28"
+          },
+          {
+            "type": "text",
+            "text": "Line 29"
+          },
+          {
+            "type": "text",
+            "text": "Line 30"
+          },
+          {
+            "type": "text",
+            "text": "Line 31"
+          },
+          {
+            "type": "text",
+            "text": "Line 32"
+          },
+          {
+            "type": "text",
+            "text": "Line 33"
+          },
+          {
+            "type": "text",
+            "text": "Line 34"
+          },
+          {
+            "type": "text",
+            "text": "Line 35"
+          },
+          {
+            "type": "text",
+            "text": "Line 36"
+          },
+          {
+            "type": "text",
+            "text": "Line 37"
+          },
+          {
+            "type": "text",
+            "text": "Line 38"
+          },
+          {
+            "type": "text",
+            "text": "Line 39"
+          },
+          {
+            "type": "text",
+            "text": "Line 40"
+          },
+          {
+            "type": "text",
+            "text": "Line 41"
+          },
+          {
+            "type": "text",
+            "text": "Line 42"
+          },
+          {
+            "type": "text",
+            "text": "Line 43"
+          },
+          {
+            "type": "text",
+            "text": "Line 44"
+          },
+          {
+            "type": "text",
+            "text": "Line 45"
+          },
+          {
+            "type": "text",
+            "text": "Line 46"
+          },
+          {
+            "type": "text",
+            "text": "Line 47"
+          },
+          {
+            "type": "text",
+            "text": "Line 48"
+          },
+          {
+            "type": "text",
+            "text": "Line 49"
+          },
+          {
+            "type": "text",
+            "text": "Line 50"
+          },
+          {
+            "type": "text",
+            "text": "Line 51"
+          },
+          {
+            "type": "text",
+            "text": "Line 52"
+          },
+          {
+            "type": "text",
+            "text": "Line 53"
+          },
+          {
+            "type": "text",
+            "text": "Line 54"
+          },
+          {
+            "type": "text",
+            "text": "Line 55"
+          },
+          {
+            "type": "text",
+            "text": "Line 56"
+          },
+          {
+            "type": "text",
+            "text": "Line 57"
+          },
+          {
+            "type": "text",
+            "text": "Line 58"
+          },
+          {
+            "type": "text",
+            "text": "Line 59"
+          },
+          {
+            "type": "text",
+            "text": "Line 60"
+          }
+        ]
+      },
+      "apps": "too-large",
+      "server": "too-large"
+    },
+    {
+      "name": "durations of the wrong length, and one too short",
+      "kind": "page",
+      "assets": [
+        {
+          "path": "assets/pet.webp",
+          "width": 1536,
+          "height": 1872
+        }
+      ],
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "sprite",
+            "source": {
+              "asset": "assets/pet.webp"
+            },
+            "frameWidth": 192,
+            "frameHeight": 208,
+            "frames": 3,
+            "durations": [
+              100,
+              100
+            ]
+          },
+          {
+            "type": "sprite",
+            "source": {
+              "asset": "assets/pet.webp"
+            },
+            "frameWidth": 192,
+            "frameHeight": 208,
+            "frames": 2,
+            "durations": [
+              100,
+              15
+            ],
+            "then": {
+              "row": 1,
+              "frames": 2,
+              "durations": [
+                100,
+                100.5
+              ]
+            }
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "sprite",
+            "source": {
+              "asset": "assets/pet.webp"
+            },
+            "frameWidth": 192,
+            "frameHeight": 208,
+            "frames": 3
+          },
+          {
+            "type": "sprite",
+            "source": {
+              "asset": "assets/pet.webp"
+            },
+            "frameWidth": 192,
+            "frameHeight": 208,
+            "frames": 2,
+            "then": {
+              "row": 1,
+              "frames": 2
+            }
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "sprite",
+            "source": {
+              "asset": "assets/pet.webp"
+            },
+            "frameWidth": 192,
+            "frameHeight": 208,
+            "frames": 3
+          },
+          {
+            "type": "sprite",
+            "source": {
+              "asset": "assets/pet.webp"
+            },
+            "frameWidth": 192,
+            "frameHeight": 208,
+            "frames": 2,
+            "then": {
+              "row": 1,
+              "frames": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "files the store would refuse, and uploads no app can carry out",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "image",
+            "source": {
+              "file": "../prince.webp"
+            },
+            "description": "Out of the store"
+          },
+          {
+            "type": "image",
+            "source": {
+              "file": "Pets/Prince.webp"
+            },
+            "description": "Capitals"
+          },
+          {
+            "type": "image",
+            "source": {
+              "file": "pets/pet.json"
+            },
+            "description": "No image"
+          },
+          {
+            "type": "image",
+            "source": {
+              "file": "pets/logo.svg"
+            },
+            "description": "SVG"
+          },
+          {
+            "type": "image",
+            "source": {
+              "file": "a/b/c/d/deep.png"
+            },
+            "description": "Four folders"
+          },
+          {
+            "type": "image",
+            "source": {
+              "file": "pets/prince.constructor"
+            },
+            "description": "An ending that is no type"
+          },
+          {
+            "type": "image",
+            "source": {
+              "file": "prince.__proto__"
+            },
+            "description": "Another"
+          },
+          {
+            "type": "sprite",
+            "source": {
+              "file": "pets/atlas.gif"
+            },
+            "frameWidth": 192,
+            "frameHeight": 208,
+            "frames": 8
+          },
+          {
+            "type": "sprite",
+            "source": {
+              "file": "pets/atlas.constructor"
+            },
+            "frameWidth": 192,
+            "frameHeight": 208,
+            "frames": 8
+          },
+          {
+            "type": "button",
+            "title": "Nothing taken",
+            "action": {
+              "type": "upload",
+              "accept": [
+                "video"
+              ],
+              "command": "add"
+            }
+          },
+          {
+            "type": "button",
+            "title": "Up and out",
+            "action": {
+              "type": "upload",
+              "accept": [
+                "image"
+              ],
+              "folder": "../pets",
+              "command": "add"
+            }
+          },
+          {
+            "type": "button",
+            "title": "No command",
+            "action": {
+              "type": "upload",
+              "accept": [
+                "image"
+              ]
+            }
+          },
+          {
+            "type": "button",
+            "title": "Too deep",
+            "action": {
+              "type": "confirm",
+              "title": "Sure?",
+              "action": {
+                "type": "confirm",
+                "title": "Very sure?",
+                "action": {
+                  "type": "upload",
+                  "accept": [
+                    "image"
+                  ],
+                  "command": "add"
+                }
+              }
+            }
+          },
+          {
+            "type": "text",
+            "text": "Kept"
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Kept"
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "text",
+            "text": "Kept"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a date of one day to choose from, and a step as long as its slider, kept whole",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "date-picker",
+            "label": "On",
+            "value": "2026-05-01",
+            "minimum": "2026-05-01",
+            "maximum": "2026-05-01",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "slider",
+            "label": "Off or on",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 1,
+            "step": 1,
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "date-picker",
+            "label": "On",
+            "value": "2026-05-01",
+            "minimum": "2026-05-01",
+            "maximum": "2026-05-01",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "slider",
+            "label": "Off or on",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 1,
+            "step": 1,
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "date-picker",
+            "label": "On",
+            "value": "2026-05-01",
+            "minimum": "2026-05-01",
+            "maximum": "2026-05-01",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "slider",
+            "label": "Off or on",
+            "value": 0,
+            "minimum": 0,
+            "maximum": 1,
+            "step": 1,
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "dates whose bounds are the wrong way round or whose value is outside them, and a step past its slider",
+      "kind": "page",
+      "tree": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "date-picker",
+            "label": "From",
+            "value": "2026-06-01",
+            "minimum": "2026-12-31",
+            "maximum": "2026-01-01",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "date-picker",
+            "label": "Before",
+            "value": "2020-01-01",
+            "minimum": "2026-01-01",
+            "maximum": "2026-12-31",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "date-picker",
+            "label": "After",
+            "value": "2027-03-01",
+            "maximum": "2026-12-31",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "slider",
+            "label": "A step past its range",
+            "value": 0.5,
+            "minimum": 0,
+            "maximum": 1,
+            "step": 5,
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          }
+        ]
+      },
+      "apps": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "date-picker",
+            "label": "From",
+            "value": "2026-06-01",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "date-picker",
+            "label": "Before",
+            "value": "2026-01-01",
+            "minimum": "2026-01-01",
+            "maximum": "2026-12-31",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "date-picker",
+            "label": "After",
+            "value": "2026-12-31",
+            "maximum": "2026-12-31",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "slider",
+            "label": "A step past its range",
+            "value": 0.5,
+            "minimum": 0,
+            "maximum": 1,
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          }
+        ]
+      },
+      "server": {
+        "type": "detail",
+        "children": [
+          {
+            "type": "date-picker",
+            "label": "From",
+            "value": "2026-06-01",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "date-picker",
+            "label": "Before",
+            "value": "2026-01-01",
+            "minimum": "2026-01-01",
+            "maximum": "2026-12-31",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "date-picker",
+            "label": "After",
+            "value": "2026-12-31",
+            "maximum": "2026-12-31",
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          },
+          {
+            "type": "slider",
+            "label": "A step past its range",
+            "value": 0.5,
+            "minimum": 0,
+            "maximum": 1,
+            "onChange": {
+              "type": "invoke",
+              "command": "set"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a form’s dates whose bounds are the wrong way round or whose value is outside them, and a step past its slider",
+      "kind": "page",
+      "tree": {
+        "type": "form",
+        "sections": [
+          {
+            "fields": [
+              {
+                "type": "date-picker",
+                "label": "From",
+                "value": "2026-06-01",
+                "minimum": "2026-12-31",
+                "maximum": "2026-01-01",
+                "name": "d0"
+              },
+              {
+                "type": "date-picker",
+                "label": "Before",
+                "value": "2020-01-01",
+                "minimum": "2026-01-01",
+                "maximum": "2026-12-31",
+                "name": "d1"
+              },
+              {
+                "type": "date-picker",
+                "label": "After",
+                "value": "2027-03-01",
+                "maximum": "2026-12-31",
+                "name": "d2"
+              },
+              {
+                "type": "slider",
+                "label": "A step past its range",
+                "value": 0.5,
+                "minimum": 0,
+                "maximum": 1,
+                "step": 5,
+                "name": "d3"
+              }
+            ]
+          }
+        ],
+        "submit": {
+          "title": "Save",
+          "command": "save"
+        }
+      },
+      "apps": {
+        "type": "form",
+        "sections": [
+          {
+            "fields": [
+              {
+                "type": "date-picker",
+                "label": "From",
+                "value": "2026-06-01",
+                "name": "d0"
+              },
+              {
+                "type": "date-picker",
+                "label": "Before",
+                "value": "2026-01-01",
+                "minimum": "2026-01-01",
+                "maximum": "2026-12-31",
+                "name": "d1"
+              },
+              {
+                "type": "date-picker",
+                "label": "After",
+                "value": "2026-12-31",
+                "maximum": "2026-12-31",
+                "name": "d2"
+              },
+              {
+                "type": "slider",
+                "label": "A step past its range",
+                "value": 0.5,
+                "minimum": 0,
+                "maximum": 1,
+                "name": "d3"
+              }
+            ]
+          }
+        ],
+        "submit": {
+          "title": "Save",
+          "command": "save"
+        }
+      },
+      "server": {
+        "type": "form",
+        "sections": [
+          {
+            "fields": [
+              {
+                "type": "date-picker",
+                "label": "From",
+                "value": "2026-06-01",
+                "name": "d0"
+              },
+              {
+                "type": "date-picker",
+                "label": "Before",
+                "value": "2026-01-01",
+                "minimum": "2026-01-01",
+                "maximum": "2026-12-31",
+                "name": "d1"
+              },
+              {
+                "type": "date-picker",
+                "label": "After",
+                "value": "2026-12-31",
+                "maximum": "2026-12-31",
+                "name": "d2"
+              },
+              {
+                "type": "slider",
+                "label": "A step past its range",
+                "value": 0.5,
+                "minimum": 0,
+                "maximum": 1,
+                "name": "d3"
+              }
+            ]
+          }
+        ],
+        "submit": {
+          "title": "Save",
+          "command": "save"
+        }
+      }
+    }
+  ]
+}

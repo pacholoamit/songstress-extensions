@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import manifest from '../examples/tunelog/songstress.json'
 import type { PlayEvent, ScrobbleEvent, Song } from './api/index'
+import { newerThanEngines } from './cli/since.ts'
 import { validateManifest } from './manifest/validate'
 import { bytesOf } from './test/corpus'
 import { installHost, type Call } from './test/host'
@@ -79,6 +81,10 @@ describe('the example extension', () => {
     status = 401
     const outcome = await listener('commands.register')(undefined, { userId: 'u1', source: 'settings' })
     expect(outcome).toEqual({ action: { type: 'toast', message: 'Tunelog did not accept the token.', tone: 'danger' } })
+  })
+
+  it('asks for the API version all it uses came with: songstress check warns of nothing', async () => {
+    expect(await newerThanEngines(fileURLToPath(new URL('../examples/tunelog/', import.meta.url)), manifest)).toEqual([])
   })
 
   it('is the example SPEC.md shows, to the letter', () => {

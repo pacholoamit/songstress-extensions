@@ -1,0 +1,33 @@
+{
+  "note": "Written by \"pnpm --dir packages/extensions ui-trees:record\" from src/ui/caps.ts. Never edit it by hand.",
+  "caps": {
+    "nodes": 1500,
+    "depth": 16,
+    "items": 200,
+    "sections": 30,
+    "menu": 10,
+    "fields": 50,
+    "options": 100,
+    "buttons": 2,
+    "status": 24,
+    "shelf": 30,
+    "title": 120,
+    "text": 2000,
+    "handlers": 300,
+    "bytes": 262144,
+    "tabs": 6,
+    "columns": 8,
+    "segments": 5,
+    "prose": 16,
+    "lines": 6,
+    "key": 64,
+    "canvases": 2,
+    "canvasSide": 720,
+    "spriteFrames": 64,
+    "spriteSide": 256,
+    "spriteRate": 30,
+    "spriteFrameMinMs": 16,
+    "spriteFrameMaxMs": 10000,
+    "overlayNodes": 60
+  }
+}

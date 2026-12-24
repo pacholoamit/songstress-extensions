@@ -1,7 +1,9 @@
 import { checkPlayer, checkVariant, type ThemeProblem } from './check'
 import { SONGSTRESS } from './base'
 import { resolveVariant } from './resolve'
-import { THEME_TOKENS, type ThemeAppearance, type ThemeColors } from './tokens'
+import { THEME_TOKENS, type ThemeAppearance, type ThemeColors, type ThemeVariant } from './tokens'
+
+export type { ThemeProblem } from './check'
 
 /*
  * A theme's look as an extension writes it (SPEC.md section 12 of the SDK: a
@@ -34,10 +36,22 @@ function tokensOf(colors: object | undefined): Partial<ThemeColors> {
   return out
 }
 
+/** A look as an app shows it, every token filled, and every problem it has
+ * on the stage and on the player: an app shows it only with none (the web's
+ * themes do: packages/app features/themes). `name` names it in the problems'
+ * place, `at`; its appearance by default. */
+export function readLook(
+  appearance: ThemeAppearance,
+  written: WrittenLook,
+  name: string = appearance,
+): { look: ThemeVariant; problems: ThemeProblem[] } {
+  const raw = { name, appearance, seed: written.seed, colors: tokensOf(written.colors), glow: written.glow }
+  const look = resolveVariant(raw, SONGSTRESS[appearance])
+  return { look, problems: [...checkVariant(look), ...checkPlayer(look)] }
+}
+
 /** Every problem of a look, on the stage and on the player, each problem's
  * `at` the look's appearance: `dark` or `light`. None, for a look an app shows. */
 export function checkLook(appearance: ThemeAppearance, written: WrittenLook): ThemeProblem[] {
-  const raw = { name: appearance, appearance, seed: written.seed, colors: tokensOf(written.colors), glow: written.glow }
-  const look = resolveVariant(raw, SONGSTRESS[appearance])
-  return [...checkVariant(look), ...checkPlayer(look)]
+  return readLook(appearance, written).problems
 }

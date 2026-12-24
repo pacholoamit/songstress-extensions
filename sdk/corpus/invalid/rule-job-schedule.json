@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.example",
+  "name": "Example",
+  "version": "1.0.0",
+  "description": "An example extension.",
+  "engines": {
+    "songstress": "^0.1.11"
+  },
+  "entry": {
+    "server": "dist/server.js"
+  },
+  "permissions": {
+    "jobs": {
+      "reason": "Needed for what the extension does."
+    }
+  },
+  "contributes": {
+    "jobs": [
+      {
+        "id": "nightly",
+        "title": "Nightly",
+        "at": "03:00"
+      },
+      {
+        "id": "both",
+        "title": "Both",
+        "every": "6h",
+        "at": "03:00"
+      },
+      {
+        "id": "hourly",
+        "title": "Hourly",
+        "every": "1h"
+      }
+    ]
+  }
+}

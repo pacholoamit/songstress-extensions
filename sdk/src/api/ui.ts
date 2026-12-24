@@ -18,23 +18,54 @@ import type { Awaitable, Disposable } from './common'
 import type { ForUser } from './data'
 import type { ClientInfo } from './host'
 import type { Album, Artist, LibraryType, Playlist, Song } from './library'
+import type { UiElement } from '../ui/components/types'
 
 /** Colour by what it means; the theme decides what it looks like. */
 export type Tone = 'default' | 'muted' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
 
-/** A step of space. */
+/** A step of size. */
 export type Size = 'small' | 'medium' | 'large'
 
-/** A picture: the cover of something in the library, or an image on the web,
- * which the app fetches through the server and never from the device. */
-export type ImageSource = { cover: LibraryType; id: string } | { url: string }
+/** A step of room, between things (`gap`) or inside one (`padding`). `Size`'s
+ * three are among them; each app has its own measure for each step. */
+export type Space = 'none' | 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge'
+
+/** How much a button asks to be seen: the app's own primary, secondary, quiet
+ * and destructive buttons. */
+export type Emphasis = 'primary' | 'secondary' | 'quiet' | 'danger'
+
+/** Across its parent (`fill`), or as wide as what it holds (`hug`). */
+export type Width = 'fill' | 'hug'
+
+/** A picture: the cover of something in the library, an image on the web
+ * (which the app fetches through the server and never from the device), one
+ * of the package's own images, by its path in `contributes.assets`, or an
+ * image of the extension's files (`storage.files`), by its name: the viewing
+ * member's own, else the extension's. A file that is no image, or that is not
+ * there, is drawn as an empty frame. */
+export type ImageSource = { cover: LibraryType; id: string } | { url: string } | { asset: string } | { file: string }
+
+/** What every block may also say: its name among its siblings, and how it
+ * takes the room of its parent. */
+export interface Placed {
+  /** Names the block among its siblings, so that it keeps its place, its
+   * focus and what the person typed when the blocks around it change. At
+   * most 64 characters. In JSX it is the element's `key`. */
+  key?: string
+  /** In a horizontal stack, it takes the room left over. Elsewhere it does
+   * nothing. */
+  grow?: boolean
+  /** Across its parent, or as wide as what it holds. Left out, the block's
+   * own way. */
+  width?: Width
+}
 
 // ── Songstress's own rows and cards, by library id ───────────────────────────
 // They are drawn exactly as Songstress draws them elsewhere, with their own
 // menus and their own behaviour on a tap.
 
 /** A song of the library, drawn as Songstress draws it, with its own menu. */
-export interface SongRow {
+export interface SongRow extends Placed {
   /** Always `"song"`: which kind this is. */
   type: 'song'
   /** The song's library id. */
@@ -42,7 +73,7 @@ export interface SongRow {
 }
 
 /** An album of the library, drawn as Songstress draws it, with its own menu. */
-export interface AlbumCard {
+export interface AlbumCard extends Placed {
   /** Always `"album"`: which kind this is. */
   type: 'album'
   /** The album's library id. */
@@ -50,7 +81,7 @@ export interface AlbumCard {
 }
 
 /** An artist of the library, drawn as Songstress draws them, with their own menu. */
-export interface ArtistCard {
+export interface ArtistCard extends Placed {
   /** Always `"artist"`: which kind this is. */
   type: 'artist'
   /** The artist's library id. */
@@ -58,7 +89,7 @@ export interface ArtistCard {
 }
 
 /** A playlist of the library, drawn as Songstress draws it. */
-export interface PlaylistCard {
+export interface PlaylistCard extends Placed {
   /** Always `"playlist"`: which kind this is. */
   type: 'playlist'
   /** The playlist's library id. */
@@ -99,10 +130,20 @@ export interface Row {
   action?: Action
   /** More to do with the row. */
   menu?: MenuEntry[]
+  /** Names the row among its list's, so that it keeps its place and its
+   * controls' state when the list reorders. At most 64 characters. */
+  key?: string
+  /** What stands at the row's start, in place of its picture. */
+  leading?: IconBlock | ImageBlock | CoverBlock | SpriteBlock
+  /** What stands at the row's end, before its menu: a word, a badge, an icon,
+   * a progress, a switch or a button. */
+  trailing?: TextBlock | BadgeBlock | IconBlock | ProgressBlock | SwitchBlock | IconButtonBlock | ButtonBlock
+  /** Shown, but it cannot be chosen. */
+  disabled?: boolean
 }
 
-/** A card of a grid or a shelf. */
-export interface Card {
+/** A card of a grid or a shelf, or among blocks. */
+export interface Card extends Placed {
   /** Always `"card"`: which kind this is. */
   type: 'card'
   /** Unique among the cards beside it. */
@@ -122,21 +163,28 @@ export interface Card {
 // ── blocks: what a detail page, a section or a panel is built from ───────────
 
 /** Blocks beside or under one another. */
-export interface StackBlock {
+export interface StackBlock extends Placed {
   /** Always `"stack"`: which kind this is. */
   type: 'stack'
   /** Left out, "vertical". */
   direction?: 'vertical' | 'horizontal'
-  /** Room between its children. */
-  gap?: Size
+  /** Room between its children. Left out, "medium". */
+  gap?: Space
+  /** Room inside it, around its children. Left out, "none". */
+  padding?: Space
   /** How its children line up across it. */
-  align?: 'start' | 'center' | 'end'
+  align?: 'start' | 'center' | 'end' | 'stretch'
+  /** How its children share the room along it. Left out, "start". */
+  justify?: 'start' | 'center' | 'end' | 'between'
+  /** Whether a horizontal stack's children go on to a new line when they do
+   * not fit. Left out, true. */
+  wrap?: boolean
   /** What it holds, in order. */
   children: Block[]
 }
 
 /** Blocks under a heading. */
-export interface SectionBlock {
+export interface SectionBlock extends Placed {
   /** Always `"section"`: which kind this is. */
   type: 'section'
   /** The section's heading. */
@@ -147,30 +195,36 @@ export interface SectionBlock {
   children: Block[]
 }
 
-/** Words, in one of four styles. */
-export interface TextBlock {
+/** Words, in one of six styles. */
+export interface TextBlock extends Placed {
   /** Always `"text"`: which kind this is. */
   type: 'text'
   /** The words. */
   text: string
-  /** Left out, "body". */
-  style?: 'title' | 'heading' | 'body' | 'caption'
+  /** Left out, "body". `label` is a control's label; `code` is text in a
+   * monospace face, shown as written. */
+  style?: 'title' | 'heading' | 'body' | 'caption' | 'label' | 'code'
   /** Their colour, by meaning. */
   tone?: Tone
+  /** Cut to this many lines, from 1 to 6. Left out, all of it shows. */
+  lines?: number
 }
 
 /** An icon from Songstress's icon set. */
-export interface IconBlock {
+export interface IconBlock extends Placed {
   /** Always `"icon"`: which kind this is. */
   type: 'icon'
   /** The icon's name, from Songstress's icon set. */
   name: IconName
   /** Its colour, by meaning. */
   tone?: Tone
+  /** How large. Left out, "medium". */
+  size?: Size
 }
 
-/** A picture: a cover from the library, or an address the app fetches through the server. */
-export interface ImageBlock {
+/** A picture: a cover from the library, an address the app fetches through
+ * the server, or one of the package's own images. */
+export interface ImageBlock extends Placed {
   /** Always `"image"`: which kind this is. */
   type: 'image'
   /** Where the picture comes from. */
@@ -182,7 +236,7 @@ export interface ImageBlock {
 }
 
 /** A short word in a pill. */
-export interface BadgeBlock {
+export interface BadgeBlock extends Placed {
   /** Always `"badge"`: which kind this is. */
   type: 'badge'
   /** A word or two. */
@@ -191,19 +245,21 @@ export interface BadgeBlock {
   tone?: Tone
 }
 
-/** A bar that shows how far something has got. */
-export interface ProgressBlock {
+/** A bar or a ring that shows how far something has got. */
+export interface ProgressBlock extends Placed {
   /** Always `"progress"`: which kind this is. */
   type: 'progress'
-  /** From 0 to 1. Left out, the bar shows that something is going on without
+  /** From 0 to 1. Left out, it shows that something is going on without
    * saying how far it is. */
   value?: number
   /** What it measures. */
   label?: string
+  /** A bar across, or a ring. Left out, "bar". */
+  variant?: 'bar' | 'ring'
 }
 
 /** A notice across the page. */
-export interface BannerBlock {
+export interface BannerBlock extends Placed {
   /** Always `"banner"`: which kind this is. */
   type: 'banner'
   /** Its colour, by meaning. */
@@ -217,13 +273,13 @@ export interface BannerBlock {
 }
 
 /** A line between blocks. */
-export interface DividerBlock {
+export interface DividerBlock extends Placed {
   /** Always `"divider"`: which kind this is. */
   type: 'divider'
 }
 
 /** Room between blocks. */
-export interface SpacerBlock {
+export interface SpacerBlock extends Placed {
   /** Always `"spacer"`: which kind this is. */
   type: 'spacer'
   /** How much room. */
@@ -231,19 +287,22 @@ export interface SpacerBlock {
 }
 
 /** Blocks a tap opens and closes. */
-export interface CollapsibleBlock {
+export interface CollapsibleBlock extends Placed {
   /** Always `"collapsible"`: which kind this is. */
   type: 'collapsible'
   /** What shows while it is closed. */
   title: string
-  /** Open at first. */
+  /** Open at first; with `onChange`, open exactly when this says. */
   open?: boolean
+  /** Told `true` or `false` when the person opens or closes it. With it,
+   * `open` is what the extension says; without it the app keeps the state. */
+  onChange?: Action
   /** What it holds, shown open. */
   children: Block[]
 }
 
 /** A button that does an action. */
-export interface ButtonBlock {
+export interface ButtonBlock extends Placed {
   /** Always `"button"`: which kind this is. */
   type: 'button'
   /** The button's label. */
@@ -252,14 +311,20 @@ export interface ButtonBlock {
   action: Action
   /** An icon from Songstress's icon set. */
   icon?: IconName
-  /** Left out, "secondary". A page has at most one primary button. */
+  /** Vocabulary 2's way of saying how it looks; `emphasis` wins when both are
+   * there (`destructive` reads as `danger`). */
   style?: 'primary' | 'secondary' | 'destructive'
+  /** How much it asks to be seen. Left out, from `style`, else "secondary".
+   * A page has at most one primary button. */
+  emphasis?: Emphasis
+  /** Work it started is going on: it shows a spinner and cannot be chosen. */
+  busy?: boolean
   /** Shown, but it cannot be chosen. */
   disabled?: boolean
 }
 
 /** A button that opens a menu. */
-export interface MenuBlock {
+export interface MenuBlock extends Placed {
   /** Always `"menu"`: which kind this is. */
   type: 'menu'
   /** The menu button's label. */
@@ -271,13 +336,362 @@ export interface MenuBlock {
 }
 
 /** A row of cards that scrolls sideways, under a heading. */
-export interface ShelfBlock {
+export interface ShelfBlock extends Placed {
   /** Always `"shelf"`: which kind this is. */
   type: 'shelf'
   /** The shelf's heading. */
   title: string
   /** What it holds, side by side. */
   items: (Card | SongRow | AlbumCard | ArtistCard | PlaylistCard)[]
+}
+
+// ── blocks of vocabulary 3 ───────────────────────────────────────────────────
+// An app that draws them says `ui` 3 in `ClientInfo`; an older one draws each
+// as "needs a newer app", and the blocks beside it as usual.
+
+/** Blocks in columns. */
+export interface GridBlock extends Placed {
+  /** Always `"grid"`: which kind this is. */
+  type: 'grid'
+  /** How many columns, or as many as fit (`"auto"`). A number is the most:
+   * at a phone's width a grid shows two. Left out, "auto". */
+  columns?: 2 | 3 | 4 | 5 | 6 | 'auto'
+  /** Room between its cells. Left out, "medium". */
+  gap?: Space
+  /** Room inside it. Left out, "none". */
+  padding?: Space
+  /** What it holds, row by row. */
+  children: Block[]
+}
+
+/** A surface around blocks, top to bottom: none, the app's card, or a quiet
+ * inset. A card is never drawn inside another card. */
+export interface BoxBlock extends Placed {
+  /** Always `"box"`: which kind this is. */
+  type: 'box'
+  /** Left out, "plain". */
+  variant?: 'plain' | 'card' | 'inset'
+  /** Room inside it. Left out, none for plain, the app's own for card and inset. */
+  padding?: Space
+  /** Room between its children. Left out, "medium". */
+  gap?: Space
+  /** How its children line up across it. Left out, "stretch". */
+  align?: 'start' | 'center' | 'end' | 'stretch'
+  /** What it holds, top to bottom. */
+  children: Block[]
+}
+
+/** One of several groups of blocks, chosen by a switcher above them. */
+export interface TabsBlock extends Placed {
+  /** Always `"tabs"`: which kind this is. */
+  type: 'tabs'
+  /** The tabs, two to six; a tab whose `id` or `title` repeats an earlier
+   * one's is left out. */
+  tabs: { id: string; title: string; icon?: IconName; children: Block[] }[]
+  /** The `id` of the tab shown. Left out, the first. */
+  value?: string
+  /** Told the `id` of the tab the person chose. With it, the tab shown is
+   * `value`; without it the app keeps the choice, starting at `value`. */
+  onSelect?: Action
+}
+
+/** Paragraphs, lists and emphasis, in the manifest's prose format
+ * (`songstress/prose`). */
+export interface ProseTextBlock extends Placed {
+  /** Always `"prose"`: which kind this is. */
+  type: 'prose'
+  /** The paragraphs, at most 16. */
+  blocks: string[]
+}
+
+/** One animation of a sprite: a row of its image, played. */
+export interface SpriteAnimation {
+  /** The row of frames, from 0. */
+  row: number
+  /** How many frames of the row, from its left. */
+  frames: number
+  /** Frames a second, from 1 to 30. Left out, the sprite's own `rate`. */
+  rate?: number
+  /** How long each frame shows, in milliseconds (16 to 10,000), one for each
+   * of its `frames`: a frame of its own length, as a pet's moves have. Given,
+   * `rate` is not read; a list of another length is left out. */
+  durations?: number[]
+  /** Whether it plays again from its first frame. Left out, true. */
+  loop?: boolean
+}
+
+/** One row of an image of frames, played: one of the package's own images
+ * (`contributes.assets`), every frame the same size. */
+export interface SpriteBlock extends Placed {
+  /** Always `"sprite"`: which kind this is. */
+  type: 'sprite'
+  /** The image: one of the package's own by its path in
+   * `contributes.assets`, or one of the extension's files by its name (a pet
+   * a member added), as `ImageSource` finds it. */
+  source: { asset: string } | { file: string }
+  /** A frame's width, in the image's own pixels, from 1 to 256. */
+  frameWidth: number
+  /** A frame's height, in the image's own pixels, from 1 to 256. */
+  frameHeight: number
+  /** How many frames of the row it plays, from 1 to 64. */
+  frames: number
+  /** The row of frames, from 0. Left out, 0. */
+  row?: number
+  /** Frames a second, from 1 to 30. Left out, 8. */
+  rate?: number
+  /** How long each frame shows, in milliseconds (16 to 10,000), one for each
+   * of its `frames`. Given, `rate` is not read; a list of another length is
+   * left out. */
+  durations?: number[]
+  /** Whether it plays again from its first frame. Left out, true. With
+   * `false` it stops on its last frame, or goes on to `then`. */
+  loop?: boolean
+  /** What plays once this animation ends: "wave once, then idle". */
+  then?: SpriteAnimation
+  /** `false` holds the first frame. Left out, true. */
+  playing?: boolean
+  /** How wide it is drawn. Left out, "medium". */
+  size?: Size
+  /** What it shows, for people who do not see it. Left out, it is
+   * decoration, hidden from screen readers. */
+  description?: string
+}
+
+/** The cover of something in the library, as the app draws covers. */
+export interface CoverBlock extends Placed {
+  /** Always `"cover"`: which kind this is. */
+  type: 'cover'
+  /** What it is the cover of. */
+  of: LibraryType
+  /** Its library id. */
+  id: string
+  /** How large. Left out, "medium". */
+  size?: Size
+  /** What it shows, for people who do not see it. Left out, it is
+   * decoration beside words that say the same. */
+  description?: string
+}
+
+/** The app's "nothing here" state, as a block. */
+export interface EmptyBlock extends Placed {
+  /** Always `"empty"`: which kind this is. */
+  type: 'empty'
+  /** What it says. */
+  title: string
+  /** A sentence more. */
+  text?: string
+  /** An icon from Songstress's icon set. Left out, "list". */
+  icon?: IconName
+  /** A button that does something about it. */
+  button?: { title: string; action: Action }
+}
+
+/** The app's placeholder while something loads. */
+export interface SkeletonBlock extends Placed {
+  /** Always `"skeleton"`: which kind this is. */
+  type: 'skeleton'
+  /** What is on its way. Left out, "text". */
+  shape?: 'text' | 'row' | 'card' | 'image'
+  /** How many lines, rows, cards or images, from 1 to 10. Left out, 3 for
+   * text and rows, 1 for a card or an image. */
+  count?: number
+}
+
+/** A button that shows an icon alone. */
+export interface IconButtonBlock extends Placed {
+  /** Always `"icon-button"`: which kind this is. */
+  type: 'icon-button'
+  /** An icon from Songstress's icon set. */
+  icon: IconName
+  /** What it does, for people who do not see the icon; also its tooltip. */
+  label: string
+  /** What choosing it does. */
+  action: Action
+  /** How much it asks to be seen. Left out, "quiet". */
+  emphasis?: Emphasis
+  /** Shown, but it cannot be chosen. */
+  disabled?: boolean
+  /** Work it started is going on. */
+  busy?: boolean
+}
+
+/** What every control has. */
+interface ControlBase extends Placed {
+  /** What it sets, said beside it. */
+  label: string
+  /** A line of help under it. */
+  help?: string
+  /** Shown, but it cannot be used. */
+  disabled?: boolean
+  /** Told the new value when the person changes it. On the server, an
+   * `invoke` is run with the value in its input, as `input.value`. */
+  onChange?: Action
+}
+
+/** On or off, as a switch. */
+export interface SwitchBlock extends ControlBase {
+  /** Always `"switch"`: which kind this is. */
+  type: 'switch'
+  /** Whether it is on. */
+  value: boolean
+}
+
+/** On or off, as a checkbox. */
+export interface CheckboxBlock extends ControlBase {
+  /** Always `"checkbox"`: which kind this is. */
+  type: 'checkbox'
+  /** Whether it is ticked. */
+  value: boolean
+}
+
+/** A number in a range. */
+export interface SliderBlock extends ControlBase {
+  /** Always `"slider"`: which kind this is. */
+  type: 'slider'
+  /** Where it stands, held between `minimum` and `maximum`. */
+  value: number
+  /** Its lowest value. Each of a slider's numbers is one a 32-bit float
+   * carries, as the phones hold it: a slider with a number past that, or
+   * with bounds a float makes one, is left out. */
+  minimum: number
+  /** Its highest value, above `minimum`. */
+  maximum: number
+  /** How far one move goes, above 0 and no longer than the range (else it
+   * is left out, as is a step a float makes nothing). Left out, the app
+   * picks one: a hundredth of the range rounded down to a power of ten,
+   * never more than 1. Any count of steps is kept: an app draws a tick for
+   * each only when there are few. */
+  step?: number
+}
+
+/** One of a list, in a menu. */
+export interface SelectBlock extends ControlBase {
+  /** Always `"select"`: which kind this is. */
+  type: 'select'
+  /** The choices, at most 100. */
+  options: { value: string; title: string }[]
+  /** The `value` of the option chosen. Left out, nothing is chosen. */
+  value?: string
+  /** What it says while nothing is chosen. Left out, "Choose one". */
+  placeholder?: string
+}
+
+/** One of a few, side by side. */
+export interface SegmentedBlock extends Omit<ControlBase, 'help'> {
+  /** Always `"segmented"`: which kind this is. */
+  type: 'segmented'
+  /** The choices, two to five; one whose `value` or `title` repeats an
+   * earlier one's is left out. A title is at most 40 characters. */
+  options: { value: string; title: string }[]
+  /** The `value` of the option chosen. */
+  value: string
+}
+
+/** A line of text, or several. There is no password field: a secret is a
+ * setting. */
+export interface TextFieldBlock extends ControlBase {
+  /** Always `"text-field"`: which kind this is. */
+  type: 'text-field'
+  /** What it holds. */
+  value: string
+  /** The hint while it is empty. */
+  placeholder?: string
+  /** Several lines. */
+  multiline?: boolean
+  /** The most characters it takes, from 1 to 2,000. */
+  maxLength?: number
+  /** Told what it holds when the person presses Return in a single line. */
+  onSubmit?: Action
+}
+
+/** The app's search field. */
+export interface SearchFieldBlock extends Placed {
+  /** Always `"search-field"`: which kind this is. */
+  type: 'search-field'
+  /** What it holds. */
+  value: string
+  /** What it searches, said to screen readers. Left out, "Search". */
+  label?: string
+  /** The hint while it is empty. Left out, "Search". */
+  placeholder?: string
+  /** Told what it holds as the person types. */
+  onChange?: Action
+  /** Told what it holds when the person submits it. */
+  onSubmit?: Action
+}
+
+/** A day. */
+export interface DatePickerBlock extends ControlBase {
+  /** Always `"date-picker"`: which kind this is. */
+  type: 'date-picker'
+  /** The day chosen, as YYYY-MM-DD. Left out, none. A day that is no real
+   * day of the calendar (`2026-02-30`, `9999-99-99`) is left out, here and
+   * in `minimum` and `maximum`. */
+  value?: string
+  /** The earliest day it takes, as YYYY-MM-DD. */
+  minimum?: string
+  /** The latest day it takes, as YYYY-MM-DD. */
+  maximum?: string
+}
+
+/** Rows, as a block. */
+export interface ListBlock extends Placed {
+  /** Always `"list"`: which kind this is. */
+  type: 'list'
+  /** A heading over the rows. */
+  title?: string
+  /** The rows, at most 200. */
+  items: (Row | SongRow)[]
+  /** What it shows when it holds no rows. Left out, "Nothing here yet". */
+  empty?: EmptyState
+}
+
+/** One cell of a table: words, a badge, a progress, or an instant the app
+ * writes in the person's own language and time zone. An instant is RFC 3339
+ * with its zone, as `Date.prototype.toISOString` writes one (seconds and
+ * thousandths may be left out: `2026-11-26T22:05+08:00`), on a real day, the
+ * hour 00 to 23; every reader holds it to that one rule, so a cell that is
+ * not (`2026-02-30T10:00Z`, `T24:00`, a fraction of other than three digits)
+ * is an empty text on every engine. */
+export type TableCell =
+  | { type: 'text'; text: string; tone?: Tone }
+  | { type: 'badge'; text: string; tone?: Tone }
+  | { type: 'progress'; value: number }
+  | { type: 'time'; at: string }
+
+/** Rows of cells under column headings. On a phone each row is drawn as a
+ * settings row: the first column's cell its label, the last its value. */
+export interface TableBlock extends Placed {
+  /** Always `"table"`: which kind this is. */
+  type: 'table'
+  /** The columns, one to eight. */
+  columns: { id: string; title: string; align?: 'start' | 'end' }[]
+  /** The rows, at most 200; a row holds one cell a column. */
+  rows: { id: string; cells: TableCell[]; action?: Action }[]
+  /** What it shows when it holds no rows. Left out, "Nothing here yet". */
+  empty?: EmptyState
+}
+
+/** Nodes that hold nodes, as a block. */
+export interface TreeBlock extends Placed {
+  /** Always `"tree"`: which kind this is. */
+  type: 'tree'
+  /** Its top nodes, at most 200 a level. */
+  nodes: (TreeNode | SongRow)[]
+  /** Told `{ id, open }` when the person opens or closes a node. The app
+   * keeps what the person chose: a node's `open` is how it stands at first,
+   * and a later tree's `open` does not take the choice back. */
+  onExpand?: Action
+}
+
+/** The app's own Play button, for something in the library. */
+export interface PlayButtonBlock extends Placed {
+  /** Always `"play-button"`: which kind this is. */
+  type: 'play-button'
+  /** What it plays. */
+  what: Playable
+  /** Its label. Left out, "Play". */
+  title?: string
 }
 
 /** What a detail screen, a section and a panel are built from. */
@@ -300,6 +714,28 @@ export type Block =
   | AlbumCard
   | ArtistCard
   | PlaylistCard
+  | GridBlock
+  | BoxBlock
+  | TabsBlock
+  | ProseTextBlock
+  | SpriteBlock
+  | CoverBlock
+  | EmptyBlock
+  | SkeletonBlock
+  | IconButtonBlock
+  | SwitchBlock
+  | CheckboxBlock
+  | SliderBlock
+  | SelectBlock
+  | SegmentedBlock
+  | TextFieldBlock
+  | SearchFieldBlock
+  | DatePickerBlock
+  | ListBlock
+  | TableBlock
+  | TreeBlock
+  | PlayButtonBlock
+  | Card
 
 // ── form fields ──────────────────────────────────────────────────────────────
 // A field's `name` is the key its value is handed over under. The app keeps
@@ -353,11 +789,15 @@ export interface SliderField extends FieldBase {
   type: 'slider'
   /** Where it stands at first. */
   value?: number
-  /** Its lowest value. */
+  /** Its lowest value. Each of a slider's numbers is one a 32-bit float
+   * carries, as the phones hold it: bounds past that, or bounds a float
+   * makes one, leave the field out. */
   minimum: number
   /** Its highest value. */
   maximum: number
-  /** How far one move goes. */
+  /** How far one move goes, above 0 and no longer than the range (else it
+   * is left out, as is a step a float makes nothing). Left out, the app
+   * picks one, as for a slider block. Any count of steps is kept. */
   step?: number
 }
 
@@ -375,7 +815,8 @@ export interface PickerField extends FieldBase {
 export interface DateField extends FieldBase {
   /** Always `"date-picker"`: which kind this is. */
   type: 'date-picker'
-  /** A day, as YYYY-MM-DD. */
+  /** A day, as YYYY-MM-DD: one that is no real day of the calendar is left
+   * out, here and in `minimum` and `maximum`. */
   value?: string
   /** The earliest date it takes. */
   minimum?: string
@@ -486,9 +927,18 @@ export interface TreeNode {
    * the answer's `nodes` are drawn under it. Left out when `children` is
    * given. */
   expandable?: boolean
-  /** Open at first, on the web and the desktop. A phone opens a node with
-   * nodes under it as a page of its own. */
+  /** Open at first, on the web and the desktop; then the app keeps what
+   * the person opens and closes. A phone opens a node with nodes under it as
+   * a page of its own. */
   open?: boolean
+  /** Names the node among its siblings. At most 64 characters. */
+  key?: string
+  /** What stands at its start, in place of its picture, as a row's. */
+  leading?: Row['leading']
+  /** What stands at its end, before its menu, as a row's. */
+  trailing?: Row['trailing']
+  /** Shown, but it cannot be chosen. */
+  disabled?: boolean
 }
 
 /** A page of nodes in a tree: folders, groups, anything that holds more of
@@ -522,6 +972,9 @@ export interface StatusContent {
   text?: string
   /** An icon from Songstress's icon set. */
   icon?: IconName
+  /** A sprite of the package's own, drawn in the icon's place at the icon's
+   * size (its `size` is not read). An app older than API 0.1.13 draws `icon`. */
+  sprite?: SpriteBlock
   /** Its colour, by meaning; the theme decides the colour itself. */
   tone?: Tone
   /** A line more, shown on hover or a long press. */
@@ -712,6 +1165,34 @@ export interface InputAction {
   input?: unknown
 }
 
+/** What an `upload` takes: images (PNG, JPEG, WebP), JSON, or text. */
+export type UploadKind = 'image' | 'json' | 'text'
+
+/** Asks the person for a file from their device and keeps it in the
+ * extension's files (their part), then runs a command: the app itself reads
+ * and sends the file, and the extension's code never holds its bytes. The
+ * file is kept as `folder` and its own name, cleaned (a file of that name is
+ * replaced); one that is not what its name says is refused. Nothing runs when
+ * the person closes the picker. It counts as one question. Needs the
+ * permission `storage`. */
+export interface UploadAction {
+  /** Always `"upload"`: which kind this is. */
+  type: 'upload'
+  /** What the picker is for, where the app shows a title. */
+  title?: string
+  /** What it takes; at least one. */
+  accept: UploadKind[]
+  /** The folder the files are kept in: up to three of a-z, 0-9, `.`, `_` and `-`, joined by `/`. */
+  folder?: string
+  /** Up to four files at once. */
+  many?: boolean
+  /** The command run once they are kept: `CommandContext.answer` holds their
+   * names, `CommandContext.files` what was kept. */
+  command: string
+  /** JSON, handed to the command as its input. */
+  input?: unknown
+}
+
 /** A notice: what an extension has to tell, with up to two things to do
  * about it. It stays until the person closes it or picks one. */
 export interface Notice {
@@ -746,6 +1227,7 @@ export type Action =
   | PickAction
   | InputAction
   | NotifyAction
+  | UploadAction
 
 // ── rendering ────────────────────────────────────────────────────────────────
 
@@ -767,44 +1249,56 @@ export interface RenderContext {
 }
 
 /** What a panel's renderer is told: who looks, and what the screen shows.
- * The song, artist or album is handed over whole to an extension granted
- * `library.read`, and left out for any other. */
+ * The artist or album of the page is handed over whole to an extension
+ * granted `library.read`, and left out for any other; the song playing, on a
+ * "now-playing" panel, is what the member plays (`song`). */
 export interface PanelContext {
   /** The member looking at the panel. */
   userId: string
   /** The app it is drawn in. */
   client: ClientInfo
-  /** The song playing, on a "now-playing" panel. */
+  /** The song playing, on a "now-playing" panel: what the member plays, so
+   * there only when the extension holds `listening.read` and this member
+   * said yes to it, and never while they listen privately. With
+   * `library.read` alone the panel still draws, with no song (API 0.1.14;
+   * before it, `library.read` was enough). */
   song?: Song
   /** The artist of the page, on an "artist" panel. */
   artist?: Artist
   /** The album of the page, on an "album" panel. */
   album?: Album
-  /** The playlist of the page, on a "playlist" panel: its id, to an
-   * extension granted `library.read`. Playlists themselves are not read for
-   * extensions yet. */
-  playlist?: Pick<Playlist, 'id'>
+  /** The playlist of the page, on a "playlist" panel: whole to an extension
+   * granted `library.read` when it is public, or the viewing member's own
+   * and they said yes to the extension's `listening.playlists`; its id
+   * alone otherwise. */
+  playlist?: Playlist | Pick<Playlist, 'id'>
 }
 
-/** What a status item's renderer is told: who looks, and the song playing,
- * whole to an extension granted `library.read`. */
+/** What a status item's renderer is told: who looks, and the song playing
+ * when the member lets the extension know what they play (`song`). */
 export interface StatusContext {
   /** The member whose player shows the item. */
   userId: string
   /** The app it is drawn in. */
   client: ClientInfo
-  /** The song playing, whole to an extension granted `library.read`. */
+  /** The song playing: what the member plays, so there only when the
+   * extension holds `listening.read` and this member said yes to it, and
+   * never while they listen privately. With `library.read` alone the surface
+   * still draws, with no song (API 0.1.14; before it, `library.read` was
+   * enough). */
   song?: Song
 }
 
-/** Builds a page's screen. Registered with `songstress.ui.pages.register`. */
-export type PageRenderer = (context: RenderContext) => Awaitable<Screen>
+/** Builds a page's screen, written by hand or with songstress/ui's
+ * components. Registered with `songstress.ui.pages.register`. */
+export type PageRenderer = (context: RenderContext) => Awaitable<Screen | UiElement>
 
-/** Null when the panel has nothing to show here: it is then left out. */
-export type PanelRenderer = (context: PanelContext) => Awaitable<PanelContent | null>
+/** Builds a panel; null when it has nothing to show here: it is then left out. */
+export type PanelRenderer = (context: PanelContext) => Awaitable<PanelContent | UiElement | null>
 
-/** Null when the status item has nothing to say now: it is then left out. */
-export type StatusRenderer = (context: StatusContext) => Awaitable<StatusContent | null>
+/** Says what a status item shows; null when it has nothing to say now: it is
+ * then left out. */
+export type StatusRenderer = (context: StatusContext) => Awaitable<StatusContent | UiElement | null>
 
 /** Renderers for the manifest's `contributes.pages`, each registered in the
  * entry its page names in `render`. */
@@ -868,9 +1362,54 @@ export interface StatusItems {
   register(id: string, render: StatusRenderer): Disposable
 }
 
-/** What to render again: one of the extension's pages, panels or status
- * items, by its id. */
-export type RefreshTarget = { page: string } | { panel: string } | { status: string }
+/** What to render again: one of the extension's pages, panels, status
+ * items or overlays, by its id. */
+export type RefreshTarget = { page: string } | { panel: string } | { status: string } | { overlay: string }
+
+/** What an overlay's renderer is told: who looks, the app, the song playing
+ * (whole to an extension granted `library.read`) and the overlay's box. */
+export interface OverlayContext {
+  /** The member whose app shows it. */
+  userId: string
+  /** The app it is drawn in. */
+  client: ClientInfo
+  /** The song playing: what the member plays, so there only when the
+   * extension holds `listening.read` and this member said yes to it, and
+   * never while they listen privately. With `library.read` alone the surface
+   * still draws, with no song (API 0.1.14; before it, `library.read` was
+   * enough). */
+  song?: Song
+  /** Its box, in points: the manifest's `size`, as the app holds it. */
+  size: { width: number; height: number }
+}
+
+/** Builds an overlay's components; null when it has nothing to show now. */
+export type OverlayRenderer = (context: OverlayContext) => Awaitable<PanelContent | UiElement | null>
+
+/** Renderers for the manifest's `contributes.overlays` that name `render`. */
+export interface Overlays {
+  /** Registers the renderer of a declared overlay.
+   * @param id - The id the manifest declares it under.
+   * @param render - Builds what the overlay shows while it is drawn.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * songstress.ui.overlays.register('pet', (context) => ({
+   *   children: [{ type: 'text', text: context.song ? `Listening to ${context.song.title}` : 'Resting' }],
+   * }))
+   * ```
+   */
+  register(id: string, render: OverlayRenderer): Disposable
+}
+
+/** A sidebar entry's badge: a count from 1 to 9999, a dot, or none (null or
+ * 0). An app shows a count over 99 as "99+". */
+export type SidebarBadge = number | 'dot' | null
+
+/** A context key's value, of the type `contributes.context` declares (a text
+ * at most 100 characters); null puts back its default. */
+export type ContextValue = boolean | number | string | null
 
 /** Declared interface. Both sides; no permission. */
 export interface Ui {
@@ -880,12 +1419,229 @@ export interface Ui {
   panels: Panels
   /** The renderers of the extension's status items. */
   status: StatusItems
+  /** The renderers of the extension's overlays. */
+  overlays: Overlays
+}
+
+/**
+ * Whom the server entry sets a surface's state for: one member (`{ userId }`),
+ * or every member who sees the install, said in words (`{ everyone: true }`).
+ * It is never left out, so a call that forgets its member never shows one
+ * member's count to everyone: a call with neither answers `invalid`.
+ * @example
+ * ```ts
+ * import { songstress } from 'songstress/server'
+ *
+ * await songstress.ui.sidebar.setBadge('inbox', 'dot', { everyone: true })
+ * ```
+ */
+export type SurfaceAudience = ForUser | { everyone: true }
+
+/** Status items as the server entry has them: rendered, or set from code. */
+export interface ServerStatusItems extends StatusItems {
+  /** Sets what a status item shows for one member, or for every member, until
+   * it is set again: kept by the server and pushed
+   * to the member's open apps, which show it in place of the renderer's
+   * answer (null hands the item back to its renderer). A member's own value
+   * stands over the one for every member.
+   * @param id - The status item's id.
+   * @param value - What it shows, read as a renderer's answer is; null for the renderer's.
+   * @param who - The member (`{ userId }`), or every member (`{ everyone: true }`).
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.jobs.register('sync', async (run) => {
+   *   await songstress.ui.status.set('sync', { text: 'Syncing', busy: true }, { everyone: true })
+   *   if (run.userId) await songstress.ui.status.set('sync', { text: 'Synced', tone: 'success' }, { userId: run.userId })
+   * })
+   * ```
+   */
+  set(id: string, value: StatusContent | null, who: SurfaceAudience): Promise<void>
+}
+
+/** Status items as client code has them: rendered, or set from code. */
+export interface ClientStatusItems extends StatusItems {
+  /** Sets what a status item shows in this app, in place of the renderer's
+   * answer (null hands it back), until it is set again or this extension's
+   * code stops running here: kept on this device, in memory, never sent to
+   * the server. It stands over what the server entry set.
+   * @param id - The status item's id.
+   * @param value - What it shows, read as a renderer's answer is; null for the renderer's.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * await songstress.ui.status.set('timer', { text: '12 min left', icon: 'clock' })
+   * ```
+   */
+  set(id: string, value: StatusContent | null): Promise<void>
+}
+
+/** Overlays as the server entry has them: registered, shown and hidden. */
+export interface ServerOverlays extends Overlays {
+  /** Shows a declared overlay again for one member, or every member, where
+   * its `when` holds: kept by the server. Never over a person's own hide,
+   * which only that person undoes.
+   * @param id - The overlay's id.
+   * @param who - The member (`{ userId }`), or every member (`{ everyone: true }`).
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.hooks.onPlay(async (_song, play) => {
+   *   await songstress.ui.overlays.show('pet', { userId: play.userId })
+   * })
+   * ```
+   */
+  show(id: string, who: SurfaceAudience): Promise<void>
+  /** Hides a declared overlay for one member, or every member, until code
+   * shows it again: kept by the server.
+   * @param id - The overlay's id.
+   * @param who - The member (`{ userId }`), or every member (`{ everyone: true }`).
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * await songstress.ui.overlays.hide('pet', { everyone: true })
+   * ```
+   */
+  hide(id: string, who: SurfaceAudience): Promise<void>
+}
+
+/** Overlays as client code has them: registered, shown and hidden here. */
+export interface ClientOverlays extends Overlays {
+  /** Shows a declared overlay in this app, where its `when` holds, until code
+   * hides it or this extension's code stops running here. Never over a
+   * person's own hide.
+   * @param id - The overlay's id.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * await songstress.ui.overlays.show('pet')
+   * ```
+   */
+  show(id: string): Promise<void>
+  /** Hides a declared overlay in this app until code shows it again.
+   * @param id - The overlay's id.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * await songstress.ui.overlays.hide('pet')
+   * ```
+   */
+  hide(id: string): Promise<void>
+}
+
+/** The extension's sidebar entries, as the server entry has them. */
+export interface ServerSidebar {
+  /** Sets the badge of one of `contributes.sidebar`'s entries for one member,
+   * or every member: kept by the server and pushed to the member's open apps. A member's own badge stands over the one for
+   * every member.
+   * @param id - The entry's id.
+   * @param badge - A count from 1 to 9999, "dot", or null (or 0) for none.
+   * @param who - The member (`{ userId }`), or every member (`{ everyone: true }`).
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.jobs.register('inbox', async (run) => {
+   *   const unread = (await songstress.storage.get<string[]>('unread', { userId: run.userId ?? '' })) ?? []
+   *   if (run.userId) await songstress.ui.sidebar.setBadge('inbox', unread.length, { userId: run.userId })
+   * })
+   * ```
+   */
+  setBadge(id: string, badge: SidebarBadge, who: SurfaceAudience): Promise<void>
+}
+
+/** The extension's sidebar entries, as client code has them. */
+export interface ClientSidebar {
+  /** Sets the badge of one of `contributes.sidebar`'s entries in this app,
+   * until it is set again or this extension's code stops running here: kept
+   * on this device, in memory. It stands over the server entry's.
+   * @param id - The entry's id.
+   * @param badge - A count from 1 to 9999, "dot", or null (or 0) for none.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * await songstress.ui.sidebar.setBadge('inbox', 'dot')
+   * ```
+   */
+  setBadge(id: string, badge: SidebarBadge): Promise<void>
+}
+
+/** The extension's context keys (`contributes.context`), which its `when`
+ * conditions read as `ctx.<key>`, as the server entry has them. */
+export interface ServerContextKeys {
+  /** Sets a context key for one member, or every member: kept by the server
+   * and pushed to the member's open apps, whose conditions read it at once. A
+   * member's own value stands over the one for every member.
+   * @param key - The key, as `contributes.context` declares it.
+   * @param value - Of the key's type; null for its default.
+   * @param who - The member (`{ userId }`), or every member (`{ everyone: true }`).
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.hooks.onPlay(async (_song, play) => {
+   *   await songstress.ui.context.set('mood', 'dancing', { userId: play.userId })
+   * })
+   * ```
+   */
+  set(key: string, value: ContextValue, who: SurfaceAudience): Promise<void>
+}
+
+/** The extension's context keys, as client code has them. */
+export interface ClientContextKeys {
+  /** Sets a context key in this app, until it is set again or this
+   * extension's code stops running here: kept on this device, in memory. It
+   * stands over the server entry's.
+   * @param key - The key, as `contributes.context` declares it.
+   * @param value - Of the key's type; null for its default.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * await songstress.ui.context.set('asleep', true)
+   * ```
+   */
+  set(key: string, value: ContextValue): Promise<void>
+}
+
+/** The extension's in-app views (`views[].inApp`), as client code has them. */
+export interface ClientViews {
+  /** Hands a message (JSON, 16 KiB at most, thirty a second for a view) to
+   * one of the extension's views open in this app, whose code hears it with
+   * `on('message', …)` of `songstress/view`. Resolves whether one heard it.
+   * @param view - The view's id.
+   * @param message - JSON for the view's code.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * songstress.hooks.onTrackChange(async (song) => {
+   *   await songstress.ui.views.post('scope', { title: song?.title ?? null })
+   * })
+   * ```
+   */
+  post(view: string, message: unknown): Promise<boolean>
 }
 
 /** Declared interface as the server entry has it: it may also tell a member
  * something, or have their apps render something again, while they are
  * open. Nothing is kept for an app that is closed. */
 export interface ServerUi extends Ui {
+  /** The status items, rendered or set from code. */
+  status: ServerStatusItems
+  /** The overlays, registered, shown and hidden. */
+  overlays: ServerOverlays
+  /** The sidebar entries' badges. */
+  sidebar: ServerSidebar
+  /** The context keys. */
+  context: ServerContextKeys
   /** Shows a notice in the member's open apps. At most ten an hour for one
    * member: more reject with "limit-exceeded".
    * @param notice - The notice.
@@ -916,10 +1672,40 @@ export interface ServerUi extends Ui {
    * ```
    */
   refresh(target: RefreshTarget, user: ForUser): Promise<void>
+  /** Hands a message (JSON, 16 KiB at most) to the extension's own client
+   * code in the member's open apps, which hears it through
+   * `hooks.onMessage`: how background work signals the extension's interface
+   * that something happened. Nothing is kept: an app that is closed, starting,
+   * or not running the client code then never hears it, and nothing replays
+   * it, so a message is a signal, never state: keep what a surface shows with
+   * `storage.set(key, value, { userId })`, which `useStored` and a
+   * `createStoredStore` follow by themselves. Sixty a minute for one member at most.
+   * @param message - JSON for the client code's listener.
+   * @param user - The member whose apps hear it.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.jobs.register('sync', async (run) => {
+   *   if (run.userId) await songstress.ui.post({ synced: true, runId: run.runId }, { userId: run.userId })
+   * })
+   * ```
+   */
+  post(message: unknown, user: ForUser): Promise<void>
 }
 
 /** Declared interface as client code has it: the same, in its own app. */
 export interface ClientUi extends Ui {
+  /** The status items, rendered or set from code. */
+  status: ClientStatusItems
+  /** The overlays, registered, shown and hidden here. */
+  overlays: ClientOverlays
+  /** The sidebar entries' badges, here. */
+  sidebar: ClientSidebar
+  /** The context keys, here. */
+  context: ClientContextKeys
+  /** The in-app views open here. */
+  views: ClientViews
   /** Shows a notice in this app. At most ten an hour.
    * @param notice - The notice.
    * @example
@@ -942,4 +1728,21 @@ export interface ClientUi extends Ui {
    * ```
    */
   refresh(target: RefreshTarget): Promise<void>
+  /** Opens one of the extension's pages or views, or Songstress's page for
+   * something of the library, as the `navigate` action does: only when a
+   * person pressed something of the extension's in this app in the last five
+   * seconds (else `not-available`, and the screen stays), once a second at most.
+   * @param to - Where to go.
+   * @param options - As a page (left out) or as a sheet.
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/client'
+   *
+   * songstress.commands.register('open-album', async () => {
+   *   const { song } = await songstress.player.getState()
+   *   if (song?.albumId) await songstress.ui.navigate({ library: 'album', id: song.albumId })
+   * })
+   * ```
+   */
+  navigate(to: Destination, options?: { present?: 'page' | 'sheet' }): Promise<void>
 }

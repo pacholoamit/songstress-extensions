@@ -3,30 +3,35 @@
   "manifestVersion": 1,
   "id": "songstress.jiosaavn",
   "name": "JioSaavn",
-  "version": "1.0.2",
-  "description": "Search JioSaavn, open its songs, albums, playlists and artists from a link, and acquire its songs in AAC.",
-  "engines": { "songstress": "^0.1.10" },
+  "version": "1.1.0",
+  "description": "Search JioSaavn, follow its charts and playlists, find songs like yours, and acquire its songs in AAC.",
+  "engines": { "songstress": "^0.1.12" },
   "license": "LGPL-3.0-only",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
   "support": "https://github.com/pacholoamit/songstress-extensions/issues",
   "about": [
     "JioSaavn adds JioSaavn's catalogue to Songstress: search it for songs, albums, playlists and artists, and open any JioSaavn link as its page.",
+    "A page of its own shows JioSaavn's top charts, new releases and editors' picks in your languages, each with its songs and its link. Import a chart or a playlist by its link, and your copy follows it as it changes.",
+    "Radio and Auto DJ can draw on the songs JioSaavn relates to one of yours, once you turn JioSaavn on under Settings, Playback, Recommendations.",
     "It can also **acquire** JioSaavn's songs for your library, in AAC, once an admin turns that on.",
-    "The **Languages** setting says which languages it searches: english, hindi, tamil, or any other JioSaavn holds."
+    "The **Languages** setting says which languages it searches and shows: english, hindi, tamil, or any other JioSaavn holds."
   ],
   "useCases": [
     "Find Hindi, Tamil and other Indian-language releases by name.",
+    "Keep a playlist that follows JioSaavn's Hindi or Tamil top 50.",
     "Open a JioSaavn song, album or playlist link someone sent you.",
     "Add an album that is missing from your library, in AAC."
   ],
   "howItWorks": [
-    "Your server asks JioSaavn's web API for searches and lookups, and reaches the server JioSaavn keeps its audio on only to play or download a song.",
+    "Your server asks JioSaavn's web API for searches, lookups, related songs and what its home page holds, and reaches the server JioSaavn keeps its audio on only to play or download a song.",
+    "Songs like yours come from JioSaavn's own related songs. For those your server sends it the title and the artist of the song you start from, and nothing about you.",
     "Playing and downloading are off until an admin turns them on. A song it acquires comes into your library like any other download. Its results sit beside Songstress's own sources, never in their place."
   ],
   "categories": ["sources"],
   "keywords": ["jiosaavn", "india"],
   "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
   "screenshots": [
+    { "path": "assets/screenshots/page.webp", "width": 1440, "height": 900, "caption": "JioSaavn's page: its top charts and new releases", "platform": "web" },
     { "path": "assets/screenshots/playlists.webp", "width": 1440, "height": 900, "caption": "JioSaavn's playlists and artists in Search", "platform": "web" },
     { "path": "assets/screenshots/artists.webp", "width": 1440, "height": 900, "caption": "Search for “A.R. Rahman”, JioSaavn alone", "platform": "web" },
     { "path": "assets/screenshots/extension.webp", "width": 1440, "height": 900, "caption": "JioSaavn under Manage, Extensions: what it may do", "platform": "web" }
@@ -45,7 +50,7 @@
         "key": "lang",
         "type": "string",
         "title": "Languages",
-        "description": "The languages JioSaavn searches in, by name and separated by commas: english, hindi, tamil.",
+        "description": "The languages JioSaavn searches in and its page shows, by name and separated by commas: english, hindi, tamil.",
         "scope": "server",
         "default": "english",
         "maxLength": 200
@@ -61,6 +66,7 @@
         }
       ],
       "metadata": [{ "id": "jiosaavn", "supports": ["enrich"] }],
+      "recommend": [{ "id": "jiosaavn", "modes": ["track"] }],
       "play": [{ "id": "jiosaavn" }],
       "download": [
         {
@@ -74,6 +80,10 @@
           ]
         }
       ]
-    }
+    },
+    "pages": [
+      { "id": "browse", "title": "JioSaavn", "render": "server", "sidebar": true },
+      { "id": "collection", "title": "On JioSaavn", "render": "server" }
+    ]
   }
 }

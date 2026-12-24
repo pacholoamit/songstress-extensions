@@ -3,28 +3,31 @@
   "manifestVersion": 1,
   "id": "songstress.genie-music",
   "name": "Genie Music",
-  "version": "1.0.2",
-  "description": "Search Genie Music's songs, albums and artists, and open them from a link.",
-  "engines": { "songstress": "^0.1.10" },
+  "version": "1.1.0",
+  "description": "Search Genie Music's songs, albums and artists, and follow its charts and playlists as playlists of your own.",
+  "engines": { "songstress": "^0.1.12" },
   "license": "MIT",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
   "support": "https://github.com/pacholoamit/songstress-extensions/issues",
   "about": [
     "Genie Music adds Korea's Genie catalogue to Songstress's search: its songs, albums and artists appear beside what your library and your other sources find.",
-    "A Genie link to a song, an album or an artist opens as its page in Songstress."
+    "A page of its own shows Genie's live, daily, weekly and monthly charts, its new albums and its editors' playlists, each with its songs and its link.",
+    "A Genie link to a song, an album, an artist, a chart or a playlist is read by Songstress. Import a chart or a playlist by its link, and your copy follows it as it changes."
   ],
   "useCases": [
     "Find a Korean release in Genie's catalogue, and add it to your library.",
-    "Open a genie.co.kr link to a song, an album or an artist."
+    "Keep a playlist that follows Genie's weekly chart.",
+    "Open a genie.co.kr link someone sent you."
   ],
   "howItWorks": [
-    "Your server reads Genie Music's own search and detail pages, and its cover images, from genie.co.kr. It needs no account and keeps nothing.",
+    "Your server reads Genie Music's own pages, and its cover images, from genie.co.kr. It needs no account. What its page shows is kept in memory for half an hour, so opening it again asks Genie nothing.",
     "It finds and opens music: it doesn't play or download it. Its results sit beside Songstress's own sources, never in their place."
   ],
   "categories": ["sources"],
   "keywords": ["genie", "k-pop", "korea"],
   "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
   "screenshots": [
+    { "path": "assets/screenshots/page.webp", "width": 1440, "height": 900, "caption": "Genie Music's page: its charts, new albums and playlists", "platform": "web" },
     { "path": "assets/screenshots/albums.webp", "width": 1440, "height": 900, "caption": "Albums and artists from Genie Music in Search", "platform": "web" },
     { "path": "assets/screenshots/artists.webp", "width": 1440, "height": 900, "caption": "Search for “NewJeans”, Genie Music alone", "platform": "web" },
     { "path": "assets/screenshots/extension.webp", "width": 1440, "height": 900, "caption": "Genie Music under Manage, Extensions: what it may do", "platform": "web" }
@@ -32,7 +35,7 @@
   "entry": { "server": "dist/server.js" },
   "permissions": {
     "network": {
-      "reason": "Read Genie Music's search and detail pages, and its cover images.",
+      "reason": "Read Genie Music's search, chart, playlist and detail pages, and its cover images.",
       "hosts": ["www.genie.co.kr", "genie.co.kr", "image.genie.co.kr"]
     },
     "providers": { "reason": "Add Genie Music's results beside Songstress's own sources." }
@@ -40,8 +43,23 @@
   "contributes": {
     "providers": {
       "search": [{ "id": "genie-music", "types": ["track", "album", "artist"] }],
-      "lookup": [{ "id": "genie-music", "types": ["track", "album", "artist"] }],
-      "links": [{ "id": "genie-music", "patterns": ["genie.co.kr/detail/songInfo", "genie.co.kr/detail/albumInfo", "genie.co.kr/detail/artistInfo"] }]
-    }
+      "lookup": [{ "id": "genie-music", "types": ["track", "album", "artist", "playlist"] }],
+      "links": [
+        {
+          "id": "genie-music",
+          "patterns": [
+            "genie.co.kr/detail/songInfo",
+            "genie.co.kr/detail/albumInfo",
+            "genie.co.kr/detail/artistInfo",
+            "genie.co.kr/playlist/detailView",
+            "genie.co.kr/chart/top200"
+          ]
+        }
+      ]
+    },
+    "pages": [
+      { "id": "browse", "title": "Genie Music", "render": "server", "sidebar": true },
+      { "id": "collection", "title": "On Genie Music", "render": "server" }
+    ]
   }
 }

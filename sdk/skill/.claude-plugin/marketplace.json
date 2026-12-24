@@ -8,7 +8,7 @@
     {
       "name": "songstress",
       "source": "./",
-      "version": "0.1.10",
+      "version": "0.1.16",
       "description": "Build, test, package and publish Songstress extensions and themes with the songstress SDK."
     }
   ]

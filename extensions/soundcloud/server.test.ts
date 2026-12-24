@@ -128,9 +128,119 @@ describe('the SoundCloud port', () => {
     })
   })
 
-  it('plays only a whole progressive stream: a preview never', async () => {
+  it('takes no stream that is encrypted, in byte ranges, or shorter than the track', async () => {
+    const download = (await soundcloud()).provider('download', 'soundcloud')
+    const refused: [string, string][] = [
+      [PLAYLIST.replace('#EXTINF', '#EXT-X-KEY:METHOD=SAMPLE-AES,URI="skd://key"\n#EXTINF'), 'the stream is encrypted'],
+      [PLAYLIST.replace('#EXTINF', '#EXT-X-BYTERANGE:900@0\n#EXTINF'), 'the stream is in byte ranges'],
+      [PLAYLIST.replaceAll('#EXTINF:1.0', '#EXTINF:30.0'), 'the stream is not the whole track'],
+      [PLAYLIST.replace('#EXT-X-ENDLIST\n', ''), 'the HLS playlist is incomplete'],
+    ]
+    for (const [playlist, message] of refused) {
+      routes.unshift([/playlist\.m3u8/, page(playlist)])
+      await expect(download.locate({ id: '1234567890', quality: 'aac-160' }, {})).rejects.toMatchObject({ code: 'unavailable', message })
+    }
+    routes.unshift([/playlist\.m3u8/, page(PLAYLIST.replace('#EXTINF', '#EXT-X-KEY:METHOD=NONE\n#EXT-X-MAP:URI="init.mp4"\n#EXTINF'))])
+    expect(await download.locate({ id: '1234567890', quality: 'aac-160' }, {})).toMatchObject({
+      location: { kind: 'segments', initUrl: 'https://cf-hls-media.sndcdn.com/playlist/abc/def/init.mp4' },
+    })
+  })
+
+  it('takes no preview for the track: one SoundCloud only snips, or blocks here, is not to be had', async () => {
+    const download = (await soundcloud()).provider('download', 'soundcloud')
+    for (const policy of ['SNIP', 'BLOCK']) {
+      routes.unshift([/\/search\/tracks\?/, ok({ collection: [{ ...TRACK, policy }] })], [/\/tracks\/1234567890\?/, ok({ ...TRACK, policy })])
+      expect(await download.check({ title: 'Midnight Drive', artist: 'Stub Artist', durationS: 2 }, {})).toEqual({ available: false })
+      expect(await download.locate({ id: '1234567890', quality: 'aac-160' }, {})).toBeNull()
+    }
+  })
+
+  // Each upload holds the song's whole title, and SoundCloud lists it first.
+  it.each([
+    ['a remix', { title: 'Midnight Drive (Lockbox Remix)' }],
+    ['a cover', { title: 'Midnight Drive (cover)' }],
+    ['a sped up copy', { title: 'Stub Artist - Midnight Drive [sped up]' }],
+    ["a namesake by someone else", { user: { id: 7, username: 'Another' }, publisher_metadata: {} }],
+    ['an hour of it', { duration: 3_600_000, full_duration: 3_600_000 }],
+    ["a stranger's version in another language", { title: '[Stub Artist на русском] Midnight Drive', user: { id: 7, username: 'Another' }, publisher_metadata: {} }],
+    ["a cover its release names", { title: 'Stub Artist - Midnight Drive', publisher_metadata: { artist: 'Another', isrc: 'QZHZD1990824' } }],
+  ])('takes %s for no song', async (_, differs) => {
     const mock = await soundcloud()
-    expect(await mock.provider('play', 'soundcloud').resolve({ id: '1234567890', title: 'Midnight Drive', artists: [] }, {})).toBeNull()
+    const song = { title: 'Midnight Drive', artist: 'Stub Artist', durationS: 2 }
+    routes.unshift([/\/search\/tracks\?/, ok({ collection: [{ ...TRACK, id: 1, ...differs }, TRACK] })])
+    expect(await mock.provider('download', 'soundcloud').check(song, {})).toEqual({ available: true, id: '1234567890' })
+    routes.unshift([/\/search\/tracks\?/, ok({ collection: [{ ...TRACK, id: 1, ...differs }] })])
+    expect(await mock.provider('download', 'soundcloud').check(song, {})).toEqual({ available: false })
+  })
+
+  it('knows the song under an uploader\'s own name, and a remix wanted by name', async () => {
+    const mock = await soundcloud()
+    const download = mock.provider('download', 'soundcloud')
+    const upload = { ...TRACK, title: 'Stub Artist & Friend - Midnight Drive', user: { id: 9, username: 'A Label' }, publisher_metadata: {} }
+    routes.unshift([/\/search\/tracks\?/, ok({ collection: [upload] })])
+    expect(await download.check({ title: 'Midnight Drive', artist: 'Stub Artist', durationS: 2 }, {})).toMatchObject({ available: true })
+    routes.unshift([/\/search\/tracks\?/, ok({ collection: [TRACK, { ...TRACK, id: 6, title: 'Midnight Drive (Rezz Remix)' }, { ...TRACK, id: 5, title: 'Midnight Drive [LOCKBOX REMIX]' }] })])
+    expect(await download.check({ title: 'Midnight Drive (Lockbox Remix)', artist: 'Stub Artist' }, {})).toEqual({ available: true, id: '5' })
+    // Up by its remixer, who is not the song's artist.
+    const remix = { ...TRACK, id: 11, title: 'Stub Artist - Midnight Drive (Lockbox Remix)', user: { id: 12, username: 'Lockbox' }, publisher_metadata: {} }
+    routes.unshift([/\/search\/tracks\?/, ok({ collection: [remix] })])
+    expect(await download.check({ title: 'Midnight Drive (Lockbox Remix)', artist: 'Stub Artist' }, {})).toEqual({ available: true, id: '11' })
+  })
+
+  it('asks again without who features on the song, where its whole title finds nothing', async () => {
+    const mock = await soundcloud()
+    routes.unshift([/\/search\/tracks\?q=[^&]*feat/, ok({ collection: [] })])
+    expect(await mock.provider('metadata', 'soundcloud').enrich!({ title: 'Midnight Drive (feat. Someone)', artist: 'Stub Artist' }, {})).toMatchObject({
+      isrc: 'QZABC2500001',
+      genre: 'Synthwave',
+    })
+    expect(mock.requests.filter((request) => request.url.includes('/search/tracks')).length).toBe(2)
+  })
+
+  it("reads a song's facts off its artist's own track, though SoundCloud only previews it", async () => {
+    const mock = await soundcloud()
+    const own = { ...TRACK, policy: 'SNIP', duration: 30_000, full_duration: 214_000 }
+    const fan = { ...TRACK, id: 6, title: 'Stub Artist - Midnight Drive', genre: 'Lofi', user: { id: 7, username: 'Another' }, publisher_metadata: { isrc: 'QZHPJ2094570' } }
+    const song = { title: 'Midnight Drive', artist: 'Stub Artist', durationS: 213 }
+    const facts = () => mock.provider('metadata', 'soundcloud').enrich!(song, {})
+    routes.unshift([/\/search\/tracks\?/, ok({ collection: [fan, own] })])
+    expect(await facts()).toMatchObject({ isrc: 'QZABC2500001', genre: 'Synthwave' })
+    routes.unshift([/\/search\/tracks\?/, ok({ collection: [{ ...fan, full_duration: 214_000 }] })])
+    expect(await facts()).toBeNull()
+  })
+
+  it('suggests the tracks SoundCloud relates to a song, by their own names', async () => {
+    const mock = await soundcloud()
+    const related = [
+      { ...TRACK, id: 2, title: 'San Holo - Light', user: { id: 3, username: 'San Holo' }, publisher_metadata: { artist: 'San Holo', isrc: 'NLRD51630379' } },
+      { ...TRACK, id: 3, title: 'Only a taste', policy: 'SNIP', duration: 30_000, full_duration: 200_000 },
+      { ...TRACK, id: 8, title: 'Illenium - Crawl Outta Love (ft. Annika Wells)', publisher_metadata: { artist: 'Illenium, Annika Wells' } },
+      { ...TRACK, id: 4, title: 'Neon' },
+    ]
+    routes.unshift([/\/tracks\/1234567890\/related\?limit=5&/, ok({ collection: related })])
+    const recommend = mock.provider('recommend', 'soundcloud')
+    expect(await recommend.similarTracks!({ title: 'Midnight Drive', artist: 'Stub Artist' }, 5, {})).toMatchObject([
+      { title: 'Light', artist: 'San Holo', isrc: 'NLRD51630379' },
+      { title: 'Only a taste', artist: 'Stub Artist', durationS: 200 },
+      { title: 'Crawl Outta Love (ft. Annika Wells)', artist: 'Illenium, Annika Wells' },
+      { title: 'Neon', artist: 'Stub Artist' },
+    ])
+    expect(await recommend.similarTracks!({ title: 'Nothing like it', artist: 'Nobody' }, 5, {})).toEqual([])
+    expect(await recommend.similarTracks!({ artist: 'Stub Artist' }, 5, {})).toEqual([])
+  })
+
+  it("reads an artist's albums to the last page, without their tracks", async () => {
+    const mock = await soundcloud()
+    const album = (id: number) => ({ id, kind: 'playlist', title: `Album ${id}`, is_album: true, release_date: '2024-05-04T00:00:00Z', display_date: '2025-01-01T00:00:00Z', user: TRACK.user })
+    routes.push(
+      [/\/users\/42\?/, ok({ id: 42, username: 'Stub Artist' })],
+      [/\/users\/42\/albums\?.*offset=50/, ok({ collection: [album(3)], next_href: null })],
+      [/\/users\/42\/albums\?/, ok({ collection: [album(1), album(2)], next_href: 'https://api-v2.soundcloud.com/users/42/albums?offset=50&limit=50' })],
+    )
+    const artist = await mock.provider('lookup', 'soundcloud').artist!('42', {})
+    expect(artist?.albums?.map((found) => found.title)).toEqual(['Album 1', 'Album 2', 'Album 3'])
+    expect(artist?.albums?.[0]?.releaseDate).toBe('2024-05-04')
+    expect(mock.requests.filter((request) => request.url.includes('/albums?')).every((request) => request.url.includes('representation=mini'))).toBe(true)
   })
 
   it('reads a pasted link, and a track it does not know is nothing', async () => {

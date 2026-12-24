@@ -1,6 +1,6 @@
 {
   "name": "songstress",
-  "version": "0.1.10",
+  "version": "0.1.16",
   "description": "The Songstress extension SDK: the manifest's schema and validator, the API an extension is written against, and the songstress command that builds, packs and pushes an extension.",
   "license": "MIT",
   "author": "Pacholo Amit",
@@ -29,6 +29,7 @@
     "corpus",
     "examples",
     "sandbox.d.ts",
+    "sandbox.canvas.d.ts",
     "SPEC.md",
     "CHANGELOG.md",
     "NOTICE",
@@ -38,12 +39,22 @@
     ".": "./src/index.ts",
     "./server": "./src/server.ts",
     "./client": "./src/client.ts",
+    "./view": "./src/view.ts",
     "./prose": "./src/prose.ts",
+    "./ui": "./src/ui.ts",
+    "./ui/reader": "./src/ui/reader.ts",
+    "./ui/jsx-runtime": "./src/ui/jsx-runtime.ts",
+    "./ui/jsx-dev-runtime": "./src/ui/jsx-dev-runtime.ts",
+    "./ui/server/jsx-runtime": "./src/ui/server/jsx-runtime.ts",
+    "./ui/server/jsx-dev-runtime": "./src/ui/server/jsx-dev-runtime.ts",
     "./manifest": "./src/manifest.ts",
     "./testing": "./src/testing.ts",
     "./theme": "./src/theme.ts",
     "./sandbox": {
       "types": "./sandbox.d.ts"
+    },
+    "./sandbox/canvas": {
+      "types": "./sandbox.canvas.d.ts"
     },
     "./schema/extension.v1.json": "./schema/extension.v1.json",
     "./schema/theme.v1.json": "./schema/theme.v1.json",
@@ -67,9 +78,37 @@
         "types": "./dist/types/client.d.ts",
         "default": "./dist/client.js"
       },
+      "./view": {
+        "types": "./dist/types/view.d.ts",
+        "default": "./dist/view.js"
+      },
       "./prose": {
         "types": "./dist/types/prose.d.ts",
         "default": "./dist/prose.js"
+      },
+      "./ui": {
+        "types": "./dist/types/ui.d.ts",
+        "default": "./dist/ui.js"
+      },
+      "./ui/reader": {
+        "types": "./dist/types/ui/reader.d.ts",
+        "default": "./dist/ui/reader.js"
+      },
+      "./ui/jsx-runtime": {
+        "types": "./dist/types/ui/jsx-runtime.d.ts",
+        "default": "./dist/ui/jsx-runtime.js"
+      },
+      "./ui/jsx-dev-runtime": {
+        "types": "./dist/types/ui/jsx-dev-runtime.d.ts",
+        "default": "./dist/ui/jsx-dev-runtime.js"
+      },
+      "./ui/server/jsx-runtime": {
+        "types": "./dist/types/ui/server/jsx-runtime.d.ts",
+        "default": "./dist/ui/server/jsx-runtime.js"
+      },
+      "./ui/server/jsx-dev-runtime": {
+        "types": "./dist/types/ui/server/jsx-dev-runtime.d.ts",
+        "default": "./dist/ui/server/jsx-dev-runtime.js"
       },
       "./manifest": {
         "types": "./dist/types/manifest.d.ts",
@@ -85,6 +124,9 @@
       },
       "./sandbox": {
         "types": "./sandbox.d.ts"
+      },
+      "./sandbox/canvas": {
+        "types": "./sandbox.canvas.d.ts"
       },
       "./schema/extension.v1.json": "./schema/extension.v1.json",
       "./schema/theme.v1.json": "./schema/theme.v1.json",
@@ -104,7 +146,8 @@
     "api:record": "SONGSTRESS_API_RECORD=1 vitest run src/surface.test.ts",
     "differential:record": "SONGSTRESS_DIFFERENTIAL_RECORD=1 vitest run src/manifest/differential.test.ts",
     "fixtures:record": "SONGSTRESS_FIXTURES_RECORD=1 vitest run src/fixtures.test.ts",
-    "ui-trees:record": "SONGSTRESS_UI_TREES_RECORD=1 vitest run src/uiTrees.test.ts"
+    "ui-trees:record": "SONGSTRESS_UI_TREES_RECORD=1 vitest run src/uiTrees.test.ts",
+    "since:record": "SONGSTRESS_SINCE_RECORD=1 vitest run src/cli/since.test.ts"
   },
   "dependencies": {
     "pocketbase": "^0.27.0",
@@ -114,8 +157,12 @@
     "@songstress/theme": "workspace:*",
     "@types/node": "^24.19.2",
     "ajv": "^8.20.0",
+    "image-size": "2.1.0",
     "oxlint": "^1.89.0",
+    "parse5": "7.3.0",
+    "preact": "11.2.0",
     "typescript": "~6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "zustand": "5.0.16"
   }
 }
