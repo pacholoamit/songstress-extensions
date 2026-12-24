@@ -73,8 +73,8 @@ const contributions = [
   },
 ]
 
-const web: ClientInfo = { platform: 'web', ui: 3, capabilities: { clientCode: true, views: true, canvas: true, overlays: true, inAppViews: true } }
-const iphone: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: true, views: true, canvas: false, overlays: false, inAppViews: false } }
+const web: ClientInfo = { platform: 'web', ui: 3, capabilities: { clientCode: true, views: true, canvas: true, overlays: true, inAppViews: true, redraws: true } }
+const iphone: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: true, views: true, canvas: false, overlays: false, inAppViews: false, redraws: true } }
 
 /** One sidebar entry as an app shows it. `opens` says where a view opens. */
 interface Entry {

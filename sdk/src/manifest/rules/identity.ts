@@ -1,7 +1,8 @@
 // ID_RESERVED, VERSION_INVALID, ENGINE_RANGE_INVALID, ENGINE_UNSUPPORTED.
 
 import { parseRange, parseVersion, satisfiesRange } from '../semver'
-import type { Rule } from './rule'
+import type { Report } from '../codes'
+import type { Rule, RuleContext } from './rule'
 
 /** Publisher names no extension may take: the namespaces of the extension
  * API and the first part of each permission. An id such as "player.radio"
@@ -46,8 +47,25 @@ export const engine: Rule = (manifest, report, context) => {
     report('ENGINE_RANGE_INVALID', '/engines/songstress', `"${asked}" is not a range. Write ${forms}.`)
     return
   }
-  const host = context.apiVersion === undefined ? null : parseVersion(context.apiVersion)
-  if (!host || satisfiesRange(host, range)) return
-  const message = `This Songstress has extension API ${context.apiVersion}, which "${asked}" leaves out.`
-  report('ENGINE_UNSUPPORTED', '/engines/songstress', message)
+  if (leavesOut(asked, context.apiVersion)) reportUnsupported(asked, report, context)
+}
+
+/** Whether a range leaves the host that is checking out. */
+function leavesOut(asked: string, apiVersion: string | undefined): boolean {
+  const host = apiVersion === undefined ? null : parseVersion(apiVersion)
+  const range = parseRange(asked)
+  return host !== null && range !== null && !satisfiesRange(host, range)
+}
+
+const reportUnsupported = (asked: string, report: Report, context: RuleContext) =>
+  report('ENGINE_UNSUPPORTED', '/engines/songstress', `This Songstress has extension API ${context.apiVersion}, which "${asked}" leaves out.`)
+
+/** Reports a manifest written for another API than the host's, whatever its
+ * shape: a later API may add to the shape, so what this one's schema finds
+ * wrong with it would say nothing true. Whether it did. */
+export function forAnotherApi(value: unknown, report: Report, context: RuleContext): boolean {
+  const asked = (value as { engines?: { songstress?: unknown } } | null)?.engines?.songstress
+  if (typeof asked !== 'string' || !leavesOut(asked, context.apiVersion)) return false
+  reportUnsupported(asked, report, context)
+  return true
 }

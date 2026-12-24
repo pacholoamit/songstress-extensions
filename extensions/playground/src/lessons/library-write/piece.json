@@ -1,0 +1,6 @@
+{
+  "permissions": { "library.write": {}, "library.read": {} },
+  "contributes": {
+    "commands": [{ "id": "library-write", "title": "Change Playground's practice playlist in your name", "run": "server" }]
+  }
+}

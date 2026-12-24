@@ -1,0 +1,62 @@
+import type { LessonMeta } from '../../kit/types'
+
+export const lesson: LessonMeta = {
+  id: 'views',
+  track: 'surfaces',
+  title: 'In-app views',
+  covers: [
+    'update',
+    'on',
+    'drawCanvas',
+    'ViewDraw',
+    'viewState',
+    'VIEW_CAPS',
+    'VIEW_MARKUP',
+    'VIEW_STYLE',
+    'VIEW_TOKENS',
+    'viewWeight',
+    'viewStyleRefused',
+    'ui.views.post',
+    'contributes:views',
+    'openView',
+    ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'close'].map((member) => `testing:OpenedView.${member}`),
+  ],
+  runs: { web: true, desktop: true, phone: false, store: false },
+  capability: 'inAppViews',
+  elsewhere: {
+    title: 'In-app views draw in Chromium and on Windows',
+    text: 'Open this lesson in the Windows app, or in the web app in Chrome, Edge or another Chromium browser on a computer. Everywhere else a view opens in the browser, with no API: what must work everywhere belongs in a page.',
+  },
+  since: '0.1.13',
+  explain: [
+    'A view is the extension’s own HTML file. With `inApp`, `songstress build` makes it from `src/<name>.html`, `.css` and `.ts`: the markup drawn inside the app as `VIEW_MARKUP` allows, styled with the theme’s `VIEW_TOKENS`, within `VIEW_CAPS`.',
+    'Its code runs in a worker with `songstress/view`: `update` changes an element by id, `on` hears the person, the theme and `ui.views.post`, and `drawCanvas` draws. `openView` holds one for a test.',
+    'Opened, a view is a page of its own; an overlay naming it (`overlays[].view`) draws it beside the page that posts to it.',
+  ],
+  do: [
+    { text: 'Open the view, then press its button.' },
+    { text: 'Draw it in an overlay, then post to it.' },
+    { text: 'Write a style an app refuses.' },
+  ],
+  code: [
+    { tab: 'Component', file: 'example.tsx' },
+    { tab: 'scope.ts', file: 'scope.ts' },
+    { tab: 'scope.html', file: 'scope.html' },
+    { tab: 'Test', file: 'scope.test.ts' },
+    { tab: 'Weigh a style', file: 'weigh.ts' },
+    { tab: 'songstress.json', file: 'piece.json' },
+  ],
+  docs: [
+    { title: 'Views', path: '/docs/develop/views' },
+    { title: 'Testing', path: '/docs/develop/testing' },
+  ],
+  test: [
+    { expect: 'text', text: 'The view told Playground once' },
+    { change: 'Draw it in an overlay', to: true },
+    { press: 'Post to it' },
+    { expect: 'text', text: 'The view heard it' },
+    { type: 'A style', text: 'input { -webkit-text-security: disc }' },
+    { expect: 'text', text: 'Refused: it dresses a field as a password box' },
+    { expect: 'done' },
+  ],
+}

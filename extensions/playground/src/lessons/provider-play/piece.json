@@ -1,0 +1,17 @@
+{
+  "contributes": {
+    "providers": {
+      "play": [{ "id": "playground", "name": "Playground practice" }],
+      "download": [
+        {
+          "id": "playground",
+          "name": "Playground practice",
+          "qualities": [
+            { "id": "lossless", "title": "Lossless", "lossless": true },
+            { "id": "high", "title": "High" }
+          ]
+        }
+      ]
+    }
+  }
+}

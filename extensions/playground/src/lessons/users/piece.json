@@ -1,0 +1,6 @@
+{
+  "permissions": { "users.read": {} },
+  "contributes": {
+    "commands": [{ "id": "users-read", "title": "Read the members of this server", "run": "server" }]
+  }
+}

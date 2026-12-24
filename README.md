@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>More music. Your colours. Your code.</b><br />
-  The official extensions for <a href="https://songstress.app">Songstress</a>: more places to find music, thirteen themes, and a pet.<br />
+  The official extensions for <a href="https://songstress.app">Songstress</a>: more places to find music, thirteen themes, a pet, and a course in building your own.<br />
   Nothing here is built in. Your server installs what you choose, and you can build your own.
 </p>
 
@@ -23,6 +23,7 @@
   <a href="#music-sources">Music sources</a> &nbsp;•&nbsp;
   <a href="#themes">Themes</a> &nbsp;•&nbsp;
   <a href="#codex-pets">Codex Pets</a> &nbsp;•&nbsp;
+  <a href="#playground">Playground</a> &nbsp;•&nbsp;
   <a href="#build-your-own">Build your own</a> &nbsp;•&nbsp;
   <a href="#working-in-this-repository">Contribute</a>
 </p>
@@ -30,11 +31,8 @@
 <br />
 
 <p align="center">
-  <img src="assets/readme/extensions.png" width="100%" alt="The icons of the eighteen official extensions: five music sources and thirteen themes" />
+  <img src="assets/readme/extensions.png" width="100%" alt="The icons of eighteen of the official extensions: five music sources and thirteen themes" />
 </p>
-
-> [!NOTE]
-> **Coming with Songstress's extensions release.** Extensions, the Marketplace on songstress.app, and the `songstress` SDK on npm all arrive together. Until then you can build and test inside this repository, where `sdk/` holds the SDK.
 
 ## Install an extension
 
@@ -116,7 +114,21 @@ Each theme's README lists any colour moved off its palette so that it reads wher
 
 It began as `pacholoamit.codex-pets` in a repository of its own. To a server that's a different extension: remove it, install this one, and choose your pet again.
 
+## Playground
+
+| | Extension | What it adds | Licence |
+|:-:|---|---|---|
+| <img src="extensions/playground/assets/icon.png" width="44" height="44" alt="" /> | **Playground**<br /><sub>`songstress.playground`</sub> | Learn to build extensions inside Songstress, in 87 short lessons. Each explains one part of the SDK, runs it live, shows the code that runs it, and checks itself when you do what it asks. Your progress is kept for you and follows you to every device. | MIT |
+
+<p align="center">
+  <img src="extensions/playground/assets/screenshots/buttons.webp" width="100%" alt="Playground's Buttons lesson: a live example, what to do, and its code" />
+</p>
+
+The code of every lesson is in [`extensions/playground/src/lessons/`](extensions/playground/src/lessons), beside the test that walks it: small, working examples to start from.
+
 ## Build your own
+
+New to extensions? Install [Playground](#playground) and learn by trying each part. Its last track covers the steps below: tests, the check, the listing and a release.
 
 An extension is a folder with a manifest, `songstress.json`, and the code or colours it names. You keep yours in your own GitHub repository and never need to add it here.
 
@@ -233,6 +245,7 @@ To pack one exactly as its release would: `pnpm exec songstress pack extensions/
 
 - Each music source's `server.test.ts` runs its providers against the SDK's mock host (`songstress/testing`), given its manifest, and a stand-in service.
 - `official.test.ts` checks that every manifest is Songstress's own, passes the install checks, would pass the listing checks once it has its images, and packs the same package every time.
+- Playground's tests (`extensions/playground/src/**/*.test.tsx` and `test/`) walk each lesson's steps on the mock host, and hold the course to every part of the SDK (`test/coverage.test.ts`) and to its words (`test/words.test.ts`). After changing a lesson, `pnpm manifest:playground` writes its generated files again.
 - `index/*.test.ts` covers the signed index, `publishers.json` as a server reads it, the releases it lists, and the ping to songstress.app.
 
 ## Releasing an official extension
@@ -312,7 +325,7 @@ This repository has no single licence. Each part carries its own:
 | Part | Licence |
 |---|---|
 | Apple Music, Spotify Web, SoundCloud and JioSaavn | LGPL-3.0-only, ported from Songstress's earlier extension system (each folder's `COPYING`, `LICENSE` and `NOTICE`) |
-| Genie Music, Melon Music and Codex Pets | MIT (`LICENSE`) |
+| Genie Music, Melon Music, Codex Pets and Playground | MIT (`LICENSE`) |
 | The themes | MIT (`LICENSE`), with each palette's own licence in its `NOTICE` |
 | `sdk/` and `theme/` | MIT (their `LICENSE`) |
 | `index/` | MIT |

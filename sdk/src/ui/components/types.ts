@@ -321,13 +321,14 @@ export interface ListItemProps extends Own<Row, 'action' | 'menu' | 'leading' | 
 /** A `TreeItem`'s props: a tree's `node`; its children are the nodes under
  * it (`TreeItem`, `SongItem`). */
 export interface TreeItemProps extends Own<TreeNode, 'action' | 'menu' | 'leading' | 'trailing' | 'badge' | 'children'>, ItemParts {
-  /** The nodes under it. */
+  /** The nodes under it. Children that draw nothing (an empty list, `null`)
+   * are none: an `expandable` node whose nodes are not loaded yet opens. */
   children?: UiNode
 }
 
 /** A row of a `Table`. */
 export interface TableRow {
-  /** Unique in the table. */
+  /** Unique in the table. A row with none is drawn by no app, and the SDK's log says which (API 0.1.17). */
   id: string
   /** One cell a column; a string or a number is a `text` cell. */
   cells: (TableCell | string | number)[]

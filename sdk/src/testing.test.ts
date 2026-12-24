@@ -110,8 +110,11 @@ describe('the mock host with a manifest', () => {
       code: 'permission-denied',
       message: 'secrets.get needs the permission "secrets", which the manifest does not ask for.',
     })
-    // A registration is refused at once, as on a real host.
-    expect(() => server.jobs.register('sync', () => undefined)).toThrow(/needs the permission "jobs"/)
+    // A registration whose permission the manifest does not ask for is refused at once, as on a real host: it can
+    // never work (testdata/data/refused-registers.json).
+    expect(() => server.jobs.register('sync', () => undefined)).toThrow(
+      'jobs.register needs the jobs permission, which songstress.json does not ask for: add "jobs" to its permissions',
+    )
     await expect(server.storage.get('waiting')).resolves.toBeUndefined()
     expect((await server.host.info()).extension).toEqual({ id: 'acme.tunelog', version: '1.2.0' })
   })
@@ -121,6 +124,17 @@ describe('the mock host with a manifest', () => {
     if (!answered.valid) throw new Error('the example is valid')
     host = createMockHost({ manifest: answered.manifest })
     await expect(server.users.list()).rejects.toMatchObject({ code: 'permission-denied' })
+  })
+
+  it('lets a request go only to the hosts the admin named, when the manifest names none', async () => {
+    const manifest = { permissions: { network: { reason: 'Reach your server.' } } }
+    host = createMockHost({ manifest, hosts: ['music.example.com'], fetch: () => ({}) })
+    await expect(server.net.fetch('https://music.example.com/ping')).resolves.toMatchObject({ status: 200 })
+    await expect(server.net.fetch('https://other.example.com/ping')).rejects.toThrow('A request to other.example.com is refused: the admin did not name that host.')
+    host.remove()
+    // A test that says nothing of it has every host the code asks for.
+    host = createMockHost({ manifest, fetch: () => ({}) })
+    await expect(server.net.fetch('https://other.example.com/ping')).resolves.toMatchObject({ status: 200 })
   })
 
   it('lets a request go only to the hosts the manifest names', async () => {

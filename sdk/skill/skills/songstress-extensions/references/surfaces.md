@@ -10,9 +10,11 @@ Places beyond a page and a panel, and what code says of them. Ask for `"songstre
   view's `sidebar: true` and `menus.sidebar` still make entries; the app lists the declared ones first, five in all.
 - **`contributes.overlays`**: up to two boxes above the app's pages, `size` 96 by 64 to 360 by 360 points, drawn from
   components (`render`) or an in-app view (`view`; `OVERLAY_CONTENT`). `interactive` lets it take a press; left out it
-  is a decoration. The person places it and hides it; code never shows one the person hid. None on phones yet, none
-  at a phone's width, and one of client code on no Windows or Linux desktop: what a phone must show of the same idea
-  is a server page or status item (a status item may show a `sprite`).
+  is a decoration. The person places it and hides it; code never shows one the person hid. The phones draw none, by
+  design (`client.capabilities.overlays` is false there, and a `ui.overlays` call shows nothing and does not fail for it), none
+  at a phone's width: what a phone must show of the same idea is a server page, or a server panel on Home or on an
+  album's, an artist's or a playlist's page. The phones draw no status items and no `now-playing` panel either: their
+  player is Songstress's own. On the web and the desktop a status item may show a `sprite`.
 - **`contributes.context`**: up to twenty keys (`boolean`, `number`, `string` of 100 characters), read by any `when`
   as `ctx.<key>`.
 - **Menus**: `genre/context` (handed `{ name }`), `search/result` (the item; `kind` in its `when`), `overlay/menu`
@@ -21,8 +23,9 @@ Places beyond a page and a panel, and what code says of them. Ask for `"songstre
 ## Set from code
 
 `ui.sidebar.setBadge(id, 3 | 'dot' | null)`, `ui.context.set(key, value)`, `ui.status.set(id, { text, icon, sprite })`
-(in place of the status item's renderer, until `null`), `ui.overlays.show(id)` / `hide(id)`, and an overlay's renderer
-with `ui.overlays.register(id, render)` (a panel's tree, 60 nodes at most). The server entry sets them for a member
+(in place of the status item's renderer, until `null`; drawn on the web and the desktop, kept and never drawn on a
+phone), `ui.overlays.show(id)` / `hide(id)`, and an overlay's renderer with `ui.overlays.register(id, render)` (a
+panel's tree, 60 nodes at most). The server entry sets them for a member
 (`{ userId }`) or for every member, said in words (`{ everyone: true }`; a call with neither answers `invalid`): kept by
 the server, across a relaunch. Client code sets them on its own
 device, in memory, while its code runs there. Over the caps (`SURFACE_CAPS`) a call answers `limit-exceeded`.

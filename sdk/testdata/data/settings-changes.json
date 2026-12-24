@@ -1,0 +1,22 @@
+{
+  "note": "settings.onChange on the server (SPEC.md, section 9; API 0.1.17): what the server entry's listeners are told after each save of a setting, in order. A save tells only when what settings.get answers changed (a cleared setting answers its default); a secret's value is told, since the server entry reads it; a member's own is told with their id ('member' stands for the member). The SDK's golden table (packages/extensions/testdata/data/), written by hand, held by the SDK's mock host (conformance case 102) and read in place by the server's settings_told_test.go. Its last save tells something, so a reader knows when the rest has been told.",
+  "settings": [
+    { "key": "mode", "type": "select", "title": "Mode", "scope": "server", "default": "auto", "options": [{ "value": "auto", "title": "Auto" }, { "value": "manual", "title": "Manual" }] },
+    { "key": "nickname", "type": "string", "title": "Nickname", "scope": "user" },
+    { "key": "token", "type": "secret", "title": "Token", "scope": "server" },
+    { "key": "limit", "type": "number", "title": "Limit", "scope": "server", "default": 5 }
+  ],
+  "saves": [
+    { "name": "the server's setting", "save": { "key": "mode", "value": "manual" }, "told": { "key": "mode", "value": "manual" } },
+    { "name": "the same value again", "save": { "key": "mode", "value": "manual" }, "told": null },
+    { "name": "a member's own", "save": { "key": "nickname", "value": "Ada", "userId": "member" }, "told": { "key": "nickname", "value": "Ada", "userId": "member" } },
+    { "name": "a member's own, the same again", "save": { "key": "nickname", "value": "Ada", "userId": "member" }, "told": null },
+    { "name": "a secret, to the code that reads it", "save": { "key": "token", "value": "s3cret" }, "told": { "key": "token", "value": "s3cret" } },
+    { "name": "the same secret, sealed again", "save": { "key": "token", "value": "s3cret" }, "told": null },
+    { "name": "a default saved as the value: get answers the same", "save": { "key": "limit", "value": 5 }, "told": null },
+    { "name": "a number", "save": { "key": "limit", "value": 7 }, "told": { "key": "limit", "value": 7 } },
+    { "name": "cleared: its default", "save": { "key": "mode", "value": null }, "told": { "key": "mode", "value": "auto" } },
+    { "name": "a member's own cleared, with no default: no value", "save": { "key": "nickname", "value": null, "userId": "member" }, "told": { "key": "nickname", "userId": "member" } },
+    { "name": "cleared back to its default", "save": { "key": "limit", "value": null }, "told": { "key": "limit", "value": 5 } }
+  ]
+}

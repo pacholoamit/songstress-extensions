@@ -57,7 +57,7 @@ A parser that accepts more than JSON (comments, single quotes) must be told not 
 
 ### 2. The schema
 
-Validate against `../schema/extension.v1.json` (draft 2020-12), **collecting every error**, not stopping at the first. Each keyword that fails is one problem:
+Validate against `../schema/extension.v1.json` (draft 2020-12), **collecting every error**, not stopping at the first. One thing comes first: when the case gives an `apiVersion`, and the manifest's `engines.songstress` is a range that leaves it out, a manifest the schema refuses has one problem, `ENGINE_UNSUPPORTED` at `/engines/songstress`, and none of the schema's. A later API may add to the shape, so what this one's schema finds wrong would say nothing true (`invalid/engine-later-shape.json`). Each keyword that fails is one problem:
 
 | Keyword | Code | Pointer |
 |---|---|---|

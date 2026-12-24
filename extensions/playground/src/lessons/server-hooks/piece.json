@@ -1,0 +1,22 @@
+{
+  "permissions": { "listening.read": {}, "library.read": {}, "users.read": {}, "jobs": {} },
+  "hooks": {
+    "server": [
+      "onPlay",
+      "onScrobble",
+      "onFavorite",
+      "onRating",
+      "onPlaylistChange",
+      "onLibraryChange",
+      "onScanComplete",
+      "onAcquired",
+      "onAcquireFailed",
+      "onUserChange",
+      "onJamChange"
+    ]
+  },
+  "contributes": {
+    "jobs": [{ "id": "tidy", "title": "Playground tidies its notes", "at": "04:00" }],
+    "commands": [{ "id": "server-hooks-arm", "title": "Listen on the server for the Server hooks lesson", "run": "server" }]
+  }
+}

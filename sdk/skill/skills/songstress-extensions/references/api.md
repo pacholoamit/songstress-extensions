@@ -14,11 +14,11 @@ permission, a hook or a namespace the SDK gains fails them until it is named her
 | `settings` | What a person configures, by `scope`: `server`, `user` or `device` |
 | `pages` | Screens of the extension's own, drawn from a tree; `sidebar` gives one an entry in the apps' navigation |
 | `panels` | A tree inside one of Songstress's own screens (now playing, home, an artist, an album, a playlist) |
-| `status` | A few words and an icon (or a sprite) in the player, from a renderer, or set from code with `ui.status.set`; set from code from 0.1.13 |
+| `status` | A few words and an icon (or a sprite) in the player bar of the web and the desktop (the phones draw none), from a renderer, or set from code with `ui.status.set`; set from code from 0.1.13 |
 | `sidebar` | Up to five entries in the sidebar's Extensions section, each a page, a view or a command, with a badge code sets (`ui.sidebar.setBadge`); from 0.1.13 |
-| `overlays` | Up to two floating boxes above the app's pages, from components or an in-app view, which the person places and hides and code shows and hides (`ui.overlays`); from 0.1.13 |
+| `overlays` | Up to two floating boxes above the app's pages, from components or an in-app view, which the person places and hides and code shows and hides (`ui.overlays`), on the web and the desktop: the phones draw none; from 0.1.13 |
 | `context` | Keys code sets (`ui.context.set`) that conditions read as `ctx.<key>`; from 0.1.13 |
-| `views` | The extension's own HTML page, opened apart from the app, with no API; with `inApp`, drawn inside the app in Chromium browsers on a computer (in the browser elsewhere), its code in a worker (`songstress/view`); in-app from 0.1.13 |
+| `views` | The extension's own HTML page, opened apart from the app, with no API; with `inApp`, drawn inside the app in Chromium browsers on a computer and the Windows desktop (in the browser elsewhere), its code in a worker (`songstress/view`); in-app from 0.1.13 |
 | `assets` | The package's own images (PNG, JPEG, WebP, 1 MiB each), shown by path in a tree: `{ asset: 'assets/pet.webp' }` as an `Image`'s or a `Sprite`'s source; from 0.1.12 |
 | `themes` | Colours for every app (SPEC §12) |
 | `providers` | Sources Songstress asks beside its own: search, lookup, links, lyrics, metadata, artwork, artistInfo, scrobble, recommend, play, download (SPEC §11) |
@@ -31,7 +31,7 @@ permission, a hook or a namespace the SDK gains fails them until it is named her
 | Name | What it unlocks |
 |---|---|
 | `network` | `net.fetch` to the hosts it names |
-| `network.local` | `net.fetch` to the user's own network, server code only; the admin confirms twice |
+| `network.local` | `net.fetch` to the user's own network, server code only, and `play`, `download` and picture addresses there (from 0.1.17); the admin confirms twice |
 | `library.read` | Reading the library (`library.get…`, `search`; `list…` pages and `getLyrics` on either side from 0.1.14) and the library's hooks |
 | `users.read` | The members' ids and names (`users.*`) |
 | `listening.read` | A member's plays as they happen, their likes, what they play now (`listening.now`), the page of Songstress they have open, the player's state and the queue, and the song playing in a status item's, an overlay's and a now-playing panel's context (from 0.1.14); each member says yes for themselves |
@@ -45,6 +45,17 @@ permission, a hook or a namespace the SDK gains fails them until it is named her
 | `jobs` | Registering and starting jobs |
 | `storage` | The extension's own store, and each member's part of it |
 | `secrets` | Secrets and the sign-in's tokens |
+
+A call that needs a permission nobody granted rejects with `permission-denied`. A register that needs one the
+manifest asks for and nobody granted yet (a hook, `jobs.register`, `routes.register`, `providers.*.register`,
+`signIn.register`; in an app, one of the five a member grants without that member's yes) is unheard: it registers
+nothing and throws nothing, the rest of the entry runs, and the host says so once for each permission (the server's
+extension log, the app's console, the mock's `console.warn`): `unheard: jobs.register needs the jobs permission,
+which is not granted: registers that need it register nothing until it is`. When it is granted Songstress starts the
+entry again with it, so the register lands (0.1.17). One whose permission the manifest does not ask for throws at
+once on the server, naming the permission to add, and the entry does not load; in an app a hook of one is unheard
+instead, and the console names the permission to add. Keep registers at the top level: no
+guard on `host.permissions()` is needed around them.
 
 ## Hooks (`hooks.server`, `hooks.client`, SPEC §7)
 
@@ -94,11 +105,11 @@ member's own yes (`listening.read`) is needed too.
 |---|---|---|
 | `hooks` | both | The listeners above |
 | `commands` | both | `register`; `execute` in client code |
-| `ui` | both | `pages`, `panels`, `status` and `overlays` renderers (`register`); `notify`; `refresh`, a page, panel, status item or overlay drawn again, once every five seconds at most (an ask inside them is drawn when they end); `status.set`, `overlays.show` and `hide`, `sidebar.setBadge`, `context.set` (0.1.13, [surfaces.md](surfaces.md)); on the server `post`, a message to a member's open apps (16 KiB, 60 a minute; from 0.1.11); in client code `views.post` to an in-app view (0.1.13) and `navigate`, only after a press (0.1.14) |
-| `settings` | both | `get`, `onChange` |
+| `ui` | both | `pages`, `panels`, `status` and `overlays` renderers (`register`); `notify`; `refresh`, a page, panel, status item or overlay drawn again, once every five seconds at most (an ask inside them is drawn when they end); `status.set`, `overlays.show` and `hide`, `sidebar.setBadge`, `context.set` (0.1.13, [surfaces.md](surfaces.md)); on the server `post`, a message to a member's open apps (16 KiB, 60 a minute; from 0.1.11); in client code `views.post` to an in-app view (0.1.13) and `navigate`, only after a press (0.1.14); a `navigate` (the action or the call) to `{ extension: 'settings' }` opens the member's page of the extension in Settings (their settings and sign-in; their yes to a permission is in Settings ▸ Privacy), `{ extension: 'manage' }` the admin's in Manage, nothing for a member (0.1.17) |
+| `settings` | both | `get`; `onChange`, a change to a setting the code reads, with what `get` answers then (cleared, its default): in an app each save of the member's own or the server's (never a secret) and of this device's; on the server (0.1.17) each save that changed what `get` answers, after it is kept, `{ key, value }` with `userId` for a member's own and a secret's value too, told as a hook is (once, to one instance, one at a time with the hooks, dropped past 64 waiting): read with `get` where it matters |
 | `storage` | both | `get`, `read` (value and `revision`; 0.1.16), `patch` (a JSON Merge Patch merged on the server, answering the merged value; 0.1.16), `set` (`{ ifRevision }` makes it conditional, answering a `StoreWrite`; 0.1.16), `delete`, `keys`; `files` (`list`, `read`, `write`, `delete`: 16 MiB a part, an image shown as `{ file }`, the `upload` action fills it; 0.1.14); client `onChange` (`StorageChange`: a key of the member's part changed elsewhere, with its `revision`; no key when the app reconnected; no permission; 0.1.16) |
 | `net` | both | `fetch`, under `network`; on the server `sha256` and `hmacSha256` (hex, no permission; 0.1.14) |
-| `host` | both | `info`: the API version and the side; in client code the app too (`client`: its platform, the vocabulary it draws, its `capabilities`) |
+| `host` | both | `info`: the API version and the side; in client code the app too (`client`: its platform, the vocabulary it draws, its `capabilities`, `redraws` from 0.1.17: a server page drawn again after its command); `permissions()` (0.1.17): each permission asked, `granted`, `ask-member` or `ask-admin` (in an app the member signed in; on the server `{ userId }`, or the admin's grants alone), so code says "allow it" instead of waiting for a hook that never fires |
 | `secrets` | server | Secrets, a member's own with `{ userId }` |
 | `providers` | server | `<kind>.register` for each provider kind |
 | `jobs` | server | `register`; `start(id, input, { after, userId })`; a run's `progress` and `again(after)` (0.1.11) |
@@ -127,7 +138,10 @@ member's own yes (`listening.read`) is needed too.
   `started` (the runs `jobs.start` queued), `posts` (the messages `ui.post` sent), `requests` (each `net.fetch`) and
   `calls`, hands back what code registered (`registered`), and reads what code set on the surfaces (`surface()`).
   From 0.1.14 it takes a `library` and a `player` to answer from, and has `library`, `player`, `navigated`,
-  `files()`, `press()` and `upload()` (data.md). `openView` holds an in-app view as its frame does.
+  `files()`, `press()` and `upload()` (data.md). `openView` holds an in-app view as its frame does. From 0.1.17,
+  `setSetting(key, value, { userId? })` saves a setting as Settings does (`settings.onChange` hears it as each side
+  tells it), and `setGranted(permissions, { userId? })` changes the admin's grants or a member's yeses as Songstress
+  does: a change Songstress starts the entry again for ends every registration, and the test imports the entry again.
 - `songstress/manifest`, `songstress/prose`, `songstress/theme`: the validator and the manifest's types, the
   reader of its prose, a theme's colours.
 - `songstress check`: the manifest as a server checks it, and a warning for each field or call newer than

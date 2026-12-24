@@ -11,7 +11,7 @@
 import type { ClientCommands, Commands } from './commands'
 import type { ClientStore, Net, Secrets, ServerNet, ServerSettings, ServerStore, Settings, Store } from './data'
 import type { ClientHooks, ServerHooks, SharedHooks } from './hooks'
-import type { Host } from './host'
+import type { Host, ServerHost } from './host'
 import type { ClientLibrary, Library, Users } from './library'
 import type { ClientListening, Listening } from './listening'
 import type { Player, Queue } from './player'
@@ -34,7 +34,7 @@ export interface SharedApi {
   storage: Store
   /** The only way to the network. Permission `network`. */
   net: Net
-  /** What the code runs in: the API version, the side, and on the client the app. */
+  /** What the code runs in (the API version, the side, and on the client the app), and where each permission stands. */
   host: Host
 }
 
@@ -67,6 +67,8 @@ export interface ServerApi extends SharedApi {
   listening: Listening
   /** Reading members' ids and names. Permission `users.read`. */
   users: Users
+  /** What the code runs in, and where each permission stands, for one member with `{ userId }`. */
+  host: ServerHost
 }
 
 /** The API of the client entry: code that runs inside one app, in a sandbox,
@@ -105,5 +107,5 @@ export interface ViewApi {
   /** A notice in this app. */
   ui: Pick<ClientUi, 'notify'>
   /** What the code runs in. */
-  host: Host
+  host: Pick<Host, 'info'>
 }

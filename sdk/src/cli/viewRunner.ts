@@ -1,6 +1,6 @@
 // The runner `songstress build` puts in every in-app view's file, so the same
 // file works opened in a browser, apart from Songstress (on a phone, the
-// Windows and Linux desktops, Firefox): it does there what the app's frame
+// macOS and Linux desktops, Safari, Firefox): it does there what the app's frame
 // does inside the app (the view's code in a worker, its patches applied by id,
 // the person's events and a canvas's ticks handed to it), with a host whose
 // every call answers not-available (SPEC.md section 10, "Views"). Inside the
@@ -15,15 +15,17 @@ export const VIEW_RUNNER = `(() => {
   const code = document.querySelector('script[type="songstress/view"]')
   if (!code || typeof Worker !== 'function') return
   const host = 'Object.defineProperty(globalThis, Symbol.for("songstress.host"), { value: { call: () => Promise.reject(Object.assign(new Error("not-available: this view is open in a browser, apart from Songstress"), { name: "SongstressError", code: "not-available" })) } });\\n'
-  const worker = new Worker(URL.createObjectURL(new Blob([host + code.textContent], { type: 'text/javascript' })))
-  const byId = (id) => document.getElementById(id)
   const dark = matchMedia('(prefers-color-scheme: dark)')
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const theme = () => ({ mode: dark.matches ? 'dark' : 'light', tokens: {} })
   const size = () => ({ width: innerWidth, height: innerHeight })
+  const start = { t: 'view', view: (me && me.dataset.view) || '', params: Object.fromEntries(new URLSearchParams(location.search)), size: size(), theme: theme(), reducedMotion: still.matches, canvas: typeof OffscreenCanvas === 'function' }
+  const left = 'Object.defineProperty(globalThis, Symbol.for("songstress.view.start"), { value: JSON.parse(' + JSON.stringify(JSON.stringify(start)) + ') });\\n'
+  const worker = new Worker(URL.createObjectURL(new Blob([host + left + code.textContent], { type: 'text/javascript' })))
+  const byId = (id) => document.getElementById(id)
   const send = (message, transfer) => worker.postMessage(message, transfer || [])
   const event = (detail) => send({ t: 'event', event: detail })
-  send({ t: 'view', view: (me && me.dataset.view) || '', params: Object.fromEntries(new URLSearchParams(location.search)), size: size(), theme: theme(), reducedMotion: still.matches, canvas: typeof OffscreenCanvas === 'function' })
+  send(start)
   const canvases = new Map()
   const apply = (element, field, value) => {
     if (!element) return

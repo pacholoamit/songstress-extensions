@@ -1,0 +1,8 @@
+{
+  "contributes": {
+    "commands": [
+      { "id": "storage-add", "title": "Add one to the practice count", "run": "server" },
+      { "id": "storage-forget", "title": "Forget the Storage lesson's keys", "run": "server" }
+    ]
+  }
+}

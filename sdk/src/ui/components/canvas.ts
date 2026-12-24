@@ -12,9 +12,10 @@ installCanvases({ tick, rendered, dropCanvases })
 /**
  * Pixels the extension's client code draws: a `canvas` node, its `draw`
  * called for each frame the app shows (at most 60 a second, none while it is
- * out of sight). The web and the macOS desktop from 13.3 draw it; elsewhere
- * the app says what it needs (read `client.capabilities.canvas` and draw
- * something else where it is false). Client code only: the server refuses it.
+ * out of sight). The web, the Windows and Linux desktops, and the macOS desktop
+ * from 13.3 draw it; elsewhere the app says what it needs (read
+ * `client.capabilities.canvas` and draw something else where it is false).
+ * Client code only: the server refuses it.
  * @example
  * ```tsx
  * // tsconfig.json's `types` names "songstress/sandbox/canvas": the drawing types.

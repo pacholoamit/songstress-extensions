@@ -9,7 +9,7 @@ import { VIEW_CAPS, viewWeight } from '../ui/viewContract'
 import { bundle } from './build.ts'
 import { buildViews as buildWith, viewsUnfit, viewsWhere } from './views.ts'
 
-const buildViews = (folder: string, manifest: object) => buildWith(folder, manifest, bundle)
+const buildViews = async (folder: string, manifest: object) => (await buildWith(folder, manifest, bundle)).map((view) => view.path)
 
 // songstress build's in-app views, and what check warns of them.
 
@@ -166,10 +166,10 @@ describe('a view whose style dresses a field as a password box (review M3)', () 
 })
 
 describe('where an in-app view is drawn, as check says', () => {
-  it('is said of each in-app view: Chromium browsers on a computer, and the browser elsewhere', () => {
+  it('is said of each in-app view: Chromium browsers on a computer and the Windows desktop, and the browser elsewhere', () => {
     const manifest = { contributes: { views: [{ id: 'page', title: 'Page', path: 'dist/page.html' }, { id: 'scope', title: 'Scope', path: 'dist/scope.html', inApp: true }] } }
     expect(viewsWhere(manifest)).toEqual([
-      expect.objectContaining({ code: 'VIEW_IN_APP_WHERE', pointer: '/contributes/views/1', message: expect.stringMatching(/Chromium browsers on a computer.*a phone's or a tablet's browser, Safari, Firefox, the desktop apps and the phones' apps/) }),
+      expect.objectContaining({ code: 'VIEW_IN_APP_WHERE', pointer: '/contributes/views/1', message: expect.stringMatching(/Chromium browsers on a computer.*and in the Windows desktop app; in a phone's or a tablet's browser, Safari, Firefox, the macOS and Linux desktop apps and the phones' apps/) }),
     ])
   })
 })

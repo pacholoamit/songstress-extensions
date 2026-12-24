@@ -1,0 +1,4 @@
+{
+  "permissions": { "listening.read": {}, "library.read": {} },
+  "hooks": { "client": ["onLyricsLine", "onPlay", "onPause", "onTrackChange", "onSeek", "onProgress"] }
+}

@@ -25,13 +25,24 @@ import type { DrawnPanel, DrawnScreen, DrawnStatus, TreeRead } from '../ui/types
 /** The member a call is made for when the test names none. */
 export const MEMBER = 'member'
 
-/** The app a renderer is told of when the test names none: the web, drawing
- * the whole vocabulary, running client code and opening views. */
-const CLIENT: ClientInfo = { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true } }
+/** The app a renderer, or a command a person ran, is told of when the test
+ * names none: the web, drawing the whole vocabulary, running client code,
+ * opening views, and drawing a target of the server entry's again once a
+ * command run from it ends (API 0.1.17). */
+const CLIENT: ClientInfo = { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true, redraws: true } }
 
 /** The app a mounted target stands in: the web, drawing the whole
- * vocabulary, running client code, opening views and drawing canvases. */
-export const MOUNTING_CLIENT: ClientInfo = { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true, canvas: true } }
+ * vocabulary, running client code, opening views, drawing canvases, and
+ * drawing a target of the server entry's again once a command run from it
+ * ends. A test stands in an older app with a `client` of its own. */
+export const MOUNTING_CLIENT: ClientInfo = { platform: 'web', ui: UI_VERSION, capabilities: { clientCode: true, views: true, canvas: true, redraws: true } }
+
+/** What a command is told of the app it was run from: a person's run (any
+ * `source` but `code`), the app a target that led to it is held in (`app`),
+ * else the web; code's run, none. */
+export function ranIn(app: ClientInfo | undefined, source: string | undefined): { client?: ClientInfo } {
+  return source === 'code' ? {} : { client: app ?? CLIENT }
+}
 
 /** A value as it would arrive after crossing to Songstress: JSON, and a copy. */
 export function crossed(value: unknown): unknown {
@@ -84,6 +95,14 @@ export interface MockJobRun {
   /** Present when the run called `run.again`: Songstress would run the job
    * again after `after` (at once when it is absent). The last call counts. */
   readonly again?: { readonly after?: string }
+}
+
+/** Each job's open run, as the server keeps it: one waiting or running at most (the mock's `jobs.start`). */
+export interface OpenRuns {
+  /** The run of `job` waiting to run, taken to run now; none when none waits. */
+  take(job: string): { readonly runId: string; readonly input?: JsonValue; readonly userId?: string } | undefined
+  /** `runId` runs `job`; the answer ends it. */
+  running(job: string, runId: string): () => void
 }
 
 /** A run of a job, as a test starts it. */
@@ -179,7 +198,7 @@ export function toldOf<Kind extends keyof Rendered>(kind: Kind, context: RenderC
 export type DeclaredItem = { render?: string; size?: { width: number; height: number }; location?: string } | undefined
 
 /** The three, over what the entry registered (`one`) and what the manifest declares. */
-export function createWork(one: One, declared: Declared, telling: Telling) {
+export function createWork(one: One, declared: Declared, telling: Telling, open?: OpenRuns) {
   let runs = 0
   return {
     async render<Kind extends keyof Rendered>(kind: Kind, id: string, context: Partial<RenderContexts[Kind]> = {}): Promise<Rendered[Kind]> {
@@ -193,17 +212,27 @@ export function createWork(one: One, declared: Declared, telling: Telling) {
     async runJob(id: string, start: MockJobStart = {}): Promise<MockJobRun> {
       declared('jobs', id)
       const handler = one('jobs.register', id) as JobHandler
-      runs += 1
-      const run: { runId: string; progress: MockProgress[]; again?: { after?: string } } = { runId: `run-${runs}`, progress: [] }
-      await handler({
-        runId: run.runId,
-        ...(start.input === undefined ? {} : { input: crossed(start.input) as JsonValue }),
-        ...(start.userId === undefined ? {} : { userId: start.userId }),
-        progress: (done, total, note) => run.progress.push(progressOf(done, total, note)),
-        again: (after) => {
-          run.again = after === undefined ? {} : { after }
-        },
-      })
+      // The run jobs.start queued, when one waits, is the one that runs: its id, and its input and member unless the
+      // test names others; while it runs, a start answers its id.
+      const waiting = open?.take(id)
+      const runId = waiting?.runId ?? `run-${++runs}`
+      const input = start.input === undefined ? waiting?.input : (crossed(start.input) as JsonValue)
+      const userId = start.userId ?? waiting?.userId
+      const run: { runId: string; progress: MockProgress[]; again?: { after?: string } } = { runId, progress: [] }
+      const ended = open?.running(id, runId)
+      try {
+        await handler({
+          runId,
+          ...(input === undefined ? {} : { input }),
+          ...(userId === undefined ? {} : { userId }),
+          progress: (done, total, note) => run.progress.push(progressOf(done, total, note)),
+          again: (after) => {
+            run.again = after === undefined ? {} : { after }
+          },
+        })
+      } finally {
+        ended?.()
+      }
       return run
     },
 

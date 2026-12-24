@@ -1,0 +1,38 @@
+{
+  "about": "Keys as an extension's words and an error's say them, by their name: what the server takes out of an extension's log, failures and progress (apps/pocketbase/internal/extensions/host/words.go, Keyless) and what every Python process takes out of a log line (packages/core/src/songstress_core/errtext.py, redact) go by the same names. Both read this table in their tests. `goes`: no `SECRET` of `text` is left, and each of `keeps` is. `stays`: a text neither changes.",
+  "goes": [
+    { "text": "sent X-Emby-Token: SECRET to it", "keeps": ["sent X-Emby-Token: ", " to it"] },
+    { "text": "sent X-Emby-Token=SECRET to it", "keeps": ["sent X-Emby-Token=", " to it"] },
+    { "text": "sent X-Emby-Token : SECRET to it", "keeps": ["sent X-Emby-Token", " to it"] },
+    { "text": "Authorization: Bearer SECRET", "keeps": ["Authorization: "] },
+    { "text": "Authorization: Basic SECRET==, again", "keeps": ["Authorization: ", " again"] },
+    { "text": "Authorization: SECRET", "keeps": ["Authorization: "] },
+    { "text": "Authorization: MediaBrowser Client=\"Songstress\", Token=\"SECRET\"", "keeps": ["Authorization: ", "Token=\""] },
+    { "text": "MediaBrowser Client=\"Songstress\", Token=\"SECRET\"", "keeps": ["MediaBrowser Client=\"Songstress\", Token=\""] },
+    { "text": "{\"Authorization\":\"Bearer SECRET\",\"Accept\":\"*/*\"}", "keeps": ["{\"Authorization\":\"", "\"Accept\":\"*/*\"}"] },
+    { "text": "{'Authorization': 'Bearer SECRET', 'Accept': '*/*'}", "keeps": ["{'Authorization': '", "'Accept': '*/*'}"] },
+    { "text": "{\"AccessToken\":\"SECRET\",\"ServerId\":\"box\"}", "keeps": ["{\"AccessToken\":\"", "\"ServerId\":\"box\"}"] },
+    { "text": "{\"AccessToken\": \"SECRET, and \\\"SECRET\\\"\", \"ServerId\": \"box\"}", "keeps": ["{\"AccessToken\": \"", "\"ServerId\": \"box\"}"] },
+    { "text": "body {\\\"AccessToken\\\":\\\"SECRET\\\"} came", "keeps": ["body {\\\"AccessToken\\\":"] },
+    { "text": "{ token: 'SECRET', user: 'ada' }", "keeps": ["{ token: '", "user: 'ada' }"] },
+    { "text": "api_key=\"SECRET\" is wrong", "keeps": ["api_key=\"", " is wrong"] },
+    { "text": "api_key = SECRET", "keeps": ["api_key = "] },
+    { "text": "{\"Authorization\":\"MediaBrowser Client=\\\"Songstress\\\", Token=\\\"SECRET\\\"\"}", "keeps": ["{\"Authorization\":\"", "Token="] },
+    { "text": "Token=\\\"SECRET\\\" was refused", "keeps": ["Token="] },
+    { "text": "token=b'SECRET' and token=b\"SECRET\" were refused", "keeps": ["token=", " and token=", " were refused"] },
+    { "text": "{'token': b'SECRET', 'user': 'ada'}", "keeps": ["{'token': ", "'user': 'ada'}"] },
+    { "text": "http://nas:8096/Items?api_key=\"SECRET\"", "keeps": ["http://nas:8096/Items?"] },
+    { "text": "password: SECRET#SECRET?SECRET&SECRET", "keeps": ["password: "] },
+    { "text": "password='SEC RET' passwd=SECRET", "keeps": ["passwd="] },
+    { "text": "apiKey=SECRET&client=box", "keeps": ["apiKey=", "&client="] },
+    { "text": "t=SECRET&s=SECRET&u=ada", "keeps": ["t=", "&s=", "&u="] },
+    { "text": "http://nas:8096/Items?api_key=SECRET", "keeps": ["http://nas:8096/Items?"] }
+  ],
+  "stays": [
+    "the token expired, sign in again",
+    "Unexpected token } in JSON at position 5",
+    "no secret is set and no password either",
+    "answered 401: authorization needed",
+    "http://nas:8096/Items answered 401 at 12:30"
+  ]
+}

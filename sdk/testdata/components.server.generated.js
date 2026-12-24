@@ -127,7 +127,10 @@
 			keys: "storage"
 		},
 		net: { fetch: "network" },
-		host: { info: null }
+		host: {
+			info: null,
+			permissions: null
+		}
 	};
 	const UI_TOLD = {
 		...SHARED.ui,
@@ -344,7 +347,7 @@
 		client: permissions(CLIENT),
 		view: permissions(VIEW)
 	});
-	// ../../node_modules/.pnpm/preact@11.2.0/node_modules/preact/dist/preact.mjs
+	// node_modules/preact/dist/preact.mjs
 	var n;
 	var t$1;
 	var r$1;
@@ -627,7 +630,7 @@
 	}, x.prototype.render = $, u$1 = [], f$1 = 0, o$1 = function(n, t) {
 		return n.__v.__b - t.__v.__b;
 	}, e$1 = Symbol(), l$1 = /(PointerCapture)$|Capture$/i, c$1 = 0, a$1 = {};
-	// ../../node_modules/.pnpm/preact@11.2.0/node_modules/preact/hooks/dist/hooks.mjs
+	// node_modules/preact/hooks/dist/hooks.mjs
 	var t;
 	var r;
 	var u;
@@ -1000,11 +1003,11 @@
 			if (children) out.children = children;
 		}
 		slot(slot, out, level) {
-			const { name, one, deeper, uncounted } = slot.p ?? {};
+			const { name, one, deeper, uncounted, some } = slot.p ?? {};
 			const list = this.list(slot, deeper ? level + 1 : level, !uncounted);
-			if (one) {
-				if (list.length > 0) out[name] = list[0];
-			} else out[name] = [...out[name] ?? [], ...list];
+			if (list.length === 0 && (one || some)) return;
+			if (one) out[name] = list[0];
+			else out[name] = [...out[name] ?? [], ...list];
 		}
 		value(node, value, path, nesting) {
 			if (typeof value === "function") return this.handler(node, path);
@@ -1153,6 +1156,89 @@
 			holding = was;
 		}
 	}
+	// src/ui/runtime/unnamed.ts
+	const NAMED_AT_MOST = 3;
+	const HOLDERS = {
+		list: {
+			rows: "items",
+			called: "list"
+		},
+		shelf: {
+			rows: "items",
+			called: "shelf"
+		},
+		tree: {
+			rows: "nodes",
+			called: "tree"
+		},
+		node: {
+			rows: "children",
+			called: "tree node"
+		},
+		table: {
+			rows: "rows",
+			called: "table"
+		}
+	};
+	const OWN = new Set([
+		"row",
+		"card",
+		"node"
+	]);
+	const isRaw = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+	const textIn = (raw, key) => typeof raw[key] === "string" ? raw[key] : "";
+	function listName(called, raw) {
+		const title = textIn(raw, "title");
+		const key = textIn(raw, "key");
+		if (title) return `the ${called} "${title}"`;
+		return key ? `the ${called} keyed "${key}"` : `a ${called} with no title`;
+	}
+	function unnamedRows(rows, table) {
+		const places = [];
+		let word = table ? "row" : "";
+		rows.forEach((row, at) => {
+			if (!isRaw(row) || !table && !OWN.has(row.type) || textIn(row, "id") !== "") return;
+			word ||= row.type;
+			const title = textIn(row, "title");
+			places.push(title ? `${at + 1} ("${title}")` : `${at + 1}`);
+		});
+		return {
+			word,
+			places
+		};
+	}
+	function joined(places) {
+		const shown = places.slice(0, NAMED_AT_MOST);
+		const more = places.length - shown.length;
+		return more > 0 ? `${shown.join(", ")} and ${more} more` : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
+	}
+	function lineFor(list, rows, table) {
+		if (!Array.isArray(rows)) return void 0;
+		const { word, places } = unnamedRows(rows, table);
+		if (places.length === 0) return void 0;
+		if (places.length === 1) return `${list}: ${word} ${places[0]} has no id, so no app draws it: give it an id, a text unique in its list`;
+		return `${list}: ${word}s ${joined(places)} have no id, so no app draws them: give each an id, a text unique in its list`;
+	}
+	function linesOf(type, node) {
+		const holder = HOLDERS[type];
+		const own = holder ? [lineFor(listName(holder.called, node), node[holder.rows], type === "table")] : [];
+		const inSections = ((type === "list" || type === "grid") && Array.isArray(node.sections) ? node.sections : []).map((section) => isRaw(section) ? lineFor(listName(`${type}'s section`, section), section.items, false) : void 0);
+		return [...own, ...inSections].filter((line) => line !== void 0);
+	}
+	function linesIn(value, lines) {
+		if (Array.isArray(value)) {
+			for (const item of value) linesIn(item, lines);
+			return;
+		}
+		if (!isRaw(value)) return;
+		lines.push(...linesOf(textIn(value, "type"), value));
+		for (const key of Object.keys(value)) linesIn(value[key], lines);
+	}
+	function unnamedRowLines(nodes) {
+		const lines = [];
+		linesIn(nodes, lines);
+		return lines;
+	}
 	// src/ui/runtime/mounts.ts
 	const SETTLE = 25;
 	const ERROR_LENGTH = 2e3;
@@ -1192,6 +1278,7 @@
 	function sayWhatIsLeftOut(said, id, read, ui) {
 		if (read.newer && ui < 3) sayOnce(said, "info", id, `this app draws vocabulary ${ui}: what is newer shows as "needs a newer app" there`);
 		if (read.droppedElement) sayOnce(said, "warn", id, "an element inside a plain object is not drawn: make its parent a component");
+		for (const line of unnamedRowLines(read.nodes)) sayOnce(said, "warn", id, line);
 	}
 	function uiOf(context) {
 		const ui = context?.client?.ui;
@@ -1518,7 +1605,8 @@
 			name,
 			one: options.one === true,
 			deeper: options.deeper === true,
-			uncounted: options.uncounted === true
+			uncounted: options.uncounted === true,
+			some: options.some === true
 		} }, toChild(children));
 	}
 	const blocks = (children) => slot("children", children ?? [], { deeper: true });
@@ -1539,7 +1627,8 @@
 			if (isOurs(type)) rest[KEY] = String(key);
 		}
 		const made = typeof type === "function" && type !== $ && !isOurs(type) ? wrapped(type) : type;
-		return stamped(children === void 0 ? k$1(made, rest) : k$1(made, rest, children));
+		if (children === void 0) return stamped(k$1(made, rest));
+		return stamped(k$1(made, rest, made === $ ? toChild(children) : children));
 	}
 	const jsxs = jsx;
 	const RUNTIME = {

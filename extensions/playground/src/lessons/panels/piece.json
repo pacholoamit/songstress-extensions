@@ -1,0 +1,41 @@
+{
+  "contributes": {
+    "panels": [
+      {
+        "id": "practice-home",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "home",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-now-playing",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "now-playing",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-album",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "album",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-artist",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "artist",
+        "when": "ctx.panels"
+      },
+      {
+        "id": "practice-playlist",
+        "title": "Playground practice",
+        "render": "server",
+        "location": "playlist",
+        "when": "ctx.panels"
+      }
+    ]
+  }
+}

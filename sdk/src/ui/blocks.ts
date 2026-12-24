@@ -218,13 +218,15 @@ export const cardsOf = (value: unknown, reading: Reading, max: number = CAPS.ite
 // ── a tree's nodes ───────────────────────────────────────────────────────────
 
 /** A row that may hold rows: those under it given now, or that it has some
- * to ask for when it is opened. */
+ * to ask for when it is opened. Children that are an empty list are none
+ * given: a lazy node drawn with `children: []` still opens. */
 function nodeOf(raw: Raw, reading: Reading): DrawnNode | null {
   const row = rowOf(raw, reading)
   if (!row) return null
   const node: DrawnNode = { ...row, type: 'node' }
-  if (raw.children === undefined || raw.children === null) put(node, 'expandable', flag(raw.expandable))
-  else node.children = nodesOf(raw.children, reading)
+  const given = raw.children !== undefined && raw.children !== null && !(Array.isArray(raw.children) && raw.children.length === 0)
+  if (given) node.children = nodesOf(raw.children, reading)
+  else put(node, 'expandable', flag(raw.expandable))
   put(node, 'open', flag(raw.open))
   return node
 }

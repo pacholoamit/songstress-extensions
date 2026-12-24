@@ -1,0 +1,5 @@
+{
+  "contributes": {
+    "commands": [{ "id": "notices-answer", "title": "Answer the practice notice", "run": "server" }]
+  }
+}

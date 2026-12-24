@@ -1,0 +1,11 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.newer",
+  "name": "Newer",
+  "version": "1.0.0",
+  "description": "Written for an API this one knows nothing of.",
+  "engines": {
+    "songstress": "^0.9.0"
+  },
+  "greeting": "A field a later API added."
+}

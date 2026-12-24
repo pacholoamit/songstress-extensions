@@ -534,6 +534,38 @@
       "note": "An id with capital letters."
     },
     {
+      "file": "valid/network-hosts-left-out.json",
+      "profile": "install",
+      "valid": true,
+      "errors": [],
+      "note": "`network` with no `hosts`: the admin names them when granting (API 0.1.17)."
+    },
+    {
+      "file": "invalid/engine-later-shape.json",
+      "profile": "install",
+      "valid": false,
+      "errors": [
+        {
+          "code": "SCHEMA_UNKNOWN_PROPERTY",
+          "pointer": "/greeting"
+        }
+      ],
+      "note": "A field no schema of this API has, checked for no host."
+    },
+    {
+      "file": "invalid/engine-later-shape.json",
+      "profile": "install",
+      "apiVersion": "0.1.17",
+      "valid": false,
+      "errors": [
+        {
+          "code": "ENGINE_UNSUPPORTED",
+          "pointer": "/engines/songstress"
+        }
+      ],
+      "note": "The same file for a host its engines leave out: that is the one problem, for the shape is a later API's to say."
+    },
+    {
       "file": "invalid/schema-pattern-hosts.json",
       "profile": "install",
       "valid": false,

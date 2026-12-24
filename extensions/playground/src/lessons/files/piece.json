@@ -1,0 +1,5 @@
+{
+  "contributes": {
+    "commands": [{ "id": "files-added", "title": "Keep a picture in Playground's files", "run": "server" }]
+  }
+}

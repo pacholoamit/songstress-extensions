@@ -93,7 +93,7 @@ function Counter() {
 songstress.ui.pages.register('counter', () => <Counter />)
 ```
 
-On the server a component renders once and its handlers are actions (a server file starts with `/** @jsxImportSource songstress/ui/server */`, and the compiler refuses a function). `Canvas` draws pixels of the extension's own, in client code on the web and the macOS desktop. SPEC.md, section 10, has all of it; `npm create songstress-extension -- --template components` starts one.
+On the server a component renders once and its handlers are actions (a server file starts with `/** @jsxImportSource songstress/ui/server */`, and the compiler refuses a function). `Canvas` draws pixels of the extension's own, in client code on the web and the desktop. SPEC.md, section 10, has all of it; `npm create songstress-extension -- --template components` starts one.
 
 ## The command
 
@@ -102,9 +102,9 @@ On the server a component renders once and its handlers are actions (a server fi
 | Command | Does |
 |---|---|
 | `check` | Checks the manifest of each extension the folder holds, as a server does when it installs one, holds each of its themes to the rules the apps hold a look to (SPEC.md, section 12), and says what its release is called. `--profile listing` asks what the Marketplace asks on top: a licence, the repository, a category, an icon, screenshots. A folder holds one extension, or several, one folder each, each id once (SPEC.md, "A release"). Exits 1 when any fails: what a repository's CI runs |
-| `build` | Builds each entry the manifest names under `dist/` from its source under `src/` (`dist/server.js` from `src/server.ts`, `.tsx`, `.mts`, `.js` or `.mjs`): one classic script with all it imports inside it, an IIFE bundled by rolldown. An entry with no such source is left as your own build wrote it |
-| `pack` | Builds, then writes the package's archive, `<id>-<version>.songstress` (`--out <file>` to name it): the manifest, every file it names and the documents at the folder's root (README, LICENSE, NOTICE, CHANGELOG and the like), nothing else, stored in a ZIP that is the same byte for byte wherever it is made (SPEC.md, section 3). What a release carries, what a server installs from a file |
-| `dev` | Builds, packs and pushes it to your own server as a development install, switched on, granted what its manifest asks and seen by you alone; again whenever a file changes. Prints the extension's log as the server's host writes it. A build that fails or a package the server refuses is said, and the last good one keeps running |
+| `build` | Builds each entry the manifest names under `dist/` from its source under `src/` (`dist/server.js` from `src/server.ts`, `.tsx`, `.mts`, `.js` or `.mjs`): one classic script with all it imports inside it, an IIFE bundled by rolldown. An entry with no such source is left as your own build wrote it. A build that fails writes nothing: the last good files stay. `import text from './lesson.md?raw'` is a file of the extension's own as its text, a string (SPEC.md, section 1, "One file") |
+| `pack` | Builds, then writes the package's archive, `<id>-<version>.songstress` (`--out <file>` to name it): the manifest, every file it names and the documents at the folder's root (README, LICENSE, NOTICE, CHANGELOG and the like), nothing else, stored in a ZIP that is the same byte for byte wherever it is made (SPEC.md, section 3). What a release carries, what a server installs from a file. A package a server would refuse for its size (32 MiB, a file 16 MiB) is refused here, naming its largest files and what `?raw` brought into them |
+| `dev` | Builds, packs and pushes it to your own server as a development install, switched on, granted what its manifest asks and seen by you alone; again whenever a file changes (one an entry imports with `?raw` too). Prints the extension's log as the server's host writes it. A build that fails or a package the server refuses is said, and the last good one keeps running |
 
 `dev` signs in as an admin of the server: `--server <url>` (or `SONGSTRESS_SERVER`), http or https, with `--email <email>` (or `SONGSTRESS_EMAIL`) and the password in `SONGSTRESS_PASSWORD`, or `SONGSTRESS_TOKEN`, an admin's session.
 

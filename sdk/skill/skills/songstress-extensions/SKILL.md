@@ -50,7 +50,7 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
 
    Every question has a flag (`--help` lists them), and `--yes` takes defaults for the rest: an agent has no
    terminal to answer at. `--template` picks the closest start: `server` (the default: hooks, a setting and a
-   command on the server), `client` (code in each app: a hook and a status item in the player), `page` (a page of
+   command on the server), `client` (code in each app: a hook and a web and desktop status item), `page` (a page of
    its own in the sidebar), `components` (a page drawn from components in JSX, with state, in each app),
    `overlay` (a box above the app, from components), `view` (your own HTML and CSS inside the app, its code in a
    worker), `provider` (a source of lyrics, from a service), `theme` (a look, with no code) or `full` (all of it, with a
@@ -84,14 +84,31 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
    Songstress does: `emit` a hook, `run` a command, `render('page' | 'panel' | 'status' | 'overlay', id)` (read
    with the reader every app uses, so the test sees what Songstress draws), `mount` one to `press` and `change` what
    it shows, `runJob`, `request` a route, and `provider`.
-   What the code hands Songstress for later is kept for the test: `started` (each run `jobs.start` queued), `posts`
+   What the code hands Songstress for later is kept for the test: `started` (each run `jobs.start` queued; a start
+   while the job's run waits or runs answers that run's id and queues none), `posts`
    (each message `ui.post` sent) and `surface()` (what it set on badges, context, status items and overlays). The lifecycle hooks and `onMessage` are emitted like any other hook.
+   A setting saved in Settings is `host.setSetting(key, value, { userId? })`: client code's every
+   `settings.onChange` listener hears what `get` answers then (never a secret), a server entry's hears a change of what `get` answers
+   (a secret's too, a member's own with `userId`), and what reads it with `useSetting` has drawn it.
    Write a test for each thing the extension does, and for client code that follows the player, one that starts it
    in the middle of a song: `createMockHost({ manifest, side: 'client', player: { queue: [song], index: 0, playing:
-   true } })`, import the entry, mount, and expect what plays with no hook emitted. What the mock leaves to the test:
-   a `press` answers the action the app would carry out next and runs nothing more (run an `invoke`'s command
-   yourself, `host.run(action.command, action.input)`), and its file store reads a PNG's size alone (a JPEG's or a
-   WebP's `width` and `height` are left out, where a server measures each).
+   true } })`, import the entry, mount, and expect what plays with no hook emitted. For what an extension does when
+   it is not allowed, name the admin's grants (`granted: ['storage']`) and each member's yeses (`library: { yes: {
+   member: [] } }`): the mock refuses as a server would (a call rejects; a register is unheard: it registers
+   nothing, throws nothing, and `console.warn` says so once for the permission), and `songstress.host.permissions()` (0.1.17) answers `ask-admin` or `ask-member`, which the extension
+   turns into words saying where to allow it, never an error. `host.setGranted(['jobs'])` grants one as the test
+   goes; import the entry again (after `vi.resetModules()`), as Songstress starts it again, and the register lands.
+   What the mock leaves to the test:
+   a `press` answers the action the app would carry out next, and carries out only a `play` or a `queue` (on
+   `host.player`, with the hooks an app tells then, `onQueueChange` too: emit none by hand, nor after the code's own
+   `playSongs`, `queue.add`, `next` or any other ask of the player, which tells them too), a `navigate`
+   (`host.navigated`), a `refresh` and a `confirm`'s yes; run an `invoke`'s command yourself,
+   `host.run(action.command, action.input)` (told the page's app), and a pick's or an input's command after it with
+   the `answer`; a server page that handed it back is rendered again once, when the last ends, as an app renders it:
+   read the tree, no wait, no `rerender`. Mounted with a `client` leaving out `capabilities.redraws`, it is an app
+   older than 0.1.17, rendered again only on a `refresh`. A `ui.refresh` renders every held target it names
+   for the member it names, as the apps do. Its file store reads a PNG's size alone (a JPEG's or a WebP's `width`
+   and `height` are left out, where a server measures each).
 
 5. **Check**: `npm run typecheck`, then `npm run check` until it prints `ok`. Each finding is a code and a JSON
    pointer into the manifest (`PERMISSION_REQUIRED /permissions`); look the code up in SPEC.md §13 and fix the
@@ -109,7 +126,11 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
    carries. It holds `songstress.json`, every file the manifest names (the entries, the images, the assets, the
    theme files, the views) and the documents at the root (README, LICENSE, CHANGELOG), nothing else; and code
    cannot read a file of its package anyway. Data the code needs (a JSON table) is imported into its bundle
-   (`import pets from './pets.json'`), and a picture is an asset.
+   (`import pets from './pets.json'`), a file's own text with `?raw` (`import source from './example.tsx?raw'`, from
+   0.1.17: code that shows code shows the file that runs, never a copy typed twice), and a picture is an asset. A
+   `?raw` file is the extension's own (in its folder, or a dependency's) and UTF-8, any kind, the same string in a
+   Vitest test; each entry that imports it carries it, so import a large one in the server entry alone and hand the
+   page what it shows through a command. `pack` names the largest `?raw` files when a package is too large.
 
 8. **Release and list**: [references/publish.md](references/publish.md).
 
@@ -192,7 +213,10 @@ store.
 - **Network**: there is no `fetch`, and the server has no `URL`; use `songstress.net.fetch`, or the helpers
   `songstress/server` builds on it (`fetchJson`, `queryString`, `parseUrl`: contributions.md, Providers). Name every
   public host under `network.hosts` (a host, or `*.yourdomain.com`; never a scheme, a path, an address or a bare
-  `*`). The user's own network is `network.local`, server code only.
+  `*`). For a server each person runs at an address of their own, leave `hosts` out (from 0.1.17): the admin names it
+  when granting. The user's own network is `network.local`, server code only; from 0.1.17 a `play` or `download` address, a
+  cover or a page's picture may be on one of its targets too, over http or https: Songstress fetches it and no app
+  learns the address, so never write that address in your own text or in a failure's message a member reads.
 - **Use the SDK's helpers, never your own copies.** Everything the official extensions use is public in
   `songstress/server`, so a third party needs nothing else: `registerCatalog` (a catalogue source's search, its
   track, album, artist and playlist lookups and its link resolving, registered under one id in one call),
@@ -205,18 +229,32 @@ store.
 - **The sandbox** has ECMAScript 2023, timers and `console.log`, and nothing else: no DOM, no Node, no `eval` or
   WebAssembly, and on the server no `URL`, `TextEncoder`, `crypto` or `Intl`. Bundle what you need;
   `songstress build` makes the one script an entry must be. Only JSON crosses to and from Songstress. A server call
-  has 64 MiB and 30 seconds. In an app, a hook takes 64 listeners, 1,024 of the app's calls may wait for the code's
-  answer, and the code sends at most 500 messages and 8 MiB of text a second: past any, the app stops it. Client code's `net.fetch`
-  holds two of the eight requests its server sends at once. Every limit: songstress.app/docs/develop/api/#limits.
+  has 64 MiB and the time of what it answers: a hook 30 seconds, what a person waits for (a command, a render, a
+  route, a sign-in) 15, a provider 10 to 25 by its kind, a job's run 28, the code's load 10. In an app, a hook
+  takes 64 listeners, 1,024 of the app's calls may wait for the code's answer, and the code sends at most 500
+  messages and 8 MiB of text a second: past any, the app stops it. Client code's `net.fetch` holds two of the eight
+  requests its server sends at once. A cap on how many run at once never fails a call: one past it waits its turn
+  within its deadline (API 0.1.17), so `Promise.all` of many lists is fine. Every limit:
+  songstress.app/docs/develop/api/#limits.
 - **Observe and add, never replace.** Hooks tell what happened and cannot refuse or delay it. A provider answers
   beside Songstress's own sources, switched off or last until the admin orders them.
-- **Where each part shows** (SPEC §6). A phone draws what the server renders (pages, panels, status items) and no
-  overlay; a phone build from a store runs no client code, and neither do the Windows and Linux desktops yet. So a
-  feature people should have everywhere is a server page or status item, and client code adds what follows one
-  device live: an overlay, a canvas. A renderer reads `client.capabilities` in its context to draw for the app at hand.
+- **Where each part shows** (SPEC §6). A phone draws what the server renders (pages, panels). Its player is
+  Songstress's own, whatever is installed: no status item, no `now-playing` panel and no overlay, by design; a phone
+  build from a store runs no client code. So a feature people should have everywhere is a server page, or a server
+  panel on Home or on an album's, an artist's or a playlist's page; a status item and a `now-playing` panel are for
+  the web and the desktop, and client code adds what follows one device live: an overlay, a canvas. A renderer reads
+  `client.capabilities` in its context to draw for the app at hand.
+- **A command's page shows what it changed.** A page, a panel, a status item or an overlay the server entry renders
+  is drawn again once a command run from it ends (API 0.1.17), unless it answered a `navigate`; a text field's
+  letters and a slider's moves draw nothing more. So a command needs no `refresh` and no `ui.refresh` for its own
+  change: answer what it should say (a `toast`), or nothing. A notice's button is not the page's: the command it
+  runs calls `ui.refresh` for what it changed. An app older than 0.1.17 draws it only on a `refresh` and leaves out
+  `client.capabilities.redraws`: one line serves it, `if (!context.client?.capabilities.redraws) await
+  songstress.ui.refresh({ page: 'recent' }, { userId: context.userId })`.
 - **Redraws are paced.** `songstress.ui.refresh(target)` from the server entry draws a page, a panel, a status item
-  or an overlay again once every five seconds at most (an ask inside them is drawn once when they end, never lost);
-  from client code at once, an ask made while that render is on its way drawn once more when it answers. What
+  or an overlay again once every five seconds at most (an ask inside them is drawn once when they end, never lost),
+  on every app the member has open; it is for a change that comes from elsewhere (a job, a hook, another member).
+  From client code at once, an ask made while that render is on its way drawn once more when it answers. What
   must change at once is a mounted component of client code, whose own state redraws it; it needs no refresh.
 - **Two profiles.** `check` holds the manifest to what a server installs. `--profile listing` adds what the
   Marketplace asks on top: `about`, `license`, `repository` (a GitHub address), one category, a 512 by 512 PNG `icon`
@@ -245,7 +283,7 @@ store.
 | A button, menu item, setting, page, panel or status item | the **declared interface** | contributions.md, Interface; SPEC §5, §10 |
 | A page with state, controls, lists, pixels of its own | **components** in JSX (`--template components`) | components.md; SPEC §10, Components |
 | A sidebar entry with a badge, a box above the app, context keys, a status set from code, its own HTML inside the app | **surfaces** (`--template overlay`, `--template view`) | [surfaces.md](references/surfaces.md); SPEC §10, Surfaces and Views |
-| Something that reacts to the music as it plays: a pet, a visualiser, a line about the song | a **component of client code** reading `usePlayer()` (an overlay, a panel, a page), with a server page or status item for the phones | components.md, Following the player; surfaces.md |
+| Something that reacts to the music as it plays: a pet, a visualiser, a line about the song | a **component of client code** reading `usePlayer()` (an overlay, a panel, a page), with a server page or panel for the phones | components.md, Following the player; surfaces.md |
 | Changing a member's favourites or playlists, reading their history or top lists, asking the player, the app's events, files and uploads, asking for songs, signing a webhook | **data and the app** (`--template full`'s notes) | [data.md](references/data.md); SPEC §7, §8, §9 |
 | Work on a schedule, an HTTP endpoint, a sign-in to a service | **jobs**, **routes**, **signIn** | contributions.md; SPEC §5, §9 |
 | New colours for the apps | a **theme** (`--template theme`) | contributions.md, Themes; SPEC §12 |

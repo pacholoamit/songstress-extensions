@@ -17,6 +17,14 @@
 // They are stale when the API or the example moves: then fixtures.test.ts
 // fails, and "pnpm --dir packages/extensions fixtures:record" writes them
 // again. Run the Go tests after: they must agree with both.
+//
+// Each is built from this package alone, wherever it sits: in Songstress's
+// repository, vendored into another (the official extensions' `sdk/`) or
+// installed from npm. A bundle names each file it holds in a comment, from
+// where the build ran; one installed is named from its own `node_modules/`
+// on (fromItsPackage), so the pnpm store's layout is in no fixture. The one
+// fixture that needs Songstress's repository, the starter's view (the
+// starter sits beside the SDK there), is built only where IN_SONGSTRESS.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
@@ -30,12 +38,21 @@ import { API_VERSION } from '../version'
 
 const inPackage = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
 
+/** This package in Songstress's own repository, where the starter (create-songstress-extension) sits beside it and
+ * the Go server reads the fixtures: false in a copy vendored elsewhere or installed from npm. */
+export const IN_SONGSTRESS = existsSync(inPackage('../../apps/pocketbase/go.mod'))
+
+/** A bundle as a fixture keeps it: each module comment that names an installed file names it from its own package's
+ * `node_modules/` on (`// node_modules/preact/dist/preact.mjs`), never by the path to wherever the store sits. */
+export const fromItsPackage = (code: string): string => code.replace(/^(\s*\/\/ )[^\n]*node_modules\//gm, '$1node_modules/')
+
 export const PERMISSIONS_FILE = inPackage('testdata/api-permissions.json')
 export const TUNELOG_FILE = inPackage('testdata/tunelog.server.generated.js')
 export const TUNELOG_PACKAGE_FILE = inPackage('testdata/tunelog.songstress')
 export const COMPONENTS_FILE = inPackage('testdata/components.server.generated.js')
 
 export const ROWS_VIEW_FILE = inPackage('src/test/views/rows.built.html')
+export const SIZE_VIEW_FILE = inPackage('src/test/views/size.built.html')
 export const STARTER_VIEW_FILE = inPackage('src/test/views/starter.built.html')
 
 /** The SDK's entries as an author's build resolves them, from this package's sources. */
@@ -71,7 +88,7 @@ export async function tunelogBundle(): Promise<string> {
   const code = await bundle(inPackage('examples/tunelog/src/server.ts'), {
     alias: { 'songstress/server': inPackage('src/server.ts') },
   })
-  return BUNDLE_HEADER + code
+  return BUNDLE_HEADER + fromItsPackage(code)
 }
 
 /** The conformance page of the component runtime (src/test/components.server.tsx), built as a server entry. */
@@ -79,7 +96,7 @@ export async function componentsBundle(): Promise<string> {
   const header =
     '// Written by "pnpm --dir packages/extensions fixtures:record" from src/test/components.server.tsx\n' +
     '// and the SDK it imports. Never edit it by hand.\n'
-  return header + (await bundle(inPackage('src/test/components.server.tsx'), { alias: SDK_ALIAS }))
+  return header + fromItsPackage(await bundle(inPackage('src/test/components.server.tsx'), { alias: SDK_ALIAS }))
 }
 
 /** The example as its archive: its manifest without the images it does not ship, and its built entry. */
@@ -115,7 +132,7 @@ async function builtView(id: string, files: { html: string; css: string; code: s
     await writeFile(join(folder, `src/views/${id}.ts`), files.code)
     const manifest = { contributes: { views: [{ id, title: id, path: `dist/views/${id}.html`, inApp: true }] } }
     await buildViews(folder, manifest, (input, options) => bundle(input, { ...options, alias: { 'songstress/view': inPackage('src/view.ts') } }))
-    return await readFile(join(folder, `dist/views/${id}.html`), 'utf8')
+    return fromItsPackage(await readFile(join(folder, `dist/views/${id}.html`), 'utf8'))
   } finally {
     await rm(folder, { recursive: true, force: true })
   }
@@ -129,7 +146,14 @@ export async function rowsView(): Promise<string> {
   return builtView('rows', { html, css: 'p,i{display:block;overflow:hidden;height:4px}\n', code: readFileSync(inPackage('src/test/views/rows.ts'), 'utf8') })
 }
 
-/** The starter's view template (create-songstress-extension's template/code/src/views/scope), built. */
+/** The SDK's own view that says its size (src/test/views/size.ts), built: the stub opens it on a page and in an overlay. */
+export async function sizeView(): Promise<string> {
+  const html = '<main><p id="opened">Not told</p><p id="now">No change</p></main>\n'
+  return builtView('size', { html, css: 'p{margin:0}\n', code: readFileSync(inPackage('src/test/views/size.ts'), 'utf8') })
+}
+
+/** The starter's view template (create-songstress-extension's template/code/src/views/scope), built: only in
+ * Songstress's repository (IN_SONGSTRESS), where the starter sits beside this package. */
 export async function starterView(): Promise<string> {
   const at = (ending: string) => readFileSync(inPackage(`../create-songstress-extension/template/code/src/views/scope.${ending}`), 'utf8')
   return builtView('scope', { html: at('html'), css: at('css'), code: at('ts') })

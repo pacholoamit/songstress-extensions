@@ -23,10 +23,12 @@ export interface ForUser {
 export interface SettingChange {
   /** The setting's key. */
   key: string
-  /** The new value; undefined when the setting was cleared. A secret's value
-   * is never handed to code in an app. */
+  /** What `get` answers at that moment: the value saved, or, cleared, the
+   * setting's default, else undefined. A secret's value is told to the
+   * server entry, which reads it, and never handed to code in an app. */
   value: SettingValue | undefined
-  /** The member whose setting it is, for a setting of scope "user". */
+  /** The member whose own setting it is (scope "user"), as the server entry
+   * is told it; code in an app hears only its member's own, with no id. */
   userId?: string
 }
 
@@ -47,8 +49,17 @@ export interface Settings {
    */
   get<Value extends SettingValue = SettingValue>(key: string): Promise<Value | undefined>
   /** Hears each change to a setting this side can read, for as long as the
-   * entry is running. A change does not start an entry: code that is started
-   * later reads the setting when it needs it.
+   * entry is running, with what `get` answers then (cleared, its default).
+   * A change does not start an entry: code that is started later reads the
+   * setting when it needs it. In an app, each save of a
+   * setting its code reads: the member's own or the server's in Settings,
+   * and this device's (never a secret).
+   * On the server (API 0.1.17), each save of the server's setting or a
+   * member's own (named by `userId`) that changed what `get` answers, a
+   * secret's too; told after the save is kept, never before, and as a hook
+   * is: once, one at a time with the extension's hooks, nothing of the save
+   * waiting for it, and dropped under a flood (64 events of the extension
+   * waiting already).
    * @param listener - Called with each change.
    * @example
    * ```ts

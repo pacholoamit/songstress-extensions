@@ -290,6 +290,24 @@
                   "view": "visualiser"
                 }
               }
+            },
+            {
+              "title": "Your settings of it",
+              "action": {
+                "type": "navigate",
+                "to": {
+                  "extension": "settings"
+                }
+              }
+            },
+            {
+              "title": "Its page in Manage",
+              "action": {
+                "type": "navigate",
+                "to": {
+                  "extension": "manage"
+                }
+              }
             }
           ]
         },

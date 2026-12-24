@@ -117,10 +117,11 @@ extension never paints over Songstress.
   `songstress/ui`'s components; in client code they keep state and take functions as handlers
   ([components.md](components.md)).
 - **An HTML page of its own**: a `view`, opened in the browser apart from the app, with no `songstress` API; with
-  `inApp` (API 0.1.13), drawn inside the web app in Chromium on a computer, its code in a worker
+  `inApp` (API 0.1.13), drawn inside the web app in Chromium on a computer and the Windows desktop, its code in a worker
   ([surfaces.md](surfaces.md)). A phone build from a store opens no view (SPEC §6): offer a page for what must work
   everywhere.
-- **Drawn again**: an app draws a page, a panel, a status item or an overlay when it shows, on a `refresh` action, and
+- **Drawn again**: an app draws a page, a panel, a status item or an overlay when it shows, on a `refresh` action,
+  once a command run from one the server entry renders ends (unless it answered a `navigate`; API 0.1.17), and
   on `songstress.ui.refresh(target)` (the server entry names the member, `{ userId }`), once every five seconds at
   most a target: an ask inside them is drawn once when they end. A server status item that follows plays is
   refreshed from a hook; what must move at once is a mounted component of client code ([components.md](components.md)).
@@ -129,8 +130,8 @@ extension never paints over Songstress.
   `readStatus`, `readAction`): a component an app does not know shows as "needs a newer app", a tree over
   `UI_CAPS` (1,500 nodes, 200 rows an answer, and the rest) is not drawn. The mock host's `render` reads through
   them, so a test that renders a page sees what every app draws. Icons are `ICON_NAMES`, from the same entry.
-- The starter's `--template page` is a page in the sidebar, `--template client` a status item from code in each
-  app, `components` a page with state, `overlay` a box above the app, and `view` an in-app view.
+- The starter's `--template page` is a page in the sidebar, `--template client` a status item from code in the web
+  and desktop apps, `components` a page with state, `overlay` a box above the app, and `view` an in-app view.
 
 ## Jobs, routes and sign-in
 
@@ -141,7 +142,7 @@ SPEC §5 and §9.
   28 seconds: keep your place in `storage` and call `run.again()` to go on; `jobs.start(id, input, { after, userId })`
   queues one later or for a member (SPEC §9, Jobs). Test it with the mock host's `runJob(id, { input, userId })`,
   which hands back each progress and whether it asked to go on; what the code queued with `jobs.start` is in the
-  mock host's `started`.
+  mock host's `started`, one open run a job as on the server (a start while it waits or runs answers its id).
 - **An HTTP endpoint for signed-in callers**: a `route` under the extension's own prefix, JSON in and out, the
   member named by `request.userId`. Needs `routes`. Test it with `request(id, { params, query, body, userId })`,
   which answers what Songstress passes on (a redirect is refused).
@@ -164,13 +165,13 @@ pages): the SPEC's "What no theme reaches" lists them, so do not promise to rest
 
 SPEC §1 and §6. Use **`entry.server`** unless the extension must follow one device's player live or react at once
 in that app: server code reaches every app, phones included, and runs while no app is open. Client code runs in one
-app's sandbox while it is open, phone store builds and the Windows and Linux desktops leave it out, it is stopped in
+app's sandbox while it is open, phone store builds leave it out, it is stopped in
 the background, and the app may start it again at any time: it reads what it shows each time it starts
 ([components.md](components.md), "Following the player"). An entry is one bundled script; `songstress build` makes it
 from `src/server.ts` or `src/client.ts`.
 
-Many extensions use both. The server entry renders what every app shows (a page, a status item), since a store's
-phone build runs no client code and no phone draws an overlay; client code adds what follows this device live (an
-overlay, a canvas, a component reading `usePlayer()`). The two share the member's store: what the server keeps with
-`{ userId }` is what that member's client code reads, and `useStored` and a stored store follow each write by
-themselves (0.1.16): no message needed.
+Many extensions use both. The server entry renders what every app shows (a page, a panel), since a store's phone
+build runs no client code and no phone draws an overlay or a status item; client code adds what follows this device
+live (an overlay, a canvas, a component reading `usePlayer()`). The two share the member's store: what the server
+keeps with `{ userId }` is what that member's client code reads, and `useStored` and a stored store follow each write
+by themselves (0.1.16): no message needed.

@@ -1,0 +1,9 @@
+{
+  "permissions": { "routes": {} },
+  "contributes": {
+    "routes": [
+      { "id": "hello", "method": "GET", "path": "/hello/:name" },
+      { "id": "progress", "method": "GET", "path": "/progress" }
+    ]
+  }
+}

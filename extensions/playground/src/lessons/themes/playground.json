@@ -1,0 +1,12 @@
+{
+  "$schema": "https://songstress.app/schema/theme/v1.json",
+  "dark": {
+    "seed": "#3dd6c6",
+    "colors": { "background": "#0b1517", "text": "#e8f6f4", "accent": "#3dd6c6" },
+    "glow": ["#3dd6c6", "#2b7fff"]
+  },
+  "light": {
+    "seed": "#0b7d74",
+    "colors": { "background": "#f3fbfa", "text": "#0e2422", "accent": "#0b7d74" }
+  }
+}

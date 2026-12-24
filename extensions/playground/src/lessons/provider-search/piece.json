@@ -1,0 +1,9 @@
+{
+  "contributes": {
+    "providers": {
+      "search": [{ "id": "playground", "name": "Playground practice", "types": ["track", "album", "artist"] }],
+      "lookup": [{ "id": "playground", "name": "Playground practice", "types": ["track", "album", "artist"] }],
+      "links": [{ "id": "playground", "name": "Playground practice", "patterns": ["playground.example"] }]
+    }
+  }
+}

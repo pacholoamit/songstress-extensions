@@ -2,7 +2,9 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "types": [
-      "node"
+      "node",
+      "songstress/sandbox",
+      "songstress/sandbox/canvas"
     ],
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
@@ -11,6 +13,8 @@
   "include": [
     "index",
     "extensions/*/src",
+    "extensions/*/test",
+    "extensions/*/scripts",
     "*.test.ts",
     "*/*.test.ts",
     "extensions/*/*.test.ts"

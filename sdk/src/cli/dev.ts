@@ -62,8 +62,9 @@ export async function dev(options: DevOptions): Promise<void> {
   let pushed = { id: '', digest: '' }
   const round = async () => {
     try {
-      for (const entry of await build(folder)) built.add(entry)
-      const { archive } = await pack(folder)
+      const made = await build(folder)
+      for (const entry of made) built.add(entry.path)
+      const { archive } = await pack(folder, made)
       const digest = createHash('sha256').update(archive).digest('hex')
       if (digest === pushed.digest) return
       const install = await server.push(archive)
@@ -75,14 +76,16 @@ export async function dev(options: DevOptions): Promise<void> {
     }
   }
   const rounds = serial(round)
-  await rounds()
   const settle = options.settleMs ?? 200
   let timer: ReturnType<typeof setTimeout> | undefined
+  // Watching from before the first round, so a file saved while it builds (a ?raw import's too) is built next,
+  // never lost: a file system keeps no change from before its watcher starts.
   watch(folder, { recursive: true, signal }, (_event, file) => {
     if (file && quiet(file.split('\\').join('/'), built)) return
     clearTimeout(timer)
     timer = setTimeout(() => void rounds(), settle)
   }).on('error', (error) => say(`not watching: ${error.message}`))
+  await rounds()
   await aborted(signal)
   clearTimeout(timer)
 }

@@ -1,0 +1,5 @@
+{
+  "contributes": {
+    "pages": [{ "id": "screen", "title": "Practice screen", "render": "server", "icon": "list" }]
+  }
+}

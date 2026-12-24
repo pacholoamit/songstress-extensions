@@ -1,0 +1,17 @@
+{
+  "contributes": {
+    "overlays": [
+      {
+        "id": "practice",
+        "title": "Playground practice",
+        "size": { "width": 280, "height": 140 },
+        "render": "server",
+        "anchor": "bottom-end",
+        "interactive": true,
+        "when": "ctx.overlay"
+      }
+    ],
+    "commands": [{ "id": "overlays-done", "title": "Finish the practice overlay", "run": "server" }],
+    "menus": { "overlay/menu": [{ "command": "overlays-done", "when": "overlay == 'practice'" }] }
+  }
+}

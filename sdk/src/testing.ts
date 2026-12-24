@@ -12,10 +12,12 @@
 // run, a route's request), answers the store, the
 // secrets and the settings from memory, and hands the network to a function
 // of the test's. Given the manifest it also refuses what a real host refuses
-// for the same reason: a call whose permission the manifest does not ask for,
-// a request to a host it does not name, a hook it does not list, and a page,
-// job or route it does not declare. It runs no sandbox: limits, deadlines and
-// what a member granted are a real server's to show (`songstress dev`).
+// for the same reason: a call or a register whose permission the manifest
+// does not ask for, a request to a host it does not name, a hook it does not
+// list, and a page, job or route it does not declare; what the admin and each
+// member granted are `granted` and `library.yes`, and `setGranted` changes
+// them. It runs no sandbox: limits and deadlines are a real server's to show
+// (`songstress dev`).
 
 export { createMockHost } from './testing/host'
 export { mount } from './testing/mounting'

@@ -470,6 +470,47 @@ const instants = (cells: unknown[]) => ({
   rows: cells.map((cell, at) => ({ id: `i${at}`, cells: [cell] })),
 })
 
+// A node drawn with `children: []` holds none given: an expandable one (its
+// nodes not loaded yet) still opens, and one that is not is a leaf.
+const LAZY_NODES = (children?: []) => ({
+  type: 'tree',
+  nodes: [
+    { type: 'node', id: 'jazz', title: 'Jazz', expandable: true, ...(children && { children }) },
+    { type: 'node', id: 'pop', title: 'Pop', ...(children && { children }) },
+  ],
+})
+const lazyNodes: RefusedCase = {
+  name: 'tree nodes whose children are an empty list: an expandable one still opens',
+  kind: 'page',
+  tree: detail([LAZY_NODES([]) as unknown as Block]),
+  apps: detail([LAZY_NODES() as unknown as Block]) as DrawnDetail,
+  server: detail([LAZY_NODES() as unknown as Block]) as DrawnDetail,
+}
+
+// A row, a card, a tree's node and a table's row with no id (none, an empty
+// one, a number) are drawn by no app: every reader leaves each out, and keeps
+// the rows around it (the SDK's log says which, src/ui/runtime/unnamed.ts).
+type Item = { id?: unknown } & Record<string, unknown>
+const withIds = (items: Item[]) => items.filter((item) => typeof item.id === 'string' && item.id !== '')
+const UNNAMED_BLOCKS = (keep: (items: Item[]) => Item[]) => [
+  { type: 'list', title: 'Rows', items: keep([{ type: 'row', title: 'No id' }, { type: 'row', id: 'kept', title: 'Kept' }, { type: 'row', id: '', title: 'An empty id' }, { type: 'row', id: 7, title: 'A number' }]) },
+  { type: 'shelf', title: 'Cards', items: keep([{ type: 'card', title: 'No id' }, { type: 'card', id: 'kept', title: 'Kept' }]) },
+  { type: 'tree', nodes: keep([{ type: 'node', id: 'kept', title: 'Kept', children: [{ type: 'node', title: 'No id' }, { type: 'node', id: 'under', title: 'Under' }] }]) },
+  { type: 'table', columns: [{ id: 'name', title: 'Name' }], rows: keep([{ cells: [{ type: 'text', text: 'No id' }] }, { id: 'kept', cells: [{ type: 'text', text: 'Kept' }] }]) },
+]
+const keptOf = (items: Item[]) =>
+  withIds(items).map((item) => {
+    const children = (item as { children?: Item[] }).children
+    return children ? { ...item, children: withIds(children) } : item
+  })
+const unnamedRows: RefusedCase = {
+  name: 'a row, a card, a tree’s node and a table’s row with no id, an empty one or a number: none is drawn, the rest are',
+  kind: 'page',
+  tree: detail(UNNAMED_BLOCKS((items) => items) as unknown as Block[]),
+  apps: detail(UNNAMED_BLOCKS(keptOf) as unknown as Block[]) as DrawnDetail,
+  server: detail(UNNAMED_BLOCKS(keptOf) as unknown as Block[]) as DrawnDetail,
+}
+
 const refused: RefusedCase[] = [
   { name: 'a tree 17 deep', kind: 'page', tree: detail([nested(16)]), apps: 'too-large', server: 'too-large' },
   {
@@ -749,6 +790,6 @@ const NOTE = 'Written by "pnpm --dir packages/extensions ui-trees:record" from s
 /** Each file of testdata/ui-v3/ by name, as the folder keeps it. */
 export function uiTreesV3Fixtures(): Record<string, string> {
   const files = Object.entries(FILES).map(([name, file]) => [name, `${JSON.stringify({ note: NOTE, ...file }, null, 2)}\n`])
-  const cases = `${JSON.stringify({ note: NOTE, readers: BOTH, cases: [...refused, refusedFiles, ...dayCases] }, null, 2)}\n`
+  const cases = `${JSON.stringify({ note: NOTE, readers: BOTH, cases: [...refused, refusedFiles, ...dayCases, lazyNodes, unnamedRows] }, null, 2)}\n`
   return Object.fromEntries([...files, ['refused.json', cases]])
 }

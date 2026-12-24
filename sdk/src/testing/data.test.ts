@@ -80,14 +80,22 @@ describe("the kit's player beyond the table", () => {
 })
 
 describe("the kit's lists in an app", () => {
-  it('are ten at once, then one a second, as an app counts them', async () => {
+  it('are ten at once, then one a second, as an app paces them: the next waits its second', async () => {
+    vi.useFakeTimers()
     const host = createMockHost({ side: 'client', library: { songs: [{ id: 's1', title: 'A', artist: 'B' }] } })
     try {
       const { songstress } = await import('../client')
       for (let i = 0; i < 10; i++) await songstress.library.listSongs()
-      await expect(songstress.library.getLyrics('s1')).rejects.toMatchObject({ code: 'limit-exceeded' })
+      const lyrics = vi.fn()
+      const asked = songstress.library.getLyrics('s1').then(lyrics)
+      await vi.advanceTimersByTimeAsync(999)
+      expect(lyrics).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      await asked
+      expect(lyrics).toHaveBeenCalledTimes(1)
     } finally {
       host.remove()
+      vi.useRealTimers()
     }
   })
 })

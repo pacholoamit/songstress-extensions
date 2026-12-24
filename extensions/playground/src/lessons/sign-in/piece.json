@@ -1,0 +1,8 @@
+{
+  "permissions": { "secrets": {} },
+  "contributes": {
+    "signIn": { "scope": "user", "title": "Playground practice service" },
+    "commands": [{ "id": "sign-in-check", "title": "Check my practice account", "run": "server", "icon": "key" }],
+    "menus": { "settings/actions": [{ "command": "sign-in-check", "when": "signedIn" }] }
+  }
+}

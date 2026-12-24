@@ -52,13 +52,15 @@ Each has an example in the API reference (https://songstress.app/docs/develop/re
 | Controls | `Button`, `IconButton`, `Menu` with `MenuOption`, `Switch`, `Checkbox`, `Slider`, `Select`, `Segmented`, `TextInput`, `SearchField`, `DatePicker` |
 | Collections | `List` with `ListItem`, `Table`, `Tree` with `TreeItem`, `Shelf` with `MediaCard` |
 | The library | `SongItem`, `AlbumItem`, `ArtistItem`, `PlaylistItem` (by library id, drawn as Songstress draws them, with their own menus), `PlayButton` |
-| Pixels of its own | `Canvas` (client code, the web and the macOS desktop) |
+| Pixels of its own | `Canvas` (client code, the web and the macOS and Windows desktops) |
 
 - Room is a step (`Space`: `none`, `xsmall`, `small`, `medium`, `large`, `xlarge`), colour a meaning (`tone`:
   `default`, `muted`, `accent`, `success`, `warning`, `danger`, `info`), a button's weight an `Emphasis` (`primary`,
   `secondary`, `quiet`, `danger`). Never a pixel.
 - Every component takes `key` (its name among its siblings: it keeps its place and what was typed), `grow` (it takes
   the room left in an `HStack`) and `width` (`fill` or `hug`).
+- Each `ListItem`, `MediaCard`, `TreeItem` and table row has an `id`, a text unique in its list: one with none is
+  drawn by no app, and the SDK's log names the list and the rows to give one (API 0.1.17).
 - A component of the extension's own is a function of props that answers these. A node written by hand is kept
   inside an element as written, so a tree can be built from both.
 - Icons are `ICON_NAMES` (`add`, `album`, `headphones`, `music`, `refresh`, `settings`, `trash`…).
@@ -94,7 +96,9 @@ const forget = (
 its command with the value as `input.value`.
 
 A tree's node: `open` is how it stands at first. The app keeps what the person opens and closes, and tells
-`onExpand` `{ id, open }`; the tree's `open` does not take it back.
+`onExpand` `{ id, open }`; the tree's `open` does not take it back. A lazy node is `expandable` with its children
+not loaded: `{list?.map(...)}` while `list` is undefined, or an empty list, is no children, and the node still opens
+(API 0.1.17; before it, write no children at all).
 
 ## Client code: state, mounted
 
@@ -207,7 +211,7 @@ const dot = (
 )
 ```
 
-- Only the web and the macOS desktop from 13.3 draw one. Read `client.capabilities.canvas` (the render context's
+- Only the web, the Windows desktop and the macOS desktop from 13.3 draw one. Read `client.capabilities.canvas` (the render context's
   `client`, or `songstress.host.info()`) and draw something else where it is false: the phones show a line saying
   where it can be seen.
 - Two canvases a tree at most; never on the server. A `draw` that throws three times in a row stops until the next
@@ -240,8 +244,15 @@ it('adds one at each press', async () => {
   mounts an element. Both answer a `Mounted`: `press(name)`, `change(name, value)`, `submit(name?)` (by key, id, label
   or title, the first that names one part; each answers the action the app would carry out next), `draw(name,
   context)` and `pointer(name, { kind, x, y })` for a canvas, `rerender`, `unmount`, `tree`, `renders`, `error`.
-- A press answers the action and carries out nothing more. A server page's control answers its `invoke`, which
-  the app would run: the test runs it, `host.run(action.command, action.input)`, then renders the page again.
+- A press answers the action and carries out what an app carries out with no person and no device (0.1.17): a
+  `play` or a `queue` on `host.player`, with the hooks an app tells then (`onTrackChange`, `onPlay`,
+  `onQueueChange`, as after the code's own asks of the player); a `navigate` into `host.navigated`; a `refresh`,
+  rendered again; a `confirm`, answered yes. A use
+  of a control client code hears is a person's press. A server page's control answers its `invoke`, which
+  the app would run: the test runs it, `host.run(action.command, action.input)`, and the page is rendered again once
+  it ends, as an app draws it (0.1.17; not after a `navigate`, nor after a text field's or a slider's change): read
+  `tree` straight after. A `ui.refresh` the code makes renders every held target it names, for the member it names
+  (client code's: its own app's), as the apps do; none held, nothing.
 - `tree` of a page or a panel is the reader's answer, `{ ok: true, tree }` (the screen is `page.tree.tree`) or
   `{ ok: false, reason }`; of a status item, the item or null.
 - A JSX `key` is a name, and it comes before the title: two lists keyed by the same values make each key name two
@@ -261,6 +272,9 @@ it('adds one at each press', async () => {
   `useStored`, and read the player with `usePlayer()` ([Following the player](#following-the-player)).
 - **A `ui.refresh` at each event**: from the server entry a target is drawn again once every five seconds at most. Let a mounted
   component's state redraw it.
+- **A `refresh` or a `ui.refresh` after a command's own change**: a server page is drawn again once a command run from
+  it ends (0.1.17). Answer the `toast` alone; call `ui.refresh` only where `context.client?.capabilities.redraws` is
+  not true (an app older than 0.1.17).
 - **A colour, a font, a size in pixels**: there is no prop for them. Say a `tone`, a `style`, a step.
 - **`usePlayer` that never moves**: list its client hooks in the manifest and ask for `listening.read`.
 - **`engines.songstress` below `^0.1.12`**: `check` warns of each component and hook imported, and each node only

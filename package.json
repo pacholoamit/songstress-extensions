@@ -9,12 +9,13 @@
     "node": ">=24.3"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p extensions/codex-pets && pnpm --dir sdk typecheck && pnpm --dir theme typecheck",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p extensions/codex-pets && tsc --noEmit -p extensions/playground && pnpm --dir sdk typecheck && pnpm --dir theme typecheck",
     "lint": "oxlint && pnpm --dir sdk lint",
     "test": "vitest run && pnpm --dir sdk test && pnpm --dir theme test",
     "check": "songstress check extensions",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check",
-    "dev": "node --env-file-if-exists=.env sdk/src/cli/main.ts dev"
+    "dev": "node --env-file-if-exists=.env sdk/src/cli/main.ts dev",
+    "manifest:playground": "node extensions/playground/scripts/manifest.ts"
   },
   "devDependencies": {
     "@songstress/theme": "workspace:theme",

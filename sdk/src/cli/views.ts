@@ -16,6 +16,7 @@ import { parse } from 'parse5'
 import { isPlainPath } from '../paths.ts'
 import { VIEW_CAPS, type ViewWeight, viewWeight } from '../ui/viewContract.ts'
 import type { Finding } from './check.ts'
+import { broughtIn, type Built, type RawImport } from './raw.ts'
 import { insideLiteral } from './source.ts'
 import { VIEW_RUNNER } from './viewRunner.ts'
 
@@ -103,8 +104,9 @@ async function codeOf(stem: string): Promise<string | undefined> {
   return undefined
 }
 
-/** Bundles one file of code, as an entry is bundled (build.ts hands its own bundler). */
-type Bundler = (input: string, options: { cwd: string }) => Promise<string>
+/** Bundles one file of code, as an entry is bundled (build.ts hands its own bundler), adding each file it takes as
+ * text to `raw`. */
+type Bundler = (input: string, options: { cwd: string; raw: RawImport[] }) => Promise<string>
 
 /** What `songstress build` makes a view of, from src/: its markup, its sheet and its code's file. */
 async function sourcesOf(folder: string, path: string): Promise<{ markup: string; css?: string; code?: string } | undefined> {
@@ -115,34 +117,52 @@ async function sourcesOf(folder: string, path: string): Promise<{ markup: string
   return { markup: markupOf(html), css: await readFile(`${stem}.css`, 'utf8').catch(() => undefined), code: await codeOf(stem) }
 }
 
-/** One view's file, built from src/ and weighed as the app will weigh it; undefined when there is no markup. */
-async function builtView(folder: string, view: InApp, bundle: Bundler): Promise<string | undefined> {
+/** One view's file, built from src/ and weighed as the app will weigh it; undefined when there is no markup. Each
+ * file its code takes as text is added to `raw`. */
+async function builtView(folder: string, view: InApp, bundle: Bundler, raw: RawImport[]): Promise<string | undefined> {
   const sources = await sourcesOf(folder, view.path)
   if (!sources) return undefined
-  const document = viewDocument(view, sources.markup, sources.css, sources.code ? await bundle(sources.code, { cwd: folder }) : undefined)
+  const document = viewDocument(view, sources.markup, sources.css, sources.code ? await bundle(sources.code, { cwd: folder, raw }) : undefined)
   const weight = weightOf(document)
   const heavy = overWeight(weight)
   if (heavy) throw new Error(`The view ${view.id} holds ${heavy}: make it lighter.`)
   if (weight.passwordStyle) throw new Error(`The view ${view.id} ${DRESSED}.`)
   const bytes = Buffer.byteLength(document)
-  if (bytes > VIEW_CAPS.fileBytes) throw new Error(`The view ${view.id} is ${bytes} bytes built, and an in-app view is 2 MiB at most: a server refuses it (view-too-large).`)
+  if (bytes > VIEW_CAPS.fileBytes) {
+    throw new Error(`The view ${view.id} is ${bytes} bytes built, and an in-app view is 2 MiB at most: a server refuses it (view-too-large).${broughtIn([{ path: view.path, raw }])}`)
+  }
   return document
 }
 
-/** The in-app views built, by their paths in the package. */
-export async function buildViews(folder: string, manifest: object, bundle: Bundler): Promise<string[]> {
-  const built: string[] = []
+/** A file the build made, and its text, before it is written. */
+export interface Made extends Built {
+  readonly text: string
+}
+
+/** Writes what a build made, each file at its path in the folder; what was built, without the text. */
+export async function written(folder: string, made: readonly Made[]): Promise<Built[]> {
+  for (const { path, text } of made) {
+    await mkdir(dirname(join(folder, path)), { recursive: true })
+    await writeFile(join(folder, path), text)
+  }
+  return made.map(({ path, raw }) => ({ path, raw }))
+}
+
+/** The in-app views built, each by its path in the package with the files its code took as text, none written. */
+export async function madeViews(folder: string, manifest: object, bundle: Bundler): Promise<Made[]> {
+  const made: Made[] = []
   for (const view of inAppViews(manifest)) {
     // Read and written inside the folder alone: check reads the manifest, build does not.
     if (!isPlainPath(view.path)) throw new Error(`The view ${view.id} is at ${view.path}, which is no plain path inside the package.`)
-    const document = await builtView(folder, view, bundle)
-    if (document === undefined) continue
-    await mkdir(dirname(join(folder, view.path)), { recursive: true })
-    await writeFile(join(folder, view.path), document)
-    built.push(view.path)
+    const raw: RawImport[] = []
+    const document = await builtView(folder, view, bundle, raw)
+    if (document !== undefined) made.push({ path: view.path, raw, text: document })
   }
-  return built
+  return made
 }
+
+/** The in-app views built and written. */
+export const buildViews = async (folder: string, manifest: object, bundle: Bundler): Promise<Built[]> => written(folder, await madeViews(folder, manifest, bundle))
 
 /** What the app takes out of a view's markup, as check names it: the first of each kind. */
 const STRIPPED: readonly (readonly [RegExp, string])[] = [
@@ -194,12 +214,12 @@ export async function viewsUnfit(folder: string, manifest: object): Promise<Find
   return found
 }
 /** Where each in-app view is drawn, as check tells its author: inside the app in Chromium browsers on a computer
- * alone, whose frames have a process of their own; in the browser everywhere else. */
+ * and in the Windows desktop alone, whose frames have a process of their own; in the browser everywhere else. */
 export function viewsWhere(manifest: object): Finding[] {
   const views = (manifest as { contributes?: { views?: { inApp?: boolean }[] } }).contributes?.views ?? []
   return inAppViews(manifest).map((view) => ({
     code: 'VIEW_IN_APP_WHERE',
     pointer: `/contributes/views/${views.indexOf(view as never)}`,
-    message: `${view.id} is drawn inside the app in Chromium browsers on a computer (Chrome, Edge and the others built on Chromium); in a phone's or a tablet's browser, Safari, Firefox, the desktop apps and the phones' apps it opens in the browser.`,
+    message: `${view.id} is drawn inside the app in Chromium browsers on a computer (Chrome, Edge and the others built on Chromium) and in the Windows desktop app; in a phone's or a tablet's browser, Safari, Firefox, the macOS and Linux desktop apps and the phones' apps it opens in the browser.`,
   }))
 }

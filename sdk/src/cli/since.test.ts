@@ -117,6 +117,21 @@ describe('songstress check, of a host older than the engines allow', () => {
     return folder
   }
 
+  it('warns of hosts left out for the admin to name, which a host before 0.1.17 refuses', async () => {
+    const asking = (songstress: string, network: object) => ({ engines: { songstress }, permissions: { network: { reason: 'Reach your server.', ...network } } })
+    const folder = await extension()
+    const [found, ...more] = await newerThanEngines(folder, asking('^0.1.11', {}))
+    expect(more).toEqual([])
+    expect(found).toEqual({
+      code: 'ENGINE_FIELD_NEWER',
+      pointer: '/permissions/network',
+      message:
+        '"hosts" left out, for the admin to name: hosts carry it out from API 0.1.17, and engines.songstress "^0.1.11" takes hosts from 0.1.11: ask for "^0.1.17".',
+    })
+    expect(await newerThanEngines(folder, asking('^0.1.17', {}))).toEqual([])
+    expect(await newerThanEngines(folder, asking('^0.1.11', { hosts: ['a.example'] }))).toEqual([])
+  })
+
   it('warns of a field a host before the newest it uses refuses, once, at its place', async () => {
     const manifest = {
       engines: { songstress: '^0.1.0' },
