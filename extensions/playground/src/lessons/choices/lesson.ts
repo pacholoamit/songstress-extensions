@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Choosing',
   covers: ['Select', 'Segmented', 'Menu', 'MenuOption'],
   since: '0.1.12',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`Segmented` shows two to five choices side by side: right for a few that change the view at once. `Select` folds up to 100 into a menu, with a `placeholder` while nothing is chosen. Both tell `onChange` the `value` chosen.',
     '`Menu` is a button that opens actions, not values: each `MenuOption` runs its own `onSelect`, and `destructive` marks one that removes something.',

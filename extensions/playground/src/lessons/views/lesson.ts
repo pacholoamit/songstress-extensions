@@ -21,11 +21,11 @@ export const lesson: LessonMeta = {
     'openView',
     ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'close'].map((member) => `testing:OpenedView.${member}`),
   ],
-  runs: { web: true, mac: false, phone: false, store: false },
+  runs: { web: true, desktop: true, phone: false, store: false },
   capability: 'inAppViews',
   elsewhere: {
-    title: 'In-app views draw in Chromium browsers',
-    text: 'Open this lesson in the web app, in Chrome, Edge or another Chromium browser on a computer. Everywhere else a view opens in the browser, with no API: what must work everywhere belongs in a page.',
+    title: 'In-app views draw in Chromium and on Windows',
+    text: 'Open this lesson in the Windows app, or in the web app in Chrome, Edge or another Chromium browser on a computer. Everywhere else a view opens in the browser, with no API: what must work everywhere belongs in a page.',
   },
   since: '0.1.13',
   explain: [

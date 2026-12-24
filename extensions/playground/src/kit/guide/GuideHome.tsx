@@ -1,9 +1,10 @@
 /** @jsxImportSource songstress/ui/server */
 // Home in the guide, drawn by the server where client code does not run (a
-// phone's build from a store, Windows, Linux): HomeLayout's order, as in the
-// app, from what is kept when it is drawn. Every handler is an action: the
-// search is sent (guide-find opens the guide again with what was searched),
-// and starting again asks first, then runs guide-reset for the member.
+// phone's build from a store, an app older than what runs it): HomeLayout's
+// order, as in the app, from what is kept when it is drawn. Every handler is
+// an action: the search is sent (guide-find opens the guide again with what
+// was searched), and starting again asks first, then runs guide-reset for the
+// member.
 
 import { SearchField } from 'songstress/ui'
 import { Contents, Found } from '../Contents'

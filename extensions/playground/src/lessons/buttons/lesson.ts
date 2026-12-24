@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Buttons',
   covers: ['Button', 'IconButton', 'confirmed', 'EMPHASES'],
   since: '0.1.12',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     "A button runs something when it is pressed. You say what it does and how much it stands out; Songstress draws it in the app's own look on every platform.",
     "`emphasis` is how much it stands out: `primary` for the one thing a page is for, `secondary` for the rest, `quiet` among others, `danger` for what cannot be undone. `busy` shows work under way; `disabled`, that it can't be pressed now.",

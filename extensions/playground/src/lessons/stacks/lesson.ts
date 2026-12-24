@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'components',
   title: 'Stacks',
   covers: ['Stack', 'HStack', 'Spacer', 'Divider', 'SPACES', 'ALIGNS', 'JUSTIFIES', 'WIDTHS'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     '`Stack` stands its children top to bottom, `HStack` side by side. Room is a step of `SPACES`, never a size: each app turns `gap` and `padding` into its own spacing. `align` places children across a stack, `justify` along it.',

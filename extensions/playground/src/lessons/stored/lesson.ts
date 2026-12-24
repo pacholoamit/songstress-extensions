@@ -7,7 +7,7 @@ export const lesson: LessonMeta = {
   covers: ['createStoredStore', 'useHydrated', 'useStored', 'storage.patch'],
   needs: ['storage'],
   since: '0.1.16',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`createStoredStore` keeps state under a key in your part of the store. Every surface that reads it agrees at once, on all your devices. `useStored` keeps one value, written whole.',
     'A change is sent as what changed: two writers of different fields both land; the same field goes to the later write; a field set to `null` is removed. An updater runs once. What shows is what JSON keeps: a `Date` becomes its text.',

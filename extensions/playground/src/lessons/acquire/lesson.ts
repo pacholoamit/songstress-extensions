@@ -5,10 +5,10 @@ export const lesson: LessonMeta = {
   track: 'data',
   title: 'Asking for songs',
   covers: ['library.acquire', 'permission:library.acquire'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
-    '`library.acquire` asks for songs to be brought into the library in a member’s name, as their own Acquire does: Songstress’s own sources find each one, it counts toward their daily limit, and Activity shows it as theirs. `onAcquired` or `onAcquireFailed` tells how it went.',
+    '`library.acquire` asks for songs to be brought into the library in a member’s name, as their own Add to Library does: Songstress’s own sources find each one, it counts toward their daily limit, and Activity shows it as theirs. `onAcquired` or `onAcquireFailed` tells how it went.',
     'It needs `library.acquire` and each member’s own yes. It brings music onto your server, so here it is code to read and copy, never run.',
   ],
   do: [{ text: 'Write a song you want, then copy the call.' }],

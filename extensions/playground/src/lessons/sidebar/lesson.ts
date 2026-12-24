@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'surfaces',
   title: 'Sidebar and badges',
   covers: ['ui.sidebar.setBadge', 'contributes:sidebar'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.13',
   explain: [
     'An extension adds up to five entries to the sidebar’s Extensions section, on a phone the Library tab’s Extensions group. Each opens a `page` or a `view`, or runs a `command`. `order` places them, lower first, and `when` shows one only while its condition holds.',

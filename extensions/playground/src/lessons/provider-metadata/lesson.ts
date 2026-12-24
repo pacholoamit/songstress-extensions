@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Facts and pictures',
   covers: ['providers.metadata.register', 'providers.artwork.register', 'providers.artistInfo.register'],
   needs: ['providers'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     'Three kinds fill in what a library lacks. `metadata` answers an artist’s releases and top tracks, a release’s tracks, and a track’s missing facts. `artwork` answers an artist’s photo and an album’s cover; `artistInfo` a biography and similar artists.',

@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'components',
   title: 'Text',
   covers: ['Text', 'ProseText', 'TONES'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     '`Text` is words in one of six styles. `code` keeps every space and draws in a monospace face. Colour is a meaning, one of the seven `TONES`, never a colour of your own.',

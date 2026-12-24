@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'components',
   title: 'Grids and boxes',
   covers: ['Grid', 'Box', 'Section'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     '`Grid` lays blocks in columns: 2 to 6, or `auto`, as many as the width takes. A number is the most: at a phone\'s width a grid shows two.',

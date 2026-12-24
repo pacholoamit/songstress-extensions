@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: "A component's state",
   covers: ['useState', 'useReducer', 'useRef'],
   since: '0.1.12',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     "A component keeps state while it is mounted: while the person has its page open. `useState` holds one value and redraws when you set it. `useReducer` holds one that changes in named ways, each worked out by a function of the state before.",
     '`useRef` keeps a value between draws without drawing again. All three start over when the component goes: leaving the page, or a phone stopping client code in the background.',

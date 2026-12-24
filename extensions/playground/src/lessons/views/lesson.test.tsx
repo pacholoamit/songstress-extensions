@@ -1,7 +1,7 @@
 import { type MockHost, type OpenedView, openView } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import { runsHere } from '../../kit/catalog'
-import { clientHost, lessonContext, MAC, onServer, PHONE, WEB } from '../../kit/testing'
+import { clientHost, lessonContext, MAC, onServer, PHONE, WEB, WINDOWS } from '../../kit/testing'
 import { showsDone, wordsOf } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { LESSONS } from '../index'
@@ -73,13 +73,12 @@ it('is not done by a post no view heard', async () => {
   await page.unmount()
 })
 
-it('runs where an app draws in-app views, and says where elsewhere', async () => {
+it('runs where an app draws in-app views, Windows among them, and says where elsewhere', async () => {
   const found = LESSONS.find((each) => each.id === 'views')
   if (!found) throw new Error('The In-app views lesson is not listed')
-  expect([WEB, MAC, PHONE].map((client) => runsHere(found, client))).toEqual([true, false, false])
-  // A desktop app opens an in-app view in the browser: it says so itself, whatever the lesson's own runs say.
-  expect(runsHere({ ...found, runs: { ...found.runs, mac: true } }, MAC)).toBe(false)
+  // The macOS and Linux apps open an in-app view in the browser: each app says so itself.
+  expect([WEB, WINDOWS, MAC, PHONE].map((client) => runsHere(found, client))).toEqual([true, true, false, false])
   const page = await lessonPage(PHONE)
-  expect(wordsOf(page.tree)).toContain('In-app views draw in Chromium browsers')
+  expect(wordsOf(page.tree)).toContain('In-app views draw in Chromium and on Windows')
   await page.unmount()
 })

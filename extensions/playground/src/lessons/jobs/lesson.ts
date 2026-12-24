@@ -7,7 +7,7 @@ export const lesson: LessonMeta = {
   covers: ['jobs.register', 'jobs.start', 'contributes:jobs', 'permission:jobs'],
   needs: ['jobs'],
   since: '0.1.11',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'A job is work on the server that shows in Activity while it runs. It runs by itself `every` so often or `at` a time of day, or when your code starts it with `jobs.start`.',
     'One run has 28 seconds. Longer work goes in slices: do a part, keep your place in the store, and call `run.again()`. `run.progress()` tells Activity how far it is.',

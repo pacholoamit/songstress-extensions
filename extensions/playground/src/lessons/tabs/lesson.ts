@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'components',
   title: 'Tabs and collapsibles',
   covers: ['Tabs', 'Tab', 'Collapsible'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     '`Tabs` shows one group of blocks at a time, each a `Tab` with an `id`, a `title` and an `icon`: two to six of them. A title is cut at 40 characters.',

@@ -9,7 +9,7 @@ export const lesson: LessonMeta = {
   track: 'start',
   title: 'The starter',
   covers: [],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`npm create songstress-extension` writes an extension that works: a manifest that passes `songstress check`, typed code with a test beside each part, and workflows that check every push and release every tag.',
     'A template is what it starts with, from code on the server to a theme with no code. A repository holds one extension, released by tags `v<version>`, or several, each in a folder named by its id and released by tags `<id>@<version>`.',

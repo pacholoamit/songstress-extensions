@@ -8,7 +8,7 @@ export const lesson: LessonMeta = {
   title: 'The app’s events',
   covers: hooks('onNavigate', 'onAppearanceChange', 'onVisibilityChange', 'onConnectionChange', 'onFavorite'),
   needs: ['listening.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     'Client code hears what happens around it. `onNavigate` names the page shown, by kind and id, never what a person typed. `onAppearanceChange` tells the look; `onVisibilityChange`, the app in front or behind; `onConnectionChange`, the server lost or found; `onFavorite`, a mark the member made.',

@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'shipping',
   title: 'Build and release',
   covers: ['cli:build', 'cli:pack', 'cli:dev', 'cli:--out', 'cli:--server', 'cli:--email', 'cli:SONGSTRESS_SERVER', 'cli:SONGSTRESS_EMAIL', 'cli:SONGSTRESS_PASSWORD', 'cli:SONGSTRESS_TOKEN'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`songstress build` makes each entry one script under `dist/`, with everything it imports inside. `songstress pack` builds, then writes `<id>-<version>.songstress`: the manifest, the files it names and the documents beside it, the same byte for byte wherever it is made.',
     '`songstress dev` pushes it to your own server for you alone, again on every save. A tag releases it: `v<version>` in a repository of one, `<id>@<version>` in one of several.',

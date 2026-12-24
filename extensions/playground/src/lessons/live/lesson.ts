@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'surfaces',
   title: 'Live',
   covers: ['ui.refresh', 'ui.post', 'hooks.onMessage', 'hook:onMessage', 'action:refresh'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.11',
   explain: [
     'What an extension draws is rendered when it shows, and again on a `refresh` action, a pull to refresh, or `ui.refresh` from code: client code’s at once, the server entry’s for one member at most once in five seconds. The server entry’s is drawn again, too, once a command run from it ends.',

@@ -70,6 +70,6 @@ it('runs where an app draws a canvas, and says where it does elsewhere', async (
   expect([WEB, MAC, PHONE].map((client) => runsHere(found, client))).toEqual([true, false, false])
   expect(runsHere(found, { ...MAC, capabilities: { ...MAC.capabilities, canvas: true } })).toBe(true)
   const page = await lessonPage(PHONE)
-  expect(wordsOf(page.tree)).toContain('A canvas draws on the web and Mac apps')
+  expect(wordsOf(page.tree)).toContain('A canvas draws on the web and desktop apps')
   await page.unmount()
 })

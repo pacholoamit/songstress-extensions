@@ -21,9 +21,12 @@ const MEMBER = 'member'
 /** The web app: it draws everything. */
 export const WEB: ClientInfo = { platform: 'web', ui: 3, capabilities: { clientCode: true, views: true, canvas: true, overlays: true, inAppViews: true, redraws: true } }
 
-/** The macOS app, before 13.3: no canvas, and an in-app view opens in the browser (SPEC section 6), as in every
- * desktop app. */
+/** The macOS app, before 13.3: no canvas, and an in-app view opens in the browser (SPEC section 6), as in the Linux
+ * app. */
 export const MAC: ClientInfo = { platform: 'desktop', ui: 3, capabilities: { clientCode: true, views: true, canvas: false, overlays: true, inAppViews: false, redraws: true } }
+
+/** The Windows app: it draws everything, in-app views too. */
+export const WINDOWS: ClientInfo = { ...WEB, platform: 'desktop' }
 
 /** A phone that runs client code: no canvas, overlay or in-app view. */
 export const PHONE: ClientInfo = { platform: 'ios', ui: 3, capabilities: { clientCode: true, views: true, canvas: false, overlays: false, inAppViews: false, redraws: true } }

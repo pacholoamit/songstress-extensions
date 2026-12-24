@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Scrobbles and radio',
   covers: ['providers.scrobble.register', 'providers.recommend.register'],
   needs: ['providers'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'A `scrobble` source is told of each play a member finishes, and may hear `nowPlaying` too. It needs `listening.read`, and hears only the members who said yes to it.',
     'A `recommend` source answers songs like a seed, an artist’s radio or a mix, by name and with a score: Songstress matches them to the library. Here both run in place; turned on, the source hears your real plays.',

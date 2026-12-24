@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Your listening',
   covers: ['listening.history', 'listening.top', 'listening.now', 'permission:listening.history'],
   needs: ['listening.history', 'listening.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     'This lesson reads your own listening, as you, and shows it only here. `listening.top` answers your songs, artists or albums played most in a `period`; `listening.history` your plays, newest first, a page at a time; `listening.now` what you play now, and on which device.',

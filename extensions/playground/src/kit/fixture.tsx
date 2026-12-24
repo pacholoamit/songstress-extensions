@@ -5,7 +5,7 @@
 import { Button } from 'songstress/ui'
 import type { Lesson, PracticeProps } from './types'
 
-const EVERYWHERE = { web: true, mac: true, phone: true, store: false }
+const EVERYWHERE = { web: true, desktop: true, phone: true, store: false }
 
 function Practice({ meet }: PracticeProps) {
   return <Button title="Do the first row" onPress={() => meet(0)} />
@@ -48,7 +48,7 @@ export const FIXTURE: readonly Lesson[] = [
     track: 'components',
     title: 'Components and JSX',
     covers: ['jsx', 'jsxs'],
-    runs: { web: true, mac: true, phone: false, store: false },
+    runs: { web: true, desktop: true, phone: false, store: false },
     explain: ['One paragraph.'],
     do: [{ text: 'Do the first row.' }],
   },

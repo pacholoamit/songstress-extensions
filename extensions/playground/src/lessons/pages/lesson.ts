@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'surfaces',
   title: 'Pages',
   covers: ['ui.pages.register', 'ui.navigate', 'action:navigate', 'contributes:pages'],
-  runs: { web: true, mac: true, phone: true, store: true },
+  runs: { web: true, desktop: true, phone: true, store: true },
   since: '0.1.14',
   explain: [
     'A page is a screen of its own, declared under `pages` with the entry that renders it. Its renderer, given to `ui.pages.register`, is told who looks, in which app, and the `params` it was opened with: its `RenderContext`.',

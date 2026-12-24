@@ -17,7 +17,7 @@ export const lesson: LessonMeta = {
     'permission:player.control',
   ],
   needs: ['player.control', 'listening.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     'With `player.control`, client code asks this device’s player what its own controls do: play, pause, seek, skip, shuffle, repeat and volume. `playSongs` plays songs in place of the queue right after a person pressed something of yours, or into a queue with no song; never over a paused one.',

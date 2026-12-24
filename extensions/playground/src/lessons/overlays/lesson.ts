@@ -5,11 +5,11 @@ export const lesson: LessonMeta = {
   track: 'surfaces',
   title: 'Overlays',
   covers: ['ui.overlays.register', 'ui.overlays.show', 'ui.overlays.hide', 'readOverlay', 'menu:overlay/menu', 'contributes:overlays', 'when:overlay'],
-  runs: { web: true, mac: true, phone: false, store: false },
+  runs: { web: true, desktop: true, phone: false, store: false },
   capability: 'overlays',
   elsewhere: {
-    title: 'Overlays draw on the web and Mac apps',
-    text: 'Open this lesson in the macOS app or the web app, in any browser but Firefox. A phone draws no overlay: what an extension shows there goes in a panel, a page or a notice.',
+    title: 'Overlays draw on the web and desktop apps',
+    text: 'Open this lesson in the web app or the desktop app. A phone draws no overlay: what an extension shows there goes in a panel, a page or a notice.',
   },
   since: '0.1.13',
   explain: [

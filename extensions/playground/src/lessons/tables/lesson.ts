@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'collections',
   title: 'Tables',
   covers: ['Table'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     'A `Table` is rows of cells under one to eight columns, 200 rows at most. A cell is words, a badge, a progress, or a `time`, which each app writes in the person\'s own language and time zone. A string or a number is a words cell.',

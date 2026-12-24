@@ -13,7 +13,7 @@ export const lesson: LessonMeta = {
     'permission:listening.read',
   ],
   needs: ['listening.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     'Client code follows this device’s player with your yes to `listening.read`. `player.getState` answers once; the nine player hooks tell each change as it happens, however it happened; `usePlayer` keeps a component current with both.',

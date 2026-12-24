@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'start',
   title: 'Extensions',
   covers: ['songstress', 'manifest:$schema', 'manifest:manifestVersion', 'manifest:contributes'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'An extension is a folder with a manifest, `songstress.json`, and code. The manifest declares what the extension adds and what it may do. The code attaches to what was declared, by the same ids.',
     'Code runs in two places: the server entry on your Songstress server, the client entry in each app, beside the page. Each entry imports `songstress` and reaches Songstress only through it.',

@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'collections',
   title: 'Trees',
   covers: ['Tree', 'TreeItem', 'screen:tree'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     'A `Tree` holds nodes that hold nodes. A `TreeItem` takes what a list\'s row takes; `open` is how it stands at first, then the app keeps what the person opens and closes, and tells `onExpand`.',

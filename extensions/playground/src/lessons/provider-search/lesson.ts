@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Catalogue sources',
   covers: ['registerCatalog', 'providers.search.register', 'providers.lookup.register', 'providers.links.register'],
   needs: ['providers'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.10',
   explain: [
     'A catalogue source answers three kinds: `search` (the text, the types its manifest lists, a page of each), `lookup` (a track, album, artist or playlist by its own id) and `links` (an address its `patterns` claim). `registerCatalog` registers all three under one id, from one object.',

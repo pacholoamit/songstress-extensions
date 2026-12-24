@@ -9,7 +9,7 @@ const leaf = (title: string): TreeNode =>
 // The same folders as a whole page: a tree screen. Each node that holds
 // more is `expandable`; as the person opens one, the page is rendered again
 // with its id in context.node, and answers the nodes under it alone. The
-// web and Mac apps open it in place, the phones as a page of its own.
+// web and desktop apps open it in place, the phones as a page of its own.
 export function foldersScreen(context: RenderContext): TreeScreen {
   const under: Record<string, TreeNode[]> = {
     music: [folder('albums', 'Albums')],

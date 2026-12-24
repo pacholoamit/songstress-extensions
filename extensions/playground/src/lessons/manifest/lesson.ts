@@ -21,7 +21,7 @@ export const lesson: LessonMeta = {
     'MANIFEST_ERROR_CODES',
     'KEYWORD_CODES',
   ],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'The manifest says who the extension is: an `id`, `publisher.name`, that never changes; the `name` people see; its `version`; and `engines.songstress`, the API versions it runs on.',
     'Its objects are closed: a field the schema does not know is refused, never ignored. `validateManifest` and `parseManifest` run the checks a server runs, and each refusal has a code, a pointer and a sentence.',

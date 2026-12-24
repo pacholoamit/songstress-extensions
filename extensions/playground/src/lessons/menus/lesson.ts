@@ -19,7 +19,7 @@ export const lesson: LessonMeta = {
     'when:favorite',
     'when:kind',
   ],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.13',
   explain: [
     '`menus` puts a declared command in Songstress’s own menus, up to ten items a place: the eleven of `MENU_LOCATIONS`, from a song’s menu to the sidebar’s. On a phone an extension’s items share one Extensions submenu, and there is no sidebar menu.',

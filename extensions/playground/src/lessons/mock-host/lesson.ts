@@ -8,7 +8,7 @@ export const lesson: LessonMeta = {
     'createMockHost',
     ...['run', 'calls', 'requests', 'emit', 'registered', 'provider', 'setSetting', 'setGranted', 'remove'].map((member) => `testing:MockHost.${member}`),
   ],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`createMockHost` stands in for Songstress in a test. Given your manifest it refuses what Songstress would; `settings`, `fetch` and `answers` say what it answers. Import your entry after making it, so your code registers on it.',
     '`run` runs a command, `emit` fires a hook, and `registered` and `provider` hand you what your code registered. `calls` and `requests` show what it asked for; `remove` takes the host away.',

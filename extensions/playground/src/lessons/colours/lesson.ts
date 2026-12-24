@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Colours',
   covers: ['THEME_TOKENS', 'ThemeToken', 'TRANSLUCENT_TOKENS', 'MAX_COLOR_LENGTH', 'parseColor', 'normalizeColor'],
   since: '0.1.3',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'A theme sets the apps’ colour roles, the tokens (`THEME_TOKENS` in `songstress/theme`): `background`, `surface`, `text`, `accent` and the rest. A look may set each one; what it leaves out is grown from the colours it names.',
     'A colour is hex, `rgb()` or `hsl()`, as CSS writes them, 64 characters at most. `parseColor` reads one as the apps do, and `normalizeColor` answers its one form, `#rrggbb`. Only `border` and `surface.hover` may be translucent. The logo, Wrapped and shared pages keep Songstress’s own look.',

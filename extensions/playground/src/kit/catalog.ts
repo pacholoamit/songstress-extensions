@@ -12,6 +12,6 @@ export const lessonOf = (id: string | undefined) => LESSONS.find((lesson) => les
 /** Whether a lesson's live part runs in this app. */
 export function runsHere(lesson: Pick<LessonMeta, 'runs' | 'capability'>, client: ClientInfo): boolean {
   if (!client.capabilities.clientCode) return false
-  const where = client.platform === 'web' ? 'web' : client.platform === 'desktop' ? 'mac' : 'phone'
+  const where = client.platform === 'web' || client.platform === 'desktop' ? client.platform : 'phone'
   return lesson.runs[where] && (lesson.capability === undefined || client.capabilities[lesson.capability] === true)
 }

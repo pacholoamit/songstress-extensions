@@ -5,11 +5,11 @@ export const lesson: LessonMeta = {
   track: 'surfaces',
   title: 'Canvas',
   covers: ['Canvas'],
-  runs: { web: true, mac: true, phone: false, store: false },
+  runs: { web: true, desktop: true, phone: false, store: false },
   capability: 'canvas',
   elsewhere: {
-    title: 'A canvas draws on the web and Mac apps',
-    text: 'Open this lesson in the web app, or the macOS app on macOS 13.3 or later. A phone, and an older Mac, show a line in the canvas’s place saying where it can be seen.',
+    title: 'A canvas draws on the web and desktop apps',
+    text: 'Open this lesson in the web app, or in the desktop app on Windows or on macOS 13.3 or later. A phone, and an older Mac, show a line in the canvas’s place saying where it can be seen.',
   },
   since: '0.1.12',
   explain: [

@@ -10,7 +10,7 @@ export const lesson: LessonMeta = {
   track: 'shipping',
   title: 'Coding agents',
   covers: [],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`songstress-extensions` is an Agent Skill that teaches a coding agent to build extensions: the workflow from the starter to a release, the rules `songstress check` holds, and what to build for each idea. Its version is the SDK’s.',
     'For the format itself it sends the agent to the installed SDK’s `SPEC.md` and to these docs as Markdown, indexed at songstress.app/llms.txt. Read what it made, and what it asks for, before you install it.',

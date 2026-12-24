@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: "Songstress's own items",
   covers: ['SongItem', 'AlbumItem', 'ArtistItem', 'PlaylistItem', 'PlayButton', 'action:play', 'action:queue'],
   needs: ['library.read', 'listening.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     '`SongItem`, `AlbumItem`, `ArtistItem` and `PlaylistItem` draw something of the library as Songstress draws it everywhere, by its library id, with its own menu and press. A song is a row of a list; the rest are cards of a shelf.',

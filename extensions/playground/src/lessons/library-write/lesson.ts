@@ -16,7 +16,7 @@ export const lesson: LessonMeta = {
     'permission:library.write',
   ],
   needs: ['library.write', 'library.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     'With `library.write` and each member’s own yes, server code makes and changes that member’s own playlists, marks favourites and rates, as they would. A smart playlist and another member’s are out of reach. 200 songs a call, 60 changes a minute; Activity tells the member.',

@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Waiting on promises',
   covers: ['useAsync'],
   since: '0.1.12',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     "Most of what you ask Songstress answers later, as a promise. `useAsync(load, deps)` runs `load` when the component shows and again when a dependency changes, and gives you three states to draw: `loading`, `data` and `error`.",
     'Draw each one: a skeleton while it waits, what came, or what went wrong with a way to try again. `reload()` asks once more with the same dependencies.',

@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Effects',
   covers: ['useEffect', 'useMemo', 'useCallback', 'MOUNT_LIMIT', 'MOUNT_INTERVAL'],
   since: '0.1.12',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`useEffect` starts work after the component is drawn: a timer, a listener. The function it answers is its cleanup, run before it starts again when a dependency changes, and when the component goes.',
     '`useMemo` keeps a value worked out until what it depends on changes; `useCallback` keeps one function across draws.',

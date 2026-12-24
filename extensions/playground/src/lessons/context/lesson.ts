@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'surfaces',
   title: 'Context and conditions',
   covers: ['ui.context.set', 'contributes:context', 'when:platform', 'when:clientCode', 'when:views', 'when:admin', 'when:playing', 'when:ctx.<key>'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.13',
   explain: [
     'A sidebar entry, a menu item, a panel, a status item and an overlay may say `when`: a condition the app holds it to. It reads `platform`, `clientCode`, `views`, `admin`, `playing`, a `setting.<key>`, and `ctx.<key>`, a context key of the extension’s own.',

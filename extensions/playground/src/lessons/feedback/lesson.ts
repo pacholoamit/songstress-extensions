@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'components',
   title: 'Progress and states',
   covers: ['Progress', 'Callout', 'Empty', 'Skeleton'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     'Every block that waits for something has three states besides ready. While it loads, a `Skeleton` in the shape of what is coming. With nothing to show, `Empty` says so and what will show there.',

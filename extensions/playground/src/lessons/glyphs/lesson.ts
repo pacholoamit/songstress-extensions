@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'components',
   title: 'Icons and badges',
   covers: ['Glyph', 'Badge', 'ICON_NAMES', 'isKnownIcon', 'SIZES'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     '`Glyph` draws an icon from Songstress\'s own set, by its name: one of the 52 in `ICON_NAMES`, in one of three `SIZES` and a tone. Each app draws it with a glyph of its own, so it looks at home everywhere.',

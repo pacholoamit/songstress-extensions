@@ -10,7 +10,7 @@ export const lesson: LessonMeta = {
     ...['tree', 'renders', 'error', 'press', 'change', 'submit', 'draw', 'pointer', 'rerender', 'unmount'].map((member) => `testing:Mounted.${member}`),
   ],
   since: '0.1.12',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`mount` mounts a component as an app does; `host.mount` mounts what your entry registered, `host.render` draws it once. `press`, `change` and `submit` find a part by key, label or title, and answer the app’s next action.',
     '`tree` is what the app reads, `renders` how often it drew, `error` what a render threw; `rerender` draws it again and `unmount` ends it. `host.setStored` writes as server code would, `host.reconnect` as an app coming back. `draw` and `pointer` drive a canvas.',

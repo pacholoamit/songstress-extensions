@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'start',
   title: 'Entries',
   covers: ['API_VERSION', 'UI_VERSION', 'host.info', 'CLIENT_HOOKS', 'SERVER_HOOKS', 'manifest:entry', 'manifest:hooks', 'manifest:platforms'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'The manifest’s `entry` names the code. `entry.server` runs on your Songstress server, for every member and every app. `entry.client` runs inside each app that runs extension code, for the member signed in there.',
     'An entry hears only the hooks its side lists, under `hooks.server` or `hooks.client`. `platforms` says which apps the extension is made for.',

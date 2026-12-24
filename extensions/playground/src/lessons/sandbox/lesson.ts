@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'start',
   title: 'The sandbox',
   covers: ['UI_CAPS', 'SURFACE_CAPS'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'Your code runs with the JavaScript language and the `songstress` API, and nothing else: no `fetch` (use `songstress.net.fetch`), no DOM, no Node.js, no `eval`. What crosses to Songstress is JSON: no functions, dates or bytes.',
     'Every call is counted and has its limits: a call on the server has 64 MiB and its own time, a tree `UI_CAPS`, a state set from code `SURFACE_CAPS`. Past one, a call answers `limit-exceeded`.',

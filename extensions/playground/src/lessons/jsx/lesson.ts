@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'components',
   title: 'Components and JSX',
   covers: ['jsx', 'jsxs', 'jsxDEV', 'Fragment', 'JSX'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     'A component is a function: its props in, a tree out. Your `tsconfig.json` sets `jsxImportSource` to `songstress/ui`, so each tag you write compiles to a call of `jsx` or `jsxs` (`jsxDEV` in a development build).',

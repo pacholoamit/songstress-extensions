@@ -7,7 +7,7 @@ export const lesson: LessonMeta = {
   covers: ['secrets.get', 'secrets.set', 'secrets.delete', 'permission:secrets', 'setting:secret'],
   needs: ['secrets'],
   since: '0.1.1',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`secrets` keeps credentials sealed on the server, with `get`, `set` and `delete`: the server’s own, or a member’s with `{ userId }`. They never reach an app, not even your client code.',
     'A setting of type `secret` is what a person types: a password field on your settings page, never shown again and read by server code alone. Tell an app what it needs to know, never the secret itself.',

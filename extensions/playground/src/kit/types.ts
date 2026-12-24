@@ -23,11 +23,11 @@ export type TrackId =
   | 'settings'
   | 'shipping'
 
-/** Where a lesson's live part runs: the web app, the macOS app, a phone build
+/** Where a lesson's live part runs: the web app, the desktop app, a phone build
  * that runs client code, and the server guide a phone from a store opens. */
 export interface Runs {
   readonly web: boolean
-  readonly mac: boolean
+  readonly desktop: boolean
   readonly phone: boolean
   readonly store: boolean
 }

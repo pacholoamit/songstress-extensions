@@ -1,5 +1,5 @@
 // The client entry. It runs in each app that runs extension code (the web
-// app, the macOS app, phone builds that are not from a store), beside the page,
+// app, the desktop app, phone builds that are not from a store), beside the page,
 // as the member signed in there. It draws Home and the lesson page; each
 // lesson's live part is its own code, imported through src/lessons/index.ts.
 // What a lesson registers at the top level of client code (a listener that

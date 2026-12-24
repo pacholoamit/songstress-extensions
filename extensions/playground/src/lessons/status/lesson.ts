@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'surfaces',
   title: 'Status items',
   covers: ['ui.status.register', 'ui.status.set', 'contributes:status'],
-  runs: { web: true, mac: true, phone: false, store: false },
+  runs: { web: true, desktop: true, phone: false, store: false },
   elsewhere: {
     title: 'Status items draw on the web and desktop apps',
     text: 'Open this lesson in the web app or the desktop app: a status item sits in their player bar. A phone’s player is Songstress’s own and draws none: what an extension shows there goes in a panel, a page or a notice.',

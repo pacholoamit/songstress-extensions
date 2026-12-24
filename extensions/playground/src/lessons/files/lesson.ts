@@ -16,7 +16,7 @@ export const lesson: LessonMeta = {
     'uploadFolder',
   ],
   needs: ['storage'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     '`storage.files` keeps files beside the store, under `storage`: each member’s part, and the extension’s own. A file is what its name says: PNG, JPEG and WebP pictures, JSON, and text. A part holds 16 MiB and 100 files.',

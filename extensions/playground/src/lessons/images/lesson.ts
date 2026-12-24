@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'components',
   title: 'Images',
   covers: ['Image', 'Cover', 'contributes:assets'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     '`Image` draws a picture from one of three places: an https address, which the app fetches through your server and never from the device; one the package carries, declared in `contributes.assets`; or a file of the extension\'s own, by its name.',

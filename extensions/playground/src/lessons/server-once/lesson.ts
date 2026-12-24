@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'On the server',
   covers: [],
   since: '0.1.12',
-  runs: { web: true, mac: true, phone: true, store: true },
+  runs: { web: true, desktop: true, phone: true, store: true },
   explain: [
     'The same JSX renders on the server, once, with its first values: a server keeps no state between two looks at a page, and runs no effect. Start the file with `/** @jsxImportSource songstress/ui/server */`.',
     'Its handlers are actions, and a function is refused. A switch’s `invoke` runs the command with the value chosen as `input.value`; the command keeps it, and the app draws the page again once the command ends.',

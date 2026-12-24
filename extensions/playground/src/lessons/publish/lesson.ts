@@ -17,7 +17,7 @@ export const lesson: LessonMeta = {
     'PLATFORMS',
     ...LISTING.map((field) => `manifest:${field}`),
   ],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'A listing is your extension’s page in Browse extensions. The Marketplace asks for a licence it lists, the `repository` on GitHub, a category, an `icon`, three to six `screenshots` and an `about`; submit the repository’s link at songstress.app/extensions/submit.',
     'The page’s text is prose: blocks of one line, read as a small part of Markdown. `parseProse` reads them as every app does, and `proseToMarkdown` writes them out.',

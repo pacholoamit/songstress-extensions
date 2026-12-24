@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Handlers',
   covers: ['withValue', 'action:invoke'],
   since: '0.1.12',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'A handler is a function or an action. A function, in client code, is called with the value the person chose and may answer an action, a toast say. An action is data, so it works in a server page too.',
     "An `invoke` action runs a command with the value joined into its input as `input.value`: `withValue` shows what the app sends. The command may answer an action of its own. Events are handled in the order the person made them.",

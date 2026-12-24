@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'The queue',
   covers: ['queue.get', 'queue.add', 'queue.remove', 'queue.move', 'queue.clear', 'hooks.onQueueChange', 'hook:onQueueChange', 'action:queue'],
   needs: ['player.control', 'listening.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     '`queue.get` and `onQueueChange` read what is to come. With `player.control`, `queue.add` puts songs next or last at any time; `move`, `remove` and `clear` change the order only right after a person pressed something of yours, and each names the song it means. The song playing plays on.',

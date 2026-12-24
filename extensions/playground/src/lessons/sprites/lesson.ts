@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'components',
   title: 'Sprites',
   covers: ['Sprite', 'spriteRuns', 'contributes:assets'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.13',
   explain: [
     'A `Sprite` plays one row of a picture of frames, each the same size, from the package\'s own assets. `rate` is frames a second; `durations` gives each frame its own milliseconds instead.',

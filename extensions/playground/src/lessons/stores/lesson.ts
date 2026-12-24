@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Shared state',
   covers: ['createStore', 'useStore', 'shallow'],
   since: '0.1.16',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`createStore` makes state that several components share, made once at the top of a module. It lives while the client entry runs: leave this lesson and come back, and the queue is as you left it.',
     '`useStore(store, selector)` reads the part a component needs, and draws it again only when that part changes. A selector that picks an object needs `shallow`, which compares it field by field.',

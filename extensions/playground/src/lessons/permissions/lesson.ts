@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'start',
   title: 'Permissions',
   covers: ['API_PERMISSIONS', 'PERMISSIONS', 'HOOK_PERMISSIONS', 'manifest:permissions', 'host.permissions'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'Nothing is allowed until a person allows it. The manifest asks for each permission with a reason in plain words. The admin allows them for the server, and each member says yes to what concerns their own listening.',
     'A call whose permission the manifest does not ask for fails with `permission-denied`. `songstress check` names it before that: `PERMISSION_REQUIRED`, or `PERMISSION_UNUSED` for one asked for and never used.',

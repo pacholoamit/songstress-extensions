@@ -5,7 +5,7 @@ export const lesson: LessonMeta = {
   track: 'collections',
   title: 'Lists',
   covers: ['List', 'ListItem', 'screen:list'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.12',
   explain: [
     'A `List` holds rows, 200 at most. A `ListItem` has a title, a subtitle, what stands at its start (`leading`) and its end (`trailing`), and may be `disabled`. Its `key` keeps its own state, a switch here, when the rows move.',

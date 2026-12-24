@@ -19,9 +19,9 @@ export const lesson: LessonMeta = {
   ],
   needs: ['network'],
   since: '0.1.14',
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
-    '`net.fetch` is the only way out, to the `hosts` the `network` permission names; `network.local` reaches your own network, from server code only. Each request carries `User-Agent: songstress-extension/<API version>` unless you name one.',
+    '`net.fetch` is the only way out, to the `hosts` the `network` permission names, or to those the admin names where it leaves them out; `network.local` reaches your own network, from server code only. Each request carries `User-Agent: songstress-extension/<API version>` unless you name one.',
     'On the server, `fetchResponse` tries again once on a failure, `fetchText` and `fetchJson` throw an `HttpStatusError` for a status not 2xx, `nullIfMissing` turns a 404 into `null`, and `findInAnswer` reads an answer too large a block at a time. `sha256` and `hmacSha256` sign.',
   ],
   do: [{ text: 'Fetch the file from songstress.app.' }, { text: 'Sign a message of your own.' }],

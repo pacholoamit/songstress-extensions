@@ -7,7 +7,7 @@ export const lesson: LessonMeta = {
   track: 'providers',
   title: 'Providers',
   covers: ['PROVIDER_KINDS', 'ProviderFailure', 'contributes:providers', 'permission:providers', ...KINDS.map((kind) => `provider:${kind}`)],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     'A provider answers beside Songstress’s own sources, never instead. The manifest declares each source under `contributes.providers`, by kind: the eleven of `PROVIDER_KINDS`. A source has an `id` and may have a `name`; one id under several kinds is one source. It needs `providers`, which the admin grants.',

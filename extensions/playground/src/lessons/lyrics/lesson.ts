@@ -6,7 +6,7 @@ export const lesson: LessonMeta = {
   title: 'Lyrics',
   covers: ['library.getLyrics', 'hooks.onLyricsLine', 'hook:onLyricsLine'],
   needs: ['listening.read', 'library.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     '`library.getLyrics` answers what the library holds of a song’s lyrics: synced lines first, each with its `startS`, else plain ones, else `null`. It never starts a search for them.',

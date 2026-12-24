@@ -68,17 +68,17 @@ export const nextLine = (title: string, sameTrack: boolean) => (sameTrack ? `Nex
 export const sinceLine = (version: string) => `Since API ${version}`
 
 /** Where a lesson cannot run: the callout's words, from where it does. */
-export function elsewhereWords(runs: { web: boolean; mac: boolean; phone: boolean }): { title: string; text: string; row: string } {
-  if (runs.web && runs.mac && !runs.phone) {
+export function elsewhereWords(runs: { web: boolean; desktop: boolean; phone: boolean }): { title: string; text: string; row: string } {
+  if (runs.web && runs.desktop && !runs.phone) {
     return {
-      title: 'Runs on the web and Mac apps',
-      text: 'Open this lesson in the web app or the macOS app to try it. Your progress follows you.',
-      row: 'In the web or Mac app',
+      title: 'Runs on the web and desktop apps',
+      text: 'Open this lesson in the web app or the desktop app to try it. Your progress follows you.',
+      row: 'In the web or desktop app',
     }
   }
   return {
     title: 'Runs where Songstress runs extension code',
-    text: 'Open this lesson in the web app, the macOS app, or a phone build that is not from an app store to try it. Your progress follows you.',
+    text: 'Open this lesson in the web app, the desktop app, or a phone build that is not from an app store to try it. Your progress follows you.',
     row: 'Where extension code runs',
   }
 }

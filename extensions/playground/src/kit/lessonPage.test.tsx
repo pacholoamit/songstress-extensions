@@ -2,7 +2,7 @@ import { songstress } from 'songstress/client'
 import { songstress as server } from 'songstress/server'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { lessonContext, MAC, PHONE, clientHost } from './testing'
+import { lessonContext, MAC, PHONE, WINDOWS, clientHost } from './testing'
 import { named, nodesOf, showsDone, wordsOf } from './tree'
 
 // The lesson page in each of its states, on three stand-in lessons over two
@@ -111,15 +111,15 @@ describe('a lesson that cannot run here', () => {
   it('says where it runs in place of its live part, and keeps its words, rows and code', async () => {
     const page = await open('jsx', PHONE)
     const words = wordsOf(page.tree)
-    expect(words).toContain('Runs on the web and Mac apps')
+    expect(words).toContain('Runs on the web and desktop apps')
     expect(named(page.tree, 'Do the first row')).toBeUndefined()
-    expect(named(page.tree, 'do-1')).toMatchObject({ subtitle: 'In the web or Mac app' })
+    expect(named(page.tree, 'do-1')).toMatchObject({ subtitle: 'In the web or desktop app' })
     expect(words).toContain('The code')
     await page.unmount()
   })
 
-  it('runs on the Mac app as on the web', async () => {
-    const page = await open('jsx', MAC)
+  it.each([['macOS', MAC], ['Windows', WINDOWS]])('runs in the desktop app on %s as on the web', async (_system, app) => {
+    const page = await open('jsx', app)
     expect(named(page.tree, 'Do the first row')).toBeDefined()
     await page.unmount()
   })

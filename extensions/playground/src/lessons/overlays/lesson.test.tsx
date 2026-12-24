@@ -62,7 +62,7 @@ it('runs where an app draws overlays, and says where it does elsewhere', async (
   vi.resetModules()
   await import('../../client')
   const page = await host.mount('page', 'lesson', lessonContext('overlays', PHONE))
-  expect(wordsOf(page.tree)).toContain('Overlays draw on the web and Mac apps')
+  expect(wordsOf(page.tree)).toContain('Overlays draw on the web and desktop apps')
   expect(wordsOf(page.tree)).not.toContain('Turn on the practice overlay')
   await page.unmount()
 })

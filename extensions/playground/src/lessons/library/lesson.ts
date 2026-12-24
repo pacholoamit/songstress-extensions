@@ -21,7 +21,7 @@ export const lesson: LessonMeta = {
     'permission:listening.playlists',
   ],
   needs: ['library.read'],
-  runs: { web: true, mac: true, phone: true, store: false },
+  runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
     'With `library.read`, the five `list…` calls answer a page at a time, in either entry: its `items`, the `total`, and `nextOffset` while more follow. A page is 50 by default, 100 at most, in the order `sort` names.',
