@@ -9,7 +9,7 @@ export const lesson: LessonMeta = {
   capability: 'overlays',
   elsewhere: {
     title: 'Overlays draw on the web and Mac apps',
-    text: 'Open this lesson in the macOS app or the web app, in any browser but Firefox. A phone draws no overlay: what an extension shows there goes in a panel, a status item or a page.',
+    text: 'Open this lesson in the macOS app or the web app, in any browser but Firefox. A phone draws no overlay: what an extension shows there goes in a panel, a page or a notice.',
   },
   since: '0.1.13',
   explain: [

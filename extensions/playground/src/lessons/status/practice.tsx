@@ -1,5 +1,5 @@
 // The live part: the switch that shows Playground's practice status item in
-// the player, and the buttons that set it from code and hand it back. A tap
+// the player bar, and the buttons that set it from code and hand it back. A tap
 // on the item, kept by its server command, meets the first row; a status set
 // from code the second; handed back after that, the third.
 

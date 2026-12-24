@@ -1,7 +1,7 @@
 import type { MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext, onServer, PHONE, serverHost } from '../../kit/testing'
-import { showsDone } from '../../kit/tree'
+import { showsDone, wordsOf } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 
@@ -50,14 +50,26 @@ it('is done once tapped, set from code and handed back', async () => {
   await page.unmount()
 })
 
-it('is not done by a hand back before any set, on a phone too', async () => {
+it('is not done by a hand back before any set', async () => {
+  const app = clientHost()
+  host = app
+  vi.resetModules()
+  await import('../../client')
+  const page = await app.mount('page', 'lesson', lessonContext('status'))
+  await app.setStored('lesson/status', { song: 'none' })
+  await walk(page, [{ expect: 'text', text: 'Tapped, told no song' }, { press: 'Hand it back' }, { press: 'Set it from code' }], { host: app })
+  expect(showsDone(page.tree)).toBe(false)
+  await page.unmount()
+})
+
+it('says where it can be done on a phone, whose player draws no status item', async () => {
   const app = clientHost()
   host = app
   vi.resetModules()
   await import('../../client')
   const page = await app.mount('page', 'lesson', lessonContext('status', PHONE))
-  await app.setStored('lesson/status', { song: 'none' })
-  await walk(page, [{ expect: 'text', text: 'Tapped, told no song' }, { press: 'Hand it back' }, { press: 'Set it from code' }], { host: app })
-  expect(showsDone(page.tree)).toBe(false)
+  const words = wordsOf(page.tree)
+  expect(words).toContain('Status items draw on the web and desktop apps')
+  expect(words).not.toContain('Hand it back')
   await page.unmount()
 })

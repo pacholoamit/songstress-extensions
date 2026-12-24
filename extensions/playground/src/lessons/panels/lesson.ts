@@ -7,13 +7,13 @@ export const lesson: LessonMeta = {
   covers: ['ui.panels.register', 'PANEL_LOCATIONS', 'panel:home', 'panel:now-playing', 'panel:album', 'panel:artist', 'panel:playlist', 'contributes:panels'],
   runs: { web: true, mac: true, phone: true, store: false },
   explain: [
-    'A panel is a section of Songstress’s own screen: Home, the player’s now-playing view, or an album’s, an artist’s or a playlist’s page, the five of `PANEL_LOCATIONS`. Up to ten, each declared at one `location`, drawn by its renderer and held to its `when`.',
+    'A panel is a section of Songstress’s own screen: Home, an album’s, an artist’s or a playlist’s page, or the player’s Related tab on the web and the desktop, the five of `PANEL_LOCATIONS`. Up to ten, each declared at one `location`, drawn by its renderer and held to its `when`.',
     'The renderer is told the page it is on: whole with `library.read`, by id alone without. In the player it is told the song playing, with `listening.read` and the member’s yes, never while they listen privately.',
   ],
   do: [
     { text: 'Show the practice panels, then find one.' },
     { text: 'Find one in a second place.' },
-    { text: 'Find the one in the now-playing view.', optional: true },
+    { text: 'On the web or desktop, find the player’s.', optional: true },
   ],
   code: [
     { tab: 'Server', file: 'server.ts' },

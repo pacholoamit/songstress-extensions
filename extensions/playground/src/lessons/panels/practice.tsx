@@ -1,7 +1,7 @@
 // The live part: the switch that shows Playground's practice panels on
 // Songstress's own screens, and where they were drawn, which their server
 // renderer keeps. One place meets the first row, a second place the second,
-// the player's now-playing view the third.
+// the player's Related tab, on the web and the desktop, the third.
 
 import { useEffect, useStored } from 'songstress/ui'
 import { scratchKey } from '../../kit/reset'
