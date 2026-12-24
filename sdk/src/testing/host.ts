@@ -89,6 +89,11 @@ export interface MockHostOptions {
    * asks for `network.local`: a test cannot tell what is on your network),
    * and a hook it does not list. Left out, nothing is refused. */
   manifest?: MockManifest
+  /** The public hosts the admin named when granting, for a manifest whose
+   * `network` permission names none (API 0.1.17): a request to any other is
+   * refused, as it is until the admin names it. Left out, they named every
+   * host the code asks for. */
+  hosts?: readonly string[]
   /** What the settings hold, by key. A function answers for one member: it
    * is given the `userId` the code asked for, if any. */
   settings?: Record<string, SettingValue | undefined | ((userId: string | undefined) => SettingValue | undefined)>
@@ -743,7 +748,7 @@ function createStore() {
 }
 
 /** What the manifest and the admin let through. With no manifest, everything of the side's API. */
-function createRules(side: Side, manifest: MockManifest | undefined, held: Grants) {
+function createRules(side: Side, manifest: MockManifest | undefined, held: Grants, named: readonly string[] | undefined) {
   const table: Readonly<Record<string, Needs>> = API_PERMISSIONS[side]
   const asked: { readonly [name: string]: unknown } = { ...manifest?.permissions }
   /** Whether the admin granted `permission`: every one, unless the test said which. */
@@ -790,15 +795,17 @@ function createRules(side: Side, manifest: MockManifest | undefined, held: Grant
       const holds = side === 'client' ? held.holds(needs, MEMBER) : grants(needs)
       return holds ? null : { permission: needs, asked: true }
     },
-    /** Refuses a request to a host the manifest's `network` permission does not name, or that the admin's grants
-     * do not reach. */
+    /** Refuses a request to a host the manifest's `network` permission does not name (or the admin, when it names
+     * none), or that the admin's grants do not reach. */
     reach(url: string): void {
       if (!grants('network') && !grants('network.local')) throw notGranted(`A request to ${hostOf(url) || url}`, 'network')
       if (manifest === undefined || 'network.local' in asked) return
-      const hosts = (asked.network as { hosts?: readonly string[] } | undefined)?.hosts ?? []
-      if (reaches(hosts, url)) return
+      const own = (asked.network as { hosts?: readonly string[] } | undefined)?.hosts
+      const hosts = own ?? ('network' in asked ? named : [])
+      if (hosts === undefined || reaches(hosts, url)) return
       const where = hostOf(url) || url
-      throw new SongstressError('permission-denied', `A request to ${where} is refused: the manifest's "network" permission does not name that host.`)
+      const who = own || !('network' in asked) ? 'the manifest\'s "network" permission does not name' : 'the admin did not name'
+      throw new SongstressError('permission-denied', `A request to ${where} is refused: ${who} that host.`)
     },
     /** Whether the manifest lists a hook for a side; every hook when no manifest was given. */
     lists: (where: 'server' | 'client', hook: string): boolean => manifest === undefined || manifest.hooks?.[where]?.includes(hook) === true,
@@ -1033,7 +1040,7 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
   const requests: MockRequest[] = []
   const registry = createRegistry()
   const grants = createGrants(options.granted, options.library?.yes)
-  const rules = createRules(side, options.manifest, grants)
+  const rules = createRules(side, options.manifest, grants, options.hosts)
   const sent = createSent(rules.declared, rules.lists)
   const surfaces = createSurfaces(options.manifest?.contributes as Readonly<Record<string, unknown>> | undefined, side)
   const library = createLibrary(options.library ?? {}, grants.yesTo, () => MEMBER, side)

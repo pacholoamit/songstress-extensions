@@ -52,6 +52,7 @@ export const TUNELOG_PACKAGE_FILE = inPackage('testdata/tunelog.songstress')
 export const COMPONENTS_FILE = inPackage('testdata/components.server.generated.js')
 
 export const ROWS_VIEW_FILE = inPackage('src/test/views/rows.built.html')
+export const SIZE_VIEW_FILE = inPackage('src/test/views/size.built.html')
 export const STARTER_VIEW_FILE = inPackage('src/test/views/starter.built.html')
 
 /** The SDK's entries as an author's build resolves them, from this package's sources. */
@@ -143,6 +144,12 @@ export async function rowsView(): Promise<string> {
   const rows = Array.from({ length: 1000 }, (_, n) => `<i id="r${n}"></i>`).join('')
   const html = `<main><p id="out">Starting</p><section>${titles}</section><section>${rows}</section></main>\n`
   return builtView('rows', { html, css: 'p,i{display:block;overflow:hidden;height:4px}\n', code: readFileSync(inPackage('src/test/views/rows.ts'), 'utf8') })
+}
+
+/** The SDK's own view that says its size (src/test/views/size.ts), built: the stub opens it on a page and in an overlay. */
+export async function sizeView(): Promise<string> {
+  const html = '<main><p id="opened">Not told</p><p id="now">No change</p></main>\n'
+  return builtView('size', { html, css: 'p{margin:0}\n', code: readFileSync(inPackage('src/test/views/size.ts'), 'utf8') })
 }
 
 /** The starter's view template (create-songstress-extension's template/code/src/views/scope), built: only in

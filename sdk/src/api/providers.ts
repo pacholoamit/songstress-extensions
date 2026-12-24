@@ -584,17 +584,20 @@ export interface RecommendProvider {
 
 // ── play, download ───────────────────────────────────────────────────────────
 // Both answer where the audio is; Songstress fetches it, under the
-// extension's own network permission on every hop, https to public hosts
-// only. Nothing here decrypts, and an answer that needs a key is refused.
+// extension's own network permissions on every hop: https to the public hosts
+// of `network`, http or https to the targets of `network.local` (API 0.1.17).
+// Nothing here decrypts, and an answer that needs a key is refused.
 
 /** The file formats Songstress can serve. */
 export type AudioContainer = 'flac' | 'm4a' | 'mp3' | 'ogg' | 'opus' | 'webm' | 'wav'
 
 /** Where one whole audio file is. */
 export interface StreamLocation {
-  /** The audio's address. */
+  /** The audio's address: https on a host of `network`, or http or https on a
+   * target of `network.local` (a server at home, API 0.1.17). */
   url: string
-  /** Headers to send with the request. */
+  /** Headers to send with the request, a credential under any name among
+   * them: none follows a redirect to another server. */
   headers?: Record<string, string>
   /** The audio's container. */
   container: AudioContainer

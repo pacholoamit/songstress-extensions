@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.own-server",
+  "name": "Own server",
+  "version": "1.0.0",
+  "description": "Songs from a music server each person runs at an address of their own.",
+  "engines": {
+    "songstress": "^0.1.17"
+  },
+  "entry": {
+    "server": "dist/server.js"
+  },
+  "permissions": {
+    "providers": {
+      "reason": "Add your music server's songs to Search."
+    },
+    "network": {
+      "reason": "Reach your music server at its public address."
+    }
+  },
+  "contributes": {
+    "providers": {
+      "search": [
+        {
+          "id": "own",
+          "types": [
+            "track"
+          ]
+        }
+      ]
+    }
+  }
+}

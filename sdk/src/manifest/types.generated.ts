@@ -187,8 +187,8 @@ export interface Permission {
 export interface NetworkPermission {
   /** Why the extension needs this, in words the person granting it will read. */
   reason: Reason
-  /** The public hosts the extension may reach, over http or https. */
-  hosts: HostPattern[]
+  /** The public hosts the extension may reach, over http or https. Left out (API 0.1.17), the admin names them when granting: a server each person runs at an address of their own. */
+  hosts?: HostPattern[]
 }
 
 /** A public host by name (api.example.com), or every host under a domain (*.example.com), with an optional port. Never an address, a scheme or a path. */
@@ -207,7 +207,7 @@ export type LocalTarget = string
 
 /** What the extension may do, each with the reason it gives. */
 export interface Permissions {
-  /** Reach the named public hosts. */
+  /** Reach the named public hosts, or those the admin names. */
   network?: NetworkPermission
   /** Reach targets on the user's own network. */
   "network.local"?: LocalNetworkPermission
@@ -466,7 +466,7 @@ export interface Page {
   when?: When
 }
 
-/** The Songstress screen a panel is drawn in: the player's now-playing view, Home, an artist's page, an album's page or a playlist's page. */
+/** The Songstress screen a panel is drawn in: the player's now-playing view (on the web and the desktop), Home, an artist's page, an album's page or a playlist's page. */
 export type PanelLocation = "now-playing" | "home" | "artist" | "album" | "playlist"
 
 /** A section the extension's code builds inside one of Songstress's own screens. */

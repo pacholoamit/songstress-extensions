@@ -398,11 +398,11 @@
       "description": "Reaching public hosts: why, and which hosts.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["reason", "hosts"],
+      "required": ["reason"],
       "properties": {
         "reason": { "description": "Why the extension needs this, in words the person granting it will read.", "$ref": "#/$defs/reason" },
         "hosts": {
-          "description": "The public hosts the extension may reach, over http or https.",
+          "description": "The public hosts the extension may reach, over http or https. Left out (API 0.1.17), the admin names them when granting: a server each person runs at an address of their own.",
           "type": "array",
           "items": { "$ref": "#/$defs/hostPattern" },
           "minItems": 1,
@@ -447,7 +447,7 @@
       "minProperties": 1,
       "properties": {
         "network": {
-          "description": "Reach the named public hosts.",
+          "description": "Reach the named public hosts, or those the admin names.",
           "$ref": "#/$defs/networkPermission"
         },
         "network.local": {
@@ -903,7 +903,7 @@
       }
     },
     "panelLocation": {
-      "description": "The Songstress screen a panel is drawn in: the player's now-playing view, Home, an artist's page, an album's page or a playlist's page.",
+      "description": "The Songstress screen a panel is drawn in: the player's now-playing view (on the web and the desktop), Home, an artist's page, an album's page or a playlist's page.",
       "enum": ["now-playing", "home", "artist", "album", "playlist"]
     },
     "panel": {

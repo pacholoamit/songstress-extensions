@@ -202,7 +202,8 @@ export interface TextBlock extends Placed {
   /** The words. */
   text: string
   /** Left out, "body". `label` is a control's label; `code` is text in a
-   * monospace face, shown as written. */
+   * monospace face, its spaces and line ends kept: the web and the desktop
+   * scroll a long line sideways in its own width, a phone wraps it. */
   style?: 'title' | 'heading' | 'body' | 'caption' | 'label' | 'code'
   /** Their colour, by meaning. */
   tone?: Tone
@@ -995,9 +996,10 @@ export interface StatusContent {
 export type Playable = { songIds: string[] } | { albumId: string } | { artistId: string } | { playlistId: string }
 
 /** The extension's own page in one of Songstress's: the member's, in
- * Settings (their yes to its permissions, their settings, their sign-in), or
+ * Settings, Extensions (their settings, this device's, their sign-in), or
  * the admin's, in Manage, Extensions (its grants, the server's settings, its
- * log). API 0.1.17. */
+ * log). A member's yes to what it asks is on neither: it is in Settings,
+ * Privacy. API 0.1.17. */
 export type OwnPage = 'settings' | 'manage'
 
 /** Where a tap can lead: a page or a view of the extension's own, Songstress's
@@ -1399,7 +1401,9 @@ export interface OverlayContext {
 /** Builds an overlay's components; null when it has nothing to show now. */
 export type OverlayRenderer = (context: OverlayContext) => Awaitable<PanelContent | UiElement | null>
 
-/** Renderers for the manifest's `contributes.overlays` that name `render`. */
+/** Renderers for the manifest's `contributes.overlays` that name `render`.
+ * The web and the desktop draw overlays; a phone draws none and calls no
+ * renderer of one. */
 export interface Overlays {
   /** Registers the renderer of a declared overlay.
    * @param id - The id the manifest declares it under.
@@ -1522,7 +1526,10 @@ export interface ServerOverlays extends Overlays {
   hide(id: string, who: SurfaceAudience): Promise<void>
 }
 
-/** Overlays as client code has them: registered, shown and hidden here. */
+/** Overlays as client code has them: registered, shown and hidden here. On a
+ * phone, which draws none, a call shows nothing and does not fail for it (an
+ * id the manifest does not declare, or too many writes, is refused there as
+ * anywhere): `ClientCapabilities.overlays` says whether this app draws them. */
 export interface ClientOverlays extends Overlays {
   /** Shows a declared overlay in this app, where its `when` holds, until code
    * hides it or this extension's code stops running here. Never over a
@@ -1761,9 +1768,9 @@ export interface ClientUi extends Ui {
    *   const { song } = await songstress.player.getState()
    *   if (song?.albumId) await songstress.ui.navigate({ library: 'album', id: song.albumId })
    * })
-   * songstress.commands.register('allow-listening', async () => {
-   *   const permissions = await songstress.host.permissions()
-   *   if (permissions['listening.read'] === 'ask-member') await songstress.ui.navigate({ extension: 'settings' })
+   * songstress.commands.register('choose-style', async () => {
+   *   // Its own page in Settings, where the member's settings of it are.
+   *   await songstress.ui.navigate({ extension: 'settings' })
    * })
    * ```
    */

@@ -5785,7 +5785,7 @@ export interface MetadataSource {
 NetworkPermission:
 export interface NetworkPermission {
     reason: Reason;
-    hosts: HostPattern[];
+    hosts?: HostPattern[];
 }
 
 NumberContextKey:
@@ -6302,6 +6302,7 @@ MockHostOptions:
 export interface MockHostOptions {
     side?: Side;
     manifest?: MockManifest;
+    hosts?: readonly string[];
     settings?: Record<string, SettingValue | undefined | ((userId: string | undefined) => SettingValue | undefined)>;
     fetch?: (url: string, request: NetRequest) => Awaitable<Partial<NetResponse>>;
     answers?: Record<string, (...args: never[]) => unknown>;

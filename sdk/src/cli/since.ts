@@ -3,8 +3,9 @@
 // component or a hook of songstress/ui, a node only a later vocabulary has),
 // that hosts carry out only from a later API version than the lowest its
 // `engines.songstress` takes. A host before that version refuses the manifest
-// (every object of it is closed), never serves the field, answers the call
-// `not-available`, or draws the node as "needs a newer app". since.json dates
+// (every object of it is closed, and a part it needs may be left out only
+// later), never serves the field, answers the call `not-available`, or draws
+// the node as "needs a newer app". since.json dates
 // each path of the manifest schema, each member of the API, each component and
 // hook, and each node type by the first version that carries it out; `pnpm
 // since:record` dates what is new at API_VERSION, and since.test.ts holds the
@@ -64,6 +65,21 @@ function newerFields(manifest: unknown, range: string, floor: Version): Finding[
     found.push({ code: 'ENGINE_FIELD_NEWER', pointer, message })
   }
   return found
+}
+
+/** What a manifest may leave out only from a later version: a host before it refuses the manifest without it. */
+const LEFT_OUT_SINCE = [{ of: '/permissions/network', key: 'hosts', since: '0.1.17', why: 'left out, for the admin to name' }]
+
+/** The parts a manifest leaves out that a host before a later version than the floor asks for. */
+function newerAbsences(manifest: unknown, range: string, floor: Version): Finding[] {
+  const places = new Map(placesOf(manifest).map(({ path, pointer }) => [path, pointer]))
+  return LEFT_OUT_SINCE.filter(
+    ({ of, key, since }) => places.has(of) && !places.has(`${of}/${key}`) && compareVersions(parseVersion(since)!, floor) > 0,
+  ).map(({ of, key, since, why }) => ({
+    code: 'ENGINE_FIELD_NEWER',
+    pointer: places.get(of)!,
+    message: `"${key}" ${why}: ${advice(range, formatted(floor), since)}`,
+  }))
 }
 
 const formatted = (version: Version) => `${version.major}.${version.minor}.${version.patch}`
@@ -190,5 +206,5 @@ export async function newerThanEngines(folder: string, manifest: { readonly engi
   const range = manifest.engines.songstress
   const floor = parseRange(range)?.from
   if (!floor) return []
-  return [...newerFields(manifest, range, floor), ...(await newerCalls(folder, range, floor)), ...(await newerUi(folder, range, floor))]
+  return [...newerFields(manifest, range, floor), ...newerAbsences(manifest, range, floor), ...(await newerCalls(folder, range, floor)), ...(await newerUi(folder, range, floor))]
 }

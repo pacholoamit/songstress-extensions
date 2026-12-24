@@ -93,7 +93,7 @@ function Counter() {
 songstress.ui.pages.register('counter', () => <Counter />)
 ```
 
-On the server a component renders once and its handlers are actions (a server file starts with `/** @jsxImportSource songstress/ui/server */`, and the compiler refuses a function). `Canvas` draws pixels of the extension's own, in client code on the web and the macOS desktop. SPEC.md, section 10, has all of it; `npm create songstress-extension -- --template components` starts one.
+On the server a component renders once and its handlers are actions (a server file starts with `/** @jsxImportSource songstress/ui/server */`, and the compiler refuses a function). `Canvas` draws pixels of the extension's own, in client code on the web and the desktop. SPEC.md, section 10, has all of it; `npm create songstress-extension -- --template components` starts one.
 
 ## The command
 

@@ -54,6 +54,13 @@ describe('the runner of a view opened in a browser', () => {
     expect(sent[0]).toEqual({ t: 'view', view: 'scope', params: { from: 'browser' }, size: { width: 390, height: 600 }, theme: { mode: 'dark', tokens: {} }, reducedMotion: true, canvas: false })
   })
 
+  it('leaves its start for the code’s first statement, which runs before any message', () => {
+    const { blob, sent } = page()
+    const worker: Record<PropertyKey, unknown> = { self: { postMessage: () => undefined } }
+    runInNewContext(blob(), worker)
+    expect(runInNewContext('globalThis[Symbol.for("songstress.view.start")]', worker)).toEqual(sent[0])
+  })
+
   it('applies a patch by id, and tells a click and typing', () => {
     const { elements, sent, listeners, worker } = page()
     worker.onmessage?.({ data: { t: 'patch', ops: [['count', 'text', '3'], ['name', 'value', 'Prince'], ['gone', 'text', 'x']] } })

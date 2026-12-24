@@ -214,12 +214,12 @@ export async function viewsUnfit(folder: string, manifest: object): Promise<Find
   return found
 }
 /** Where each in-app view is drawn, as check tells its author: inside the app in Chromium browsers on a computer
- * alone, whose frames have a process of their own; in the browser everywhere else. */
+ * and in the Windows desktop alone, whose frames have a process of their own; in the browser everywhere else. */
 export function viewsWhere(manifest: object): Finding[] {
   const views = (manifest as { contributes?: { views?: { inApp?: boolean }[] } }).contributes?.views ?? []
   return inAppViews(manifest).map((view) => ({
     code: 'VIEW_IN_APP_WHERE',
     pointer: `/contributes/views/${views.indexOf(view as never)}`,
-    message: `${view.id} is drawn inside the app in Chromium browsers on a computer (Chrome, Edge and the others built on Chromium); in a phone's or a tablet's browser, Safari, Firefox, the desktop apps and the phones' apps it opens in the browser.`,
+    message: `${view.id} is drawn inside the app in Chromium browsers on a computer (Chrome, Edge and the others built on Chromium) and in the Windows desktop app; in a phone's or a tablet's browser, Safari, Firefox, the macOS and Linux desktop apps and the phones' apps it opens in the browser.`,
   }))
 }

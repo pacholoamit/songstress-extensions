@@ -9,6 +9,7 @@
 
 import { gather, type ManifestIssue } from './codes'
 import { LISTING_RULES, RULES } from './rules'
+import { forAnotherApi } from './rules/identity'
 import { readManifest } from './scan'
 import { MANIFEST_SCHEMA } from './schema'
 import { parseVersion } from './semver'
@@ -59,10 +60,10 @@ function checkOptions({ profile = 'install', apiVersion }: ValidateOptions): Man
  */
 export function validateManifest(value: unknown, options: ValidateOptions = {}): ManifestResult {
   const profile = checkOptions(options)
-  const misshapen = checkStructure(MANIFEST_SCHEMA, value)
-  if (misshapen.length > 0) return { valid: false, issues: misshapen }
-  const manifest = value as Manifest
   const found = gather()
+  const misshapen = checkStructure(MANIFEST_SCHEMA, value)
+  if (misshapen.length > 0) return { valid: false, issues: forAnotherApi(value, found.report, options) ? found.list() : misshapen }
+  const manifest = value as Manifest
   const rules = profile === 'listing' ? [...RULES, ...LISTING_RULES] : RULES
   for (const rule of rules) rule(manifest, found.report, { apiVersion: options.apiVersion })
   const issues = found.list()

@@ -117,7 +117,7 @@ extension never paints over Songstress.
   `songstress/ui`'s components; in client code they keep state and take functions as handlers
   ([components.md](components.md)).
 - **An HTML page of its own**: a `view`, opened in the browser apart from the app, with no `songstress` API; with
-  `inApp` (API 0.1.13), drawn inside the web app in Chromium on a computer, its code in a worker
+  `inApp` (API 0.1.13), drawn inside the web app in Chromium on a computer and the Windows desktop, its code in a worker
   ([surfaces.md](surfaces.md)). A phone build from a store opens no view (SPEC §6): offer a page for what must work
   everywhere.
 - **Drawn again**: an app draws a page, a panel, a status item or an overlay when it shows, on a `refresh` action,
@@ -165,7 +165,7 @@ pages): the SPEC's "What no theme reaches" lists them, so do not promise to rest
 
 SPEC §1 and §6. Use **`entry.server`** unless the extension must follow one device's player live or react at once
 in that app: server code reaches every app, phones included, and runs while no app is open. Client code runs in one
-app's sandbox while it is open, phone store builds and the Windows and Linux desktops leave it out, it is stopped in
+app's sandbox while it is open, phone store builds leave it out, it is stopped in
 the background, and the app may start it again at any time: it reads what it shows each time it starts
 ([components.md](components.md), "Following the player"). An entry is one bundled script; `songstress build` makes it
 from `src/server.ts` or `src/client.ts`.

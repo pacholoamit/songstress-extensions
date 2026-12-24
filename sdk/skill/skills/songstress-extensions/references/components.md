@@ -52,7 +52,7 @@ Each has an example in the API reference (https://songstress.app/docs/develop/re
 | Controls | `Button`, `IconButton`, `Menu` with `MenuOption`, `Switch`, `Checkbox`, `Slider`, `Select`, `Segmented`, `TextInput`, `SearchField`, `DatePicker` |
 | Collections | `List` with `ListItem`, `Table`, `Tree` with `TreeItem`, `Shelf` with `MediaCard` |
 | The library | `SongItem`, `AlbumItem`, `ArtistItem`, `PlaylistItem` (by library id, drawn as Songstress draws them, with their own menus), `PlayButton` |
-| Pixels of its own | `Canvas` (client code, the web and the macOS desktop) |
+| Pixels of its own | `Canvas` (client code, the web and the macOS and Windows desktops) |
 
 - Room is a step (`Space`: `none`, `xsmall`, `small`, `medium`, `large`, `xlarge`), colour a meaning (`tone`:
   `default`, `muted`, `accent`, `success`, `warning`, `danger`, `info`), a button's weight an `Emphasis` (`primary`,
@@ -211,7 +211,7 @@ const dot = (
 )
 ```
 
-- Only the web and the macOS desktop from 13.3 draw one. Read `client.capabilities.canvas` (the render context's
+- Only the web, the Windows desktop and the macOS desktop from 13.3 draw one. Read `client.capabilities.canvas` (the render context's
   `client`, or `songstress.host.info()`) and draw something else where it is false: the phones show a line saying
   where it can be seen.
 - Two canvases a tree at most; never on the server. A `draw` that throws three times in a row stops until the next

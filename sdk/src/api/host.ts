@@ -13,14 +13,16 @@ export interface ClientCapabilities {
   clientCode: boolean
   /** It opens free-form views: in the browser, apart from the app. */
   views: boolean
-  /** It draws a `canvas` node of client code's (the web, and the macOS
-   * desktop from 13.3). Left out by an app older than API 0.1.12. */
+  /** It draws a `canvas` node of client code's (the web, the Windows
+   * and Linux desktops, and the macOS desktop from 13.3). Left out by an app older than API 0.1.12. */
   canvas?: boolean
-  /** It draws the extension's overlays (the web and the desktop). Left out
-   * by an app older than API 0.1.13. */
+  /** It draws the extension's overlays: the web and the desktop. False on
+   * every phone, by design: a `ui.overlays` call shows nothing there, and
+   * does not fail for it. Left out by an app older than API 0.1.13. */
   overlays?: boolean
   /** It draws the extension's in-app views (`views[].inApp`) inside the app
-   * (the web and the macOS desktop); elsewhere they open in the browser.
+   * (the web in Chromium browsers on a computer, and the Windows desktop);
+   * elsewhere they open in the browser.
    * Left out by an app older than API 0.1.13. */
   inAppViews?: boolean
   /** It draws a page, a panel, a status item or an overlay the server entry
@@ -103,7 +105,7 @@ export interface Host {
    *
    * const permissions = await songstress.host.permissions()
    * if (permissions['listening.read'] === 'ask-member') {
-   *   await songstress.ui.notify({ title: 'Say yes to "listening" in Settings, Extensions, to see your plays here' })
+   *   await songstress.ui.notify({ title: 'Say yes to "listening" in Settings, Privacy, to see your plays here' })
    * }
    * ```
    */

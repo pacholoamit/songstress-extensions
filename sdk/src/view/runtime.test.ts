@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VIEW_CAPS } from '../ui/viewContract'
 import { createMockHost } from '../testing/host'
 import { openView, type OpenedView } from '../testing/views'
+import { VIEW_START } from './port'
 
 // songstress/view's runtime, held as the app's frame holds a view
 // (songstress/testing's openView): what the code changes reaches the frame as
@@ -27,6 +28,19 @@ describe('songstress/view', () => {
     await view.send({ type: 'resize', width: 400, height: 300 })
     await view.send({ type: 'motion', reduced: true })
     expect(viewState()).toMatchObject({ size: { width: 400, height: 300 }, reducedMotion: true })
+  })
+
+  it('knows where it is from the code’s first statement, as the app’s frame leaves its start', async () => {
+    // As in the app: no test's frame, the start left before the code runs, its message still on its way.
+    view.close()
+    const slot = globalThis as { [VIEW_START]?: unknown }
+    slot[VIEW_START] = { t: 'view', view: 'scope', params: { from: 'app' }, size: { width: 960, height: 540 }, theme: { mode: 'light', tokens: {} }, reducedMotion: true, canvas: true }
+    try {
+      const { viewState } = await load()
+      expect(viewState()).toEqual({ view: 'scope', params: { from: 'app' }, size: { width: 960, height: 540 }, theme: { mode: 'light', tokens: {} }, reducedMotion: true, canvas: true })
+    } finally {
+      delete slot[VIEW_START]
+    }
   })
 
   it('sends what the code changes as one patch, the newest of each part standing', async () => {

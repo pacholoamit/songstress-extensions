@@ -213,7 +213,10 @@ store.
 - **Network**: there is no `fetch`, and the server has no `URL`; use `songstress.net.fetch`, or the helpers
   `songstress/server` builds on it (`fetchJson`, `queryString`, `parseUrl`: contributions.md, Providers). Name every
   public host under `network.hosts` (a host, or `*.yourdomain.com`; never a scheme, a path, an address or a bare
-  `*`). The user's own network is `network.local`, server code only.
+  `*`). For a server each person runs at an address of their own, leave `hosts` out (from 0.1.17): the admin names it
+  when granting. The user's own network is `network.local`, server code only; from 0.1.17 a `play` or `download` address, a
+  cover or a page's picture may be on one of its targets too, over http or https: Songstress fetches it and no app
+  learns the address, so never write that address in your own text or in a failure's message a member reads.
 - **Use the SDK's helpers, never your own copies.** Everything the official extensions use is public in
   `songstress/server`, so a third party needs nothing else: `registerCatalog` (a catalogue source's search, its
   track, album, artist and playlist lookups and its link resolving, registered under one id in one call),
@@ -235,11 +238,11 @@ store.
   songstress.app/docs/develop/api/#limits.
 - **Observe and add, never replace.** Hooks tell what happened and cannot refuse or delay it. A provider answers
   beside Songstress's own sources, switched off or last until the admin orders them.
-- **Where each part shows** (SPEC §6). A phone draws what the server renders (pages, panels), no status item (its
-  full player shows nothing of an extension) and no overlay; a phone build from a store runs no client code, and
-  neither do the Windows and Linux desktops yet. So a feature people should have everywhere is a server page or
-  panel (a `now-playing` panel shows in a phone's Related pane), a status item is for the web and the desktop's
-  player bar only, and client code adds what follows one device live: an overlay, a canvas. A renderer reads
+- **Where each part shows** (SPEC §6). A phone draws what the server renders (pages, panels). Its player is
+  Songstress's own, whatever is installed: no status item, no `now-playing` panel and no overlay, by design; a phone
+  build from a store runs no client code. So a feature people should have everywhere is a server page, or a server
+  panel on Home or on an album's, an artist's or a playlist's page; a status item and a `now-playing` panel are for
+  the web and the desktop, and client code adds what follows one device live: an overlay, a canvas. A renderer reads
   `client.capabilities` in its context to draw for the app at hand.
 - **A command's page shows what it changed.** A page, a panel, a status item or an overlay the server entry renders
   is drawn again once a command run from it ends (API 0.1.17), unless it answered a `navigate`; a text field's

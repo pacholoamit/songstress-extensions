@@ -16,9 +16,9 @@ permission, a hook or a namespace the SDK gains fails them until it is named her
 | `panels` | A tree inside one of Songstress's own screens (now playing, home, an artist, an album, a playlist) |
 | `status` | A few words and an icon (or a sprite) in the player bar of the web and the desktop (the phones draw none), from a renderer, or set from code with `ui.status.set`; set from code from 0.1.13 |
 | `sidebar` | Up to five entries in the sidebar's Extensions section, each a page, a view or a command, with a badge code sets (`ui.sidebar.setBadge`); from 0.1.13 |
-| `overlays` | Up to two floating boxes above the app's pages, from components or an in-app view, which the person places and hides and code shows and hides (`ui.overlays`); from 0.1.13 |
+| `overlays` | Up to two floating boxes above the app's pages, from components or an in-app view, which the person places and hides and code shows and hides (`ui.overlays`), on the web and the desktop: the phones draw none; from 0.1.13 |
 | `context` | Keys code sets (`ui.context.set`) that conditions read as `ctx.<key>`; from 0.1.13 |
-| `views` | The extension's own HTML page, opened apart from the app, with no API; with `inApp`, drawn inside the app in Chromium browsers on a computer (in the browser elsewhere), its code in a worker (`songstress/view`); in-app from 0.1.13 |
+| `views` | The extension's own HTML page, opened apart from the app, with no API; with `inApp`, drawn inside the app in Chromium browsers on a computer and the Windows desktop (in the browser elsewhere), its code in a worker (`songstress/view`); in-app from 0.1.13 |
 | `assets` | The package's own images (PNG, JPEG, WebP, 1 MiB each), shown by path in a tree: `{ asset: 'assets/pet.webp' }` as an `Image`'s or a `Sprite`'s source; from 0.1.12 |
 | `themes` | Colours for every app (SPEC §12) |
 | `providers` | Sources Songstress asks beside its own: search, lookup, links, lyrics, metadata, artwork, artistInfo, scrobble, recommend, play, download (SPEC §11) |
@@ -31,7 +31,7 @@ permission, a hook or a namespace the SDK gains fails them until it is named her
 | Name | What it unlocks |
 |---|---|
 | `network` | `net.fetch` to the hosts it names |
-| `network.local` | `net.fetch` to the user's own network, server code only; the admin confirms twice |
+| `network.local` | `net.fetch` to the user's own network, server code only, and `play`, `download` and picture addresses there (from 0.1.17); the admin confirms twice |
 | `library.read` | Reading the library (`library.get…`, `search`; `list…` pages and `getLyrics` on either side from 0.1.14) and the library's hooks |
 | `users.read` | The members' ids and names (`users.*`) |
 | `listening.read` | A member's plays as they happen, their likes, what they play now (`listening.now`), the page of Songstress they have open, the player's state and the queue, and the song playing in a status item's, an overlay's and a now-playing panel's context (from 0.1.14); each member says yes for themselves |
@@ -105,7 +105,7 @@ member's own yes (`listening.read`) is needed too.
 |---|---|---|
 | `hooks` | both | The listeners above |
 | `commands` | both | `register`; `execute` in client code |
-| `ui` | both | `pages`, `panels`, `status` and `overlays` renderers (`register`); `notify`; `refresh`, a page, panel, status item or overlay drawn again, once every five seconds at most (an ask inside them is drawn when they end); `status.set`, `overlays.show` and `hide`, `sidebar.setBadge`, `context.set` (0.1.13, [surfaces.md](surfaces.md)); on the server `post`, a message to a member's open apps (16 KiB, 60 a minute; from 0.1.11); in client code `views.post` to an in-app view (0.1.13) and `navigate`, only after a press (0.1.14); a `navigate` (the action or the call) to `{ extension: 'settings' }` opens the member's page of the extension in Settings, `{ extension: 'manage' }` the admin's in Manage, nothing for a member (0.1.17) |
+| `ui` | both | `pages`, `panels`, `status` and `overlays` renderers (`register`); `notify`; `refresh`, a page, panel, status item or overlay drawn again, once every five seconds at most (an ask inside them is drawn when they end); `status.set`, `overlays.show` and `hide`, `sidebar.setBadge`, `context.set` (0.1.13, [surfaces.md](surfaces.md)); on the server `post`, a message to a member's open apps (16 KiB, 60 a minute; from 0.1.11); in client code `views.post` to an in-app view (0.1.13) and `navigate`, only after a press (0.1.14); a `navigate` (the action or the call) to `{ extension: 'settings' }` opens the member's page of the extension in Settings (their settings and sign-in; their yes to a permission is in Settings ▸ Privacy), `{ extension: 'manage' }` the admin's in Manage, nothing for a member (0.1.17) |
 | `settings` | both | `get`; `onChange`, a change to a setting the code reads, with what `get` answers then (cleared, its default): in an app each save of the member's own or the server's (never a secret) and of this device's; on the server (0.1.17) each save that changed what `get` answers, after it is kept, `{ key, value }` with `userId` for a member's own and a secret's value too, told as a hook is (once, to one instance, one at a time with the hooks, dropped past 64 waiting): read with `get` where it matters |
 | `storage` | both | `get`, `read` (value and `revision`; 0.1.16), `patch` (a JSON Merge Patch merged on the server, answering the merged value; 0.1.16), `set` (`{ ifRevision }` makes it conditional, answering a `StoreWrite`; 0.1.16), `delete`, `keys`; `files` (`list`, `read`, `write`, `delete`: 16 MiB a part, an image shown as `{ file }`, the `upload` action fills it; 0.1.14); client `onChange` (`StorageChange`: a key of the member's part changed elsewhere, with its `revision`; no key when the app reconnected; no permission; 0.1.16) |
 | `net` | both | `fetch`, under `network`; on the server `sha256` and `hmacSha256` (hex, no permission; 0.1.14) |

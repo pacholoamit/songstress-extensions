@@ -126,6 +126,17 @@ describe('the mock host with a manifest', () => {
     await expect(server.users.list()).rejects.toMatchObject({ code: 'permission-denied' })
   })
 
+  it('lets a request go only to the hosts the admin named, when the manifest names none', async () => {
+    const manifest = { permissions: { network: { reason: 'Reach your server.' } } }
+    host = createMockHost({ manifest, hosts: ['music.example.com'], fetch: () => ({}) })
+    await expect(server.net.fetch('https://music.example.com/ping')).resolves.toMatchObject({ status: 200 })
+    await expect(server.net.fetch('https://other.example.com/ping')).rejects.toThrow('A request to other.example.com is refused: the admin did not name that host.')
+    host.remove()
+    // A test that says nothing of it has every host the code asks for.
+    host = createMockHost({ manifest, fetch: () => ({}) })
+    await expect(server.net.fetch('https://other.example.com/ping')).resolves.toMatchObject({ status: 200 })
+  })
+
   it('lets a request go only to the hosts the manifest names', async () => {
     const hosts = ['api.tunelog.example', '*.cdn.example', 'radio.example:8443', 'secure.example:443', '93.184.216.34']
     host = createMockHost({ manifest: { permissions: { network: { reason: 'Reach them.', hosts } } }, fetch: () => ({}) })

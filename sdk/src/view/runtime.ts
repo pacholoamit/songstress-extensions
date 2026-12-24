@@ -12,7 +12,7 @@ import { SongstressError, type Disposable } from '../api/common'
 import type { CanvasPointer } from '../ui/components/types'
 import type { CanvasFrame } from '../ui/protocol'
 import { readViewPatch, VIEW_CAPS, viewOpChars, type ViewEvent, type ViewFrameMessage, type ViewImage, type ViewPatchOp, type ViewStart, type ViewTheme, type ViewWorkerMessage } from '../ui/viewContract'
-import { VIEW_PORT, VIEW_RUNTIME, type ViewPort, type ViewRuntime } from './port'
+import { VIEW_PORT, VIEW_RUNTIME, VIEW_START, type ViewPort, type ViewRuntime } from './port'
 
 /** One element's change: what of it becomes what. Left out, a part stays. */
 export interface ViewChange {
@@ -41,7 +41,7 @@ export interface ViewState {
   theme: ViewTheme
   /** Whether the person asks for less motion. */
   reducedMotion: boolean
-  /** Whether it may draw on a canvas here (the web, and the macOS desktop from 13.3). */
+  /** Whether it may draw on a canvas here (the web, and the Windows desktop). */
   canvas: boolean
 }
 
@@ -443,6 +443,8 @@ function reset(): void {
 // Heard from the first, so the frame's start is never missed: a statement of the module the code imports.
 const runtime: ViewRuntime = { receive, reset }
 ;(globalThis as { [VIEW_RUNTIME]?: ViewRuntime })[VIEW_RUNTIME] = runtime
+// Where the view is, before the code's first statement reads it: the frame's message says the same again, later.
+receive((globalThis as { [VIEW_START]?: unknown })[VIEW_START])
 const testPort = port()
 if (testPort) testPort.attach(receive)
 else scope.addEventListener?.('message', (event) => receive(event.data))
