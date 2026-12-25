@@ -103,6 +103,28 @@ describe('the JioSaavn port', () => {
     expect(saavn.requests[0]?.request.headers).toMatchObject({ 'user-agent': expect.stringMatching(/^Mozilla\/5\.0 /), cookie: expect.stringContaining('L=hindi%2Cenglish') })
   })
 
+  it('reads a name escaped twice, and takes the picture that stands for none as none', async () => {
+    const saavn = await jiosaavn()
+    routes.unshift(
+      [/__call=search\.getPlaylistResults&/, { results: [{ ...PLAYLIST, title: 'R&amp;amp;B Breakup ', image: 'https://c.saavncdn.com/editorial/logo/R-BBreakup_150x150.jpg' }] }],
+      [
+        /__call=search\.getArtistResults&/,
+        {
+          results: [
+            { id: '1', type: 'artist', title: 'Haricharan &amp; Jonita Gandhi', image: 'https://www.jiosaavn.com/_i/3.0/artist-default-music.png' },
+            { id: '2', type: 'artist', title: 'A.R. Rahman', image: 'http://c.saavncdn.com/artists/AR_Rahman_002_50x50.jpg' },
+          ],
+        },
+      ],
+    )
+    const found = await saavn.provider('search', 'jiosaavn').search({ text: 'r&b', types: ['playlist', 'artist'], limit: 20, offset: 0 }, {})
+    expect(found.playlists?.[0]).toMatchObject({ title: 'R&B Breakup', coverUrl: 'https://c.saavncdn.com/editorial/logo/R-BBreakup_500x500.jpg' })
+    expect(found.artists?.map(({ name, imageUrl }) => ({ name, imageUrl }))).toEqual([
+      { name: 'Haricharan & Jonita Gandhi', imageUrl: undefined },
+      { name: 'A.R. Rahman', imageUrl: 'https://c.saavncdn.com/artists/AR_Rahman_002_500x500.jpg' },
+    ])
+  })
+
   it('finds the song to acquire, and hands out its address at the quality asked, opened', async () => {
     const download = (await jiosaavn()).provider('download', 'jiosaavn')
     expect(await download.check({ title: 'Tum Hi Ho', artist: 'Arijit Singh', durationS: 262 }, {})).toEqual({
