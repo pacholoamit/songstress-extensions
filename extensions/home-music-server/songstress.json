@@ -1,0 +1,78 @@
+{
+  "$schema": "https://songstress.app/schema/extension/v1.json",
+  "manifestVersion": 1,
+  "id": "songstress.home-music-server",
+  "name": "Home Music Server",
+  "version": "1.0.0",
+  "description": "For Jellyfin: search and open the music on your own server, acquire it for your library, and see what's new there on Home.",
+  "engines": { "songstress": "^0.1.17" },
+  "license": "MIT",
+  "repository": "https://github.com/pacholoamit/songstress-extensions",
+  "support": "https://github.com/pacholoamit/songstress-extensions/issues",
+  "categories": ["sources"],
+  "keywords": ["jellyfin", "self-hosted", "home-server"],
+  "icon": { "path": "assets/icon.png", "width": 512, "height": 512 },
+  "screenshots": [
+    { "path": "assets/screenshots/home.webp", "width": 1440, "height": 900, "caption": "New on Jellyfin, on Home", "platform": "web" },
+    { "path": "assets/screenshots/search.webp", "width": 1440, "height": 900, "caption": "Albums on your Jellyfin, in Search", "platform": "web" },
+    { "path": "assets/screenshots/album.webp", "width": 1440, "height": 900, "caption": "An album on your Jellyfin", "platform": "web" },
+    { "path": "assets/screenshots/extension.webp", "width": 1440, "height": 900, "caption": "Set the address and an account, and test the connection", "platform": "web" }
+  ],
+  "about": [
+    "If you already keep music on a Jellyfin server at home, Songstress finds it: its songs, albums, artists and playlists appear in Search beside what your library and your other sources find, and open as pages. Home gets a shelf of the albums last added there.",
+    "It can **acquire** a song or an album for your library: the original file, or AAC, MP3 or Opus made by your Jellyfin. Radio and Auto DJ can also play a song they pick straight from there, before your library has it.",
+    "It can bring your Jellyfin's lyrics to songs that have none, in time with the music where Jellyfin has the times.",
+    "It works with Jellyfin; the Jellyfin project neither makes nor endorses it."
+  ],
+  "useCases": [
+    "Find the music on your Jellyfin server from Songstress's own Search.",
+    "Bring albums over from Jellyfin, a song or an album at a time.",
+    "See on Home what was last added to your Jellyfin.",
+    "Give songs without lyrics the ones Jellyfin keeps beside its own."
+  ],
+  "howItWorks": [
+    "An admin sets Jellyfin's address and one account: a user name, with its password or an API key. Allowing the extension, they name that address: a device on your own network, or a public server over https. **Test the connection** says what is wrong, if anything is.",
+    "That one account is the whole server's: everyone on your Songstress finds what that Jellyfin user may hear. Pick, or make, a user who sees only the music you mean to share.",
+    "Playing, downloading and lyrics are off until an admin turns them on. A song it acquires comes into your library like any other download. Its results sit beside Songstress's own sources, never in their place.",
+    "Your Songstress server talks to your Jellyfin and to nothing else, and fetches its songs and covers itself. It keeps the sign-in sealed and sends it in a header. No member's app is told the sign-in, or where your Jellyfin is."
+  ],
+  "entry": { "server": "dist/server.js" },
+  "permissions": {
+    "network.local": { "reason": "Reach your own Jellyfin server, at the address you name, and nothing else." },
+    "network": { "reason": "Reach your own Jellyfin server at its public address, if it has one, and nothing else." },
+    "providers": { "reason": "Add your Jellyfin's music and lyrics beside Songstress's own sources." },
+    "secrets": { "reason": "Keep the sign-in Jellyfin gives this server, sealed, rather than sign in for every search." }
+  },
+  "contributes": {
+    "settings": [
+      { "key": "address", "type": "string", "title": "Jellyfin's address", "description": "As your browser shows it: on your network with its port, or its https address.", "scope": "server", "placeholder": "http://192.168.1.20:8096", "required": true, "maxLength": 300 },
+      { "key": "username", "type": "string", "title": "User name", "description": "Whose music to share: everyone on this server finds what this Jellyfin user may hear.", "scope": "server", "section": "Account", "required": true, "maxLength": 200 },
+      { "key": "password", "type": "secret", "title": "Password", "scope": "server", "section": "Account" },
+      { "key": "apiKey", "type": "secret", "title": "API key", "description": "Instead of the password, from Jellyfin's Dashboard. The user name still says whose music to share.", "scope": "server", "section": "Account" }
+    ],
+    "commands": [
+      { "id": "test-connection", "title": "Test the connection", "run": "server", "icon": "server", "description": "Signs in to Jellyfin and counts its songs." }
+    ],
+    "menus": { "settings/actions": [{ "command": "test-connection" }] },
+    "panels": [{ "id": "new", "title": "New on Jellyfin", "render": "server", "location": "home" }],
+    "pages": [{ "id": "album", "title": "Album on Jellyfin", "render": "server", "icon": "album" }],
+    "providers": {
+      "search": [{ "id": "jellyfin", "name": "Jellyfin", "types": ["track", "album", "artist", "playlist"] }],
+      "lookup": [{ "id": "jellyfin", "name": "Jellyfin", "types": ["track", "album", "artist", "playlist"] }],
+      "lyrics": [{ "id": "jellyfin", "name": "Jellyfin" }],
+      "play": [{ "id": "jellyfin", "name": "Jellyfin" }],
+      "download": [
+        {
+          "id": "jellyfin",
+          "name": "Jellyfin",
+          "qualities": [
+            { "id": "original", "title": "Original file" },
+            { "id": "aac-256", "title": "AAC 256 kbps" },
+            { "id": "mp3-256", "title": "MP3 256 kbps" },
+            { "id": "opus-160", "title": "Opus 160 kbps" }
+          ]
+        }
+      ]
+    }
+  }
+}

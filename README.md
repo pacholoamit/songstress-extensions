@@ -56,8 +56,9 @@ Each one adds a catalogue to Search and opens its links. Songstress's own source
 | <img src="extensions/jiosaavn/assets/icon.png" width="44" height="44" alt="" /> | **JioSaavn**<br /><sub>`songstress.jiosaavn`</sub> | Search songs, albums, playlists and artists in the languages you choose, follow its charts and playlists, and find songs like yours. It can stream a song to try it and acquire it in five AAC qualities, both off until an admin turns them on. | LGPL-3.0 |
 | <img src="extensions/genie-music/assets/icon.png" width="44" height="44" alt="" /> | **Genie Music**<br /><sub>`songstress.genie-music`</sub> | Search Genie Music's songs, albums and artists, and follow its charts and its editors' playlists as playlists of your own. | MIT |
 | <img src="extensions/melon-music/assets/icon.png" width="44" height="44" alt="" /> | **Melon Music**<br /><sub>`songstress.melon-music`</sub> | Search Melon's songs, albums and artists, and open its links. It can bring lyrics to songs that have none, once an admin turns that on. | MIT |
+| <img src="extensions/home-music-server/assets/icon.png" width="44" height="44" alt="" /> | **Home Music Server**<br /><sub>`songstress.home-music-server`</sub> | For Jellyfin: search and open the music on your own server, with a shelf on Home of what's new there. It can acquire songs as their original files, play them in radio, and bring their lyrics, each off until an admin turns it on. | MIT |
 
-The four LGPL-3.0 sources are ports from Songstress's earlier extension system; each folder's `NOTICE` names their original authors. Genie Music and Melon Music were written anew, each from its service's own pages.
+The four LGPL-3.0 sources are ports from Songstress's earlier extension system; each folder's `NOTICE` names their original authors. Genie Music and Melon Music were written anew, each from its service's own pages, and the source for Jellyfin from Jellyfin's API description.
 
 **Bugs Music isn't here.** Bugs answers a server's ordinary request with a check meant for a browser. An extension doesn't get round one, so this one couldn't be written.
 
@@ -325,7 +326,7 @@ This repository has no single licence. Each part carries its own:
 | Part | Licence |
 |---|---|
 | Apple Music, Spotify Web, SoundCloud and JioSaavn | LGPL-3.0-only, ported from Songstress's earlier extension system (each folder's `COPYING`, `LICENSE` and `NOTICE`) |
-| Genie Music, Melon Music, Codex Pets and Playground | MIT (`LICENSE`) |
+| Genie Music, Melon Music, Home Music Server, Codex Pets and Playground | MIT (`LICENSE`) |
 | The themes | MIT (`LICENSE`), with each palette's own licence in its `NOTICE` |
 | `sdk/` and `theme/` | MIT (their `LICENSE`) |
 | `index/` | MIT |
