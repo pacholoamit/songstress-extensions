@@ -8,6 +8,7 @@ import { API_KEY, BASE, id, PASSWORD, StandIn, USER } from './standin'
 // (standin.ts) with a real one's shapes and manners.
 
 const SIGNED_IN = { address: BASE, username: 'listener', password: PASSWORD }
+const KEYED = { address: BASE, username: 'listener', apiKey: API_KEY }
 let host: MockHost
 
 async function start(settings: Record<string, SettingValue | undefined> = SIGNED_IN, jellyfin = new StandIn(), more: Partial<MockHostOptions> = {}) {
@@ -15,6 +16,13 @@ async function start(settings: Record<string, SettingValue | undefined> = SIGNED
   vi.resetModules()
   await import('./src/server')
   return jellyfin
+}
+
+/** What the admin allows, changed: Songstress starts the extension's code again for it, with what it kept. */
+async function allow(permissions: Parameters<MockHost['setGranted']>[0]) {
+  host.setGranted(permissions)
+  vi.resetModules()
+  await import('./src/server')
 }
 
 afterEach(() => host.remove())
@@ -116,7 +124,6 @@ describe('signing in', () => {
 })
 
 describe("an API key's user", () => {
-  const KEYED = { address: BASE, apiKey: API_KEY, username: 'listener' }
   const GONE = { code: 'not-configured', message: 'Jellyfin has no such user, or the account is disabled' }
   const found = async () => titles((await search('low')).tracks)
   /** How often Jellyfin was asked who its users are. */
@@ -230,6 +237,21 @@ describe('a public address', () => {
     expect(await notice()).toMatchObject({ title: 'Finish the setup', message: expect.stringContaining('https') })
     expect(jellyfin.signIns).toBe(0)
     expect(host.requests).toEqual([])
+  })
+
+  it.each([['a password', SIGNED_IN], ['an API key', KEYED]])('without https is refused to the session kept for %s too, while devices at home are allowed no more', async (_what, account) => {
+    const address = 'http://music.example.com'
+    await start({ ...account, address }, Object.assign(new StandIn(), { base: address }), { granted: ['network', 'network.local', 'providers', 'secrets'], hosts: ['music.example.com'] })
+    expect(titles((await search('low')).tracks)).toEqual(['Low Tide'])
+    const asked = host.requests.length
+
+    await allow(['network', 'providers', 'secrets'])
+    await expect(search('low')).rejects.toMatchObject({ code: 'not-configured', message: expect.stringContaining('https') })
+    expect(host.requests).toHaveLength(asked)
+
+    await allow(['network', 'network.local', 'providers', 'secrets'])
+    expect(titles((await search('low')).tracks)).toEqual(['Low Tide'])
+    expect(host.requests.filter(({ url }) => url.startsWith(`${address}/Users`))).toHaveLength(1)
   })
 
   it('written out, without https, is refused whatever is allowed', async () => {

@@ -127,7 +127,6 @@ export async function heldToHttps(base: string): Promise<void> {
 }
 
 async function signIn(account: Account, device: string): Promise<Session> {
-  await heldToHttps(account.base)
   if (account.apiKey) return { base: account.base, token: account.apiKey, userId: await userOfKey(account), seenAt: Date.now() }
   const answer = await json<{ AccessToken?: string; User?: JellyfinUser }>(`${account.base}/Users/AuthenticateByName`, {
     method: 'POST',
@@ -154,8 +153,10 @@ const keep = (kept: Kept) => songstress.secrets.set(KEPT, JSON.stringify(kept))
 const due = ({ seenAt }: Session) => seenAt !== undefined && Math.abs(Date.now() - seenAt) > WORD_HOLDS_MS
 
 /** The session kept for this account, unless Jellyfin refused its token or is to be asked again; else a new sign-in,
- * kept. */
+ * kept. Either is held to `https` first, as what the admin allows may have changed since a session was kept. Refused
+ * there, it stays kept: nothing was said about the user. */
 async function open(account: Account, refused: string | undefined): Promise<Session> {
+  await heldToHttps(account.base)
   const kept = await readKept()
   const digest = await songstress.net.sha256(JSON.stringify(account))
   const { device, token, userId, seenAt } = kept
