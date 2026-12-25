@@ -247,7 +247,7 @@ it('adds one at each press', async () => {
   context)` and `pointer(name, { kind, x, y })` for a canvas, `rerender`, `unmount`, `tree`, `renders`, `error`.
 - A press answers the action and carries out what an app carries out with no person and no device (0.1.17): a
   `play` or a `queue` on `host.player`, with the hooks an app tells then (`onTrackChange`, `onPlay`,
-  `onQueueChange`, as after the code's own asks of the player); a `navigate` into `host.navigated`; a `refresh`,
+  `onQueueChange`, as after the code's own asks of the player); a `navigate` into `host.navigated` (a `catalog` page of an undeclared source throws); a `refresh`,
   rendered again; a `confirm`, answered yes. A use
   of a control client code hears is a person's press; a status item is pressed by its text, as its pill (0.1.18). A server page's control answers its `invoke`, which
   the app would run: the test runs it, `host.run(action.command, action.input)`, and the page is rendered again once

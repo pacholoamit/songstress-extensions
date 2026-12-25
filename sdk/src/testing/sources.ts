@@ -21,6 +21,7 @@
 // the server answers a throw (`provider-failed`, its code or `broken`), and
 // its reading of an answer (answers.go) past the cut.
 
+import type { Destination } from '../api/index'
 import type { MockManifest } from './host'
 import { MEMBER } from './work'
 
@@ -98,6 +99,19 @@ function offers(declared: Declared, kind: string, method: string): boolean {
   if (need === '') return true
   const listed = kind === 'lookup' ? declared.types : kind === 'recommend' ? declared.modes : declared.supports
   return listed?.includes(need) === true
+}
+
+/** Holds a page that opens to what the manifest declares: Songstress's page of what a source finds
+ * (`{ catalog, source, id }`) opens for one of the extension's own sources that looks that kind up
+ * (testdata/data/catalog-taps.json). The server takes any other tap out before an app sees it; here the test fails and
+ * says why. Any page opens without a manifest. */
+export function mayOpen(manifest: MockManifest | undefined, to: Destination): void {
+  if (!manifest || !('catalog' in to)) return
+  const extension = manifest.name ?? manifest.id ?? 'The extension'
+  const lookup = sourcesOf(manifest, extension).get(to.source)?.kinds.get('lookup')
+  if (lookup && offers(lookup, 'lookup', to.catalog)) return
+  const what = to.catalog === 'playlist' ? 'a playlist' : `an ${to.catalog}`
+  throw new Error(`${extension} has no source ${quote(to.source)} that looks ${what} up, so Songstress opens no page for this tap (contributes.providers.lookup)`)
 }
 
 /** A similarArtists limit as the server holds it (withinLimit): 1 to 50, 50 when none or out of range. */

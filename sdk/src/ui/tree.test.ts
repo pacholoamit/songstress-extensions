@@ -220,6 +220,18 @@ describe('vocabulary 3, as an app reads it', () => {
     expect(readAction({ type: 'navigate', to: { extension: 'users', page: 'stats' } })).toEqual({ type: 'navigate', to: { page: 'stats' } })
   })
 
+  it('opens Songstress’s own page of an album, an artist or a playlist a source finds (API 0.1.18)', () => {
+    const to = (more: object) => readAction({ type: 'navigate', to: { catalog: 'album', source: 'tunes', id: 'tl-1', ...more } })
+    for (const catalog of ['album', 'artist', 'playlist']) {
+      expect(to({ catalog })).toEqual({ type: 'navigate', to: { catalog, source: 'tunes', id: 'tl-1' } })
+    }
+    expect(to({ library: 'album', url: 'https://elsewhere.example' })).toEqual({ type: 'navigate', to: { catalog: 'album', source: 'tunes', id: 'tl-1' } })
+    // A song has no page of its own there, and a tap needs both the source and the id.
+    for (const unread of [{ catalog: 'song' }, { catalog: 'track' }, { source: '' }, { source: undefined }, { id: '' }, { id: 7 }]) {
+      expect(to(unread)).toBeNull()
+    }
+  })
+
   it('reads a status item’s handler, and no handler where only an action may stand', () => {
     expect(readStatus({ text: 'Live', action: { $handler: 9 } })).toEqual({ text: 'Live', action: { $handler: 9 } })
     expect(readAction({ $handler: 9 })).toBeNull()

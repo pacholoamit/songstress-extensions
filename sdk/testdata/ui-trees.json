@@ -283,6 +283,17 @@
               }
             },
             {
+              "title": "Find it on Tunelog",
+              "action": {
+                "type": "navigate",
+                "to": {
+                  "catalog": "album",
+                  "source": "tunelog",
+                  "id": "tl-1"
+                }
+              }
+            },
+            {
               "title": "Open the visualiser",
               "action": {
                 "type": "navigate",

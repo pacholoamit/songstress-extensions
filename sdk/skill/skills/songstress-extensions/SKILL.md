@@ -106,7 +106,7 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
    a `press` answers the action the app would carry out next, and carries out only a `play` or a `queue` (on
    `host.player`, with the hooks an app tells then, `onQueueChange` too: emit none by hand, nor after the code's own
    `playSongs`, `queue.add`, `next` or any other ask of the player, which tells them too), a `navigate`
-   (`host.navigated`), a `refresh` and a `confirm`'s yes; run an `invoke`'s command yourself,
+   (`host.navigated`; one to a `catalog` page of a source the manifest does not declare throws), a `refresh` and a `confirm`'s yes; run an `invoke`'s command yourself,
    `host.run(action.command, action.input)` (told the page's app), and a pick's or an input's command after it with
    the `answer`; a server page that handed it back is rendered again once, when the last ends, as an app renders it:
    read the tree, no wait, no `rerender`; `host.dismiss()` (0.1.18) closes the question shown unanswered, as a person
@@ -126,6 +126,8 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
    follows the player by: list them, or it never moves. `REGISTER_UNASKED` is a register made as the entry loads for
    a permission `permissions` does not ask for: the server throws it and nothing of the server side loads; ask for
    the permission it names.
+   A `notes` block is no fault. `COMMAND_ANY_MEMBER` in it is a button of the settings page that any member may run:
+   add `"admin": true` when it is the admin's alone, `"admin": false` when it isn't.
 
 6. **Try it on a real server** when the user has one: `SONGSTRESS_PASSWORD=… npm run dev -- --server <url> --email
    <admin's email>`. It pushes a development install only that admin sees, again on every save, and prints the

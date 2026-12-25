@@ -160,6 +160,15 @@ describe('a button of the settings page', () => {
   })
 })
 
+describe('a button of the settings page that the sidebar holds too', () => {
+  it('is run from a menu, as a person may find it there', async () => {
+    const contributes = { ...MANIFEST.contributes, sidebar: [{ id: 'check', title: 'Check', command: 'check' }] }
+    host = createMockHost({ manifest: { ...MANIFEST, contributes } })
+    server.commands.register('check', () => undefined)
+    await expect(host.run('check')).rejects.toThrow('the required setting "address" is empty')
+  })
+})
+
 describe('filling the last required setting in', () => {
   it('tells what was saved meanwhile, each setting once with what it holds then', async () => {
     host = createMockHost({ manifest: MANIFEST })

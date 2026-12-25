@@ -34,6 +34,7 @@ import { createFiles, type MockUpload } from './files'
 import { createLibrary, type MockLibrary, type MockLibraryState, playingTold } from './library'
 import { createPlayer, type MockPlayer, type MockPlayerState, type Told } from './player'
 import { hostOf, reaches } from './network'
+import { adminsOnly, type AdminsOnly } from './admins'
 import { createGrants, type Grants, MEMBER_GRANTED, MEMBER_GRANTED_BEFORE_0118 } from './permissions'
 import { PERMISSIONS } from '../manifest/schema'
 import { HOOK_PERMISSIONS } from '../manifest/rules/permissions'
@@ -48,7 +49,7 @@ import { readsAs } from './nothing'
 import { comesBefore, holdRange } from './ranges'
 import { fillsIn, type Hold, heldProvider, holdFor, holdHook, sourceOf } from './required'
 import { mountRegistered, refreshShown, routePush, settledMounts, switchedOff, type Mounted } from './mounted'
-import { createSources } from './sources'
+import { createSources, mayOpen } from './sources'
 import { closeViews } from './views'
 import { carriesFor, createCarrier } from './acts'
 import { createDevice, type Device } from './offline'
@@ -168,6 +169,12 @@ export interface MockHostOptions {
    * `library.yes`. Left out, the admin granted every permission asked for.
    * `setGranted` changes them as a test goes. */
   granted?: readonly PermissionName[]
+  /** The members who are admins of the server, by id (API 0.1.18): they alone
+   * run a command the manifest marks `admin`. `run`, `upload` and client
+   * code's `commands.execute` refuse it to anyone else (`permission-denied`),
+   * its handler told nothing, as Songstress does. Left out, nobody is one,
+   * the test's own `member` neither. */
+  admins?: readonly string[]
 }
 
 type ListenerOf<Hooks, Name> = Name extends keyof Hooks
@@ -991,6 +998,7 @@ interface Parts {
   /** Tells every listener of storage.onChange a change, as the server announces one to the member's apps. */
   readonly told: (change: { key?: string; revision?: number }) => void
   readonly options: MockHostOptions
+  readonly adminsAlone: AdminsOnly
   readonly side: Side
   readonly requests: MockRequest[]
   readonly registry: ReturnType<typeof createRegistry>
@@ -999,7 +1007,7 @@ interface Parts {
 }
 
 /** The members the mock host answers itself. */
-function ownAnswers({ store, told, options, side, requests, registry, rules, settings }: Parts): Record<string, Answer> {
+function ownAnswers({ store, told, options, side, requests, registry, rules, settings, adminsAlone }: Parts): Record<string, Answer> {
   const info = (): HostInfo => ({
     apiVersion: options.versions?.app ?? API_VERSION,
     side,
@@ -1019,6 +1027,7 @@ function ownAnswers({ store, told, options, side, requests, registry, rules, set
     return rules.states(rules.asked(), side === 'client' ? MEMBER : user?.userId)
   }
   const execute = async (id: string, input?: unknown) => {
+    adminsAlone(id, MEMBER)
     const handler = registry.one('commands.register', id) as CommandHandler
     return (await handler(input ?? null, { userId: MEMBER, source: 'code' }))?.value
   }
@@ -1260,8 +1269,14 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
   const settings = createSettings(options.settings, options.manifest?.contributes)
   const saved = createSaves(side, settings, options.manifest?.contributes)
   const hold = holdFor(side, settings)
+  const adminsAlone = adminsOnly(options.manifest?.contributes, options.admins)
   // The player tells code what changed, whoever changed it, as the app tells it.
-  const player = createPlayer(options.player, tellerOf(registry, rules, hold, () => telling.playing(MEMBER)), () => options.library?.privately?.includes(MEMBER) === true)
+  const player = createPlayer(
+    options.player,
+    tellerOf(registry, rules, hold, () => telling.playing(MEMBER)),
+    () => options.library?.privately?.includes(MEMBER) === true,
+    (to) => mayOpen(options.manifest, to),
+  )
   const files = createFiles(() => MEMBER)
   const store = createStores(side)
   const announce = async (change: { key?: string; revision?: number }) => {
@@ -1285,7 +1300,7 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
     if (user?.userId) return refreshShown(bridge, target, user.userId)
     return undefined
   }
-  const { bridge, device } = createBridge({ store, told, options, side, requests, registry, rules, settings }, calls, {
+  const { bridge, device } = createBridge({ store, told, options, side, requests, registry, rules, settings, adminsAlone }, calls, {
     ...sent.answers,
     ...surfaces.answers,
     ...library.answers,
@@ -1358,6 +1373,7 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
       const handler = registry.one('commands.register', command) as CommandHandler
       const run = pickOf(input ?? null, { userId: MEMBER, source: sourceOf(options.manifest?.contributes, command), ...given }, telling)
       const { context } = run
+      adminsAlone(command, context.userId)
       if (!fillsIn(context)) hold(`the command "${command}"`, context.userId)
       // Only a command a person ran is a press: one code ran (commands.execute) rides what is left of the last.
       if (context.source !== 'code') player.press()
@@ -1377,6 +1393,7 @@ export function createMockHost(options: MockHostOptions = {}): MockHost {
       rules.allow('storage.files.write')
       // The command first: an upload to a command not registered keeps nothing.
       const handler = registry.one('commands.register', command) as CommandHandler
+      adminsAlone(command, upload.userId ?? MEMBER)
       hold(`the command "${command}"`, upload.userId ?? MEMBER)
       const kept = files.upload(picked, upload.folder, upload.userId)
       player.press()

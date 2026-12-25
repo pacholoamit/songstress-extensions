@@ -123,6 +123,7 @@ const detail: DetailScreen = {
         { title: 'Copy link', action: { type: 'copy', text: 'https://tunelog.example/ada' } },
         { title: 'Share', action: { type: 'share', title: 'ada', text: 'My profile', url: 'https://tunelog.example/ada' } },
         { title: 'Open the album', action: { type: 'navigate', to: { library: 'album', id: 'al-1' } } },
+        { title: 'Find it on Tunelog', action: { type: 'navigate', to: { catalog: 'album', source: 'tunelog', id: 'tl-1' } } },
         { title: 'Open the visualiser', action: { type: 'navigate', to: { view: 'visualiser' } } },
         { title: 'Your settings of it', action: { type: 'navigate', to: { extension: 'settings' } } },
         { title: 'What you let it hear', action: { type: 'navigate', to: { extension: 'privacy' } } },

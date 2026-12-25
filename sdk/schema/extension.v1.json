@@ -637,6 +637,10 @@
           "description": "The entry that holds the command's handler.",
           "$ref": "#/$defs/side"
         },
+        "admin": {
+          "description": "Only an admin of the server may run it, whatever names it: anyone else is refused before its handler hears of it. Left out, any member who has the extension may.",
+          "type": "boolean"
+        },
         "description": {
           "description": "What the command does.",
           "$ref": "#/$defs/sentence"
@@ -682,7 +686,7 @@
           "$ref": "#/$defs/menuItems"
         },
         "settings/actions": {
-          "description": "Buttons on the extension's own settings page.",
+          "description": "Buttons under the extension's settings: an admin's, in Manage, and from API 0.1.18 each member's, on their own page of it.",
           "$ref": "#/$defs/menuItems"
         },
         "genre/context": {

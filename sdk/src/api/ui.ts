@@ -1004,17 +1004,27 @@ export type Playable = { songIds: string[] } | { albumId: string } | { artistId:
 export type OwnPage = 'settings' | 'privacy' | 'manage'
 
 /** Where a tap can lead: a page or a view of the extension's own, Songstress's
- * page for something in the library, or the extension's own place in
- * Songstress's pages (`{ extension: 'settings' }`, `{ extension: 'privacy' }`,
+ * page for something in the library, Songstress's page for something one of the
+ * extension's own sources finds, or the extension's own place in Songstress's
+ * pages (`{ extension: 'settings' }`, `{ extension: 'privacy' }`,
  * `{ extension: 'manage' }`, API 0.1.17, `privacy` from 0.1.18): each app
  * opens it its own way (the web's sidebar, a phone's Settings tab). It opens
  * the page and answers nothing for the person. Manage opens for an admin; for
- * a member it opens nothing. An older app does nothing, as with any action it
- * cannot read. */
+ * a member it opens nothing.
+ *
+ * `{ catalog: 'album', source: 'tunes', id }` (API 0.1.18) is the page Search
+ * opens for a result: an album or a playlist with its songs and Add to
+ * Library, or an artist to follow, with their releases. `source` is
+ * the id of one of the extension's own `contributes.providers.lookup` whose
+ * `types` hold that kind, and `id` what its lookup is handed. A tap that names
+ * any other source is left out.
+ *
+ * An older app does nothing on the tap, as with any action it cannot read. */
 export type Destination =
   | { page: string; params?: Record<string, string> }
   | { view: string; params?: Record<string, string> }
   | { library: LibraryType; id: string }
+  | { catalog: 'album' | 'artist' | 'playlist'; source: string; id: string }
   | { extension: OwnPage }
 
 /** Runs one of the extension's commands, handing it `input` (JSON). */
@@ -1027,9 +1037,9 @@ export interface InvokeAction {
   input?: unknown
 }
 
-/** Opens one of the extension's pages or views, Songstress's own page for something in the library, or the
- * extension's own place in Settings, in Privacy or in Manage: as a page, or as a sheet (a sheet is for the
- * extension's pages). */
+/** Opens one of the extension's pages or views, Songstress's own page for something in the library or for something
+ * one of the extension's sources finds, or the extension's own place in Settings, in Privacy or in Manage: as a page,
+ * or as a sheet (a sheet is for the extension's pages). */
 export interface NavigateAction {
   /** Always `"navigate"`: which kind this is. */
   type: 'navigate'

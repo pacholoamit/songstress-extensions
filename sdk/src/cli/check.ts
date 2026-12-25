@@ -11,6 +11,7 @@
 import { readdir, readFile, realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
+import { anyMembers } from './anyMembers.ts'
 import { importsSdk, notInstalled, sdkResolves } from './installed.ts'
 import { assetName, releaseTag, type Layout } from './release.ts'
 import { newerThanEngines } from './since.ts'
@@ -193,7 +194,7 @@ export async function check(root: string, profile = 'install', home = homedir())
     // The code the build bundles imports the SDK (a test is none of it) and it is not installed here: nothing
     // would build (installed.ts, as build and dev hold it).
     if ((await importsSdk(folder, false)) && !sdkResolves(folder)) issues.push({ code: 'SDK_NOT_INSTALLED', pointer: '', message: notInstalled(relative(root, folder) || '.') })
-    checked.push({ folder, id, version, issues, warnings: await warningsOf(folder, result.manifest), notes: viewsWhere(result.manifest) })
+    checked.push({ folder, id, version, issues, warnings: await warningsOf(folder, result.manifest), notes: [...anyMembers(result.manifest), ...viewsWhere(result.manifest)] })
   }
   return { layout, checked }
 }

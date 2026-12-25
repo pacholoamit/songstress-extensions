@@ -6,6 +6,7 @@
 // (testdata/data/required-settings.json).
 
 import type { CommandContext, Side } from '../api/index'
+import { onSettingsPageAlone } from '../manifest/places'
 import type { createSettings } from './settings'
 
 /** Throws while a required setting is empty for a call: `what` would not run now. `userId` is the member it is made
@@ -37,9 +38,7 @@ export function holdHook(hold: Hold, hook: string, own: boolean, args: readonly 
 /** Where a command is run from when a test names no `source`: its button on the settings page, for one the manifest
  * places there alone, as a person has no other way to it; a menu, for any other. */
 export function sourceOf(contributes: object | undefined, command: string): 'settings' | 'menu' {
-  const menus = Object.entries((contributes as { menus?: Readonly<Record<string, readonly { command?: unknown }[]>> } | undefined)?.menus ?? {})
-  const places = menus.filter(([, items]) => items.some((item) => item.command === command)).map(([place]) => place)
-  return places.length === 1 && places[0] === 'settings/actions' ? 'settings' : 'menu'
+  return onSettingsPageAlone(contributes, command) ? 'settings' : 'menu'
 }
 
 /** Whether a command is run to fill the settings in: by a button of the settings page, or as what one's answer asked

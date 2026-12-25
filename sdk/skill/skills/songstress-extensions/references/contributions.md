@@ -57,6 +57,11 @@ same id with `songstress.providers.<kind>.register(id, provider)`, and ask for `
     },
   })
   ```
+- **A shelf's card opens Songstress's own page** (from 0.1.18), with Add to Library, the artist and Follow: give a
+  card of a page or a panel `{ type: 'navigate', to: { catalog: 'album', source, id } }` (`'artist'`, `'playlist'`),
+  where `source` is an id of your own `contributes.providers.lookup` whose `types` hold that kind and `id` what its
+  lookup is handed. Never draw an album's page of your own for it. A tap that names another source is left out (the
+  mock host throws), and an older app does nothing on the tap: ask for `^0.1.18`.
 - **Nothing found is an empty list or `null`, not an error.** Throw a `ProviderFailure` (`rate-limited`,
   `sign-in-required`, `not-configured`, `unavailable`) only when Songstress can act on it; anything else thrown
   reads as broken for now.
@@ -114,7 +119,14 @@ SPEC §5 and §10. The apps draw interface **from the manifest and from trees of
 extension never paints over Songstress.
 
 - **A button that does something**: a `command` (its code registered with `songstress.commands.register`) placed
-  in a `menu` location. Its outcome can be a toast, opening a page, and the like (SPEC §10, Actions).
+  in a `menu` location. Its outcome can be a toast, opening a page, and the like (SPEC §10, Actions). Any member who
+  has the extension may run it, whatever its button's `when` says (that only hides). Mark one that is the admin's
+  alone, a "Test the connection" or a "Clear the cache", with `"admin": true` (API 0.1.18: ask for `^0.1.18`):
+  Songstress refuses it to anyone else before the handler hears of it. In a test, `createMockHost({ admins: ['ana'] })`
+  says who is one.
+- **A button under its settings**: a command in `menus["settings/actions"]`. An admin has every one in Manage. With
+  `^0.1.18` each member has those not marked `admin` too, on their own page of the extension, under what they set for
+  themselves ("Check my account" under their token); with a range that takes an older API, no member sees any.
 - **Something the user configures**: a `setting`. Songstress draws and keeps it; code reads it with
   `songstress.settings.get`. Pick the `scope`: `server` (the admin sets it), `user` (each member's own) or `device`
   (one device's, client code only). A secret setting is never logged. Mark `required` only what nothing works

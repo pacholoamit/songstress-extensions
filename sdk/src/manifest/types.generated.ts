@@ -283,6 +283,8 @@ export interface Command {
   title: Title
   /** The entry that holds the command's handler. */
   run: Side
+  /** Only an admin of the server may run it, whatever names it: anyone else is refused before its handler hears of it. Left out, any member who has the extension may. */
+  admin?: boolean
   /** What the command does. */
   description?: Sentence
   /** The icon beside the title. */
@@ -305,7 +307,7 @@ export interface Menus {
   "player/actions"?: MenuItems
   /** The sidebar of the web and desktop apps. */
   sidebar?: MenuItems
-  /** Buttons on the extension's own settings page. */
+  /** Buttons under the extension's settings: an admin's, in Manage, and from API 0.1.18 each member's, on their own page of it. */
   "settings/actions"?: MenuItems
   /** A genre's menu. The command receives the genre, as { name }. */
   "genre/context"?: MenuItems

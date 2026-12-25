@@ -125,6 +125,41 @@ describe('songstress check', () => {
     ])
   })
 
+  describe('a command that stands on the settings page alone', () => {
+    const ADDRESS = { key: 'address', type: 'string', title: 'Address', scope: 'server' }
+    const notesOf = async (contributes: Record<string, unknown>, test: Record<string, unknown> = {}) => {
+      const commands = [{ id: 'test', title: 'Test the connection', run: 'server', ...test }]
+      const permissions = contributes.signIn ? { secrets: { reason: 'Keep the sign-in.' } } : undefined
+      const root = folder({
+        'songstress.json': manifest('acme.tunelog', { engines: { songstress: '^0.1.18' }, permissions, contributes: { commands, menus: { 'settings/actions': [{ command: 'test' }] }, ...contributes } }),
+      })
+      const { lines, ok } = report(root, await check(root))
+      expect(ok).toBe(true)
+      return lines.slice(1)
+    }
+
+    it.each([
+      ['a setting of the server’s', { settings: [ADDRESS] }],
+      ['a sign-in for the server', { signIn: { scope: 'server' } }],
+      ['its button hidden from members', { settings: [ADDRESS], menus: { 'settings/actions': [{ command: 'test', when: 'admin' }] } }],
+    ])('is noted as any member’s to run, with what to add: %s', async (_what, contributes) => {
+      expect(await notesOf(contributes)).toEqual([
+        'notes .: acme.tunelog',
+        '        COMMAND_ANY_MEMBER /contributes/commands/0: any member who has the extension can run test, not only an admin. Add "admin": true to keep it the admin\'s, or "admin": false when it is anyone\'s.',
+      ])
+    })
+
+    it.each([
+      ['it says that it is the admin’s', { settings: [ADDRESS] }, { admin: true }],
+      ['it says that it is anyone’s', { settings: [ADDRESS] }, { admin: false }],
+      ['every setting is a member’s own', { settings: [{ ...ADDRESS, scope: 'user' }], signIn: { scope: 'user' } }, {}],
+      ['a song’s menu holds it too', { settings: [ADDRESS], menus: { 'settings/actions': [{ command: 'test' }], 'song/context': [{ command: 'test' }] } }, {}],
+      ['the sidebar holds it too', { settings: [ADDRESS], sidebar: [{ id: 'test', title: 'Test', command: 'test' }] }, {}],
+    ])('is not when %s', async (_what, contributes, test) => {
+      expect(await notesOf(contributes, test)).toEqual([])
+    })
+  })
+
   it('fails a manifest the server would refuse, and an id held twice', async () => {
     const root = folder({
       'one/songstress.json': manifest('acme.tunelog'),

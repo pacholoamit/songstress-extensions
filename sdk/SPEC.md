@@ -380,7 +380,14 @@ Named actions that code carries out. Up to 200.
 | `id` | yes | The name code registers the handler under: `songstress.commands.register(id, handler)`. |
 | `title` | yes | The label of the menu item or button that runs it. |
 | `run` | yes | `server` or `client`: the entry that holds the handler. |
+| `admin` | no | `true`: only an admin of the server may run it (API 0.1.18). Left out, any member who has the extension may. |
 | `description`, `icon` | no | What it does; the icon beside the title. |
+
+**Whose a command is.** Any member who has the extension may run a command that isn't marked `admin`, wherever its button stands: an app runs one by asking the server, and so can every member who is signed in. The handler's `userId` names who ran it. A condition, `when: "admin"`, hides a button and refuses nothing.
+
+`admin: true` holds a command to the server's admins, whichever entry has its handler and whatever names it: a menu, a button of the settings page, an `invoke`, a form, a question's answer, an upload, `commands.execute`. Anyone else finds it in no menu and no entry of the sidebar. Where a press reaches it all the same it runs nothing, the handler hears nothing, and the person reads "Only an admin of this server can run “Test the connection”." The server answers `403` with the code `admin-required`, and client code's `commands.execute` rejects with `permission-denied`. The app holds one of the client entry's by itself, as that code runs on the member's own device: what no member may ever do belongs in the server entry.
+
+`songstress check` notes a command that is a button of the settings page and stands nowhere else, in an extension with a setting or a sign-in of the server's, and doesn't say whose it is (`COMMAND_ANY_MEMBER`): `admin`, `true` or `false`, says it. `testdata/data/admin-commands.json` is the table that the server, the apps and `songstress/testing` are each held to.
 
 ### `menus`
 
@@ -402,7 +409,7 @@ Where commands appear. An object keyed by location; each value is a list of up t
 | `queue/item` | The menu of a song waiting in the queue | The song |
 | `player/actions` | The player's own menu | The song that is playing |
 | `sidebar` | The sidebar of the web and desktop apps | Nothing |
-| `settings/actions` | Buttons on the extension's settings page | Nothing |
+| `settings/actions` | Buttons under the extension's settings: an admin's, and each member's own ("The settings form" below) | Nothing |
 | `genre/context` | A genre's menu | The genre, `{ name }` (`Genre`) |
 | `search/result` | The menu of a song, album, artist or playlist Search found | That item, as its own menu hands it |
 | `overlay/menu` | The menu on one of the extension's overlays' name chip | `{ overlay }`, the overlay's id |
@@ -452,6 +459,8 @@ A default must be a value the setting itself would accept (`SETTING_DEFAULT_INVA
 What fills a setting in always runs: the buttons of `menus["settings/actions"]` and what their answers ask or run, the sign-in, and the extension's own lifecycle hooks. None of it counts as a failure of the extension's, and saving the last setting is all it takes: nothing is switched off and on. Each person is shown the way to the setting they can fill in: an admin to the extension's page in Manage for the server's, a member to its page in their own Settings for theirs and for their device's; a member is told that an admin has to fill in the server's. Hosts keep this from API 0.1.18 (an older one ran the extension all the same, and only an app held back client code, for a device's setting). An app older than that is handed no client code while the server's or the member's own is empty; it says that a page could not be loaded, and tells a person who presses a command the server's own sentence. `testdata/data/required-settings.json` is the table of what is held back, for whom and how, that the server, the apps and `songstress/testing` are each held to.
 
 **The settings form.** Every app draws the settings on the extension's own page, each scope where its owner sets it: the server's for the admin, a member's own, and this device's under "This device" (on a phone, "This phone"). A setting may name a `section`, up to 40 characters: the settings that name one section are drawn together under it as a heading, in the order the sections first come, and those that name none come first. The buttons of `menus["settings/actions"]` stand under them.
+
+An admin has every one of those buttons on the extension's page in Manage, Extensions. From API 0.1.18 each member has theirs too, on their own page of the extension, under what they set for themselves: every button whose command isn't marked `admin`, each while its `when` holds. An extension with nothing but such a button for a member is still in that member's list. An admin's own page has none again, since Manage has them all. Where `engines.songstress` takes an API older than 0.1.18, no member has them: its author knew them as the admin's. Ask for `"songstress": "^0.1.18"` to show members theirs.
 
 **A change is told.** `settings.onChange` hears a change to a setting the code reads, while its entry runs, as a `SettingChange` whose `value` is what `get` answers at that moment: the value saved, or, cleared, the setting's default, else undefined. A change starts no entry, and code started later reads what it needs.
 
@@ -906,7 +915,7 @@ This section has the places (where), the components (what), the actions (what a 
 | A panel | `panels` | A section of Songstress's own screen, at its `location` | The same, but in the player: a phone draws no `now-playing` panel | Its renderer's blocks |
 | A status item | `status` | The player bar | None: the phones draw no status items | Its renderer's status |
 | A menu item | `menus` | The menu at its location | One "Extensions" submenu in that menu | A declared command |
-| The settings form | `settings`, `menus["settings/actions"]` | The extension's own page | The extension's own page in Settings | The manifest |
+| The settings form | `settings`, `menus["settings/actions"]` | The extension's page in Manage, Extensions, and each member's own in Settings, Extensions | The extension's page in Settings, Extensions, and each listener's own, from Settings, Privacy or This phone | The manifest |
 | A notice | A `notify` action, `songstress.ui.notify` | Over the app, until it is closed | The same; one your code tells unasked waits while the player is open | The notice |
 | A view | `views` | A tab of the browser (web), the system's browser (desktop); with `inApp`, a page of the app | The in-app browser | The extension's own HTML |
 | A sidebar entry | `sidebar`, and `sidebar` on a page or a view, `menus.sidebar` | The sidebar's "Extensions" section, with a badge | The Library tab's "Extensions" group, with a badge | The manifest; its badge set by code |
@@ -959,7 +968,7 @@ What a tap does:
 | `type` | What it does |
 |---|---|
 | `invoke` | Runs one of the extension's commands |
-| `navigate` | Opens one of the extension's pages or views, or Songstress's page for something in the library; as a page or as a sheet. From API 0.1.17 also the extension's own place in Songstress's pages: `{ extension: 'settings' }`, the member's page of it in Settings (their settings, this device's, their sign-in); `{ extension: 'privacy' }` (API 0.1.18), Settings › Privacy at what the extension asks of them, where they say yes or take it back (section 8); and `{ extension: 'manage' }`, the admin's page in Manage, Extensions (its grants, the server's settings, its log), which opens nothing for a member. It opens the page and answers nothing for the person. Each app opens them its own way (the web's sidebar, a phone's Settings tab); an older app does nothing, as with any action it cannot read |
+| `navigate` | Opens one of the extension's pages or views, or Songstress's page for something in the library; as a page or as a sheet. From API 0.1.17 also the extension's own place in Songstress's pages: `{ extension: 'settings' }`, the member's page of it in Settings (their settings, this device's, their sign-in); `{ extension: 'privacy' }` (API 0.1.18), Settings › Privacy at what the extension asks of them, where they say yes or take it back (section 8); and `{ extension: 'manage' }`, the admin's page in Manage, Extensions (its grants, the server's settings, its log), which opens nothing for a member. It opens the page and answers nothing for the person. Each app opens them its own way (the web's sidebar, a phone's Settings tab); an older app does nothing, as with any action it cannot read. From API 0.1.18 also Songstress's own page of what one of the extension's sources finds, `{ catalog: 'album', source, id }` ("A shelf", below) |
 | `play` | Plays library songs now, as a tap on a song does |
 | `queue` | Adds library songs to the queue, at its end or next |
 | `openUrl` | Opens an http or https address in the browser |
@@ -972,6 +981,8 @@ What a tap does:
 | `input` | Asks the person for a line of text, then hands it to a command |
 | `upload` | Asks the person for a file of their device, keeps it in the extension's files, then hands its name to a command |
 | `refresh` | Renders the page, panel or status item it came from again |
+
+**A shelf** (API 0.1.18). A page or a panel that shows what a service has ("New on your server") leads to Songstress's own page of it: `{ type: 'navigate', to: { catalog: 'album', source: 'tunes', id } }`, or `'artist'` or `'playlist'`. It is the page Search opens for a result: an album or a playlist with its songs and Add to Library, an artist to follow with their releases. `source` is the id of one of the extension's own `contributes.providers.lookup` whose `types` hold that kind, and `id` what its lookup is handed (200 characters at most). A server leaves out a tap that names any other source, so no extension opens another's pages, and the mock host fails the test that uses one. `present` says nothing here. While nothing asks the source, since no admin has allowed the extension's `providers` yet, the page says so and who can change it, and reads by itself once one has. An older app does nothing on the tap.
 
 A command answers with an action for the app to carry out (`CommandOutcome.action`), so an extension leads a person through steps that each run on its own: a pick hands its answer to a command, which answers with an input, whose answer goes to another command, which answers with a notice.
 
@@ -1056,7 +1067,7 @@ A menu item, a page's navigation entry, a panel, a status item, a sidebar entry 
 |---|---|---|
 | `platform` | `web`, `desktop`, `ios` or `android` | Every place |
 | `clientCode`, `views` | The app's `capabilities` (section 6) | Every place |
-| `admin` | The member is the server's admin | Every place |
+| `admin` | The member is the server's admin. It only hides: a command for an admin alone is marked `admin` (section 5, `commands`) | Every place |
 | `signedIn` | The extension's sign-in has an account (`contributes.signIn`): the server's, or with scope `user` the viewing member's own | Every place |
 | `playing` | This device's player is playing | Every place |
 | `setting.<key>` | What `settings.get` answers for one of the extension's settings, for this member on this device (never a secret) | Every place |

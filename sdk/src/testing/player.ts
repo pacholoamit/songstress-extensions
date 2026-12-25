@@ -167,8 +167,14 @@ function placeTold(before: Was, now: PlayerState, progress: { at: number }): Tol
 }
 
 /** The mock's player: its answers, and what a test reads of it. `tell` tells a hook as the app would, after each
- * change; `privately`, whether the member listens privately now, when what plays is read by no code. */
-export function createPlayer(seed: MockPlayer = {}, tell: (told: Told) => Promise<void> = async () => undefined, privately: () => boolean = () => false) {
+ * change; `privately`, whether the member listens privately now, when what plays is read by no code; `mayOpen` throws
+ * for a page no app opens. */
+export function createPlayer(
+  seed: MockPlayer = {},
+  tell: (told: Told) => Promise<void> = async () => undefined,
+  privately: () => boolean = () => false,
+  mayOpen: (to: Destination) => void = () => undefined,
+) {
   const queue = [...(seed.queue ?? [])]
   const known = new Map([...(seed.library ?? []), ...queue].map((song) => [song.id, song]))
   const state = {
@@ -388,6 +394,7 @@ export function createPlayer(seed: MockPlayer = {}, tell: (told: Told) => Promis
     },
     ...Object.fromEntries(Object.entries(changing).map(([member, act]) => [member, telling(act)])),
     'ui.navigate': (to: Destination) => {
+      mayOpen(to)
       if (Date.now() - navigatedAt < 1000) throw new SongstressError('limit-exceeded', 'one page a second')
       spend('replace', 'ui.navigate', 'a page opens from code only right after a person pressed')
       navigatedAt = Date.now()
@@ -415,7 +422,10 @@ export function createPlayer(seed: MockPlayer = {}, tell: (told: Told) => Promis
       await tellSince(before)
     },
     /** A page a person's `navigate` action opened. */
-    opened: (to: Destination) => void navigated.push(to),
+    opened: (to: Destination) => {
+      mayOpen(to)
+      navigated.push(to)
+    },
     /** A person pressed something of the extension's: a fresh press, unspent. */
     press: () => void Object.assign(press, { at: Date.now(), replaced: false, edits: 0 }),
     // What MockPlayerState names, each by name: the mock's own place in the queue is none of it.
