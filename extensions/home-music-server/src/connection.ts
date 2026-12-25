@@ -5,7 +5,7 @@
 
 import { HttpStatusError, ProviderFailure, type CommandOutcome } from 'songstress/server'
 import { isThisMachine, readAccount } from './account'
-import { ask, heldToHttps, reach } from './session'
+import { ask, heldToHttps, lookAgain, reach } from './session'
 
 interface PublicInfo {
   Version?: string
@@ -75,6 +75,7 @@ async function test(): Promise<string> {
   await heldToHttps(account.base)
   const info = await whoAnswers(account.base)
   if (info.StartupWizardCompleted === false) throw new Problem('Jellyfin is not set up yet', 'Open Jellyfin in a browser and finish its setup first.')
+  await lookAgain()
   const songs = await countSongs()
   return `${['Jellyfin', info.Version].filter(Boolean).join(' ')} has ${songs.toLocaleString('en')} ${songs === 1 ? 'song' : 'songs'} to share.`
 }

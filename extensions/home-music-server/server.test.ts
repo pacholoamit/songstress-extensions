@@ -19,11 +19,16 @@ async function start(settings: Record<string, SettingValue | undefined> = SIGNED
 
 afterEach(() => host.remove())
 
-const search = async (text: string, more: object = {}) => host.provider('search', 'jellyfin').search({ text, types: ['track', 'album', 'artist', 'playlist'], limit: 20, offset: 0, ...more }, {})
+const search = async (text: string, more: object = {}, copy = host.provider('search', 'jellyfin')) => copy.search({ text, types: ['track', 'album', 'artist', 'playlist'], limit: 20, offset: 0, ...more }, {})
 const lookup = () => host.provider('lookup', 'jellyfin')
 const titles = (tracks: { title: string }[] | undefined) => tracks?.map((track) => track.title)
 const locate = (song: number, quality: string) => host.provider('download', 'jellyfin').locate({ id: id(song), quality }, {})
 const notice = async () => (await host.run('test-connection'))?.action as { title: string; message: string; tone: string }
+/** What a stand-in in trouble does in place of its answer. */
+const thrown = (code: string, message: string) => () => {
+  throw Object.assign(new Error(message), { code })
+}
+const answered = (status: number, body = '') => () => ({ status, body, headers: { 'retry-after': '30' } })
 
 describe('signing in', () => {
   it('signs in once for calls made together, and keeps the token sealed', async () => {
@@ -93,10 +98,13 @@ describe('signing in', () => {
     await expect(search('low')).rejects.toMatchObject({ code: 'not-configured' })
   })
 
-  it('asks a public name over https and one at home over http, when neither was said', async () => {
+  it('asks a public name or address over https and one at home over http, when neither was said, and by the port when there is one', async () => {
     const asked = {
       'music.example.com': 'https://music.example.com', 'music.example.com/jellyfin/web/': 'https://music.example.com/jellyfin',
       'http://music.example.com': 'http://music.example.com', nas: 'http://nas', 'nas.local': 'http://nas.local', 'music.lan:8096': 'http://music.lan:8096', '10.0.0.7': 'http://10.0.0.7',
+      '203.0.113.7': 'https://203.0.113.7', '172.32.0.7': 'https://172.32.0.7', '172.31.0.7': 'http://172.31.0.7', '10.example.com': 'https://10.example.com',
+      'music.example.com:8920': 'https://music.example.com:8920', 'nas:8920/jellyfin': 'https://nas:8920/jellyfin', '192.168.1.20:443': 'https://192.168.1.20:443',
+      '192.168.1.20:8096': 'http://192.168.1.20:8096', 'nas:8096': 'http://nas:8096', 'music.example.com:8096': 'http://music.example.com:8096',
     }
     for (const [address, base] of Object.entries(asked)) {
       const jellyfin = Object.assign(new StandIn(), { base })
@@ -104,6 +112,106 @@ describe('signing in', () => {
       expect(titles((await search('low')).tracks), address).toEqual(['Low Tide'])
       host.remove()
     }
+  })
+})
+
+describe("an API key's user", () => {
+  const KEYED = { address: BASE, apiKey: API_KEY, username: 'listener' }
+  const GONE = { code: 'not-configured', message: 'Jellyfin has no such user, or the account is disabled' }
+  const found = async () => titles((await search('low')).tracks)
+  /** How often Jellyfin was asked who its users are. */
+  const looks = () => host.requests.filter((request) => request.url.startsWith(`${BASE}/Users`)).length
+  const later = (minutes: number) => vi.setSystemTime(Date.now() + minutes * 60_000)
+  const sealed = () => String(host.calls.filter((call) => call.member === 'secrets.set').at(-1)!.args[1])
+  const disable = (jellyfin: StandIn) => {
+    jellyfin.users = jellyfin.users.map((user) => ({ ...user, Policy: { ...user.Policy, IsDisabled: true } }))
+  }
+
+  afterEach(() => void vi.useRealTimers())
+
+  it('is looked up again once an hour, and no sooner', async () => {
+    await start(KEYED)
+    for (const [minutes, asked] of [[0, 1], [59, 1], [2, 2], [59, 2], [2, 3]] as const) {
+      later(minutes)
+      expect(await found()).toEqual(['Low Tide'])
+      expect(looks()).toBe(asked)
+    }
+  })
+
+  it('is looked up by the time kept with the session, when the extension starts anew', async () => {
+    const jellyfin = await start(KEYED)
+    await found()
+    let kept = sealed()
+    const store = { 'secrets.get': () => kept, 'secrets.set': (_key: unknown, value: unknown) => void (kept = String(value)) }
+    for (const [minutes, asked] of [[59, 0], [2, 1], [59, 0]] as const) {
+      host.remove()
+      later(minutes)
+      await start(KEYED, jellyfin, { answers: store })
+      await found()
+      expect(looks()).toBe(asked)
+    }
+  })
+
+  it('is shared no more, an hour on, once Jellyfin has disabled or removed them', async () => {
+    for (const end of [disable, (jellyfin: StandIn) => void (jellyfin.users = [])]) {
+      const jellyfin = await start(KEYED)
+      const { users } = jellyfin
+      await found()
+      end(jellyfin)
+      later(61)
+      await expect(search('low')).rejects.toMatchObject(GONE)
+      expect(Object.keys(JSON.parse(sealed()) as object)).toEqual(['device'])
+      await expect(search('low')).rejects.toMatchObject(GONE)
+      jellyfin.users = users
+      expect(await found()).toEqual(['Low Tide'])
+      host.remove()
+    }
+  })
+
+  it('is looked up by the test however lately they were, and shared no more from then on', async () => {
+    const jellyfin = await start(KEYED)
+    expect(await notice()).toMatchObject({ title: 'Connected' })
+    disable(jellyfin)
+    expect(await found()).toEqual(['Low Tide'])
+    expect(await notice()).toMatchObject({ title: 'Finish the setup', message: `${GONE.message}.`, tone: 'danger' })
+    await expect(search('low')).rejects.toMatchObject(GONE)
+  })
+
+  it('is shared no more by either of the two copies Songstress runs, once one has found them gone', async () => {
+    const jellyfin = await start(KEYED)
+    const other = host.provider('search', 'jellyfin')
+    vi.resetModules()
+    await import('./src/server')
+    const copies = [other, host.provider('search', 'jellyfin')]
+    expect(new Set(copies).size).toBe(2)
+    for (const copy of copies) expect(titles((await search('low', {}, copy)).tracks)).toEqual(['Low Tide'])
+    disable(jellyfin)
+    expect(await notice()).toMatchObject({ title: 'Finish the setup' })
+    for (const copy of copies) await expect(search('low', {}, copy)).rejects.toMatchObject(GONE)
+  })
+
+  it('is taken at the last word while Jellyfin gives none, and asked for again by the next call', async () => {
+    const jellyfin = await start(KEYED)
+    await found()
+    for (const trouble of [answered(503), answered(429), answered(404), answered(200, '<html>'), thrown('failed', 'refused'), thrown('limit-exceeded', 'no answer in time')]) {
+      later(61)
+      jellyfin.trouble = (path) => (path === '/Users' ? trouble() : null)
+      expect(await found()).toEqual(['Low Tide'])
+      expect(await notice()).toMatchObject({ title: 'Connected' })
+      expect(sealed()).toContain(USER)
+    }
+    jellyfin.trouble = () => null
+    disable(jellyfin)
+    await expect(search('low')).rejects.toMatchObject(GONE)
+  }, 30_000)
+
+  it("is no matter with a password: Jellyfin refuses that token itself", async () => {
+    const jellyfin = await start()
+    await found()
+    later(24 * 60)
+    await found()
+    await notice()
+    expect([jellyfin.signIns, host.requests.filter((request) => request.url.includes('/Users?') || request.url.endsWith('/Users')).length]).toEqual([1, 0])
   })
 })
 
@@ -123,13 +231,29 @@ describe('a public address', () => {
     expect(jellyfin.signIns).toBe(0)
     expect(host.requests).toEqual([])
   })
+
+  it('written out, without https, is refused whatever is allowed', async () => {
+    for (const address of ['http://203.0.113.7', 'http://203.0.113.7:8096/jellyfin', '203.0.113.7:8096', 'http://172.32.0.7', 'http://192.169.0.7', 'http://11.0.0.7']) {
+      await start({ ...SIGNED_IN, address })
+      await expect(search('low'), address).rejects.toMatchObject({ code: 'not-configured', message: expect.stringContaining('https') })
+      expect(await notice(), address).toMatchObject({ title: 'Finish the setup', message: expect.stringContaining('https') })
+      expect(host.requests, address).toEqual([])
+      host.remove()
+    }
+    await start()
+  })
+
+  it('is not guessed from a name, nor from an address at home', async () => {
+    for (const base of ['http://music.example.com', 'http://172.16.0.7:8096', 'http://192.168.1.20', 'http://127.0.0.1:8096', 'http://10.11.12.13']) {
+      await start({ ...SIGNED_IN, address: base }, Object.assign(new StandIn(), { base }))
+      expect(titles((await search('low')).tracks), base).toEqual(['Low Tide'])
+      host.remove()
+    }
+    await start()
+  })
 })
 
 describe('where Jellyfin is', () => {
-  const thrown = (code: string, message: string) => () => {
-    throw Object.assign(new Error(message), { code })
-  }
-  const answered = (status: number, body = '') => () => ({ status, body, headers: { 'retry-after': '30' } })
   const TROUBLES: Readonly<Record<string, StandIn['trouble']>> = {
     off: thrown('failed', `connect to ${BASE} refused`), 'not allowed': thrown('permission-denied', `${BASE} is not granted`), slow: thrown('limit-exceeded', `${BASE}: no answer in time`),
     starting: answered(503), busy: answered(429), 'closed to us': answered(403), 'an odd request': answered(400), 'another server': answered(404, '<html>'), 'no JSON': answered(200, '<html>'),

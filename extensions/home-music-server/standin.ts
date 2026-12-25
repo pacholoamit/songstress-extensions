@@ -52,7 +52,13 @@ type Query = Record<string, string>
 const json = (body: unknown, status = 200): Partial<NetResponse> => ({ status, body: JSON.stringify(body), headers: { 'content-type': 'application/json' } })
 const asked = (search: string): Query => Object.fromEntries(search.split('&').filter(Boolean).map((part) => part.split('=').map(decodeURIComponent) as [string, string]))
 
-const USERS = [
+interface User {
+  Name: string
+  Id: string
+  Policy: { IsAdministrator?: boolean; IsDisabled?: boolean }
+}
+
+const USERS: User[] = [
   { Name: 'listener', Id: USER, Policy: { IsAdministrator: false } },
   { Name: 'admin', Id: ADMIN, Policy: { IsAdministrator: true } },
   { Name: 'gone', Id: id(0xdd), Policy: { IsDisabled: true } },
@@ -94,6 +100,8 @@ export class StandIn {
   /** The songs of the playlist and of the album. */
   playlist: Item[] = [untagged, lowTide, video, sea]
   views = [{ CollectionType: 'music' }]
+  /** Its users. An API key passes their rules: it is answered for one disabled since as before. */
+  users = USERS
   info: unknown = { ServerName: 'attic-nas', Version: '12.4.0', ProductName: 'Jellyfin Server', StartupWizardCompleted: true }
   signIns = 0
   /** What is wrong with it: an answer in place of its own, or a throw; null where it answers as ever. */
@@ -128,7 +136,7 @@ export class StandIn {
 
   /** What it lists, by path; the rest are an item, or its lyrics. */
   private readonly lists: Readonly<Record<string, (query: Query) => Partial<NetResponse>>> = {
-    '/Users': () => json(USERS),
+    '/Users': () => json(this.users),
     '/UserViews': () => json({ Items: this.views }),
     '/Items': (query) => page(this.items.filter((item) => fits(item, query)), query),
     '/Artists': (query) => page(this.items.filter((item) => fits(item, { ...query, includeItemTypes: 'MusicArtist' })), query),

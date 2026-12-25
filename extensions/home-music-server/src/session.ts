@@ -7,9 +7,12 @@
 // same device again. So each Songstress has a device id of its own, and a
 // refused token is first compared with the one kept: another run of this
 // code may have signed in since.
+//
+// An API key is nobody's, and Jellyfin goes on answering it for a user it
+// has disabled or removed since. So its word on that user holds an hour.
 
 import { fetchResponse, HttpStatusError, ProviderFailure, queryString, songstress, type NetRequest, type NetResponse } from 'songstress/server'
-import { readAccount, type Account } from './account'
+import { isPublicIpv4, readAccount, type Account } from './account'
 
 /** Signed in: what a request needs. */
 export interface Session {
@@ -17,6 +20,8 @@ export interface Session {
   token: string
   /** Whose library is read. */
   userId: string
+  /** With an API key, when Jellyfin last said the user may sign in: milliseconds since 1970. */
+  seenAt?: number
 }
 
 /** What is kept, sealed, between runs. */
@@ -26,6 +31,7 @@ interface Kept {
   account?: string
   token?: string
   userId?: string
+  seenAt?: number
 }
 
 interface JellyfinUser {
@@ -37,6 +43,8 @@ interface JellyfinUser {
 const KEPT = 'session'
 /** Long enough for a sleeping disk, short enough that a server that is off never holds a search up. */
 const TIMEOUT_MS = 8000
+/** How long Jellyfin's word on an API key's user holds. */
+const WORD_HOLDS_MS = 60 * 60_000
 
 /** The header Jellyfin reads a token from; it knows the device the token was given to. */
 export const authorization = (token: string) => `MediaBrowser Token="${encodeURIComponent(token)}"`
@@ -89,11 +97,15 @@ const json = async <T>(url: string, init: NetRequest): Promise<T> => parsed<T>(a
 
 const refusedWith = (error: unknown, ...statuses: number[]) => error instanceof HttpStatusError && statuses.includes(error.status)
 
+/** A status that says nothing about what was asked. */
+const odd = ({ status }: HttpStatusError) => new ProviderFailure('unavailable', { message: `Jellyfin answered ${status}` })
+
 /** The user an API key reads as: a key is nobody's, and Jellyfin opens an album or a playlist for a user alone. Always
  * the one the settings name, never one picked for the admin: what that user sees, everyone here does. */
 async function userOfKey(account: Account): Promise<string> {
   const users = await json<JellyfinUser[]>(`${account.base}/Users`, { headers: { authorization: authorization(account.apiKey) } }).catch((error: unknown) => {
-    throw refusedWith(error, 401, 403) ? new ProviderFailure('sign-in-required', { message: 'Jellyfin refused the API key' }) : error
+    if (refusedWith(error, 401, 403)) throw new ProviderFailure('sign-in-required', { message: 'Jellyfin refused the API key' })
+    throw error instanceof HttpStatusError ? odd(error) : error
   })
   const wanted = account.username.toLowerCase()
   const user = users.find((one) => one.Id && one.Name?.toLowerCase() === wanted && !one.Policy?.IsDisabled)
@@ -101,18 +113,22 @@ async function userOfKey(account: Account): Promise<string> {
   return user.Id!
 }
 
-/** Refuses a public address without `https`: Songstress fetches no song from one, and the password would cross the
- * internet in the clear. A server at home (`network.local`) may answer over plain `http`. */
+/** Refuses plain `http` where it would lead over the internet: to a public IPv4 address written out, whatever is
+ * allowed; to any other address while the extension may reach public servers alone (`network` without `network.local`).
+ * Songstress fetches no song that way, and the password would cross the internet in the clear. Once devices at home are
+ * allowed a name is let be, however public it looks: it may lead to one of them. */
 export async function heldToHttps(base: string): Promise<void> {
   if (!base.startsWith('http:')) return
-  const allowed = await songstress.host.permissions()
-  if (allowed.network !== 'granted' || allowed['network.local'] === 'granted') return
+  if (!isPublicIpv4(base)) {
+    const allowed = await songstress.host.permissions()
+    if (allowed.network !== 'granted' || allowed['network.local'] === 'granted') return
+  }
   throw new ProviderFailure('not-configured', { message: "Songs come from a public address over https alone: set Jellyfin's https address, or the one it has on your own network" })
 }
 
 async function signIn(account: Account, device: string): Promise<Session> {
   await heldToHttps(account.base)
-  if (account.apiKey) return { base: account.base, token: account.apiKey, userId: await userOfKey(account) }
+  if (account.apiKey) return { base: account.base, token: account.apiKey, userId: await userOfKey(account), seenAt: Date.now() }
   const answer = await json<{ AccessToken?: string; User?: JellyfinUser }>(`${account.base}/Users/AuthenticateByName`, {
     method: 'POST',
     headers: { authorization: introduction(device), 'content-type': 'application/json' },
@@ -132,18 +148,35 @@ async function readKept(): Promise<Kept> {
   return { device: (await songstress.net.sha256(`${Date.now()} ${Math.random()} ${Math.random()}`)).slice(0, 32) }
 }
 
-/** The session kept for this account, unless Jellyfin refused its token; else a new sign-in, kept. */
+const keep = (kept: Kept) => songstress.secrets.set(KEPT, JSON.stringify(kept))
+
+/** Whether Jellyfin is to say again that an API key's user may sign in. A clock set back is time gone by as well. */
+const due = ({ seenAt }: Session) => seenAt !== undefined && Math.abs(Date.now() - seenAt) > WORD_HOLDS_MS
+
+/** The session kept for this account, unless Jellyfin refused its token or is to be asked again; else a new sign-in,
+ * kept. */
 async function open(account: Account, refused: string | undefined): Promise<Session> {
   const kept = await readKept()
   const digest = await songstress.net.sha256(JSON.stringify(account))
-  if (kept.account === digest && kept.token && kept.userId && kept.token !== refused) {
-    return { base: account.base, token: kept.token, userId: kept.userId }
+  const { device, token, userId, seenAt } = kept
+  const last = kept.account === digest && token && userId && token !== refused ? { base: account.base, token, userId, seenAt } : null
+  if (last && !due(last)) return last
+  let session: Session
+  try {
+    session = await signIn(account, device)
+  } catch (error) {
+    if (!last) throw error
+    // No answer is no word on the user: the last one stands, and the next call asks again.
+    if (error instanceof ProviderFailure && (error.code === 'unavailable' || error.code === 'rate-limited')) return last
+    await keep({ device })
+    throw error
   }
-  const session = await signIn(account, kept.device)
-  await songstress.secrets.set(KEPT, JSON.stringify({ device: kept.device, account: digest, token: session.token, userId: session.userId } satisfies Kept))
+  await keep({ device, account: digest, token: session.token, userId: session.userId, seenAt: session.seenAt })
   return session
 }
 
+/** A password's session, whose token Jellyfin itself ends. An API key's is read where it is kept, each time: Songstress
+ * may run two copies of this code at once, and what one learns of the key's user the other is to know as well. */
 let held: { account: string; session: Session } | null = null
 let opening: { account: string; session: Promise<Session> } | null = null
 
@@ -162,11 +195,18 @@ export async function openSession(refused?: string): Promise<Session> {
     mine.session.then(done, done)
   }
   const session = await opening!.session
-  held = { account: key, session }
+  if (!account.apiKey) held = { account: key, session }
   return session
 }
 
 type Params = Record<string, string | number | boolean | undefined>
+
+/** Has the next call ask Jellyfin who an API key's user is, however lately it said: "Test the connection" is to find now
+ * what the hour would. A password's session is left as it is. */
+export async function lookAgain(): Promise<void> {
+  const kept = await readKept()
+  if (kept.seenAt !== undefined) await keep({ ...kept, seenAt: 0 })
+}
 
 /** What Jellyfin answers at a path, signed in. A token it refuses is renewed once. "No such thing" (`HttpStatusError`
  * 400 or 404: an id that is none, or not this user's) is the caller's to read; the rest is a `ProviderFailure`. */
@@ -181,7 +221,7 @@ export async function askText(path: string, params: Params = {}): Promise<string
     })
   } catch (error) {
     if (refusedWith(error, 401)) throw new ProviderFailure('sign-in-required', { message: 'Jellyfin refused the sign-in' })
-    if (error instanceof HttpStatusError && !refusedWith(error, 400, 404)) throw new ProviderFailure('unavailable', { message: `Jellyfin answered ${error.status}` })
+    if (error instanceof HttpStatusError && !refusedWith(error, 400, 404)) throw odd(error)
     throw error
   }
 }

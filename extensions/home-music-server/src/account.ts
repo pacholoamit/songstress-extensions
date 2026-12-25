@@ -15,15 +15,26 @@ export interface Account {
 
 const LOCAL = /^(?:localhost|127\.\d+\.\d+\.\d+)(?::\d+)?$/
 
-/** A host no public server goes by: a single word, an address written out, or a name with an end home networks use. */
-const AT_HOME = /^[^.]+$|^[\d.]+$|\.(?:local|localdomain|lan|home|internal|home\.arpa)$/i
+/** A name no public server goes by: a single word, or one with an end home networks use. */
+const HOME_NAME = /^[^.]+$|\.(?:local|localdomain|lan|home|internal|home\.arpa)$/i
 
-/** How an address typed without its scheme is asked: a public name over `https`, as a browser would ask it; one at
- * home, or one with a port, over `http`, as Jellyfin itself answers. */
+const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/
+
+/** The IPv4 addresses of home networks and of the machine itself, the ones Songstress takes for them too: 10/8, 127/8,
+ * 172.16/12 and 192.168/16. */
+const HOME_IPV4 = /^(?:10|127|172\.(?:1[6-9]|2\d|3[01])|192\.168)\./
+
+/** The ports asked over `https` when no scheme is said: the web's own, and the one Jellyfin keeps for it. */
+const HTTPS_PORTS = ['443', '8920']
+
+/** How an address typed without its scheme is asked. With a port, over `https` at one of those and over `http` at any
+ * other, as Jellyfin itself answers. Without one, over `http` at home and over `https`, as a browser would, elsewhere. */
 function withScheme(text: string): string {
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) return text
   const host = text.split(/[/?#]/, 1)[0]!
-  return `${/:\d+$/.test(host) || AT_HOME.test(host) ? 'http' : 'https'}://${text}`
+  const port = /:(\d+)$/.exec(host)?.[1]
+  const atHome = HOME_NAME.test(host) || (IPV4.test(host) && HOME_IPV4.test(host))
+  return `${(port ? HTTPS_PORTS.includes(port) : !atHome) ? 'https' : 'http'}://${text}`
 }
 
 /** The address a person typed or copied from their browser as Jellyfin's base, without the web app's own path; null
@@ -38,6 +49,12 @@ function baseOf(typed: string): string | null {
 /** Whether the address is the machine that asks: in a container, Songstress's own and never Jellyfin's. */
 export function isThisMachine(base: string): boolean {
   return LOCAL.test(parseUrl(base)?.host ?? '')
+}
+
+/** Whether the address is an IPv4 one written out that is no home network's: public for certain, as no name is. */
+export function isPublicIpv4(base: string): boolean {
+  const host = (parseUrl(base)?.host ?? '').replace(/:\d+$/, '')
+  return IPV4.test(host) && !HOME_IPV4.test(host)
 }
 
 async function setting(key: string): Promise<string> {
