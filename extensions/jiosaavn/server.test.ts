@@ -202,28 +202,45 @@ describe("JioSaavn's page", () => {
     const saavn = await jiosaavn()
     routes.push([/__call=webapi\.getLaunchData&/, LAUNCH])
     const page = await drawn('browse')
-    for (const words of ['Top charts', 'India Superhits Top 50', 'New releases', 'Aashiqui 2', 'Humdard & More']) expect(page).toContain(words)
+    for (const words of ['Top charts', 'India Superhits Top 50', '"1 song"', 'New releases', 'Aashiqui 2', 'Humdard & More']) expect(page).toContain(words)
     // Nothing for a part that is empty, nor for what Songstress can't open.
     for (const words of ["Editors' picks", 'Trending now', 'Arijit Radio']) expect(page).not.toContain(words)
     expect(await drawn('browse')).toBe(page)
     expect(saavn.requests).toHaveLength(1)
   })
 
-  it('opens an album and a chart with their songs and their link', async () => {
+  it("opens an album and a chart on Songstress's own page, by an id its own lookup takes, and keeps each one's link", async () => {
     const saavn = await jiosaavn()
+    routes.push([/__call=webapi\.getLaunchData&/, LAUNCH])
     routes.push([/content\.getAlbumDetails&.*albumid=1139549/, { ...ALBUM, list: [SONG] }], [/playlist\.getDetails&.*listid=1134543272/, { ...PLAYLIST, list: [SONG] }])
-    const album = await drawn('collection', { kind: 'album', id: '1139549' })
-    for (const words of ['Mithoon, 1 song', '1. Tum Hi Ho', ALBUM.perma_url]) expect(album).toContain(words)
-    const chart = await drawn('collection', { kind: 'playlist', id: '1134543272' })
-    for (const words of ['1. Tum Hi Ho', PLAYLIST.perma_url, 'follows this one']) expect(chart).toContain(words)
-    expect(await drawn('collection', { kind: 'album', id: '404' })).toContain('no longer on JioSaavn')
+    const page = await saavn.mount('page', 'browse')
+    for (const row of ['playlist-1134543272', 'album-1139549']) await page.press(row)
+    expect(saavn.navigated).toEqual([
+      { catalog: 'playlist', source: 'jiosaavn', id: '1134543272' },
+      { catalog: 'album', source: 'jiosaavn', id: '1139549' },
+    ])
+    // Nothing else of the page opens anything: a song has its link alone.
+    expect(JSON.stringify(page.tree).match(/"navigate"/g)).toHaveLength(2)
+    const lookup = saavn.provider('lookup', 'jiosaavn')
+    expect(await lookup.playlist!('1134543272', {})).toMatchObject({ id: '1134543272', tracks: [{ title: 'Tum Hi Ho' }] })
+    expect(await lookup.album!('1139549', {})).toMatchObject({ id: '1139549', tracks: [{ title: 'Tum Hi Ho' }] })
+    const copied = [...JSON.stringify(page.tree).matchAll(/"text":"(https:[^"]+)"/g)].map(([, link]) => link)
+    expect(copied).toEqual([PLAYLIST.perma_url, ALBUM.perma_url, SONG.perma_url])
+    expect(JSON.stringify(page.tree)).toContain('To follow a playlist as it changes, copy its link')
     expect(saavn.requests.every(({ url }) => url.startsWith('https://www.jiosaavn.com/'))).toBe(true)
+  })
+
+  it('leads a link kept from before 1.2.0 on, and asks JioSaavn nothing', async () => {
+    const saavn = await jiosaavn()
+    const page = await saavn.mount('page', 'collection', { params: { kind: 'album', id: '1139549' } })
+    await page.press('Open the album')
+    expect(saavn.navigated).toEqual([{ catalog: 'album', source: 'jiosaavn', id: '1139549' }])
+    expect(saavn.requests).toEqual([])
   })
 
   it("says so when JioSaavn can't be reached", async () => {
     await jiosaavn()
     down = true
     expect(await drawn('browse')).toContain("can't be reached")
-    expect(await drawn('collection', { kind: 'playlist', id: '1134543272' })).toContain("can't be reached")
   })
 })

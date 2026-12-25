@@ -26,6 +26,9 @@ import {
   type SearchResults,
 } from 'songstress/server'
 
+/** The id of its source, as the manifest's `providers` have it. */
+export const SOURCE = 'genie-music'
+
 const SITE = 'https://www.genie.co.kr'
 
 /** What a desktop browser sends: Genie answers it as it answers one. */
@@ -258,13 +261,16 @@ export const CHARTS = [
 
 type Chart = (typeof CHARTS)[number]
 
+/** Where a chart stands at Genie: the link that follows it. */
+export const chartUrl = ({ ditc, rtm }: Chart): string => `${SITE}/chart/top200?${queryString({ ditc, rtm })}`
+
 /** A chart's first hundred songs, fifty a page. */
-async function chartOf({ id, title, ditc, rtm }: Chart): Promise<CatalogPlaylistDetail | null> {
+async function chartOf(chart: Chart): Promise<CatalogPlaylistDetail | null> {
+  const { id, title, ditc, rtm } = chart
   const pages = await Promise.all([1, 2].map((pg) => pageOf('/chart/top200', { ditc, rtm, pg })))
   const tracks = pages.flatMap((html) => songRows(html ?? ''))
   if (tracks.length === 0) return null
-  const url = `${SITE}/chart/top200?${queryString({ ditc, rtm })}`
-  return { id, title, owner: 'Genie Music', trackCount: tracks.length, coverUrl: tracks[0]!.coverUrl, url, tracks }
+  return { id, title, owner: 'Genie Music', trackCount: tracks.length, coverUrl: tracks[0]!.coverUrl, url: chartUrl(chart), tracks }
 }
 
 export async function playlist(id: string): Promise<CatalogPlaylistDetail | null> {

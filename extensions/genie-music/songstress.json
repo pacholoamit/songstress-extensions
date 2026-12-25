@@ -3,15 +3,15 @@
   "manifestVersion": 1,
   "id": "songstress.genie-music",
   "name": "Genie Music",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Search Genie Music's songs, albums and artists, and follow its charts and playlists as playlists of your own.",
-  "engines": { "songstress": "^0.1.12" },
+  "engines": { "songstress": "^0.1.18" },
   "license": "MIT",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
   "support": "https://github.com/pacholoamit/songstress-extensions/issues",
   "about": [
     "Genie Music adds Korea's Genie catalogue to Songstress's search: its songs, albums and artists appear beside what your library and your other sources find.",
-    "A page of its own shows Genie's live, daily, weekly and monthly charts, its new albums and its editors' playlists, each with its songs and its link.",
+    "A page of its own shows Genie's live, daily, weekly and monthly charts, its new albums and its editors' playlists. Open one to see its songs and add it to your library.",
     "A Genie link to a song, an album, an artist, a chart or a playlist is read by Songstress. Import a chart or a playlist by its link, and your copy follows it as it changes."
   ],
   "useCases": [

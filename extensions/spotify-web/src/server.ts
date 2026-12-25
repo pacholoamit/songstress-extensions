@@ -6,10 +6,8 @@
 
 import { registerCatalog, songstress } from 'songstress/server'
 import { browsePage, collectionPage } from './browse'
-import { fetchAlbum, fetchArtist, fetchPlaylist, fetchTrack, resolve, search } from './catalogue'
+import { fetchAlbum, fetchArtist, fetchPlaylist, fetchTrack, resolve, search, SOURCE } from './catalogue'
 import { artistRadio, enrich, similarTracks } from './song'
-
-const SOURCE = 'spotify-web'
 
 registerCatalog(SOURCE, { search, track: fetchTrack, album: fetchAlbum, playlist: fetchPlaylist, artist: fetchArtist, resolve })
 songstress.providers.metadata.register(SOURCE, { enrich })

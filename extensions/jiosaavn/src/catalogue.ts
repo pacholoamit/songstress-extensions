@@ -34,6 +34,9 @@ import {
 import { openSealed } from './des'
 import { onAlbum, plainTitle, sameRecording, sameSong } from './match'
 
+/** The id of its source, as the manifest's `providers` have it. */
+export const SOURCE = 'jiosaavn'
+
 const SITE = 'https://www.jiosaavn.com'
 export const REFERER = `${SITE}/`
 const GEO = 'geo=19.0760%2C72.8777%2CIN%2CMaharashtra%2CMumbai%2C400001'

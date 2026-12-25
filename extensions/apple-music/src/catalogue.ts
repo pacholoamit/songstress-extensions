@@ -20,6 +20,9 @@ import {
 } from 'songstress/server'
 import { catalog, catalogAt } from './session'
 
+/** The id of its source, as the manifest's `providers` have it. */
+export const SOURCE = 'apple-music'
+
 const COVER = 1200
 
 // ── Apple's shapes, and Songstress's ────────────────────────────────────────

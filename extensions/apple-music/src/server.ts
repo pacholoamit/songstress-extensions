@@ -5,11 +5,9 @@
 
 import { registerCatalog, songstress } from 'songstress/server'
 import { browsePage, collectionPage } from './browse'
-import { fetchAlbum, fetchArtist, fetchPlaylist, fetchTrack, resolve, search } from './catalogue'
+import { fetchAlbum, fetchArtist, fetchPlaylist, fetchTrack, resolve, search, SOURCE } from './catalogue'
 import { lyrics } from './lyrics'
 import { enrich, similarTracks } from './song'
-
-const SOURCE = 'apple-music'
 
 registerCatalog(SOURCE, { search, track: (id) => fetchTrack(id), album: (id) => fetchAlbum(id), playlist: (id) => fetchPlaylist(id), artist: (id) => fetchArtist(id), resolve })
 songstress.providers.metadata.register(SOURCE, { enrich })

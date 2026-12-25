@@ -65,11 +65,11 @@ const HOME = `<ul><li class="recommend type-3" ><a href="#"><div class="cover co
 const PAGES: [RegExp, string][] = [
   [/^https:\/\/www\.genie\.co\.kr\/search\/searchSong\?query=IU&pg=1$/, SEARCH],
   [/^https:\/\/www\.genie\.co\.kr\/detail\/songInfo\?xgnm=116789224$/, SONG],
-  [/^https:\/\/www\.genie\.co\.kr\/detail\/albumInfo\?axnm=88135998$/, ALBUM],
+  [/^https:\/\/www\.genie\.co\.kr\/detail\/albumInfo\?axnm=(88135998|[1-5])$/, ALBUM],
   [/^https:\/\/www\.genie\.co\.kr\/detail\/artistInfo\?xxnm=67872918$/, ARTIST],
   [/^https:\/\/www\.genie\.co\.kr\/detail\/bArtistAlbumList\?xxnm=67872918&pg=1&pgsize=100&/, RELEASES],
   [/^https:\/\/www\.genie\.co\.kr\/playlist\/detailView\?plmSeq=36097$/, PLAYLIST],
-  [/^https:\/\/www\.genie\.co\.kr\/chart\/top200\?ditc=W&rtm=N&pg=1$/, SEARCH],
+  [/^https:\/\/www\.genie\.co\.kr\/chart\/top200\?ditc=[DWM]&rtm=[YN]&pg=1$/, SEARCH],
   [/^https:\/\/www\.genie\.co\.kr\/chart\/top200\?ditc=W&rtm=N&pg=2$/, ROW('116789225', 51, 'Fifty-first')],
   [/^https:\/\/www\.genie\.co\.kr\/newest\/album$/, RELEASES],
   [/^https:\/\/www\.genie\.co\.kr\/$/, HOME],
@@ -190,17 +190,34 @@ describe("Genie's page", () => {
     expect(genieMusic.requests.length).toBe(2)
   })
 
-  it('opens an album and a playlist with their songs and their link', async () => {
-    await genie()
-    const album = await drawn('collection', { kind: 'album', id: '88135998' })
-    expect(album).toContain('1. Dear my crazy soulmate')
-    expect(album).toContain('"text":"https://www.genie.co.kr/detail/albumInfo?axnm=88135998"')
-    // The artist is said once, not under each of their own songs.
-    expect(album).not.toContain('"subtitle"')
-    const playlist = await drawn('collection', { kind: 'playlist', id: '36097' })
-    expect(playlist).toContain('DJ 감또, 2 songs')
-    expect(playlist).toContain('"subtitle":"아이유 (IU)"')
-    expect(await drawn('collection', { kind: 'playlist', id: '404' })).toContain('no longer on Genie Music')
+  it("opens each chart, album and playlist on Songstress's own page, by an id its own lookup takes, and keeps each one's link", async () => {
+    const genieMusic = await genie()
+    const page = await genieMusic.mount('page', 'browse')
+    const charts = ['chart-live', 'chart-daily', 'chart-weekly', 'chart-monthly']
+    for (const card of [...charts, '5', '4', '3', '2', '1', '36097']) await page.press(card)
+    expect(genieMusic.navigated).toEqual([
+      ...charts.map((id) => ({ catalog: 'playlist', source: 'genie-music', id })),
+      ...['5', '4', '3', '2', '1'].map((id) => ({ catalog: 'album', source: 'genie-music', id })),
+      { catalog: 'playlist', source: 'genie-music', id: '36097' },
+    ])
+    // Every card and row of the page was pressed.
+    expect(JSON.stringify(page.tree).match(/"navigate"/g)).toHaveLength(genieMusic.navigated.length)
+    const links = [...JSON.stringify(page.tree).matchAll(/"text":"(https:[^"]+)"/g)].map(([, link]) => link!)
+    expect(links).toHaveLength(genieMusic.navigated.length)
+    for (const [at, to] of genieMusic.navigated.entries()) {
+      if (!('catalog' in to)) throw new Error("not Songstress's page of what a source finds")
+      const found = await genieMusic.provider('lookup', 'genie-music')[to.catalog]!(to.id, {})
+      // What the page opens is what its link opens: a chart's too.
+      expect(found).toMatchObject({ id: to.id, url: links[at] })
+    }
+  })
+
+  it('leads a link kept from before 1.2.0 on, and asks Genie nothing', async () => {
+    const genieMusic = await genie()
+    const page = await genieMusic.mount('page', 'collection', { params: { kind: 'playlist', id: 'chart-weekly' } })
+    await page.press('Open the playlist')
+    expect(genieMusic.navigated).toEqual([{ catalog: 'playlist', source: 'genie-music', id: 'chart-weekly' }])
+    expect(genieMusic.requests).toEqual([])
   })
 
   it("says so when Genie can't be reached, and still offers the charts", async () => {
@@ -209,6 +226,6 @@ describe("Genie's page", () => {
     const page = await drawn('browse')
     expect(page).toContain("can't be reached")
     expect(page).toContain('Genie weekly chart')
-    expect(await drawn('collection', { kind: 'album', id: '88135998' })).toContain("can't be reached")
+    expect(page).toContain('To follow a chart or a playlist as it changes, copy its link')
   })
 })
