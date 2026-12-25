@@ -159,6 +159,13 @@ export interface ReadsOf {
   shown(playlist: Kept): Playlist
 }
 
+/** Whether code that runs for `userId` opens a playlist, by the server's rule: a public one; once they said yes to
+ * `listening.playlists`, their own and one of the server's shared ones, which nobody owns. */
+export function opens(playlist: Playlist, userId: string | undefined, of: Pick<ReadsOf, 'playlistsOpen'>): boolean {
+  if (playlist.public || userId === undefined) return playlist.public === true
+  return (!playlist.ownerId || playlist.ownerId === userId) && of.playlistsOpen(userId)
+}
+
 /** The member a call names as `{ userId }`, refused as the server refuses `{}` or a member that is no text. */
 function namedIn(options: unknown, at: number): string | undefined {
   if (options === undefined || options === null) return undefined
@@ -173,12 +180,11 @@ export function readsOf(of: ReadsOf): Record<string, (...args: never[]) => unkno
     const wanted = idOf(id)
     return items.find((item) => item.id === wanted) ?? null
   }
-  // A public playlist, or the member's own once they said yes to listening.playlists; null for any other.
+  // The playlist, or null for one the member doesn't open.
   const playlistAsked = (id: unknown, options: unknown): Kept | null => {
     const playlist = byId(of.playlists(), id)
     const userId = namedIn(options, 2)
-    if (!playlist) return null
-    return playlist.public || (userId !== undefined && playlist.ownerId === userId && of.playlistsOpen(userId)) ? playlist : null
+    return playlist && opens(playlist, userId, of) ? playlist : null
   }
   const songsOf = (ids: readonly string[]) => ids.flatMap((id) => of.songs().find((song) => song.id === id) ?? [])
   return {

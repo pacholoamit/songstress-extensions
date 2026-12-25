@@ -624,7 +624,8 @@ export interface DownloadAvailability {
 /** Where a download's audio is: one file, or segments in order (with the
  * part that opens them, when the format has one). Songstress fetches them,
  * joins segments into one file of `container`, and verifies the result
- * before anything keeps it. */
+ * before anything keeps it. A service may convert the song while it sends it:
+ * the length such a file's header leaves out is filled in as it lands. */
 export type DownloadLocation =
   | (StreamLocation & { kind: 'file' })
   | { kind: 'segments'; urls: string[]; initUrl?: string; headers?: Record<string, string>; container: AudioContainer }

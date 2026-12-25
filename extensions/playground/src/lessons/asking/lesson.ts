@@ -18,7 +18,7 @@ export const lesson: LessonMeta = {
   code: [
     { tab: 'Component', file: 'example.tsx' },
     { tab: 'Server', file: 'server.ts' },
-    { tab: 'Test', file: 'asking.test.tsx' },
+    { tab: 'Test', file: 'asking.test.ts' },
     { tab: 'songstress.json', file: 'piece.json' },
   ],
   docs: [

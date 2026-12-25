@@ -73,6 +73,8 @@ same id with `songstress.providers.<kind>.register(id, provider)`, and ask for `
 - **`play` and `download`** fetch audio: switched off until the admin turns each on. Build one only when the user
   asks for exactly that. A download is kept only in a format the admin allows (FLAC and ALAC from the start; AAC,
   which Opus goes by too, and MP3 once they do), so name each quality's format in its `title` (`AAC 320 kbps`).
+  An address where the service converts the song while it sends it will do: from 0.1.18 the length its file leaves out
+  is filled in as it lands.
 - Test each method with the mock host, a `fetch` stand-in answering as the service would (its failures too), and
   the provider as registered (the names are in `node_modules/songstress/dist/types/testing/host.d.ts`):
 
@@ -128,15 +130,15 @@ extension never paints over Songstress.
   `^0.1.18` each member has those not marked `admin` too, on their own page of the extension, under what they set for
   themselves ("Check my account" under their token); with a range that takes an older API, no member sees any.
 - **Something the user configures**: a `setting`. Songstress draws and keeps it; code reads it with
-  `songstress.settings.get`. Pick the `scope`: `server` (the admin sets it), `user` (each member's own) or `device`
-  (one device's, client code only). A secret setting is never logged. Mark `required` only what nothing works
-  without: while it is empty Songstress runs nothing of the extension for whoever lacks it (API 0.1.18; everyone, the
-  member, or that device, by its scope), and every app says which setting to fill in, with the way there. An event
-  passes by, a job waits, a source is not asked; the buttons of `settings/actions`, the sign-in and the lifecycle
-  hooks run. It starts by itself once saved. A setting one feature needs stays optional, and that feature says so.
-  What was saved counts while the new version's setting still takes it: drop an option or narrow a bound, and it reads
-  as the default (kept, should a later version take it again); a number made a `string` reads as its text. What is made
-  a `secret` is sealed by the update itself.
+  `songstress.settings.get`. Pick the `scope`: `server` (the admin sets it), `user` (each member's own) or `device` (one
+  device's, client code only). A secret setting is never logged. It holds 48 KB, and a text with no `maxLength` 64 KB as
+  JSON. Mark `required` only what nothing works without: while it is empty Songstress runs nothing of the extension for
+  whoever lacks it (API 0.1.18; everyone, the member, or that device, by its scope), and every app says which setting to
+  fill in, with the way there. An event passes by, a job waits, a source is not asked; the buttons of
+  `settings/actions`, the sign-in and the lifecycle hooks run. It starts by itself once saved. A setting one feature
+  needs stays optional, and that feature says so. What was saved counts while the new version's setting still takes it:
+  drop an option or narrow a bound, and it reads as the default (kept, should a later version take it again); a number
+  made a `string` reads as its text. What is made a `secret` is sealed by the update itself.
 - **A screen of its own**: a `page` (a tree its entry renders, shown in every app when the server renders it).
   A `panel` sits in a place Songstress gives; a `status` item is a small live label. Write the tree in JSX of
   `songstress/ui`'s components; in client code they keep state and take functions as handlers

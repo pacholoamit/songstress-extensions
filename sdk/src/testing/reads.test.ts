@@ -39,6 +39,7 @@ describe('the mock server’s reads of one item, a search and the members', () =
       { id: 'p1', name: 'Late', public: true, songIds: ['s3', 'gone', 's1'] },
       { id: 'p2', name: 'Mine', ownerId: 'ana', songIds: ['s2'] },
       { id: 'p3', name: 'Theirs', ownerId: 'bo', songIds: ['s1'] },
+      { id: 'p4', name: 'Fresh', smart: true, songIds: ['s2'] },
     ],
     yes: { ana: ['listening.playlists'], bo: ['listening.read'] },
     users: [
@@ -73,6 +74,17 @@ describe('the mock server’s reads of one item, a search and the members', () =
     expect(await songstress.library.getPlaylist('p2', { userId: 'bo' })).toBeNull()
     expect(await songstress.library.getPlaylist('none')).toBeNull()
     await expect(songstress.library.getPlaylist('p1', {} as never)).rejects.toMatchObject({ code: 'invalid' })
+  })
+
+  it('opens and lists one of the server’s shared playlists, which nobody owns, for a member who said yes to their playlists alone', async () => {
+    const songstress = await server(library)
+    expect(await songstress.library.getPlaylist('p4', { userId: 'ana' })).toMatchObject({ name: 'Fresh' })
+    expect(ids(await songstress.library.getPlaylistSongs('p4', { userId: 'ana' }))).toEqual(['s2'])
+    expect(ids((await songstress.library.listPlaylists({ userId: 'ana' })).items)).toEqual(['p1', 'p2', 'p4'])
+    for (const reader of [undefined, { userId: 'bo' }]) {
+      expect(await songstress.library.getPlaylist('p4', reader)).toBeNull()
+      expect(ids((await songstress.library.listPlaylists(reader)).items)).toEqual(['p1'])
+    }
   })
 
   it('searches every word, case and accents aside, each kind by name, as many of each as asked', async () => {

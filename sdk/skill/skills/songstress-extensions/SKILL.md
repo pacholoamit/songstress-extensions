@@ -243,7 +243,7 @@ store.
   `songstress/server` builds on it (`fetchJson`, `queryString`, `parseUrl`: contributions.md, Providers). Name every
   public host under `network.hosts` (a host, or `*.yourdomain.com`; never a scheme, a path, an address or a bare
   `*`). For a server each person runs at an address of their own, leave `hosts` out (from 0.1.17): the admin names it
-  when granting. The user's own network is `network.local`, server code only; from 0.1.17 a `play` or `download` address, a
+  when granting, by its name too, never its address. The user's own network is `network.local`, server code only; from 0.1.17 a `play` or `download` address, a
   cover or a page's picture may be on one of its targets too, over http or https: Songstress fetches it and no app
   learns the address, so never write that address in your own text or in a failure's message a member reads.
 - **Use the SDK's helpers, never your own copies.** Everything the official extensions use is public in

@@ -84,7 +84,7 @@ import noticesCode1 from './notices/server.ts?raw'
 import noticesCode2 from './notices/piece.json?raw'
 import askingCode0 from './asking/example.tsx?raw'
 import askingCode1 from './asking/server.ts?raw'
-import askingCode2 from './asking/asking.test.tsx?raw'
+import askingCode2 from './asking/asking.test.ts?raw'
 import askingCode3 from './asking/piece.json?raw'
 import overlaysCode0 from './overlays/server.ts?raw'
 import overlaysCode1 from './overlays/example.tsx?raw'
@@ -253,7 +253,7 @@ export const SOURCES: Readonly<Record<string, Readonly<Record<string, string>>>>
   menus: { 'example.tsx': menusCode0, 'server.ts': menusCode1, 'piece.json': menusCode2 },
   context: { 'example.tsx': contextCode0, 'keys.ts': contextCode1, 'server.ts': contextCode2, 'piece.json': contextCode3 },
   notices: { 'example.tsx': noticesCode0, 'server.ts': noticesCode1, 'piece.json': noticesCode2 },
-  asking: { 'example.tsx': askingCode0, 'server.ts': askingCode1, 'asking.test.tsx': askingCode2, 'piece.json': askingCode3 },
+  asking: { 'example.tsx': askingCode0, 'server.ts': askingCode1, 'asking.test.ts': askingCode2, 'piece.json': askingCode3 },
   overlays: { 'server.ts': overlaysCode0, 'example.tsx': overlaysCode1, 'overlay.test.ts': overlaysCode2, 'piece.json': overlaysCode3 },
   canvas: { 'example.tsx': canvasCode0, 'webgl.tsx': canvasCode1 },
   views: { 'example.tsx': viewsCode0, 'scope.ts': viewsCode1, 'scope.html': viewsCode2, 'scope.test.ts': viewsCode3, 'weigh.ts': viewsCode4, 'piece.json': viewsCode5 },

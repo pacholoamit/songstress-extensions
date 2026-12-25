@@ -65,6 +65,10 @@ export interface Use {
   owed: Owed
 }
 
+/** The use a command is that the test ran by itself, as a person runs one from a menu or by its key: no target led to
+ * it, so nothing is drawn after it. A question it answers is shown all the same. */
+const BY_ITSELF: Use = { refresh: () => Promise.resolve(), client: undefined, owed: 'nothing' }
+
 /** The mock host's way of doing what an app does when a target is used. */
 export interface Carrier {
   /** A person used a control that client code hears: a press. */
@@ -168,16 +172,16 @@ export function createCarrier(parts: CarryParts): Carrier {
     await parts.player.carry(next.type === 'play', songs, next.type === 'queue' && next.next === true)
   }
   const ran = async (command: string, run: (app: ClientInfo | undefined) => Promise<CommandOutcome | void>): Promise<CommandOutcome | undefined> => {
-    const use = handed.get(command)
+    const use = handed.get(command) ?? BY_ITSELF
     handed.delete(command)
     // Its command run: the question shown is answered.
     if (shown?.command === command) shown = undefined
     let outcome: CommandOutcome | undefined
     try {
-      outcome = (await run(use?.client)) ?? undefined
+      outcome = (await run(use.client)) ?? undefined
       return outcome
     } finally {
-      if (use) await goOn(use, outcome?.action)
+      await goOn(use, outcome?.action)
     }
   }
   const dismiss = async (): Promise<void> => {

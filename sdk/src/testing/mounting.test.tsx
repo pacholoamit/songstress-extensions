@@ -124,6 +124,55 @@ describe('mount', () => {
     await page.unmount()
   })
 
+  // The apps' own field keeps what a person typed (ui/useChoice.ts): with no `onChange` as long as it is drawn, with one
+  // until its target renders again, when the tree says.
+  it('submits what the test typed into a field, as the apps do', async () => {
+    host = createMockHost({ side: 'server', manifest: { contributes: { pages: [{ id: 'find', title: 'Find', render: 'server' }] } } })
+    let asks = true
+    server.ui.pages.register('find', () => (
+      <Stack>
+        {asks ? <SearchField label="Words" value="" onSubmit={{ type: 'invoke', command: 'find' }} /> : null}
+        <TextInput label="Name" value="Reyna" onChange={{ type: 'invoke', command: 'rename' }} onSubmit={{ type: 'invoke', command: 'save' }} />
+      </Stack>
+    ))
+    const page = await host.mount('page', 'find')
+    await page.change('Words', 'blue')
+    await page.change('Name', 'Prince')
+    expect(await page.submit('Words')).toEqual({ type: 'invoke', command: 'find', input: { value: 'blue' } })
+    expect(await page.submit('Name')).toEqual({ type: 'invoke', command: 'save', input: { value: 'Prince' } })
+    await page.rerender()
+    expect(await page.submit('Words')).toMatchObject({ input: { value: 'blue' } })
+    expect(await page.submit('Name')).toMatchObject({ input: { value: 'Reyna' } })
+    // Gone from the page and back, it starts as the tree says.
+    asks = false
+    await page.rerender()
+    asks = true
+    await page.rerender()
+    expect(await page.submit('Words')).toMatchObject({ input: { value: '' } })
+  })
+
+  // controlValue (ui/protocol.ts): the tree's value from the moment the mount has handled the event, drawn anew or not.
+  it('a function told of what was typed has the last word: the submit sends what the tree says', async () => {
+    const sent: string[] = []
+    const send = (text: string) => void sent.push(text)
+    function Names() {
+      const [short, setShort] = useState('abc')
+      return (
+        <Stack>
+          <TextInput label="Short" value={short} onChange={(text) => setShort(text.slice(0, 3))} onSubmit={send} />
+          <TextInput label="Fixed" value="Reyna" onChange={() => undefined} onSubmit={send} />
+        </Stack>
+      )
+    }
+    const page = await mount(<Names />)
+    for (const field of ['Short', 'Fixed']) {
+      await page.change(field, 'abcd')
+      await page.submit(field)
+    }
+    expect(sent).toEqual(['abc', 'Reyna'])
+    await page.unmount()
+  })
+
   it('renders again with a new context, says why a render failed, and cleans up at the unmount', async () => {
     const cleaned: string[] = []
     function Reads({ term }: { term: string }) {

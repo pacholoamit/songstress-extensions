@@ -162,6 +162,8 @@ export interface Mounted<Kind extends keyof Rendered = 'page'> {
    * date picker; `true` or `false` opens or closes a collapsible or a tree's
    * node. A value of another kind than the control's is refused. An action
    * comes back with the value joined in, as the app runs it on the server.
+   * What is typed into a field is what its `submit` sends (API 0.1.18),
+   * unless a function of its `onChange` left another, as in an app.
    * @param target - The control, by its key, its id, its label or its title.
    * @param value - Its new value.
    * @example
@@ -176,7 +178,8 @@ export interface Mounted<Kind extends keyof Rendered = 'page'> {
    */
   change(target: string, value: string | number | boolean): Promise<Action | undefined>
   /**
-   * Submits a text field or a search field with what it holds.
+   * Submits a text field or a search field with what it holds: what
+   * `change` typed into it, else what the tree says.
    * @param target - The field; left out when the tree holds one.
    * @example
    * ```tsx
@@ -302,7 +305,7 @@ const objectsOf = (value: unknown): Record<string, unknown>[] => (Array.isArray(
 /** A text field's or a search field's submit. */
 function submitParts(node: Record<string, unknown>): Part[] {
   const field = node.type === 'text-field' || node.type === 'search-field'
-  return field && node.onSubmit ? [{ node, kind: String(node.type), handler: node.onSubmit, payload: () => node.value }] : []
+  return field && node.onSubmit ? [{ node, kind: String(node.type), handler: node.onSubmit, payload: (typed) => typed ?? node.value }] : []
 }
 
 /** A control's change; a tree's node opens and closes through its tree's `onExpand`. */
@@ -397,6 +400,8 @@ interface Holder<Kind extends keyof Rendered> {
   renders: number
   seq: number
   error: Error | undefined
+  /** What the person typed into each field, by its name (`keepTyped`): what its submit hands over. */
+  readonly typed: Map<string, unknown>
   /** Told each change of what the test holds (`subscribe`). */
   readonly listeners: Set<() => void>
   /** Told once it is unmounted (`until`). */
@@ -454,10 +459,18 @@ const flushAll = () => {
   for (const ui of uiRuntimes()) ui.flush()
 }
 
+/** What the person typed, once the target rendered again: a field with no `onChange` holds it as long as it is drawn,
+ * as the apps' own does; for one with an action there the tree says now. */
+function keepTyped(holder: Holder<keyof Rendered>): void {
+  const holding = new Set(partsIn(drawn(holder.read), 'change').flatMap((part) => (part.handler ? [] : [nameOf(part)])))
+  for (const name of [...holder.typed.keys()]) if (!holding.has(name)) holder.typed.delete(name)
+}
+
 /** An answer or a push of the target's, taken into what the test holds; each listener told when it changed. One let
  * go takes nothing: a render on its way when its extension was switched off shows nothing of the stopped code. */
 function take(holder: Holder<keyof Rendered>, value: unknown): void {
   if (holder.ended || !taken(holder, value)) return
+  keepTyped(holder)
   for (const changed of [...holder.listeners]) changed()
 }
 
@@ -622,6 +635,7 @@ export async function mountWith<Kind extends keyof Rendered>(options: {
     renders: 0,
     seq: 0,
     error: undefined,
+    typed: new Map(),
     listeners: new Set(),
     ending: goneSet(),
   }
@@ -657,11 +671,13 @@ export async function mountWith<Kind extends keyof Rendered>(options: {
     },
     async change(target, value) {
       const part = ready(held, target, 'change', value)
+      // A function told of it has the last word, by the tree it leaves: nothing is held then.
+      if (!isRecord(part.handler) || !('$handler' in part.handler)) held.typed.set(nameOf(part), value)
       return carried(held, await fire(held, part.handler, part.payload ? part.payload(value) : value, true), PACED.has(part.kind))
     },
     async submit(target) {
       const part = ready(held, target, 'submit')
-      return carried(held, await fire(held, part.handler, part.payload?.(undefined), true))
+      return carried(held, await fire(held, part.handler, part.payload?.(held.typed.get(nameOf(part))), true))
     },
     draw(target, context, frame) {
       const canvas = named(canvasesIn(drawn(holder.read)), target, 'draw', ['key', 'description'])

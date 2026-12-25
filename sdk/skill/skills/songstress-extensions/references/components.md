@@ -243,8 +243,9 @@ it('adds one at each press', async () => {
 
 - `host.mount(kind, id, context?)` mounts what an entry registered; `mount(<Component />)` from `songstress/testing`
   mounts an element. Both answer a `Mounted`: `press(name)`, `change(name, value)`, `submit(name?)` (by key, id, label
-  or title, the first that names one part; each answers the action the app would carry out next), `draw(name,
-  context)` and `pointer(name, { kind, x, y })` for a canvas, `rerender`, `unmount`, `tree`, `renders`, `error`.
+  or title, the first that names one part; each answers the action the app would carry out next, a field's `submit`
+  with what `change` typed), `draw(name, context)` and `pointer(name, { kind, x, y })` for a canvas, `rerender`,
+  `unmount`, `tree`, `renders`, `error`.
 - A press answers the action and carries out what an app carries out with no person and no device (0.1.17): a
   `play` or a `queue` on `host.player`, with the hooks an app tells then (`onTrackChange`, `onPlay`,
   `onQueueChange`, as after the code's own asks of the player); a `navigate` into `host.navigated` (a `catalog` page of an undeclared source throws); a `refresh`,

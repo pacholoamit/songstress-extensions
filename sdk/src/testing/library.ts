@@ -30,9 +30,10 @@ import type {
   WantedSong,
 } from '../api/index'
 import { SongstressError } from '../api/common'
-import { listAsked, listed, pageOf, readsOf, type Kind } from './reads'
+import { listAsked, listed, opens, pageOf, readsOf, type Kind } from './reads'
 
-/** A playlist as a test seeds it: its songs by id, whose it is, smart or not. */
+/** A playlist as a test seeds it: its songs by id, whose it is, smart or not. One with no `ownerId` that is not
+ * `public` is one of the server's shared ones, read with a member's yes to `listening.playlists`. */
 export interface MockPlaylist extends Playlist {
   /** Its songs' ids, in order. */
   songIds?: string[]
@@ -173,6 +174,7 @@ export function createLibrary(seed: MockLibrary, said: SaidYes, member: () => st
     return { found: ids.filter((id) => songs.has(id)), missing: ids.filter((id) => !songs.has(id)) }
   }
 
+  const playlistsOpen = (userId: string) => said(userId, 'listening.playlists')
   const answers: Record<string, (...args: never[]) => unknown> = {
     ...readsOf({
       songs: () => [...songs.values(), ...played().filter((song) => !songs.has(song.id))],
@@ -180,7 +182,7 @@ export function createLibrary(seed: MockLibrary, said: SaidYes, member: () => st
       artists: seed.artists ?? [],
       playlists: () => playlists,
       users: () => seed.users ?? membersOf(seed, member()),
-      playlistsOpen: (userId) => said(userId, 'listening.playlists'),
+      playlistsOpen,
       shown: withoutSongs,
     }),
     'library.listSongs': (options?: ListOptions & Partial<ForUser>) => ordered('songs', seed.songs ?? [], options),
@@ -190,8 +192,7 @@ export function createLibrary(seed: MockLibrary, said: SaidYes, member: () => st
     'library.listPlaylists': (options?: { offset?: number; limit?: number } & Partial<ForUser>) => {
       // In an app the member signed in; on the server the one named, if any.
       const userId = side === 'client' ? member() : options?.userId
-      const mine = userId !== undefined && said(userId, 'listening.playlists')
-      return page(playlists.filter((p) => p.public || (mine && p.ownerId === userId)).map(withoutSongs), options)
+      return page(playlists.filter((playlist) => opens(playlist, userId, { playlistsOpen })).map(withoutSongs), options)
     },
     'library.getLyrics': (songId: string) => seed.lyrics?.[songId] ?? null,
     'listening.history': (options?: { before?: string; limit?: number } & Partial<ForUser>) => {

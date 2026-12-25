@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import type { Song } from '../api/index'
+import type { Action, Song } from '../api/index'
 import { songstress as client } from '../client'
+import { songstress as server } from '../server'
 import { Button, Canvas, confirmed, Stack, Switch, Text, TextInput, useEffect, useState } from '../ui'
 import { createMockHost, mount, type MockHost } from '../testing'
 
@@ -166,5 +167,24 @@ describe('the mock app carries out what a press gave back', () => {
     expect(host.player.song).toBe('s2')
     expect(await status.press('Mix')).toEqual({ type: 'play', what: { songIds: ['s3'] } })
     expect(host.player.song).toBe('s3')
+  })
+})
+
+// A person runs a command from a menu, the palette or a key too, with nothing pressed on a page before it.
+describe('a question that a command the test ran by itself answered', () => {
+  it.each<[string, Action]>([
+    ['a pick', { type: 'pick', command: 'save', title: 'Which list?', items: [{ id: 'l1', title: 'Late' }] }],
+    ['an input', { type: 'input', command: 'save', title: 'Name' }],
+    ['a confirm whose yes runs a command', { type: 'confirm', title: 'Save it?', action: { type: 'invoke', command: 'save' } }],
+  ])('%s is shown until the person closes it, or its command runs', async (_name, question) => {
+    host = createMockHost({ side: 'server', manifest: { contributes: { commands: [{ id: 'ask', title: 'Ask' }, { id: 'save', title: 'Save' }] } } })
+    server.commands.register('ask', async () => ({ action: question }))
+    server.commands.register('save', async () => undefined)
+    await host.run('ask')
+    await host.dismiss()
+    await expect(host.dismiss()).rejects.toThrow('No question is shown')
+    await host.run('ask')
+    await host.run('save')
+    await expect(host.dismiss()).rejects.toThrow('No question is shown')
   })
 })

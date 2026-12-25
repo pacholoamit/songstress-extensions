@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Place, Song } from '../api/index'
+import { HOST_KEY, type HostBridge } from '../host'
 import { HOOK_PERMISSIONS } from '../manifest/rules/permissions'
 import { createMockHost } from '../testing'
 import { storedFileType, uploadFolder } from '../ui/files'
@@ -324,6 +325,23 @@ describe('the mock host’s library', () => {
       expect(await songstress.library.acquire([...wanted, ...wanted], { userId: 'ana' })).toEqual({ jobId: 'mock-job-1' })
       await expect(songstress.library.acquire(wanted, { userId: 'ana' })).rejects.toMatchObject({ code: 'limit-exceeded' })
       expect(host.library.asked).toHaveLength(1)
+    } finally {
+      host.remove()
+    }
+  })
+})
+
+describe('a write sent again, by its id (API 0.1.18)', () => {
+  it('is applied once while it is its sender’s newest; a lower number is no write sent again, and is refused and kept nowhere, as a server refuses it', async () => {
+    const host = createMockHost({ side: 'client' })
+    try {
+      const bridge = (globalThis as unknown as Record<symbol, HostBridge>)[HOST_KEY]!
+      const patch = (change: object, sequence: number, sender = 'pagestore-1') => Promise.resolve().then(() => bridge.call('storage.patch', ['prefs', change, undefined, { sender, sequence }]))
+      await patch({ pet: 'reyna' }, 1)
+      const { revision } = (await patch({ pet: 'edward' }, 2)) as { revision: number }
+      expect(await patch({ pet: 'edward' }, 2)).toEqual({ written: true, value: { pet: 'edward' }, revision, repeated: true })
+      await expect(patch({ size: 'large' }, 1)).rejects.toMatchObject({ code: 'failed', message: expect.stringContaining('under a new sender') })
+      expect(await patch({ size: 'large' }, 1, 'pagestore-2')).toMatchObject({ value: { pet: 'edward', size: 'large' } })
     } finally {
       host.remove()
     }

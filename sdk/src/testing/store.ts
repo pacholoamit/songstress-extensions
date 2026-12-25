@@ -180,9 +180,12 @@ export function createStores(side: Side) {
   return {
     ...data,
     /** The answer to a write applied before (sent again with its id): the key as it is now, nothing written; undefined
-     * for a write not seen, or one with no id. */
+     * for a write not seen, or one with no id. One numbered below its sender's newest is no resend, as a sender sends
+     * only its newest again: refused, as a server refuses it. */
     again(key: string, user: ForUser | undefined, id: WriteId | undefined): { written: true; revision: number; value?: unknown; repeated: true } | undefined {
-      if (!id || (sent.get(sentAt(key, user, id)) ?? 0) < id.sequence) return undefined
+      const newest = (id && sent.get(sentAt(key, user, id))) ?? 0
+      if (!id || newest < id.sequence) return undefined
+      if (newest > id.sequence) throw new SongstressError('failed', "The server applied a later write of this one's sender, so this one was not applied: send it under a new sender.")
       return { written: true, ...data.read(key, user), repeated: true }
     },
     /** Remembers a write with an id, applied. */
