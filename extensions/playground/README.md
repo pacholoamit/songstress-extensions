@@ -20,7 +20,7 @@ Open it from the sidebar (on a phone, Library ▸ Extensions). Reset it from Hom
 | `src/lessons/sources.ts` | Generated: the text of every file a lesson shows, read with `?raw`, for the server entry alone. The guide draws it; the app's lesson page asks for the file it shows with the command `code-read`, so the package holds one copy |
 | `src/lessons/guides.ts` | Generated: each lesson's live part in the guide (its `guide.tsx`) |
 | `src/lessons/client.ts`, `server.ts` | Generated: each lesson's `client.ts` for the client entry, its `server.ts` for the server entry |
-| `src/pending.ts` | The lessons not written yet, with what each will teach: empty, as all 90 are written; a lesson the curriculum gains waits here first |
+| `src/pending.ts` | The lessons not written yet, with what each will teach: empty, as all 92 are written; a lesson the curriculum gains waits here first |
 | `src/notHere.ts` | What the SDK has that no lesson teaches, and why |
 | `test/` | The coverage test, the words test, and the generated files' test |
 | `lessons.json` | Generated: each lesson's id, track, title and docs pages, for the docs site |

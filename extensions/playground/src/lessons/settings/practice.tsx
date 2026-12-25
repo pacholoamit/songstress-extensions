@@ -1,8 +1,9 @@
 // The live part: what the settings hold, followed as they change, and what the
-// button under them said. Both are done on Playground's settings page, another
-// page than this one: a change to Greeting its listener (client.ts) heard, on
-// any page since the lesson first showed, meets the first row; a greeting the
-// button kept for the member, the second ("Do it again" forgets it).
+// button under them said. Both are done on Playground's settings page (an
+// admin's button stands in Manage), another page than this one: a change to
+// Greeting its listener (client.ts) heard, on any page since the lesson first
+// showed, meets the first row; a greeting the button kept for the member, the
+// second ("Do it again" forgets it).
 
 import { useEffect, useStore, useStored } from 'songstress/ui'
 import { scratchKey } from '../../kit/reset'

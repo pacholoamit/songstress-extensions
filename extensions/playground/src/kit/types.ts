@@ -83,12 +83,13 @@ export type Step =
 /** What a person does in Songstress itself, outside Playground: a test on the
  * mock host plays it through the lesson test's own `app` answers. Those of
  * Playground's settings page (Settings ▸ Extensions ▸ Playground): change the
- * Greeting setting, press its "Say my greeting" button, sign in to the
- * practice service and out, and set the Practice secret setting. And in
- * Settings ▸ Appearance: pick Playground's practice theme, then their own, or
- * turn light or dark. With the app's own player: play, pause, skip, heart the
- * song playing, and let a song play on until its next synced line is sung. And
- * elsewhere in the app: open an album, then come back to the lesson. */
+ * Greeting setting, press its "Say my greeting" button (an admin's stands in
+ * Manage ▸ Extensions ▸ Playground), sign in to the practice service and out,
+ * and set the Practice secret setting. And in Settings ▸ Appearance: pick
+ * Playground's practice theme, then their own, or turn light or dark. With the
+ * app's own player: play, pause, skip, heart the song playing, and let a song
+ * play on until its next synced line is sung. And elsewhere in the app: open an
+ * album, then come back to the lesson. */
 export type AppStep =
   | 'play'
   | 'pause'
@@ -175,6 +176,8 @@ export interface GuidePress {
 /** A step of a guide part's walk: a step on the guide's lesson page, or a
  * visit to the page a press there opens (a `navigate`, answered by the press
  * or by guide-do): its steps are taken there, then the lesson is shown again.
+ * Songstress's own page of what a source finds (`catalog`) takes none: the
+ * walk asks the source for it, as the page does.
  * `more` asks the visited list for its next rows first, as the app does when
  * the person reaches its end. */
 export type GuideStep = Step | { readonly visit: string; readonly more?: boolean; readonly steps: readonly Step[] }

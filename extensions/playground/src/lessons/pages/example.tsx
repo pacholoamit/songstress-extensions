@@ -4,6 +4,7 @@ import { Button, HStack, Stack, Text, useStored } from 'songstress/ui'
 import type { Seen } from './seen'
 
 // Where both buttons go: the page "screen", with params its renderer reads.
+// { library: 'album', id } would go to Songstress's own page of an album.
 const screen = (as: string): Destination =>
   ({ page: 'screen', params: { lesson: 'pages', as } })
 

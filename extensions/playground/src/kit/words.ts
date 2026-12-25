@@ -8,7 +8,7 @@ export const DOCS = 'https://songstress.app'
 /** Playground's own page of the docs. */
 export const PLAYGROUND_DOCS = `${DOCS}/docs/develop/playground`
 
-/** "1 short lesson", "90 short lessons". */
+/** "1 short lesson", "92 short lessons". */
 export const lessonsCount = (count: number) => (count === 1 ? '1 short lesson' : `${count} short lessons`)
 
 /** The command that runs a lesson's own test, from the official repository's root: the lesson's folder, and its test's

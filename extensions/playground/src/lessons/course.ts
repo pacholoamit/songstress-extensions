@@ -53,6 +53,7 @@ import { lesson as canvasLesson } from './canvas/lesson'
 import { lesson as viewsLesson } from './views/lesson'
 import { lesson as liveLesson } from './live/lesson'
 import { lesson as commandsLesson } from './commands/lesson'
+import { lesson as adminsLesson } from './admins/lesson'
 import { lesson as serverHooksLesson } from './server-hooks/lesson'
 import { lesson as lifecycleLesson } from './lifecycle/lesson'
 import { lesson as crashesLesson } from './crashes/lesson'
@@ -73,6 +74,7 @@ import { lesson as appEventsLesson } from './app-events/lesson'
 import { lesson as usersLesson } from './users/lesson'
 import { lesson as providersLesson } from './providers/lesson'
 import { lesson as providerSearchLesson } from './provider-search/lesson'
+import { lesson as providerShelfLesson } from './provider-shelf/lesson'
 import { lesson as providerLyricsLesson } from './provider-lyrics/lesson'
 import { lesson as providerMetadataLesson } from './provider-metadata/lesson'
 import { lesson as providerScrobbleLesson } from './provider-scrobble/lesson'
@@ -146,6 +148,7 @@ export const COURSE: readonly LessonData[] = [
   viewsLesson,
   liveLesson,
   commandsLesson,
+  adminsLesson,
   serverHooksLesson,
   lifecycleLesson,
   crashesLesson,
@@ -166,6 +169,7 @@ export const COURSE: readonly LessonData[] = [
   usersLesson,
   providersLesson,
   providerSearchLesson,
+  providerShelfLesson,
   providerLyricsLesson,
   providerMetadataLesson,
   providerScrobbleLesson,

@@ -7,12 +7,13 @@ export const lesson: LessonMeta = {
   covers: [
     'createMockHost',
     ...['run', 'calls', 'requests', 'emit', 'registered', 'provider', 'setSetting', 'setGranted', 'remove'].map((member) => `testing:MockHost.${member}`),
+    ...['side', 'manifest', 'settings', 'fetch', 'library', 'player', 'answers', 'hosts', 'granted', 'versions'].map((option) => `testing:MockHostOptions.${option}`),
   ],
   runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
-    '`createMockHost` stands in for Songstress in a test. Given your manifest it refuses what Songstress would; `settings`, `fetch` and `answers` say what it answers. Import your entry after making it, so your code registers on it.',
-    '`run` runs a command, `emit` fires a hook, and `registered` and `provider` hand you what your code registered. `calls` and `requests` show what it asked for; `remove` takes the host away.',
-    '`setSetting` saves a setting as Settings does. `setGranted` changes what the admin allowed: import your entry again after it.',
+    '`createMockHost` stands in for Songstress in a test: given your `manifest`, it refuses what Songstress would. `settings`, `fetch`, `library`, `player` and `answers` say what it answers; `hosts`, `granted` and `admins`, what the admin decided; `versions`, how old it is. Import your entry after making it.',
+    '`run` runs a command, `emit` fires a hook; `registered` and `provider` hand you what your code registered, `calls` and `requests` what it asked for.',
+    '`setSetting` saves a setting, `setGranted` changes what is allowed (import your entry again), and `remove` takes the host away.',
   ],
   do: [{ text: 'Run the command with a name.' }, { text: 'Copy the command that runs its test.' }],
   code: [

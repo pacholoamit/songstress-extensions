@@ -1,4 +1,4 @@
-import type { Action, ClientInfo, FormValues } from 'songstress'
+import type { Action, ClientInfo, Destination, FormValues } from 'songstress'
 import { songstress } from 'songstress/server'
 import type { MockHost, MockHostOptions, Mounted } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -47,7 +47,7 @@ afterEach(() => host?.remove())
 async function opened(on: MockHost, page: Mounted, name: string): Promise<Extract<Action, { type: 'navigate' }>> {
   let action = await page.press(name)
   if (action?.type === 'invoke') action = (await on.run(action.command, action.input, { source: 'action' }))?.action
-  if (action?.type !== 'navigate' || !('page' in action.to)) throw new Error(`"${name}" opened no page: ${JSON.stringify(action)}`)
+  if (action?.type !== 'navigate' || !('page' in action.to || 'catalog' in action.to)) throw new Error(`"${name}" opened no page: ${JSON.stringify(action)}`)
   return action
 }
 
@@ -72,10 +72,20 @@ async function submitted(on: MockHost, form: FormScreen, steps: readonly Step[],
   await on.run(form.submit.command, form.submit.input, { source: 'form', values: values as FormValues, client })
 }
 
+/** Songstress's own page of what a source finds, as it opens for the member: it asks the source's lookup for the id. */
+async function found(on: MockHost, to: Extract<Destination, { catalog: string }>): Promise<void> {
+  const answer = await on.provider('lookup', to.source)[to.catalog]?.(to.id, { userId: MEMBER })
+  if (!answer) throw new Error(`the source "${to.source}" finds no ${to.catalog} "${to.id}"`)
+}
+
 /** The page a press opens, walked there; then the lesson is shown again on the way back: a page left is opened anew,
  * and a sheet's lesson page is drawn again only as the commands run in it told it (ui.refresh). */
 async function visit(on: MockHost, page: Mounted, step: Extract<GuideStep, { visit: string }>, client: ClientInfo): Promise<void> {
   const { to, present } = await opened(on, page, step.visit)
+  if ('catalog' in to) {
+    await found(on, to)
+    return page.rerender()
+  }
   if (!('page' in to)) return
   const there = await on.mount('page', to.page, { params: to.params ?? {}, client })
   if (step.more) {

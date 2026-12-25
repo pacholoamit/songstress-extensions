@@ -119,7 +119,7 @@ It began as `pacholoamit.codex-pets` in a repository of its own. To a server tha
 
 | | Extension | What it adds | Licence |
 |:-:|---|---|---|
-| <img src="extensions/playground/assets/icon.png" width="44" height="44" alt="" /> | **Playground**<br /><sub>`songstress.playground`</sub> | Learn to build extensions inside Songstress, in 90 short lessons. Each explains one part of the SDK, runs it live, shows the code that runs it, and checks itself when you do what it asks. Your progress is kept for you and follows you to every device. | MIT |
+| <img src="extensions/playground/assets/icon.png" width="44" height="44" alt="" /> | **Playground**<br /><sub>`songstress.playground`</sub> | Learn to build extensions inside Songstress, in 92 short lessons. Each explains one part of the SDK, runs it live, shows the code that runs it, and checks itself when you do what it asks. Your progress is kept for you and follows you to every device. | MIT |
 
 <p align="center">
   <img src="extensions/playground/assets/screenshots/buttons.webp" width="100%" alt="Playground's Buttons lesson: a live example, what to do, and its code" />

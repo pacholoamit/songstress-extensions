@@ -97,8 +97,8 @@ function sentenceCase(text: string): boolean {
 /** The pages' own words, those made from a number or a reason too; the command Finish shows is code, not a sentence. */
 const shared: string[] = [
   ...[...Object.values(WORDS), ...Object.values(NEEDS)].flatMap((value) => (typeof value === 'string' && value !== WORDS.createCommand ? [value] : [])),
-  WORDS.heroText(90),
-  WORDS.guideHeroText(90),
+  WORDS.heroText(92),
+  WORDS.guideHeroText(92),
   NEEDS.memberText('A reason.'),
   NEEDS.adminText('A reason.'),
 ]

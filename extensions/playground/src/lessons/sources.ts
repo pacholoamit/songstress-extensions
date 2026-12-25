@@ -104,6 +104,10 @@ import liveCode2 from './live/piece.json?raw'
 import commandsCode0 from './commands/example.tsx?raw'
 import commandsCode1 from './commands/server.ts?raw'
 import commandsCode2 from './commands/piece.json?raw'
+import adminsCode0 from './admins/piece.json?raw'
+import adminsCode1 from './admins/server.ts?raw'
+import adminsCode2 from './admins/example.tsx?raw'
+import adminsCode3 from './admins/admins.test.ts?raw'
 import serverHooksCode0 from './server-hooks/server.ts?raw'
 import serverHooksCode1 from './server-hooks/example.tsx?raw'
 import serverHooksCode2 from './server-hooks/piece.json?raw'
@@ -159,6 +163,8 @@ import providersCode1 from './providers/source.ts?raw'
 import providersCode2 from './providers/piece.json?raw'
 import providerSearchCode0 from './provider-search/server.ts?raw'
 import providerSearchCode1 from './provider-search/piece.json?raw'
+import providerShelfCode0 from './provider-shelf/example.tsx?raw'
+import providerShelfCode1 from './provider-shelf/shelf.test.tsx?raw'
 import providerLyricsCode0 from './provider-lyrics/server.ts?raw'
 import providerLyricsCode1 from './provider-lyrics/piece.json?raw'
 import providerMetadataCode0 from './provider-metadata/server.ts?raw'
@@ -253,6 +259,7 @@ export const SOURCES: Readonly<Record<string, Readonly<Record<string, string>>>>
   views: { 'example.tsx': viewsCode0, 'scope.ts': viewsCode1, 'scope.html': viewsCode2, 'scope.test.ts': viewsCode3, 'weigh.ts': viewsCode4, 'piece.json': viewsCode5 },
   live: { 'example.tsx': liveCode0, 'server.ts': liveCode1, 'piece.json': liveCode2 },
   commands: { 'example.tsx': commandsCode0, 'server.ts': commandsCode1, 'piece.json': commandsCode2 },
+  admins: { 'piece.json': adminsCode0, 'server.ts': adminsCode1, 'example.tsx': adminsCode2, 'admins.test.ts': adminsCode3 },
   'server-hooks': { 'server.ts': serverHooksCode0, 'example.tsx': serverHooksCode1, 'piece.json': serverHooksCode2 },
   lifecycle: { 'server.ts': lifecycleCode0, 'example.tsx': lifecycleCode1, 'lifecycle.test.ts': lifecycleCode2, 'piece.json': lifecycleCode3 },
   crashes: { 'server.ts': crashesCode0, 'slices.test.ts': crashesCode1, 'example.tsx': crashesCode2, 'piece.json': crashesCode3 },
@@ -273,6 +280,7 @@ export const SOURCES: Readonly<Record<string, Readonly<Record<string, string>>>>
   users: { 'server.ts': usersCode0, 'piece.json': usersCode1 },
   providers: { 'example.tsx': providersCode0, 'source.ts': providersCode1, 'piece.json': providersCode2 },
   'provider-search': { 'server.ts': providerSearchCode0, 'piece.json': providerSearchCode1 },
+  'provider-shelf': { 'example.tsx': providerShelfCode0, 'shelf.test.tsx': providerShelfCode1 },
   'provider-lyrics': { 'server.ts': providerLyricsCode0, 'piece.json': providerLyricsCode1 },
   'provider-metadata': { 'server.ts': providerMetadataCode0, 'piece.json': providerMetadataCode1 },
   'provider-scrobble': { 'server.ts': providerScrobbleCode0, 'piece.json': providerScrobbleCode1 },

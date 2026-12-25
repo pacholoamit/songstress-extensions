@@ -462,6 +462,15 @@
     ]
   },
   {
+    "id": "admins",
+    "track": "server",
+    "title": "Admin commands",
+    "docs": [
+      "/docs/develop/commands#who-may-run-it",
+      "/docs/develop/commands#the-settings-page"
+    ]
+  },
+  {
     "id": "server-hooks",
     "track": "server",
     "title": "Server hooks",
@@ -637,6 +646,15 @@
     "docs": [
       "/docs/develop/providers#a-search-source",
       "/docs/develop/providers#what-your-code-answers"
+    ]
+  },
+  {
+    "id": "provider-shelf",
+    "track": "providers",
+    "title": "Catalogue shelf",
+    "docs": [
+      "/docs/develop/providers#a-shelf-of-what-a-service-has",
+      "/docs/develop/interface#actions"
     ]
   },
   {

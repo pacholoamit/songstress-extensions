@@ -8,8 +8,8 @@ export const lesson: LessonMeta = {
   runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     '`songstress check` reads each manifest as a server does when it installs one; `--profile listing` adds what a listing needs.',
-    'It exits 0 when all passes, 1 when a check fails, 2 for an option it does not know: CI can run it. In a test, `readScreen`, `readPanel`, `readStatus` and `readAction` read what you draw as every app does.',
-    'A warning fails nothing: `REGISTER_UNASKED` for a hook whose permission you never asked for, `ENGINE_LIMIT_NEWER` for more than your oldest host takes, `VIEW_LEFT_OUT` for what a view leaves out.',
+    'It exits 0 when all passes, 1 when a check fails, 2 for an option it does not know. In a test, `readScreen`, `readPanel`, `readStatus` and `readAction` read what you draw as every app does.',
+    'A warning fails nothing: `REGISTER_UNASKED`, a hook whose permission you never asked for; `ENGINE_LIMIT_NEWER`, more than your oldest host takes; `VIEW_LEFT_OUT`, what a view leaves out; `COMMAND_ANY_MEMBER`, a settings button that leaves `admin` unsaid.',
   ],
   do: [{ text: 'Check Playground under both profiles.' }, { text: 'Make the listing refuse it.' }],
   code: [{ tab: 'Component', file: 'example.tsx' }],

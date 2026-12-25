@@ -54,6 +54,7 @@ import { Practice as canvasPractice } from './canvas/practice'
 import { Practice as viewsPractice } from './views/practice'
 import { Practice as livePractice } from './live/practice'
 import { Practice as commandsPractice } from './commands/practice'
+import { Practice as adminsPractice } from './admins/practice'
 import { Practice as serverHooksPractice } from './server-hooks/practice'
 import { Practice as lifecyclePractice } from './lifecycle/practice'
 import { Practice as crashesPractice } from './crashes/practice'
@@ -74,6 +75,7 @@ import { Practice as appEventsPractice } from './app-events/practice'
 import { Practice as usersPractice } from './users/practice'
 import { Practice as providersPractice } from './providers/practice'
 import { Practice as providerSearchPractice } from './provider-search/practice'
+import { Practice as providerShelfPractice } from './provider-shelf/practice'
 import { Practice as providerLyricsPractice } from './provider-lyrics/practice'
 import { Practice as providerMetadataPractice } from './provider-metadata/practice'
 import { Practice as providerScrobblePractice } from './provider-scrobble/practice'
@@ -147,6 +149,7 @@ export const LESSONS = withPractice(COURSE, {
   views: viewsPractice,
   live: livePractice,
   commands: commandsPractice,
+  admins: adminsPractice,
   'server-hooks': serverHooksPractice,
   lifecycle: lifecyclePractice,
   crashes: crashesPractice,
@@ -167,6 +170,7 @@ export const LESSONS = withPractice(COURSE, {
   users: usersPractice,
   providers: providersPractice,
   'provider-search': providerSearchPractice,
+  'provider-shelf': providerShelfPractice,
   'provider-lyrics': providerLyricsPractice,
   'provider-metadata': providerMetadataPractice,
   'provider-scrobble': providerScrobblePractice,

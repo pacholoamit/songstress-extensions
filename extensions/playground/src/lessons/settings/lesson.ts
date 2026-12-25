@@ -22,17 +22,19 @@ export const lesson: LessonMeta = {
   runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'Declare a setting and Songstress draws it on your extension’s settings page: a `string`, `number`, `boolean`, `select` or `secret`, by `section`. Its `scope` says whose it is: the `server`’s, set by the admin; each member’s (`user`); or each `device`’s.',
-    '`useSetting` follows one in a component, `settings.get` reads it (server code names the member), and `settings.onChange` hears each change: on any page, set at the top level of the client entry. Buttons under the settings are commands in `menus["settings/actions"]`; a `when` such as `setting.greeting` shows one only while it holds.',
+    '`useSetting` follows one in a component, `settings.get` reads it (server code names the member), and `settings.onChange`, set at the top level of the client entry, hears each change.',
+    'Buttons under them are commands (`menus["settings/actions"]`): each member’s, or an admin’s in Manage. A `when` such as `setting.greeting` hides one until it holds.',
   ],
   do: [
     { text: 'Change "Greeting" in Settings ▸ Extensions ▸ Playground.' },
-    { text: 'Press "Say my greeting" there.' },
+    { text: 'Press "Say my greeting" there, or in Manage as admin.' },
   ],
   code: [
     { tab: 'Component', file: 'example.tsx' },
     { tab: 'client.ts', file: 'client.ts' },
     { tab: 'Server', file: 'server.ts' },
-    { tab: 'songstress.json', file: 'piece.json' },
+    { tab: 'songstress.json', file: 'piece.json', paths: ['contributes.settings'] },
+    { tab: 'Their button', file: 'piece.json', paths: ['contributes.commands', 'contributes.menus'] },
   ],
   docs: [
     { title: 'Settings', path: '/docs/develop/commands#settings' },

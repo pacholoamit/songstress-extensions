@@ -4,7 +4,7 @@ export const lesson: LessonMeta = {
   id: 'permissions',
   track: 'start',
   title: 'Permissions',
-  covers: ['API_PERMISSIONS', 'PERMISSIONS', 'HOOK_PERMISSIONS', 'manifest:permissions', 'host.permissions'],
+  covers: ['API_PERMISSIONS', 'PERMISSIONS', 'HOOK_PERMISSIONS', 'manifest:permissions', 'host.permissions', 'to:extension'],
   runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
     'Nothing is allowed until a person allows it. The manifest asks for each, with a plain reason. The admin allows them for the server; each member says yes to their own listening, library and player.',

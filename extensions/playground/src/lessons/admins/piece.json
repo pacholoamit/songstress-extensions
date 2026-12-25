@@ -1,0 +1,16 @@
+{
+  "contributes": {
+    "commands": [
+      { "id": "admins-any", "title": "Try a member’s command", "run": "server", "admin": false },
+      {
+        "id": "admins-only",
+        "title": "Try an admin’s command",
+        "description": "Answers an admin of this server, and nobody else.",
+        "icon": "key",
+        "run": "server",
+        "admin": true
+      }
+    ],
+    "menus": { "settings/actions": [{ "command": "admins-only" }] }
+  }
+}

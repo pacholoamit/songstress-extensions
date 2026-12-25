@@ -18,6 +18,7 @@ export const lesson: LessonMeta = {
     'viewStyleRefused',
     'ui.views.post',
     'contributes:views',
+    'to:view',
     'openView',
     ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'subscribe', 'until', 'close'].map((member) => `testing:OpenedView.${member}`),
   ],

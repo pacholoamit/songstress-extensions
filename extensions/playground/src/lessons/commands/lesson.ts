@@ -4,7 +4,7 @@ export const lesson: LessonMeta = {
   id: 'commands',
   track: 'server',
   title: 'Commands',
-  covers: ['commands.register', 'commands.execute', 'contributes:commands', 'action:invoke'],
+  covers: ['commands.register', 'commands.execute', 'contributes:commands', 'command:id', 'command:title', 'command:run', 'action:invoke'],
   runs: { web: true, desktop: true, phone: true, store: true },
   explain: [
     'A command is declared in the manifest, with an `id`, a `title` and `run`: the entry that holds it. Code gives it a handler with `commands.register`. Menus, buttons and forms run it by id.',
