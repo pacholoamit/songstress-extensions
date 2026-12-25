@@ -12,7 +12,7 @@ const KEYED = { address: BASE, username: 'listener', apiKey: API_KEY }
 let host: MockHost
 
 async function start(settings: Record<string, SettingValue | undefined> = SIGNED_IN, jellyfin = new StandIn(), more: Partial<MockHostOptions> = {}) {
-  host = createMockHost({ manifest, settings, fetch: (url, request) => jellyfin.answer(url, request), ...more })
+  host = createMockHost({ manifest, settings, admins: ['admin'], fetch: (url, request) => jellyfin.answer(url, request), ...more })
   vi.resetModules()
   await import('./src/server')
   return jellyfin
@@ -31,7 +31,7 @@ const search = async (text: string, more: object = {}, copy = host.provider('sea
 const lookup = () => host.provider('lookup', 'jellyfin')
 const titles = (tracks: { title: string }[] | undefined) => tracks?.map((track) => track.title)
 const locate = (song: number, quality: string) => host.provider('download', 'jellyfin').locate({ id: id(song), quality }, {})
-const notice = async () => (await host.run('test-connection'))?.action as { title: string; message: string; tone: string }
+const notice = async () => (await host.run('test-connection', undefined, { userId: 'admin' }))?.action as { title: string; message: string; tone: string }
 /** What a stand-in in trouble does in place of its answer. */
 const thrown = (code: string, message: string) => () => {
   throw Object.assign(new Error(message), { code })
@@ -291,7 +291,7 @@ describe('where Jellyfin is', () => {
     const results = await Promise.allSettled([
       search('low tide'), lookup().track!(id(1), {}), lookup().album!(id(0xb1), {}), lookup().artist!(id(0xa1), {}), lookup().playlist!(id(0xc1), {}),
       host.provider('play', 'jellyfin').resolve({ id: id(1), title: 'Low Tide', artists: [] }, {}), host.provider('download', 'jellyfin').check(song, {}), locate(1, 'original'),
-      host.provider('lyrics', 'jellyfin').find(song, {}), notice(), host.render('panel', 'new'), host.render('page', 'album', { params: { id: id(0xb1) } }),
+      host.provider('lyrics', 'jellyfin').find(song, {}), notice(), host.render('panel', 'new'),
     ])
     const words = [...results.map(said), ...log.mock.calls.flat().map(String)].join('\n')
     log.mockRestore()
@@ -478,26 +478,39 @@ describe('lyrics', () => {
 describe('Home', () => {
   const shelf = async () => JSON.stringify(await host.render('panel', 'new'))
 
-  it('shows the new albums, each opening a page of its songs', async () => {
+  it("shows the new albums, each opening Songstress's own page of it, by an id its own lookup takes", async () => {
     await start()
-    expect(await shelf()).toContain('First Light')
-    const page = JSON.stringify(await host.render('page', 'album', { params: { id: id(0xb1) } }))
-    expect(page).toContain('1. Low Tide')
-    expect(page).not.toContain('token-1')
-    expect(JSON.stringify(await host.render('page', 'album', { params: { id: id(0xff) } }))).toContain('no longer on Jellyfin')
+    const panel = await host.mount('panel', 'new')
+    const drawn = JSON.stringify(panel.tree)
+    expect(drawn).toContain('First Light')
+    expect(drawn).not.toContain('token-1')
+    for (const album of [id(0xb1), id(0xb3)]) await panel.press(album)
+    expect(host.navigated).toEqual([
+      { catalog: 'album', source: 'jellyfin', id: id(0xb1) },
+      { catalog: 'album', source: 'jellyfin', id: id(0xb3) },
+    ])
+    // No other card of the shelf opens anything.
+    expect(drawn.match(/"navigate"/g)).toHaveLength(2)
+    expect(await lookup().album!(id(0xb1), {})).toMatchObject({ id: id(0xb1), title: 'First Light', artistId: id(0xa1), tracks: expect.arrayContaining([expect.objectContaining({ title: 'Low Tide' })]) })
+    expect(await lookup().album!(id(0xb3), {})).toMatchObject({ id: id(0xb3), title: 'loose' })
   })
 
-  it('shows no shelf when Jellyfin is off, and a page that says so', async () => {
+  it('shows no shelf when Jellyfin is off', async () => {
     const jellyfin = new StandIn()
     await start(SIGNED_IN, jellyfin)
     host.remove()
     await start({ ...SIGNED_IN, address: 'http://192.168.1.99' }, jellyfin)
     expect(await shelf()).not.toContain('First Light')
-    expect(JSON.stringify(await host.render('page', 'album', { params: { id: id(0xb1) } }))).toContain("can't be reached")
   })
 })
 
 describe('testing the connection', () => {
+  it("is the admin's alone: a member's press runs nothing, and asks Jellyfin nothing", async () => {
+    await start()
+    await expect(host.run('test-connection', undefined, { userId: 'ana' })).rejects.toMatchObject({ code: 'permission-denied' })
+    expect(host.requests).toEqual([])
+  })
+
   it('counts the songs when all is well', async () => {
     await start()
     expect(await notice()).toEqual({ type: 'notify', title: 'Connected', message: 'Jellyfin 12.4.0 has 6 songs to share.', tone: 'success' })

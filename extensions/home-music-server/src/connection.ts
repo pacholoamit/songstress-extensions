@@ -1,7 +1,8 @@
 // "Test the connection": each thing that can be wrong, in the order it would
-// be met, said so the admin knows what to do about it. The admin's button, but
-// any member's app may run a command: so what it says never holds Jellyfin's
-// address, nor the name its server gives itself (often its machine's own).
+// be met, said so the admin knows what to do about it. Only an admin may run
+// it (`admin` in the manifest). What it says still holds neither Jellyfin's
+// address nor the name its server gives itself (often its machine's own), so
+// a picture of it can be shown to anyone.
 
 import { HttpStatusError, ProviderFailure, type CommandOutcome } from 'songstress/server'
 import { isThisMachine, readAccount } from './account'

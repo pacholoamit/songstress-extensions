@@ -5,7 +5,7 @@
   "name": "Home Music Server",
   "version": "1.0.0",
   "description": "For Jellyfin: search and open the music on your own server, acquire it for your library, and see what's new there on Home.",
-  "engines": { "songstress": "^0.1.17" },
+  "engines": { "songstress": "^0.1.18" },
   "license": "MIT",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
   "support": "https://github.com/pacholoamit/songstress-extensions/issues",
@@ -51,11 +51,10 @@
       { "key": "apiKey", "type": "secret", "title": "API key", "description": "Instead of the password, from Jellyfin's Dashboard. It can do anything on Jellyfin, so a password is safer. The user name still says whose music to share.", "scope": "server", "section": "Account" }
     ],
     "commands": [
-      { "id": "test-connection", "title": "Test the connection", "run": "server", "icon": "server", "description": "Signs in to Jellyfin and counts its songs." }
+      { "id": "test-connection", "title": "Test the connection", "run": "server", "admin": true, "icon": "server", "description": "Signs in to Jellyfin and counts its songs." }
     ],
     "menus": { "settings/actions": [{ "command": "test-connection" }] },
     "panels": [{ "id": "new", "title": "New on Jellyfin", "render": "server", "location": "home" }],
-    "pages": [{ "id": "album", "title": "Album on Jellyfin", "render": "server", "icon": "album" }],
     "providers": {
       "search": [{ "id": "jellyfin", "name": "Jellyfin", "types": ["track", "album", "artist", "playlist"] }],
       "lookup": [{ "id": "jellyfin", "name": "Jellyfin", "types": ["track", "album", "artist", "playlist"] }],

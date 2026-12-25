@@ -16,6 +16,9 @@ import {
 import { albumOf, artistOf, playlistOf, trackOf, type Item } from './items'
 import { ask, openSession } from './session'
 
+/** The id of its source, as the manifest's `providers` have it. */
+export const SOURCE = 'jellyfin'
+
 interface Page {
   Items?: Item[]
   TotalRecordCount?: number
