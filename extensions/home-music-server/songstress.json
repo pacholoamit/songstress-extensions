@@ -48,7 +48,7 @@
       { "key": "address", "type": "string", "title": "Jellyfin's address", "description": "As your browser shows it: on your network with its port, or its https address.", "scope": "server", "placeholder": "http://192.168.1.20:8096", "required": true, "maxLength": 300 },
       { "key": "username", "type": "string", "title": "User name", "description": "Whose music to share: everyone on this server finds what this Jellyfin user may hear.", "scope": "server", "section": "Account", "required": true, "maxLength": 200 },
       { "key": "password", "type": "secret", "title": "Password", "scope": "server", "section": "Account" },
-      { "key": "apiKey", "type": "secret", "title": "API key", "description": "Instead of the password, from Jellyfin's Dashboard. The user name still says whose music to share.", "scope": "server", "section": "Account" }
+      { "key": "apiKey", "type": "secret", "title": "API key", "description": "Instead of the password, from Jellyfin's Dashboard. It can do anything on Jellyfin, so a password is safer. The user name still says whose music to share.", "scope": "server", "section": "Account" }
     ],
     "commands": [
       { "id": "test-connection", "title": "Test the connection", "run": "server", "icon": "server", "description": "Signs in to Jellyfin and counts its songs." }
