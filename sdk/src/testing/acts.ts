@@ -22,7 +22,14 @@
 // commands its answers led to (a question's, a yes's, an invoke's), the
 // target renders again once, unless one of them opened a page; in an app
 // older than 0.1.17 (no `client.capabilities.redraws`), only when one
-// answered a `refresh`.
+// answered a `refresh`. A question (a pick, an input, an upload, or a
+// confirm whose yes runs a command) is shown until the test answers it, by
+// running its command, or closes it unanswered (`host.dismiss()`), as a
+// person does (a confirm answered no): then nothing more runs,
+// and the use is done, its target rendered as it is owed if a command of it
+// ran (a press's own question closed draws nothing). One is shown at a time:
+// a question asked while another is shown puts that one away unanswered, as
+// the apps do.
 
 import type { Action, ClientInfo, CommandOutcome, Destination, Playable, Song } from '../api/index'
 import { HOST_KEY } from '../host'
@@ -68,7 +75,21 @@ export interface Carrier {
    * (none led to it: undefined). Once it ends, answered or failed, the use goes on to the command its answer runs
    * (a question's, a yes's, an invoke's), or is done: its target renders again as it is owed. */
   ran(command: string, run: (app: ClientInfo | undefined) => Promise<CommandOutcome | void>): Promise<CommandOutcome | undefined>
+  /** The person closes the question shown, unanswered (`host.dismiss`): nothing more runs, and the use it is part of
+   * is done. */
+  dismiss(): Promise<void>
 }
+
+/** A question shown to the person: the use it is part of, the command its answer (or a confirm's yes) runs, and
+ * whether a command of the use ran before it, so that closing it ends the use. */
+interface Shown {
+  readonly use: Use
+  readonly command: string
+  readonly ends: boolean
+}
+
+/** The questions whose answer goes to the command they name. */
+const ASKS: ReadonlySet<Action['type']> = new Set(['pick', 'input', 'upload'])
 
 /** The actions that name a command for the test to run. */
 const NAMES_A_COMMAND: ReadonlySet<Action['type']> = new Set(['invoke', 'pick', 'input', 'upload'])
@@ -78,6 +99,11 @@ const namesCommand = (action: Action): action is Extract<Action, { command: stri
 
 /** What an action comes to once each `confirm` in it is answered yes, as the mock app answers one. */
 const yes = (action: Action): Action => (action.type === 'confirm' ? yes(action.action) : action)
+
+/** Whether `action` asks the person something the test answers by running the command it names, or closes
+ * (`dismiss`): a pick, an input, an upload, or a confirm whose yes runs a command. A confirm whose yes runs none, the
+ * mock answers yes as it hands it back. */
+const asks = (action: Action): boolean => ASKS.has(yes(action).type) || (action.type === 'confirm' && namesCommand(yes(action)))
 
 /** The songs `what` names, in order, of those the mock knows; an id it does not know is left out, as an app leaves
  * out one the library does not serve. */
@@ -92,46 +118,75 @@ function songsNamed(what: Playable, parts: CarryParts): Song[] {
   return all.filter((song) => song.artistId === what.artistId).slice(0, MAX_SONGS)
 }
 
-/** Where a use goes once one of the commands it led to ended with `answer` (none: it failed, or answered nothing): on
- * to the command `answer` runs, or done, its target rendered again as it is owed (`handed`, by command id). */
-async function goOn(use: Use, answer: Action | undefined, handed: Map<string, Use>): Promise<void> {
-  const next = answer === undefined ? undefined : yes(answer)
-  if (next !== undefined && namesCommand(next)) {
-    handed.set(next.command, use)
-    return
-  }
-  if (use.owed === 'nothing' || next?.type === 'navigate') return
-  if (use.owed === 'end' || next?.type === 'refresh') await use.refresh()
+/** A use done: its target rendered again as it is owed, after `last` (what the last command answered, once each
+ * confirm in it is answered yes; none when it failed, answered nothing, or its question was closed). */
+async function done(use: Use, last: Action | undefined): Promise<void> {
+  if (use.owed === 'nothing' || last?.type === 'navigate') return
+  if (use.owed === 'end' || last?.type === 'refresh') await use.refresh()
 }
 
 /** The carrier of a mock host made of `parts`. */
 export function createCarrier(parts: CarryParts): Carrier {
   // The use each handed-back command is part of, by the command's id: the latest use's.
   const handed = new Map<string, Use>()
+  let shown: Shown | undefined
+  /** The question closed unanswered: its command is no longer the use's, and the use is done if a command of it ran. */
+  const closed = async (question: Shown): Promise<void> => {
+    if (handed.get(question.command) !== question.use) return
+    handed.delete(question.command)
+    if (question.ends) await done(question.use, undefined)
+  }
+  /** `question` is shown now: one shown before is put away unanswered. */
+  const ask = async (question: Shown): Promise<void> => {
+    const before = shown
+    shown = question
+    if (before) await closed(before)
+  }
+  /** Where a use goes once one of the commands it led to ended with `answer` (none: it failed, or answered nothing):
+   * on to the command `answer` runs (a question shown until it is answered or closed), or done. */
+  const goOn = async (use: Use, answer: Action | undefined): Promise<void> => {
+    if (answer === undefined) return done(use, undefined)
+    const next = yes(answer)
+    if (!namesCommand(next)) return done(use, next)
+    if (asks(answer)) await ask({ use, command: next.command, ends: true })
+    handed.set(next.command, use)
+  }
   const carry = async (action: Action, use: Use): Promise<void> => {
-    if (action.type === 'confirm') return carry(action.action, use)
-    if (action.type === 'refresh') return use.refresh()
-    if (action.type === 'navigate') return parts.player.opened(action.to)
-    if (namesCommand(action)) handed.set(action.command, use)
-    if (action.type !== 'play' && action.type !== 'queue') return
+    const next = yes(action)
+    if (namesCommand(next)) {
+      // A press's own question: nothing of the use has run yet.
+      if (asks(action)) await ask({ use, command: next.command, ends: false })
+      handed.set(next.command, use)
+      return
+    }
+    if (next.type === 'refresh') return use.refresh()
+    if (next.type === 'navigate') return parts.player.opened(next.to)
+    if (next.type !== 'play' && next.type !== 'queue') return
     // None named: the app says there is nothing to play, and changes nothing.
-    const songs = songsNamed(action.what, parts)
+    const songs = songsNamed(next.what, parts)
     if (songs.length === 0) return
-    const next = action.type === 'queue' && action.next === true
-    await parts.player.carry(action.type === 'play', songs, next)
+    await parts.player.carry(next.type === 'play', songs, next.type === 'queue' && next.next === true)
   }
   const ran = async (command: string, run: (app: ClientInfo | undefined) => Promise<CommandOutcome | void>): Promise<CommandOutcome | undefined> => {
     const use = handed.get(command)
     handed.delete(command)
+    // Its command run: the question shown is answered.
+    if (shown?.command === command) shown = undefined
     let outcome: CommandOutcome | undefined
     try {
       outcome = (await run(use?.client)) ?? undefined
       return outcome
     } finally {
-      if (use) await goOn(use, outcome?.action, handed)
+      if (use) await goOn(use, outcome?.action)
     }
   }
-  return { press: () => parts.player.press(), carry, ran }
+  const dismiss = async (): Promise<void> => {
+    const question = shown
+    if (!question) throw new Error('No question is shown: nothing pressed or run asks the person anything now (a pick, an input, an upload, or a confirm whose yes runs a command, unanswered).')
+    shown = undefined
+    await closed(question)
+  }
+  return { press: () => parts.player.press(), carry, ran, dismiss }
 }
 
 const carriers = new WeakMap<object, Carrier>()

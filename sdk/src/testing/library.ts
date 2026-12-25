@@ -1,7 +1,9 @@
 // The library and the members' listening as the mock host answers them
-// (API 0.1.14): pages of what a test seeds, a song's lyrics, a member's plays,
-// top lists and what they play now, and the writes and asks made in a
-// member's name, kept for the test to read. Each is held to what a server
+// (API 0.1.14): pages of what a test seeds, filtered and ordered as the server
+// does, and from 0.1.18 an item by its id, a search and the members
+// (reads.ts); a song's lyrics, a member's plays, top lists and what they play
+// now, and the writes and asks made in a member's name, kept for the test to
+// read. Each is held to what a server
 // refuses: a member's own only with their yes (`yes`; left out, every member
 // said yes to everything), their own playlists only (never a smart one or
 // another's), 200 songs or marks a call, and their daily limit of songs
@@ -24,9 +26,11 @@ import type {
   PlaylistEdit,
   Song,
   TopItem,
+  User,
   WantedSong,
 } from '../api/index'
 import { SongstressError } from '../api/common'
+import { listAsked, listed, pageOf, readsOf, type Kind } from './reads'
 
 /** A playlist as a test seeds it: its songs by id, whose it is, smart or not. */
 export interface MockPlaylist extends Playlist {
@@ -58,6 +62,13 @@ export interface MockLibrary {
   privately?: string[]
   /** The songs a member may ask for a day (`library.acquire`); left out, no limit. */
   dailyAdds?: number
+  /** Each member's favourites at the start, as `type:id` (`song:s1`): what `liked` keeps (API 0.1.18).
+   * `library.setFavorite` changes them. */
+  favorites?: Record<string, string[]>
+  /** The server's members, what `users.get` and `users.list` answer (API 0.1.18). Left out, the members the
+   * seed names (the test's own, `member`, and each one `yes`, `plays`, `now`, `top`, `privately`,
+   * `favorites` and a playlist's owner name), each named by their id. */
+  users?: User[]
 }
 
 /** What the code did in members' names, for a test to read. */
@@ -101,10 +112,26 @@ export const playingTold = (seed: MockLibrary, said: SaidYes, userId: string): b
 /** Whether a member said yes to a permission (the mock host's grants, which host.setGranted changes). */
 type SaidYes = (userId: string, permission: PermissionName) => boolean
 
-/** The mock's library: its answers, and what a test reads of it. */
-export function createLibrary(seed: MockLibrary, said: SaidYes, member: () => string, side: 'server' | 'client' = 'server') {
+/** The members a seed names, each named by their id: what `users` answers when the test names none. */
+function membersOf(seed: MockLibrary, member: string): User[] {
+  const ids = new Set([
+    member,
+    ...Object.keys(seed.yes ?? {}),
+    ...(seed.plays ?? []).map((play) => play.userId),
+    ...Object.keys(seed.now ?? {}),
+    ...Object.keys(seed.top ?? {}),
+    ...(seed.privately ?? []),
+    ...Object.keys(seed.favorites ?? {}),
+    ...(seed.playlists ?? []).flatMap((playlist) => playlist.ownerId ?? []),
+  ])
+  return [...ids].map((id) => ({ id, name: id }))
+}
+
+/** The mock's library: its answers, and what a test reads of it. `played` are the songs the player holds
+ * beside the library's, which a read by id finds too, as a play action does. */
+export function createLibrary(seed: MockLibrary, said: SaidYes, member: () => string, side: 'server' | 'client' = 'server', played: () => readonly Song[] = () => []) {
   const playlists: MockPlaylist[] = (seed.playlists ?? []).map((p) => ({ ...p, songIds: [...(p.songIds ?? [])] }))
-  const favorites: Record<string, string[]> = {}
+  const favorites: Record<string, string[]> = Object.fromEntries(Object.entries(seed.favorites ?? {}).map(([userId, marks]) => [userId, [...marks]]))
   const ratings: Record<string, Record<string, number>> = {}
   const asked: { userId: string; songs: WantedSong[]; jobId: string; at: number }[] = []
   const songs = new Map((seed.songs ?? []).map((song) => [song.id, song]))
@@ -115,23 +142,14 @@ export function createLibrary(seed: MockLibrary, said: SaidYes, member: () => st
   const needs = (userId: string, permission: PermissionName) => {
     if (!said(userId, permission)) throw refuse('permission-denied', `${userId} has not said yes to ${permission}`)
   }
-  const page = <T>(items: readonly T[], options?: { offset?: number; limit?: number }): ListPage<T> => {
-    const offset = Math.max(options?.offset ?? 0, 0)
-    const limit = Math.min(Math.max(options?.limit ?? 50, 1), 100)
-    const shown = items.slice(offset, offset + limit)
-    const next = offset + shown.length
-    return next < items.length ? { items: shown, total: items.length, nextOffset: next } : { items: shown, total: items.length }
-  }
-  const ordered = <T extends { name?: string; title?: string }>(items: readonly T[], options: ListOptions & Partial<ForUser> = {}) => {
+  const page = <T>(items: readonly T[], options?: { offset?: number; limit?: number }): ListPage<T> => pageOf(items, options)
+  // A page of the catalogue, its order and filters the server's (reads.ts), the member's own read with their yes.
+  const ordered = <T extends Song | Album | Artist>(kind: Kind, items: readonly T[], options: ListOptions & Partial<ForUser> = {}) => {
     const userId = whose(options)
-    if (options.sort === 'playCount' || options.sort === 'lastPlayed') needs(userId, 'listening.history')
-    if (options.sort === 'rating' || options.sort === 'starred' || options.liked) needs(userId, 'listening.read')
-    const word = options.query?.toLowerCase()
-    const kept = word ? items.filter((item) => JSON.stringify(item).toLowerCase().includes(word)) : [...items]
-    const named = (item: T) => item.name ?? item.title ?? ''
-    if (options.sort === 'name' || options.sort === undefined) kept.sort((a, b) => named(a).localeCompare(named(b)))
-    if (options.order === 'desc') kept.reverse()
-    return page(kept, options)
+    for (const permission of listAsked(kind, options)) needs(userId, permission)
+    const type = kind.slice(0, -1)
+    const liked = (item: T) => favorites[userId]?.includes(`${type}:${item.id}`) === true
+    return page(listed(kind, items, options, liked), options)
   }
   const own = (id: string, userId: string) => {
     const playlist = playlists.find((p) => p.id === id)
@@ -156,9 +174,18 @@ export function createLibrary(seed: MockLibrary, said: SaidYes, member: () => st
   }
 
   const answers: Record<string, (...args: never[]) => unknown> = {
-    'library.listSongs': (options?: ListOptions & Partial<ForUser>) => ordered(seed.songs ?? [], options),
-    'library.listAlbums': (options?: ListOptions & Partial<ForUser>) => ordered(seed.albums ?? [], options),
-    'library.listArtists': (options?: ListOptions & Partial<ForUser>) => ordered(seed.artists ?? [], options),
+    ...readsOf({
+      songs: () => [...songs.values(), ...played().filter((song) => !songs.has(song.id))],
+      albums: seed.albums ?? [],
+      artists: seed.artists ?? [],
+      playlists: () => playlists,
+      users: () => seed.users ?? membersOf(seed, member()),
+      playlistsOpen: (userId) => said(userId, 'listening.playlists'),
+      shown: withoutSongs,
+    }),
+    'library.listSongs': (options?: ListOptions & Partial<ForUser>) => ordered('songs', seed.songs ?? [], options),
+    'library.listAlbums': (options?: ListOptions & Partial<ForUser>) => ordered('albums', seed.albums ?? [], options),
+    'library.listArtists': (options?: ListOptions & Partial<ForUser>) => ordered('artists', seed.artists ?? [], options),
     'library.listGenres': (options?: { offset?: number; limit?: number }) => page(seed.genres ?? [], options),
     'library.listPlaylists': (options?: { offset?: number; limit?: number } & Partial<ForUser>) => {
       // In an app the member signed in; on the server the one named, if any.

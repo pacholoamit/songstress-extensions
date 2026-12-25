@@ -80,15 +80,15 @@ describe("the kit's player beyond the table", () => {
 })
 
 describe("the kit's lists in an app", () => {
-  it('are ten at once, then one a second, as an app paces them: the next waits its second', async () => {
+  it('are twenty at once, then four a second, as an app paces them: the next waits its quarter of one', async () => {
     vi.useFakeTimers()
     const host = createMockHost({ side: 'client', library: { songs: [{ id: 's1', title: 'A', artist: 'B' }] } })
     try {
       const { songstress } = await import('../client')
-      for (let i = 0; i < 10; i++) await songstress.library.listSongs()
+      for (let i = 0; i < 20; i++) await songstress.library.listSongs()
       const lyrics = vi.fn()
       const asked = songstress.library.getLyrics('s1').then(lyrics)
-      await vi.advanceTimersByTimeAsync(999)
+      await vi.advanceTimersByTimeAsync(249)
       expect(lyrics).not.toHaveBeenCalled()
       await vi.advanceTimersByTimeAsync(1)
       await asked
@@ -210,11 +210,11 @@ describe('the mock host’s files', () => {
     }
   })
 
-  it('holds the writes from code to sixty a minute in a part, as the server does', async () => {
+  it('holds the writes from code to a minute\'s in a part, as the server does', async () => {
     const host = createMockHost()
     try {
       const { songstress } = await import('../server')
-      for (let i = 0; i < 60; i++) await songstress.storage.files.write('n.txt', { text: String(i) }, { userId: 'ana' })
+      for (let i = 0; i < 300; i++) await songstress.storage.files.write('n.txt', { text: String(i) }, { userId: 'ana' })
       await expect(songstress.storage.files.write('n.txt', { text: 'past' }, { userId: 'ana' })).rejects.toMatchObject({ code: 'limit-exceeded' })
       await expect(songstress.storage.files.delete('n.txt', { userId: 'ana' })).rejects.toMatchObject({ code: 'limit-exceeded' })
       await songstress.storage.files.write('n.txt', { text: 'theirs' }, { userId: 'bo' })

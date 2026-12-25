@@ -15,9 +15,11 @@ import { readFile } from 'node:fs/promises'
 import { relative } from 'node:path'
 import { compareVersions, parseRange, parseVersion, type Version } from '../manifest/semver.ts'
 import type { Finding } from './check.ts'
+import { ask } from './floor.ts'
 import { sourcesOf } from './installed.ts'
 import { withoutComments } from './source.ts'
 import SINCE from './since.json' with { type: 'json' }
+import { widerThanEngines } from './wider.ts'
 
 /** A path of a manifest in since.json's form, and the JSON Pointer of its first place. */
 interface Place {
@@ -46,8 +48,7 @@ function laterThan(dates: Readonly<Record<string, string>>, key: string, floor: 
   return version && compareVersions(version, floor) > 0 ? since : undefined
 }
 
-const advice = (range: string, floor: string, since: string) =>
-  `hosts carry it out from API ${since}, and engines.songstress "${range}" takes hosts from ${floor}: ask for "^${since}".`
+const advice = (range: string, floor: Version, since: string) => `hosts carry it out from API ${since}, and ${ask(range, floor, since)}`
 
 /** The manifest's fields that hosts carry out only from a later version than the floor: one finding a field, its
  * own parts left out. */
@@ -60,7 +61,7 @@ function newerFields(manifest: unknown, range: string, floor: Version): Finding[
     const since = laterThan(SINCE.fields, path, floor)
     if (!since || warned.some((above) => path.startsWith(`${above}/`) || path.startsWith(`${above}=`))) continue
     warned.push(path)
-    const said = advice(range, formatted(floor), since)
+    const said = advice(range, floor, since)
     const message = path.includes('=') ? `"${path.slice(path.indexOf('=') + 1)}": ${said}` : `${said.charAt(0).toUpperCase()}${said.slice(1)}`
     found.push({ code: 'ENGINE_FIELD_NEWER', pointer, message })
   }
@@ -78,11 +79,9 @@ function newerAbsences(manifest: unknown, range: string, floor: Version): Findin
   ).map(({ of, key, since, why }) => ({
     code: 'ENGINE_FIELD_NEWER',
     pointer: places.get(of)!,
-    message: `"${key}" ${why}: ${advice(range, formatted(floor), since)}`,
+    message: `"${key}" ${why}: ${advice(range, floor, since)}`,
   }))
 }
-
-const formatted = (version: Version) => `${version.major}.${version.minor}.${version.patch}`
 
 /** Each member of the API (`jobs.start`), by the earliest version either entry carries it out from. */
 function memberDates(): Record<string, string> {
@@ -122,7 +121,7 @@ async function newerCalls(folder: string, range: string, floor: Version): Promis
       const call = made.find(({ chain }) => calls(chain, member))
       if (!call) continue
       const line = text.slice(0, call.at).split('\n').length
-      const message = `songstress.${member}: ${advice(range, formatted(floor), dates[member]!)}`
+      const message = `songstress.${member}: ${advice(range, floor, dates[member]!)}`
       found.push({ code: 'ENGINE_CALL_NEWER', pointer: `${relative(folder, file)}:${line}`, message })
     }
   }
@@ -193,18 +192,24 @@ async function newerUi(folder: string, range: string, floor: Version): Promise<F
         if (!since || warned.has(said(name))) continue
         warned.add(said(name))
         const line = text.slice(0, at).split('\n').length
-        found.push({ code: 'ENGINE_UI_NEWER', pointer: `${relative(folder, file)}:${line}`, message: `${said(name)}: ${advice(range, formatted(floor), since)}` })
+        found.push({ code: 'ENGINE_UI_NEWER', pointer: `${relative(folder, file)}:${line}`, message: `${said(name)}: ${advice(range, floor, since)}` })
       }
     }
   }
   return found.sort((a, b) => a.pointer.localeCompare(b.pointer, 'en', { numeric: true }))
 }
 
-/** What hosts the manifest's engines take would not carry out: its fields, the calls in its code, then the
- * interface its code writes. */
+/** What hosts the manifest's engines take would not carry out: its fields, more of them than they took, the calls in
+ * its code, then the interface its code writes. */
 export async function newerThanEngines(folder: string, manifest: { readonly engines: { readonly songstress: string } }): Promise<Finding[]> {
   const range = manifest.engines.songstress
   const floor = parseRange(range)?.from
   if (!floor) return []
-  return [...newerFields(manifest, range, floor), ...newerAbsences(manifest, range, floor), ...(await newerCalls(folder, range, floor)), ...(await newerUi(folder, range, floor))]
+  return [
+    ...newerFields(manifest, range, floor),
+    ...newerAbsences(manifest, range, floor),
+    ...(await widerThanEngines(folder, manifest, range, floor)),
+    ...(await newerCalls(folder, range, floor)),
+    ...(await newerUi(folder, range, floor)),
+  ]
 }

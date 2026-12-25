@@ -29,6 +29,8 @@ export interface Install {
 export interface LogLine {
   readonly seq: number
   readonly level: string
+  /** The kind of app a line of client code came from; none for the server's (API 0.1.18). */
+  readonly platform?: string
   readonly text: string
 }
 

@@ -177,48 +177,7 @@ describe('what the code hands Songstress for later', () => {
     const first = await server.jobs.start('sync', { since: new Date(0) }, { after: '10m', userId: 'ana' })
     expect(made.started).toEqual([{ job: 'sync', runId: first, input: { since: '1970-01-01T00:00:00.000Z' }, after: '10m', userId: 'ana' }])
     await expect(server.jobs.start('elsewhere')).rejects.toThrow('declares no jobs "elsewhere"')
-    await expect(server.jobs.start('sync', undefined, { after: '8d' })).rejects.toMatchObject({ code: 'invalid' })
-  })
-
-  // As the server queues (scheduler.go): one open run a job, waiting or running.
-  it('answers a start while the job’s run waits or runs with that run’s id, and queues anew once it ended', async () => {
-    const made = mock({ manifest })
-    const seen: unknown[] = []
-    server.jobs.register('sync', async (run) => {
-      seen.push(run.runId, run.input, run.userId, await server.jobs.start('sync'))
-    })
-    const first = await server.jobs.start('sync', { since: 1 }, { userId: 'ana' })
-    expect(await server.jobs.start('sync', { since: 2 })).toBe(first)
-    // The run that waited is the one that runs, with what it was given; a start meanwhile answers its id.
-    expect((await made.runJob('sync')).runId).toBe(first)
-    expect(seen).toEqual([first, { since: 1 }, 'ana', first])
-    const second = await server.jobs.start('sync')
-    expect(second).not.toBe(first)
-    expect(made.started.map((run) => run.runId)).toEqual([first, second])
-    // What the test names wins over what the waiting run was given.
-    await made.runJob('sync', { input: { since: 3 } })
-    expect(seen.slice(4)).toEqual([second, { since: 3 }, undefined, second])
-    // With none waiting (the job's own schedule) a run is one of its own, and holds the job's place while it runs.
-    const own = await made.runJob('sync')
-    expect(seen.slice(8)).toEqual([own.runId, undefined, undefined, own.runId])
-    expect(made.started.map((run) => run.runId)).toEqual([first, second])
-  })
-
-  it('keeps the job open while any of two runs at once still runs', async () => {
-    const made = mock({ manifest })
-    const ends: (() => void)[] = []
-    server.jobs.register('sync', () => new Promise<void>((end) => void ends.push(end)))
-    const one = made.runJob('sync')
-    const other = made.runJob('sync')
-    await Promise.resolve()
-    ends[0]?.()
-    const ended = await one
-    const running = await server.jobs.start('sync')
-    expect(running).not.toBe(ended.runId)
-    expect(made.started).toEqual([])
-    ends[1]?.()
-    expect((await other).runId).toBe(running)
-    expect(await server.jobs.start('sync')).not.toBe(running)
+    await expect(server.jobs.start('sync', undefined, { after: '367d' })).rejects.toMatchObject({ code: 'invalid' })
   })
 
   it('keeps each message ui.post sends a member, and refuses what a server refuses', async () => {
@@ -226,7 +185,7 @@ describe('what the code hands Songstress for later', () => {
     await server.ui.post({ synced: 3 }, { userId: 'ana' })
     expect(made.posts).toEqual([{ userId: 'ana', message: { synced: 3 } }])
     await expect(server.ui.post({ synced: 3 }, {} as { userId: string })).rejects.toMatchObject({ code: 'invalid' })
-    await expect(server.ui.post('x'.repeat(17 * 1024), { userId: 'ana' })).rejects.toMatchObject({ code: 'limit-exceeded' })
+    await expect(server.ui.post('x'.repeat(65 * 1024), { userId: 'ana' })).rejects.toMatchObject({ code: 'limit-exceeded' })
     made.remove()
     mock({ manifest: { hooks: { client: [] } } })
     await expect(server.ui.post({ synced: 3 }, { userId: 'ana' })).rejects.toThrow('lists no onMessage')

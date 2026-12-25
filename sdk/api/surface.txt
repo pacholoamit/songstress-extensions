@@ -1,4 +1,4 @@
-# The public surface of songstress 0.1.17.
+# The public surface of songstress 0.1.18.
 # Written by "pnpm --dir packages/extensions api:record". Never edit it by hand.
 
 == songstress ==
@@ -12,7 +12,7 @@ export declare const API_PERMISSIONS: Readonly<{
 }>;
 
 API_VERSION:
-export declare const API_VERSION = "0.1.17";
+export declare const API_VERSION = "0.1.18";
 
 AcquireAsk:
 export interface AcquireAsk {
@@ -412,6 +412,7 @@ export interface CommandContext {
     userId: string;
     source: 'menu' | 'action' | 'form' | 'settings' | 'pick' | 'input' | 'upload' | 'code';
     location?: MenuLocation;
+    kind?: 'song' | 'album' | 'artist' | 'playlist';
     client?: ClientInfo;
     values?: FormValues;
     answer?: string | string[];
@@ -1087,7 +1088,7 @@ export interface Overlays {
 }
 
 OwnPage:
-export type OwnPage = 'settings' | 'manage';
+export type OwnPage = 'settings' | 'privacy' | 'manage';
 
 PageOptions:
 export interface PageOptions {
@@ -1947,6 +1948,7 @@ export interface StoreWrite<Value = unknown> {
     written: boolean;
     revision: number;
     value?: Value;
+    confirmed?: false;
 }
 
 StoredFile:
@@ -1967,6 +1969,7 @@ StoredValue:
 export interface StoredValue<Value = unknown> {
     value?: Value;
     revision: number;
+    confirmed?: false;
 }
 
 StreamLocation:
@@ -4333,6 +4336,17 @@ export interface SelectProps extends Own<SelectBlock, 'onChange'> {
     onChange?: Handler<string>;
 }
 
+SettingTakes:
+export interface SettingTakes {
+    readonly type?: unknown;
+    readonly maxLength?: number | null;
+    readonly minimum?: number | null;
+    readonly maximum?: number | null;
+    readonly options?: readonly {
+        readonly value: string;
+    }[];
+}
+
 Shelf:
 export declare const Shelf: import("./types").SdkComponent<ShelfProps>;
 
@@ -4428,6 +4442,8 @@ export interface StoredStorePersist<State> {
     hasHydrated(): boolean;
     onHydrate(listener: (state: State) => void): () => void;
     onFinishHydration(listener: (state: State) => void): () => void;
+    hasConfirmed(): boolean;
+    onConfirm(listener: (state: State) => void): () => void;
 }
 
 SurfaceDeclared:
@@ -4572,7 +4588,7 @@ export declare const UI_CAPS: {
     readonly spriteRate: 30;
     readonly spriteFrameMinMs: 16;
     readonly spriteFrameMaxMs: 10000;
-    readonly overlayNodes: 60;
+    readonly overlayNodes: 200;
 };
 
 UI_VERSION: as above
@@ -4993,6 +5009,9 @@ export declare function readViewImage(value: unknown): ViewImage | null | undefi
 readViewPatch:
 export declare function readViewPatch(value: unknown): ViewPatchRead;
 
+settingReads:
+export declare function settingReads(setting: SettingTakes, kept: unknown): SettingValue | undefined;
+
 shallow:
 export declare function shallow<Value>(a: Value, b: Value): boolean;
 
@@ -5022,6 +5041,9 @@ export declare function useAsync<Data>(load: () => Promise<Data>, deps: readonly
 
 useCallback:
 export declare function useCallback<Fn extends (...args: never[]) => unknown>(fn: Fn, deps: readonly unknown[]): Fn;
+
+useConfirmed:
+export declare function useConfirmed(store: StoredStore<unknown>): boolean;
 
 useEffect:
 export declare function useEffect(effect: () => void | (() => void), deps?: readonly unknown[]): void;
@@ -5223,6 +5245,8 @@ STORED_FILE_TYPES: as above
 
 SURFACE_CAPS: as above
 
+SettingTakes: as above
+
 SignedImage: as above
 
 SpriteRun: as above
@@ -5308,6 +5332,8 @@ readUpdate: as above
 readViewImage: as above
 
 readViewPatch: as above
+
+settingReads: as above
 
 spriteRuns: as above
 
@@ -5581,7 +5607,7 @@ LISTING_LICENSES:
 export declare const LISTING_LICENSES: readonly string[];
 
 LISTING_MIN_SCREENSHOTS:
-export declare const LISTING_MIN_SCREENSHOTS = 3;
+export declare const LISTING_MIN_SCREENSHOTS = 1;
 
 LinkPattern:
 export type LinkPattern = string;
@@ -6248,6 +6274,14 @@ export declare function validateManifest(value: unknown, options?: ValidateOptio
 
 == songstress/testing ==
 
+Drawn:
+export interface Drawn {
+    page: DrawnScreen | null;
+    panel: DrawnPanel | null;
+    status: DrawnStatus | null;
+    overlay: DrawnPanel | null;
+}
+
 HookArguments:
 export type HookArguments<Name extends HookName> = ArgumentsOf<ListenerOf<ServerHooks, Name> | ListenerOf<ClientHooks, Name>>;
 
@@ -6272,14 +6306,17 @@ export interface MockHost {
         missed?: boolean;
     }): Promise<void>;
     reconnect(): Promise<void>;
+    offline(): Promise<void>;
     setSetting(key: string, value: SettingValue | undefined, whose?: {
         userId?: string;
     }): Promise<void>;
     setGranted(permissions: readonly PermissionName[], whose?: {
         userId?: string;
     }): void;
+    disable(): Promise<void>;
     run(command: string, input?: unknown, context?: Partial<CommandContext>): Promise<CommandOutcome | undefined>;
     provider<Kind extends keyof Providers>(kind: Kind, id: string): ProviderOf<Kind>;
+    setPlay(source: string, on: boolean): void;
     registered<Handler = unknown>(member: string, id?: string): Handler;
     render<Kind extends keyof Rendered>(kind: Kind, id: string, context?: Partial<RenderContexts[Kind]>): Promise<Rendered[Kind]>;
     mount<Kind extends keyof Rendered>(kind: Kind, id: string, context?: Partial<RenderContexts[Kind]>): Promise<Mounted<Kind>>;
@@ -6296,6 +6333,7 @@ export interface MockHost {
         input?: unknown;
         userId?: string;
     }): Promise<CommandOutcome | undefined>;
+    dismiss(): Promise<void>;
 }
 
 MockHostOptions:
@@ -6344,6 +6382,8 @@ export interface MockLibrary {
     yes?: Record<string, PermissionName[]>;
     privately?: string[];
     dailyAdds?: number;
+    favorites?: Record<string, string[]>;
+    users?: User[];
 }
 
 MockLibraryState:
@@ -6362,6 +6402,10 @@ MockManifest:
 export interface MockManifest {
     readonly id?: string;
     readonly version?: string;
+    readonly name?: string;
+    readonly engines?: {
+        readonly songstress?: string;
+    };
     readonly hooks?: {
         readonly server?: readonly string[];
         readonly client?: readonly string[];
@@ -6453,8 +6497,11 @@ export interface MountOptions<Kind extends keyof Rendered = 'page'> {
 Mounted:
 export interface Mounted<Kind extends keyof Rendered = 'page'> {
     readonly tree: Rendered[Kind];
+    readonly drawn: Drawn[Kind];
     readonly renders: number;
     readonly error: Error | undefined;
+    subscribe(changed: () => void): Disposable;
+    until(seen: (target: Mounted<Kind>) => boolean): Promise<void>;
     press(target: string): Promise<Action | undefined>;
     change(target: string, value: string | number | boolean): Promise<Action | undefined>;
     submit(target?: string): Promise<Action | undefined>;
@@ -6487,6 +6534,8 @@ export interface OpenedView {
     type(id: string, value: string): Promise<void>;
     send(event: ViewEvent): Promise<void>;
     draw(canvas: string, context: unknown, frame?: Partial<CanvasFrame>): Promise<boolean>;
+    subscribe(changed: () => void): Disposable;
+    until(seen: (view: OpenedView) => boolean): Promise<void>;
     close(): void;
 }
 

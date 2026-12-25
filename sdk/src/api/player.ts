@@ -10,7 +10,10 @@
 import type { PlayerState, QueueState, RepeatMode } from './hooks'
 
 /** The player of the device the code runs on. Client entry. Reading needs
- * the permission `listening.read`; the rest needs `player.control`. */
+ * the permission `listening.read`; the rest needs `player.control`, which from
+ * API 0.1.18 the member signed in grants for themselves, once the admin
+ * allowed it: without their yes a call rejects with `permission-denied`, and
+ * `host.permissions()` says `ask-member`. */
 export interface Player {
   /** What the player is doing now: the song, where it is in it, whether it plays.
    * `not-available` while the member listens privately (API 0.1.14); 64 at

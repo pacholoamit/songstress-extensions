@@ -673,9 +673,9 @@ const refused: RefusedCase[] = [
     server: { type: 'detail', children: [instants(INSTANTS.map(([at, kept]) => (kept ? { type: 'time', at } : { type: 'text', text: '' })))] } as unknown as DrawnDetail,
   },
   {
-    name: 'an overlay of 61 nodes',
+    name: 'an overlay of 201 nodes',
     kind: 'overlay',
-    tree: { children: repeat(61, (at) => text(`Line ${at}`)) },
+    tree: { children: repeat(201, (at) => text(`Line ${at}`)) },
     apps: 'too-large',
     server: 'too-large',
   },

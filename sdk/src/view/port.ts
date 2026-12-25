@@ -25,4 +25,7 @@ export interface ViewRuntime {
   receive(message: unknown): void
   /** Forgets the code's listeners, canvases and changes not yet sent: a new view's code is about to load. */
   reset(): void
+  /** Resolves once every change the code made has gone to the frame: no patch and no canvas message waits for the
+   * frame's pace. A test's frame waits on this, never on a clock. */
+  sent(): Promise<void>
 }

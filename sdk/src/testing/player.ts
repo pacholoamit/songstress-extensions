@@ -21,10 +21,15 @@
 //   `queue` action), code hears the hooks an app tells then, in the app's
 //   order (packages/app's sandbox/followPlayer.ts): onTrackChange, onPlay or
 //   onPause, onVolumeChange, onQueueChange, onShuffleChange,
-//   onRepeatChange, onSeek. `next` and `previous` move as the app's own
-//   buttons do (player/store.ts): `next` from the last song goes to the
-//   first, `previous` past a song's first seconds starts it again and
-//   leaves it playing or paused, and from the first song goes to the last.
+//   onRepeatChange, onSeek, or (API 0.1.18) onProgress for a move of the
+//   place while the song plays that no seek is, at most once a second.
+//   `next` and `previous` move as the app's own buttons do
+//   (player/store.ts): `next` from the last song goes to the first,
+//   `previous` past a song's first seconds starts it again and leaves it
+//   playing or paused, and from the first song goes to the last.
+// - While the member listens privately, `player.getState` and `queue.get`
+//   are counted and answer not-available (API 0.1.18), as the apps answer
+//   them (sandbox/device.ts's heard), and no hook is told.
 
 import type { Destination, PlayerState, QueueState, RepeatMode, Song } from '../api/index'
 import { SongstressError } from '../api/common'
@@ -85,6 +90,8 @@ const RESTART_S = 3
  * does not move on by playing). */
 const BACK_S = 0.5
 const SEEK_S = 2
+/** onProgress at most once a second (followPlayer.ts's PROGRESS_MS). */
+const PROGRESS_MS = 1000
 
 /** A hook the app tells, with its arguments. */
 export type Told = readonly [hook: string, args: readonly unknown[]]
@@ -147,16 +154,21 @@ function stateTold(before: Was, after: Omit<Was, 'song' | 'playing'>, queueState
   return told
 }
 
-/** The place moved in the same song as no playing moves it (followPlayer.ts's placeEvents). */
-function seekTold(before: Was, now: PlayerState): Told[] {
+/** The place moved in the same song (followPlayer.ts's placeEvents): as no playing moves it, a seek; by less while
+ * the song plays, its progress, told at most once a second (`progress.at`, when it was last told). */
+function placeTold(before: Was, now: PlayerState, progress: { at: number }): Told[] {
   const moved = now.positionS - before.positionS
-  const same = now.song !== null && now.song.id === before.song
-  return same && (moved < -BACK_S || moved > SEEK_S) ? [['onSeek', [now.positionS, now]]] : []
+  if (now.song === null || now.song.id !== before.song || moved === 0) return []
+  if (moved < -BACK_S || moved > SEEK_S) return [['onSeek', [now.positionS, now]]]
+  const at = Date.now()
+  if (!now.playing || at - progress.at < PROGRESS_MS) return []
+  progress.at = at
+  return [['onProgress', [now.positionS, now]]]
 }
 
 /** The mock's player: its answers, and what a test reads of it. `tell` tells a hook as the app would, after each
- * change. */
-export function createPlayer(seed: MockPlayer = {}, tell: (told: Told) => Promise<void> = async () => undefined) {
+ * change; `privately`, whether the member listens privately now, when what plays is read by no code. */
+export function createPlayer(seed: MockPlayer = {}, tell: (told: Told) => Promise<void> = async () => undefined, privately: () => boolean = () => false) {
   const queue = [...(seed.queue ?? [])]
   const known = new Map([...(seed.library ?? []), ...queue].map((song) => [song.id, song]))
   const state = {
@@ -197,6 +209,12 @@ export function createPlayer(seed: MockPlayer = {}, tell: (told: Told) => Promis
     if (ask === 'replace') press.replaced = true
     else press.edits++
   }
+  // A read of what plays, counted whether or not it answers; none while the member listens privately (the apps'
+  // sandbox/device.ts's heard).
+  const heard = (what: string) => {
+    counted(reads, what)
+    if (privately()) throw notAvailable('the member is listening privately: what plays is not told')
+  }
   // One of a fresh press's edits, when it has one left: false, and nothing spent, when not.
   const spendLeft = (): boolean => {
     if (Date.now() - press.at >= PRESS_MS || press.edits >= PRESS_EDITS) return false
@@ -235,9 +253,10 @@ export function createPlayer(seed: MockPlayer = {}, tell: (told: Told) => Promis
   const was = (): Was => ({ song: queue[state.index]?.id ?? null, playing: sounding(), writes, ...pick(state) })
   // The hooks the apps tell after a change of the player (sandbox/followPlayer.ts's eventsBetween), in their order:
   // the one function every change of the mock's goes through.
+  const progress = { at: Number.NEGATIVE_INFINITY }
   const toldSince = (before: Was): Told[] => {
     const now = playerState()
-    return [...playTold(before, now), ...stateTold(before, { ...pick(state), writes }, queueState), ...seekTold(before, now)]
+    return [...playTold(before, now), ...stateTold(before, { ...pick(state), writes }, queueState), ...placeTold(before, now, progress)]
   }
   const tellSince = async (before: Was): Promise<void> => {
     for (const told of toldSince(before)) await tell(told)
@@ -360,11 +379,11 @@ export function createPlayer(seed: MockPlayer = {}, tell: (told: Told) => Promis
   }
   const answers: Record<string, (...args: never[]) => unknown> = {
     'player.getState': (): PlayerState => {
-      counted(reads, 'player.getState')
+      heard('player.getState')
       return playerState()
     },
     'queue.get': (): QueueState => {
-      counted(reads, 'queue.get')
+      heard('queue.get')
       return queueState()
     },
     ...Object.fromEntries(Object.entries(changing).map(([member, act]) => [member, telling(act)])),

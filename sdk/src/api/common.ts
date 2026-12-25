@@ -2,7 +2,11 @@
 
 /** Something that can be taken back: a listener, a handler, a provider.
  * `dispose()` removes it; calling it again does nothing. Everything an
- * extension registers is removed for it when the extension is stopped. */
+ * extension registers is removed for it when the extension is stopped. An id
+ * is one handler's at a time: a second `register` of the same kind under it
+ * takes the first's place, whose `dispose()` then takes nothing away, and the
+ * extension's log says so (before API 0.1.18 a server refused it). A hook
+ * takes every listener. */
 export interface Disposable {
   /** Takes the listener or handler away.
    * @example

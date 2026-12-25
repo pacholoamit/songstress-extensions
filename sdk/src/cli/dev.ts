@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto'
 import { watch } from 'node:fs'
-import { build } from './build.ts'
+import { build, warned } from './build.ts'
 import { ARCHIVE_SUFFIX, pack } from './pack.ts'
 import { Refused, type Server } from './remote.ts'
 
@@ -67,6 +67,7 @@ export async function dev(options: DevOptions): Promise<void> {
       const { archive } = await pack(folder, made)
       const digest = createHash('sha256').update(archive).digest('hex')
       if (digest === pushed.digest) return
+      for (const line of warned(made)) say(line)
       const install = await server.push(archive)
       say(`pushed ${install.id} ${install.version}${install.statusDetail ? `: ${install.statusDetail}` : ''}`)
       if (pushed.id === '') void follow(server, install.id, say, signal)
@@ -117,7 +118,7 @@ async function follow(server: Server, id: string, say: (line: string) => void, s
   while (!signal.aborted) {
     try {
       for (const line of await server.logs(id, after, signal)) {
-        say(`${id} ${line.level}: ${line.text}`)
+        say(`${id} ${line.platform ? `${line.platform} ` : ''}${line.level}: ${line.text}`)
         after = Math.max(after, line.seq)
       }
     } catch (error) {

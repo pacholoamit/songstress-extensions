@@ -15,6 +15,7 @@ import {
   TextInput,
   Tree,
   TreeItem,
+  UI_CAPS,
   useEffect,
   useState,
 } from '../ui'
@@ -294,3 +295,112 @@ describe('mount', () => {
     }
   })
 })
+
+describe('what a mounted target draws', () => {
+  it('is the same shape for every kind: the screen, the panel, the overlay or the status item itself, null when none is drawn', async () => {
+    host = createMockHost({ side: 'client' })
+    client.ui.pages.register('page', () => <Text>On the page</Text>)
+    client.ui.panels.register('panel', () => <Text>In the panel</Text>)
+    client.ui.overlays.register('overlay', () => <Text>Over the art</Text>)
+    client.ui.status.register('status', () => ({ text: 'Synced' }))
+    client.ui.panels.register('quiet', () => null)
+    client.ui.status.register('silent', () => null)
+    // More than an overlay holds: no app draws it.
+    client.ui.overlays.register('crowded', () => ({ children: Array.from({ length: UI_CAPS.overlayNodes + 1 }, () => ({ type: 'text', text: 'One more' })) }))
+    const page = await host.mount('page', 'page')
+    const panel = await host.mount('panel', 'panel')
+    const overlay = await host.mount('overlay', 'overlay')
+    const status = await host.mount('status', 'status')
+    expect(page.drawn).toEqual(page.tree.ok ? page.tree.tree : 'a page drawn')
+    expect(page.drawn).toMatchObject({ type: 'detail', children: [{ type: 'text', text: 'On the page' }] })
+    expect(panel.drawn?.children).toEqual([{ type: 'text', text: 'In the panel' }])
+    expect(overlay.drawn?.children).toEqual([{ type: 'text', text: 'Over the art' }])
+    expect(status.drawn).toEqual({ text: 'Synced' })
+    expect(status.drawn).toEqual(status.tree)
+    for (const none of [await host.mount('panel', 'quiet'), await host.mount('status', 'silent'), await host.mount('overlay', 'crowded')]) expect(none.drawn).toBeNull()
+  })
+})
+
+// A mounted target tells a change as the app's mounted session does (sandbox/mounts.ts's subscribe): a test waits for
+// what lands later on that word, never by re-reading the tree on a clock.
+describe('a mounted target’s changes', () => {
+  /** A promise the test resolves, and a component that shows "landed" once it has. */
+  function later() {
+    let land = () => undefined as void
+    const landing = new Promise<void>((resolve) => (land = resolve))
+    function Late() {
+      const [said, say] = useState('waiting')
+      useEffect(() => void landing.then(() => say('landed')), [])
+      return <Text>{said}</Text>
+    }
+    return { land, Late }
+  }
+  const words = (tree: unknown) => JSON.stringify(tree)
+
+  it('tells each change it holds: a state change that lands later, with no timer in the test', async () => {
+    const { land, Late } = later()
+    host = createMockHost({ side: 'client' })
+    client.ui.panels.register('late', () => <Late />)
+    const panel = await host.mount('panel', 'late')
+    expect(words(panel.drawn)).toContain('waiting')
+    const told: number[] = []
+    const shown = new Promise<void>((resolve) => {
+      const listening = panel.subscribe(() => {
+        told.push(panel.renders)
+        if (!words(panel.drawn).includes('landed')) return
+        listening.dispose()
+        resolve()
+      })
+    })
+    land()
+    await shown
+    expect(words(panel.drawn)).toContain('landed')
+    expect(told).toEqual([panel.renders])
+  })
+
+  it('tells a mount of its own element, and one stopped is told no more', async () => {
+    const { land, Late } = later()
+    host = createMockHost({ side: 'client' })
+    const page = await mount(<Late />)
+    let told = 0
+    page.subscribe(() => void (told += 1)).dispose()
+    const shown = new Promise<void>((resolve) => page.subscribe(() => resolve()))
+    land()
+    await shown
+    expect(words(page.drawn)).toContain('landed')
+    expect(told).toBe(0)
+    await page.unmount()
+  })
+
+  it('waits until what it shows holds: at once when it holds now, else at the change that makes it hold', async () => {
+    const { land, Late } = later()
+    host = createMockHost({ side: 'client' })
+    client.ui.panels.register('late', () => <Late />)
+    const panel = await host.mount('panel', 'late')
+    await panel.until(({ drawn }) => words(drawn).includes('waiting'))
+    const renders = panel.renders
+    let landed = false
+    const shown = panel.until(({ drawn }) => words(drawn).includes('landed')).then(() => (landed = true))
+    await Promise.resolve()
+    expect(landed).toBe(false)
+    land()
+    await shown
+    expect(words(panel.drawn)).toContain('landed')
+    expect(panel.renders).toBe(renders + 1)
+  })
+
+  it('refuses a wait whose target goes first, or whose question throws', async () => {
+    host = createMockHost({ side: 'client' })
+    const page = await mount(<Text>here</Text>)
+    await expect(
+      page.until(() => {
+        throw new Error('no such row')
+      }),
+    ).rejects.toThrow('no such row')
+    const never = page.until(({ drawn }) => words(drawn).includes('gone'))
+    await page.unmount()
+    await expect(never).rejects.toThrow('was unmounted before what it waited for showed')
+    await expect(page.until(() => false)).rejects.toThrow('was unmounted before')
+  })
+})
+

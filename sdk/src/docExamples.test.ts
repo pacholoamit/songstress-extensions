@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import * as server from './server'
+import { createMockHost } from './testing'
 
 // Every usage example in the SDK's doc comments (an `@example`, which the API
 // reference on songstress.app draws under its function) is real code: each is
@@ -128,7 +130,29 @@ describe('the usage examples in the doc comments', () => {
   it('compile in Node, for the tools and the tests', { timeout: 120_000 }, () => {
     expect(compile(examples.filter((example) => example.node), true)).toEqual([])
   })
+
+  it('goes on past the first hundred songs, a slice a run, in the one of run.again(), and starts over once it is through', async () => {
+    const code = examples.find((example) => example.code.includes('run.again()'))?.code ?? ''
+    const job = /jobs\.register\('([^']+)'/.exec(code)?.[1] ?? ''
+    const songs = Array.from({ length: 250 }, (_, index) => ({ id: `s${index}`, title: `Song ${index}`, artist: 'Miles Davis', year: 1950 + (index % 40) }))
+    const host = createMockHost({ library: { songs } })
+    runInServer(code)
+    for (const time of ['the first time', 'the next time']) {
+      const runs = [await host.runJob(job)]
+      while (runs.at(-1)?.again && runs.length < 20) runs.push(await host.runJob(job))
+      expect(runs.at(-1)?.progress.at(-1), time).toMatchObject({ done: songs.length, total: songs.length })
+      expect(runs.length, time).toBe(3)
+      expect(await server.songstress.storage.get('decades'), time).toEqual({ '1950s': 70, '1960s': 60, '1970s': 60, '1980s': 60 })
+    }
+    host.remove()
+  })
 })
+
+/** Runs an example of server code as its entry loads: what it imports is the SDK itself. */
+function runInServer(code: string): void {
+  const { outputText } = ts.transpileModule(code, { compilerOptions: { target: OPTIONS.target, module: ts.ModuleKind.CommonJS } })
+  new Function('require', 'exports', outputText)(() => server, {})
+}
 
 /** The Agent Skill's code blocks (skill/) that are whole modules of an extension's code: each imports from the SDK
  * and nothing else. A test's block imports its manifest and the runner, and stays a sketch. */

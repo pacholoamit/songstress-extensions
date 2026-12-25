@@ -24,7 +24,7 @@ p{margin:0}
 	};
 	// ../../../src/ui/viewContract.ts
 	const VIEW_CAPS = {
-		fileBytes: 2097152,
+		fileBytes: 8388608,
 		elements: 4e3,
 		styleChars: 131072,
 		frames: 4,
@@ -183,6 +183,16 @@ p{margin:0}
 			ops
 		});
 		if (pending.size > 0) scheduleFlush();
+		tellSent();
+	}
+	const sentWaits = [];
+	const unsent = () => flushWaits || pending.size > 0 || canvasTimer;
+	function tellSent() {
+		if (unsent()) return;
+		for (const told of sentWaits.splice(0)) told();
+	}
+	function sent() {
+		return unsent() ? new Promise((resolve) => sentWaits.push(resolve)) : Promise.resolve();
 	}
 	function scheduleFlush() {
 		if (flushWaits) return;
@@ -266,6 +276,7 @@ p{margin:0}
 	const canvases = new Map();
 	const canvasSent = [];
 	const framed = new Map();
+	let canvasTimer = false;
 	function newCanvas(width, height) {
 		const Canvas = scope.OffscreenCanvas;
 		return Canvas ? new Canvas(width, height) : void 0;
@@ -346,14 +357,17 @@ p{margin:0}
 		canvases.clear();
 		framed.clear();
 		canvasSent.length = 0;
+		canvasTimer = false;
 		pending.clear();
 		flushWaits = false;
 		flushedAt = Number.NEGATIVE_INFINITY;
 		state = UNSTARTED;
+		tellSent();
 	}
 	globalThis[VIEW_RUNTIME] = {
 		receive,
-		reset
+		reset,
+		sent
 	};
 	receive(globalThis[VIEW_START]);
 	const testPort = port();

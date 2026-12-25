@@ -104,7 +104,7 @@ On the server a component renders once and its handlers are actions (a server fi
 | `check` | Checks the manifest of each extension the folder holds, as a server does when it installs one, holds each of its themes to the rules the apps hold a look to (SPEC.md, section 12), and says what its release is called. `--profile listing` asks what the Marketplace asks on top: a licence, the repository, a category, an icon, screenshots. A folder holds one extension, or several, one folder each, each id once (SPEC.md, "A release"). Exits 1 when any fails: what a repository's CI runs |
 | `build` | Builds each entry the manifest names under `dist/` from its source under `src/` (`dist/server.js` from `src/server.ts`, `.tsx`, `.mts`, `.js` or `.mjs`): one classic script with all it imports inside it, an IIFE bundled by rolldown. An entry with no such source is left as your own build wrote it. A build that fails writes nothing: the last good files stay. `import text from './lesson.md?raw'` is a file of the extension's own as its text, a string (SPEC.md, section 1, "One file") |
 | `pack` | Builds, then writes the package's archive, `<id>-<version>.songstress` (`--out <file>` to name it): the manifest, every file it names and the documents at the folder's root (README, LICENSE, NOTICE, CHANGELOG and the like), nothing else, stored in a ZIP that is the same byte for byte wherever it is made (SPEC.md, section 3). What a release carries, what a server installs from a file. A package a server would refuse for its size (32 MiB, a file 16 MiB) is refused here, naming its largest files and what `?raw` brought into them |
-| `dev` | Builds, packs and pushes it to your own server as a development install, switched on, granted what its manifest asks and seen by you alone; again whenever a file changes (one an entry imports with `?raw` too). Prints the extension's log as the server's host writes it. A build that fails or a package the server refuses is said, and the last good one keeps running |
+| `dev` | Builds, packs and pushes it to your own server as a development install, switched on, granted what its manifest asks and seen by you alone; again whenever a file changes (one an entry imports with `?raw` too). Prints the extension's log as the server's host writes it, its client code's lines from each app among them (API 0.1.18). A build that fails or a package the server refuses is said, and the last good one keeps running |
 
 `dev` signs in as an admin of the server: `--server <url>` (or `SONGSTRESS_SERVER`), http or https, with `--email <email>` (or `SONGSTRESS_EMAIL`) and the password in `SONGSTRESS_PASSWORD`, or `SONGSTRESS_TOKEN`, an admin's session.
 
@@ -137,7 +137,7 @@ it('counts a play', async () => {
 |---|---|
 | `emit(hook, ...)` | Fires a hook: each listener is called and waited for |
 | `run(command, input?, context?)` | Runs a command the entry registered, as a person picking it would: a press, unless `context.source` is `code` (a command code ran, which is none) |
-| `provider(kind, id)` | The provider the entry registered: call its methods as Songstress does |
+| `provider(kind, id)`, `setPlay(id, on)` | The provider the entry registered. Given the manifest, each method is asked as the server asks it and refused in its words where it refuses (a source not declared, a method not offered, play the admin turned off, a scrobble for a member who said no); what it answers or throws comes back as it is |
 | `mount(kind, id, context?)` | Mounts a page, a panel or a status item as an app does: `press`, `change` and `submit` what its tree names, `draw` a canvas, `rerender`, `unmount`, and read `tree` |
 | `registered(member, id?)` | What the entry handed to any other registering member: `registered('jobs.register', 'sync')` |
 | `calls`, `requests` | Every call the code made, and every request through `net.fetch` |
@@ -173,7 +173,7 @@ if (result.valid) {
 
 ## Versions
 
-This package's version is the version of the extension API (`API_VERSION`), which a manifest's `engines.songstress` is held against: `^0.1.0` runs on every 0.1 host. It is 0.x, and may still change between minor versions. [CHANGELOG.md](./CHANGELOG.md) says what moved in each version, and SPEC.md, section 14, has the rules.
+This package's version is the version of the extension API (`API_VERSION`), which a manifest's `engines.songstress` is held against, by the server for the whole extension and by each app for its client code: `^0.1.0` runs on every 0.1 host. It is 0.x, and may still change between minor versions. [CHANGELOG.md](./CHANGELOG.md) says what moved in each version, and SPEC.md, section 14, has the rules.
 
 Questions and problems: <https://github.com/pacholoamit/songstress-extensions/issues>.
 

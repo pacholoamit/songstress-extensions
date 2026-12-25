@@ -15,6 +15,7 @@ import { importsSdk, notInstalled, sdkResolves } from './installed.ts'
 import { assetName, releaseTag, type Layout } from './release.ts'
 import { newerThanEngines } from './since.ts'
 import { playerUnheard } from './player.ts'
+import { registersUnasked } from './registers.ts'
 import { assetsUnfit } from './assets.ts'
 import { viewsUnfit, viewsWhere } from './views.ts'
 import { type CheckedTheme, type Checks, loadValidator } from './validator.ts'
@@ -156,11 +157,13 @@ async function themeFindings(folder: string, themes: readonly CheckedTheme[], ch
 }
 
 /** What an extension that passes is warned of: a field, a call or a component hosts carry out from a later API
- * version than its engines take, the player drawn with none of its hooks listed, and an asset a server would refuse. */
+ * version than its engines take, the player drawn with none of its hooks listed, a register made as the entry loads
+ * for a permission the manifest does not ask for, and an asset a server would refuse. */
 async function warningsOf(folder: string, manifest: { readonly engines: { readonly songstress: string } }): Promise<Finding[]> {
   return [
     ...(await newerThanEngines(folder, manifest)),
     ...(await playerUnheard(folder, manifest)),
+    ...(await registersUnasked(folder, manifest)),
     ...(await assetsUnfit(folder, manifest)),
     ...(await viewsUnfit(folder, manifest)),
   ]

@@ -279,7 +279,7 @@ export interface SharedHooks {
    * import { songstress } from 'songstress'
    *
    * songstress.hooks.onFavorite(async (item, event) => {
-   *   if (item.type === 'song') await songstress.storage.set(`liked:${item.song.id}`, event.favorite)
+   *   if (item.type === 'song' && event.favorite) await songstress.storage.set('last-liked', item.song.id)
    * })
    * ```
    */
@@ -287,7 +287,10 @@ export interface SharedHooks {
 }
 
 /** The hooks of the server entry. They see every app of every member who
- * granted the extension their listening, phones included. */
+ * granted the extension their listening, phones included. A listener that
+ * throws, or whose promise rejects, has heard the event: it is not told
+ * again. Keep what could not be sent in `storage`, and send it with the next
+ * event. */
 export interface ServerHooks extends SharedHooks {
   /** A member started a song: their app reported it, about a second in, once
    * for each song. Live only: a play that starts offline, or on a locked
@@ -298,8 +301,8 @@ export interface ServerHooks extends SharedHooks {
    * ```ts
    * import { songstress } from 'songstress/server'
    *
-   * songstress.hooks.onPlay(async (song, play) => {
-   *   const key = `plays:${song.id}`
+   * songstress.hooks.onPlay(async (_song, play) => {
+   *   const key = `day:${play.startedAt.slice(0, 10)}`
    *   const plays = (await songstress.storage.get<number>(key, { userId: play.userId })) ?? 0
    *   await songstress.storage.set(key, plays + 1, { userId: play.userId })
    * })
@@ -393,7 +396,9 @@ export interface ServerHooks extends SharedHooks {
    * import { songstress } from 'songstress/server'
    *
    * songstress.hooks.onRating(async (item, event) => {
-   *   if (item.type === 'song') await songstress.storage.set(`rated:${item.song.id}`, event.rating, { userId: event.userId })
+   *   if (item.type !== 'song') return
+   *   const rated = { songId: item.song.id, stars: event.rating }
+   *   await songstress.storage.set('last-rated', rated, { userId: event.userId })
    * })
    * ```
    */
@@ -423,7 +428,8 @@ export interface ServerHooks extends SharedHooks {
    * import { songstress } from 'songstress/server'
    *
    * songstress.hooks.onAcquireFailed(async (wanted) => {
-   *   await songstress.storage.set(`missing:${wanted.artist}:${wanted.title}`, true)
+   *   const missing = (await songstress.storage.get<string[]>('missing')) ?? []
+   *   await songstress.storage.set('missing', [...missing, `${wanted.artist} - ${wanted.title}`].slice(-100))
    * })
    * ```
    */
@@ -610,9 +616,12 @@ export interface ClientHooks extends SharedHooks {
    * ```ts
    * import { songstress } from 'songstress/client'
    *
+   * let heard = ''
    * songstress.hooks.onProgress(async (positionS, state) => {
-   *   // Half of a song counts as heard.
-   *   if (state.song && positionS >= state.durationS / 2) await songstress.storage.set(`heard:${state.song.id}`, true)
+   *   // Half of a song counts as heard, and is kept once.
+   *   if (!state.song || state.song.id === heard || positionS < state.durationS / 2) return
+   *   heard = state.song.id
+   *   await songstress.storage.set('last-heard', heard)
    * })
    * ```
    */

@@ -17,6 +17,20 @@ export interface CommandContext {
   source: 'menu' | 'action' | 'form' | 'settings' | 'pick' | 'input' | 'upload' | 'code'
   /** The menu it was picked from, when it was. */
   location?: MenuLocation
+  /** What that menu was opened on, when it was a song, an album, an artist
+   * or a playlist: what `input` is, or names by its `id`. By it a command
+   * placed in several menus, or in a search result's, knows what it was
+   * handed (API 0.1.18: an older app or server leaves it out).
+   * @example
+   * ```ts
+   * import { songstress } from 'songstress/server'
+   *
+   * songstress.commands.register<{ id: string } | null>('copy-link', (thing, { kind }) => {
+   *   if (thing) return { action: { type: 'copy', text: `https://example.com/${kind}/${thing.id}` } }
+   * })
+   * ```
+   */
+  kind?: 'song' | 'album' | 'artist' | 'playlist'
   /** The app it was run from, when a person ran it. */
   client?: ClientInfo
   /** The form's fields, when a form ran it. */
@@ -39,8 +53,11 @@ export interface CommandOutcome {
 }
 
 /** A command's handler. `input` is what the command was run on: the song,
- * album, artist or playlist whose menu it was picked from, or the `input` of
- * the action, the form or the call that ran it. */
+ * album, artist or playlist whose menu it was picked from (whole to an
+ * extension granted `library.read`, a playlist only when it may be read as
+ * `PanelContext.playlist` says; its `{ id }` alone otherwise; null for a
+ * song, an album or an artist the library no longer holds), or the `input`
+ * of the action, the form or the call that ran it; null when there is none. */
 export type CommandHandler<Input = unknown> = (
   input: Input,
   context: CommandContext,
@@ -57,9 +74,9 @@ export interface Commands {
    * ```ts
    * import { songstress } from 'songstress/server'
    *
-   * songstress.commands.register<{ songId: string }>('song-plays', async (input, context) => {
-   *   const plays = (await songstress.storage.get<number>(`plays:${input.songId}`, { userId: context.userId })) ?? 0
-   *   return { value: plays, action: { type: 'toast', message: `Played ${plays} times` } }
+   * songstress.commands.register<{ day: string }>('plays-on', async (input, context) => {
+   *   const plays = (await songstress.storage.get<number>(`day:${input.day}`, { userId: context.userId })) ?? 0
+   *   return { value: plays, action: { type: 'toast', message: `${plays} songs that day` } }
    * })
    * ```
    */
@@ -70,7 +87,8 @@ export interface Commands {
 export interface ClientCommands extends Commands {
   /** Runs one of the extension's own commands, in the entry it names in
    * `run`, for the member signed in here, and resolves to the `value` it
-   * left. This is how client code asks its server half for something.
+   * left, undefined when it left none. This is how client code asks its
+   * server half for something.
    * Server code has no `execute`: it calls its own functions, and a command
    * it ran would have no member to run for.
    * @param id - The id of one of the extension's commands.
@@ -79,9 +97,9 @@ export interface ClientCommands extends Commands {
    * ```ts
    * import { songstress } from 'songstress/client'
    *
-   * // The server entry's "song-plays" command leaves a number as its value.
-   * const plays = await songstress.commands.execute<number>('song-plays', { songId: 's1' })
-   * await songstress.ui.notify({ title: `Played ${plays ?? 0} times` })
+   * // The server entry's "plays-on" command leaves a number as its value.
+   * const plays = await songstress.commands.execute<number>('plays-on', { day: '2026-12-24' })
+   * await songstress.ui.notify({ title: `${plays ?? 0} songs that day` })
    * ```
    */
   execute<Value = unknown>(id: string, input?: unknown): Promise<Value | undefined>

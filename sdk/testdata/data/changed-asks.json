@@ -1,0 +1,257 @@
+{
+  "note": "What is new in what an extension asks of a member since they said yes to it (SPEC.md, section 8). `was` is what their yes was said to; `now` is what the installed version says, with where an admin lets it send today: `hosts`, the public ones its manifest names, `named`, the public servers an admin named for a manifest that names none, and `targets`, on the server's own network. The server keeps all three and tells a member the hosts by name, and of the other two only how many. `told` is `now` as the member's app is told it: `named` is how many servers the admin named, `devices` how many devices the targets can be, a block as many as it has addresses. `changed` is null when nothing is new. Otherwise it has the reason it gave then (empty while it gives the same one), the hosts it did not reach then, how many servers and how many devices, and `paused`: it hears nothing more of theirs until they answer, because it can send now and could send nowhere when they said yes. `words` is what the apps and the notification say of where it can send, empty when nowhere is new. The server works this out and the apps put it in words; both are held to these cases.",
+  "cases": [
+    {
+      "name": "the same reason and the same hosts",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "told": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0 },
+      "changed": null,
+      "words": ""
+    },
+    {
+      "name": "the same reason and nowhere to send, then as now",
+      "permission": "listening.read",
+      "was": { "reason": "To count your plays.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To count your plays.", "hosts": [], "named": [], "targets": [] },
+      "told": { "reason": "To count your plays.", "hosts": [], "named": 0, "devices": 0 },
+      "changed": null,
+      "words": ""
+    },
+    {
+      "name": "another reason",
+      "permission": "listening.read",
+      "was": { "reason": "To count your plays.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To count your plays and guess your mood.", "hosts": [], "named": [], "targets": [] },
+      "told": { "reason": "To count your plays and guess your mood.", "hosts": [], "named": 0, "devices": 0 },
+      "changed": { "reason": "To count your plays.", "hosts": [], "named": 0, "devices": 0, "paused": false },
+      "words": ""
+    },
+    {
+      "name": "a host more",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example", "ads.example.com"], "named": [], "targets": [] },
+      "told": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example", "ads.example.com"], "named": 0, "devices": 0 },
+      "changed": { "reason": "", "hosts": ["ads.example.com"], "named": 0, "devices": 0, "paused": false },
+      "words": "It can now connect to ads.example.com."
+    },
+    {
+      "name": "a host less",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example", "ads.example.com"], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "told": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0 },
+      "changed": null,
+      "words": ""
+    },
+    {
+      "name": "another host in place of the one before",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.app"], "named": [], "targets": [] },
+      "told": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.app"], "named": 0, "devices": 0 },
+      "changed": { "reason": "", "hosts": ["api.tunelog.app"], "named": 0, "devices": 0, "paused": false },
+      "words": "It can now connect to api.tunelog.app."
+    },
+    {
+      "name": "the internet is new: what it heard could go nowhere",
+      "permission": "listening.read",
+      "was": { "reason": "To count your plays.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To count your plays.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "told": { "reason": "To count your plays.", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0 },
+      "changed": { "reason": "", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0, "paused": true },
+      "words": "It can now connect to api.tunelog.example."
+    },
+    {
+      "name": "the internet is new, with another reason",
+      "permission": "listening.read",
+      "was": { "reason": "To count your plays.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "told": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0 },
+      "changed": { "reason": "To count your plays.", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0, "paused": true },
+      "words": "It can now connect to api.tunelog.example."
+    },
+    {
+      "name": "the internet is new, beside a device it reached already",
+      "permission": "listening.read",
+      "was": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": ["192.168.1.20"] },
+      "now": { "reason": "To show your plays on your lamp.", "hosts": ["api.lamps.example"], "named": [], "targets": ["192.168.1.20"] },
+      "told": { "reason": "To show your plays on your lamp.", "hosts": ["api.lamps.example"], "named": 0, "devices": 1 },
+      "changed": { "reason": "", "hosts": ["api.lamps.example"], "named": 0, "devices": 0, "paused": true },
+      "words": "It can now connect to api.lamps.example."
+    },
+    {
+      "name": "a device on the server's network is new: what it heard could go nowhere",
+      "permission": "listening.read",
+      "was": { "reason": "To count your plays.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To count your plays.", "hosts": [], "named": [], "targets": ["192.168.1.20"] },
+      "told": { "reason": "To count your plays.", "hosts": [], "named": 0, "devices": 1 },
+      "changed": { "reason": "", "hosts": [], "named": 0, "devices": 1, "paused": true },
+      "words": "It can now reach a device on your server’s own network."
+    },
+    {
+      "name": "a device is new, beside a host it sent to already",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": [], "targets": ["nas.local"] },
+      "told": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": 0, "devices": 1 },
+      "changed": { "reason": "", "hosts": [], "named": 0, "devices": 1, "paused": false },
+      "words": "It can now reach a device on your server’s own network."
+    },
+    {
+      "name": "the internet taken back",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to Tunelog.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to Tunelog.", "hosts": [], "named": [], "targets": [] },
+      "told": { "reason": "To send your plays to Tunelog.", "hosts": [], "named": 0, "devices": 0 },
+      "changed": null,
+      "words": ""
+    },
+    {
+      "name": "the internet is new to one that reads their playlists",
+      "permission": "listening.playlists",
+      "was": { "reason": "To back up your playlists.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To back up your playlists.", "hosts": ["backup.example.com"], "named": [], "targets": [] },
+      "told": { "reason": "To back up your playlists.", "hosts": ["backup.example.com"], "named": 0, "devices": 0 },
+      "changed": { "reason": "", "hosts": ["backup.example.com"], "named": 0, "devices": 0, "paused": true },
+      "words": "It can now connect to backup.example.com."
+    },
+    {
+      "name": "the internet is new to one that reads what they listened to before",
+      "permission": "listening.history",
+      "was": { "reason": "To draw your year.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To draw your year.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "told": { "reason": "To draw your year.", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0 },
+      "changed": { "reason": "", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0, "paused": true },
+      "words": "It can now connect to api.tunelog.example."
+    },
+    {
+      "name": "the internet is new to one that changes their library: it hears nothing by that",
+      "permission": "library.write",
+      "was": { "reason": "To tidy your playlists.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To tidy your playlists.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "told": { "reason": "To tidy your playlists.", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0 },
+      "changed": { "reason": "", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0, "paused": false },
+      "words": "It can now connect to api.tunelog.example."
+    },
+    {
+      "name": "the internet is new to one that asks for songs in their name",
+      "permission": "library.acquire",
+      "was": { "reason": "To fetch what you like.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To fetch what you like.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "told": { "reason": "To fetch what you like.", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0 },
+      "changed": { "reason": "", "hosts": ["api.tunelog.example"], "named": 0, "devices": 0, "paused": false },
+      "words": "It can now connect to api.tunelog.example."
+    },
+    {
+      "name": "a device more, beside the one it reached",
+      "permission": "listening.read",
+      "was": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": ["192.168.1.20"] },
+      "now": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": ["192.168.1.20", "192.168.1.21"] },
+      "told": { "reason": "To show your plays on your lamp.", "hosts": [], "named": 0, "devices": 2 },
+      "changed": { "reason": "", "hosts": [], "named": 0, "devices": 1, "paused": false },
+      "words": "It can now reach another device on your server’s own network."
+    },
+    {
+      "name": "devices more, beside the one it reached",
+      "permission": "listening.read",
+      "was": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": ["nas.local"] },
+      "now": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": ["nas.local", "192.168.1.20", "192.168.1.21:8080"] },
+      "told": { "reason": "To show your plays on your lamp.", "hosts": [], "named": 0, "devices": 3 },
+      "changed": { "reason": "", "hosts": [], "named": 0, "devices": 2, "paused": false },
+      "words": "It can now reach more devices on your server’s own network."
+    },
+    {
+      "name": "another device in place of the one before",
+      "permission": "listening.read",
+      "was": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": ["192.168.1.20"] },
+      "now": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": ["192.168.1.21"] },
+      "told": { "reason": "To show your plays on your lamp.", "hosts": [], "named": 0, "devices": 1 },
+      "changed": { "reason": "", "hosts": [], "named": 0, "devices": 1, "paused": false },
+      "words": "It can now reach a device on your server’s own network."
+    },
+    {
+      "name": "a block of the server's network is as many devices as it has addresses",
+      "permission": "listening.read",
+      "was": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": ["192.168.1.0/24"] },
+      "told": { "reason": "To show your plays on your lamp.", "hosts": [], "named": 0, "devices": 256 },
+      "changed": { "reason": "", "hosts": [], "named": 0, "devices": 256, "paused": true },
+      "words": "It can now reach devices on your server’s own network."
+    },
+    {
+      "name": "two hosts and a device are new, beside a device it reached",
+      "permission": "listening.read",
+      "was": { "reason": "To show your plays on your lamp.", "hosts": [], "named": [], "targets": ["nas.local"] },
+      "now": { "reason": "To show your plays on your lamp.", "hosts": ["api.lamps.example", "eu.lamps.example"], "named": [], "targets": ["nas.local", "192.168.1.20"] },
+      "told": { "reason": "To show your plays on your lamp.", "hosts": ["api.lamps.example", "eu.lamps.example"], "named": 0, "devices": 2 },
+      "changed": { "reason": "", "hosts": ["api.lamps.example", "eu.lamps.example"], "named": 0, "devices": 1, "paused": true },
+      "words": "It can now connect to api.lamps.example and eu.lamps.example. It can now reach another device on your server’s own network."
+    },
+    {
+      "name": "a server the admin named is new: what it heard could go nowhere",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["plays.example.com"], "targets": [] },
+      "told": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": 1, "devices": 0 },
+      "changed": { "reason": "", "hosts": [], "named": 1, "devices": 0, "paused": true },
+      "words": "It can now connect to a server your admin named."
+    },
+    {
+      "name": "a server the admin named, in place of the one before",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["plays.example.com"], "targets": [] },
+      "now": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["stats.example.com"], "targets": [] },
+      "told": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": 1, "devices": 0 },
+      "changed": { "reason": "", "hosts": [], "named": 1, "devices": 0, "paused": false },
+      "words": "It can now connect to a server your admin named."
+    },
+    {
+      "name": "a server more that the admin named",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["plays.example.com"], "targets": [] },
+      "now": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["plays.example.com", "stats.example.com"], "targets": [] },
+      "told": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": 2, "devices": 0 },
+      "changed": { "reason": "", "hosts": [], "named": 1, "devices": 0, "paused": false },
+      "words": "It can now connect to another server your admin named."
+    },
+    {
+      "name": "servers more that the admin named",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["plays.example.com"], "targets": [] },
+      "now": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["plays.example.com", "stats.example.com", "more.example.com"], "targets": [] },
+      "told": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": 3, "devices": 0 },
+      "changed": { "reason": "", "hosts": [], "named": 2, "devices": 0, "paused": false },
+      "words": "It can now connect to more servers your admin named."
+    },
+    {
+      "name": "a version that names no host any more, and servers the admin named",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to a server of your own.", "hosts": ["api.tunelog.example"], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["plays.example.com", "stats.example.com"], "targets": [] },
+      "told": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": 2, "devices": 0 },
+      "changed": { "reason": "", "hosts": [], "named": 2, "devices": 0, "paused": false },
+      "words": "It can now connect to servers your admin named."
+    },
+    {
+      "name": "a version that names the server the admin had named",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["plays.example.com"], "targets": [] },
+      "now": { "reason": "To send your plays to a server of your own.", "hosts": ["plays.example.com"], "named": [], "targets": [] },
+      "told": { "reason": "To send your plays to a server of your own.", "hosts": ["plays.example.com"], "named": 0, "devices": 0 },
+      "changed": null,
+      "words": ""
+    },
+    {
+      "name": "a server the admin named and a device are new",
+      "permission": "listening.read",
+      "was": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": [], "targets": [] },
+      "now": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": ["plays.example.com"], "targets": ["nas.local"] },
+      "told": { "reason": "To send your plays to a server of your own.", "hosts": [], "named": 1, "devices": 1 },
+      "changed": { "reason": "", "hosts": [], "named": 1, "devices": 1, "paused": true },
+      "words": "It can now connect to a server your admin named. It can now reach a device on your server’s own network."
+    }
+  ]
+}

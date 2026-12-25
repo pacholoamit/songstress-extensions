@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { Song } from '../api/index'
 import { songstress as client } from '../client'
-import { Button, confirmed, Stack, Text, useEffect, useState } from '../ui'
+import { Button, Canvas, confirmed, Stack, Switch, Text, TextInput, useEffect, useState } from '../ui'
 import { createMockHost, mount, type MockHost } from '../testing'
 
 // What the mock app carries out of an action a mounted target gave back
@@ -122,5 +122,49 @@ describe('the mock app carries out what a press gave back', () => {
     await page.press('Mix')
     expect(host.player.song).toBe('s2')
     await page.unmount()
+  })
+
+  // The apps count a use of a control client code hears as a person's press, on whatever it is mounted, and of a
+  // canvas's pointer only a press down (packages/app's sandbox/mounts.ts, fire). Each use here replaces what plays,
+  // which only a press allows; five of the player's changes a second, refused ones counted, as the apps pace them.
+  it('a use client code hears is a press on a page and a panel: a press, a change, a submit, a pointer only going down', async () => {
+    host = createMockHost({ side: 'client', player: { queue: [song('s1')], playing: true, library: ['s2', 's3', 's4', 's5', 's6'].map((id) => song(id)) } })
+    const refused: string[] = []
+    const mix = (id: string) => () => void client.player.playSongs([id]).catch(() => refused.push(id))
+    client.ui.pages.register('page', () => (
+      <Stack>
+        <Button title="Mix" onPress={mix('s2')} />
+        <Canvas height={40} description="Pad" draw={() => undefined} onPointer={(pointer) => mix(pointer.kind === 'down' ? 's6' : 's5')()} />
+      </Stack>
+    ))
+    client.ui.panels.register('panel', () => (
+      <Stack>
+        <Switch label="Loud" value={false} onChange={mix('s3')} />
+        <TextInput label="Name" value="" onSubmit={mix('s4')} />
+      </Stack>
+    ))
+    const page = await host.mount('page', 'page')
+    const panel = await host.mount('panel', 'panel')
+    const playing: (string | null)[] = []
+    for (const use of [() => page.pointer('Pad', { kind: 'move', x: 1, y: 1 }), () => page.press('Mix'), () => panel.change('Loud', true), () => panel.submit('Name'), () => page.pointer('Pad', { kind: 'down', x: 1, y: 1 })]) {
+      await use()
+      playing.push(host.player.song)
+    }
+    expect(playing).toEqual(['s1', 's2', 's3', 's4', 's6'])
+    expect(refused).toEqual(['s5'])
+  })
+
+  // An overlay's control is a press as a page's is; a status item's press is its pill's, the action it names carried
+  // out (drawn/StatusItems.tsx), which the mock could not press before API 0.1.18.
+  it('a use client code hears is a press on an overlay too, and a status item is pressed as its pill', async () => {
+    host = createMockHost({ side: 'client', player: { queue: [song('s1')], playing: true, library: [song('s2'), song('s3')] } })
+    client.ui.overlays.register('overlay', () => <Button title="Again" onPress={() => client.player.playSongs(['s2'])} />)
+    client.ui.status.register('status', () => ({ text: 'Mix', action: { type: 'play', what: { songIds: ['s3'] } } }))
+    const overlay = await host.mount('overlay', 'overlay')
+    const status = await host.mount('status', 'status')
+    await overlay.press('Again')
+    expect(host.player.song).toBe('s2')
+    expect(await status.press('Mix')).toEqual({ type: 'play', what: { songIds: ['s3'] } })
+    expect(host.player.song).toBe('s3')
   })
 })

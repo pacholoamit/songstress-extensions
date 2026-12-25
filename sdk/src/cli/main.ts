@@ -9,7 +9,7 @@ import { writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { build } from './build.ts'
+import { build, warned } from './build.ts'
 import { check, report } from './check.ts'
 import { describe, dev } from './dev.ts'
 import { requireSdk } from './installed.ts'
@@ -66,7 +66,9 @@ interface Run {
 /** Each command, by its name: its exit code. */
 const COMMANDS: Readonly<Record<string, (run: Run) => Promise<number>>> = {
   async build({ folder, say }) {
-    for (const built of await build(folder)) say(`built ${built.path}`)
+    const made = await build(folder)
+    for (const { path } of made) say(`built ${path}`)
+    for (const line of warned(made)) say(line)
     return 0
   },
   async check({ folder, values, say }) {
@@ -75,9 +77,11 @@ const COMMANDS: Readonly<Record<string, (run: Run) => Promise<number>>> = {
     return ok ? 0 : 1
   },
   async pack({ folder, values, say }) {
-    const { name, archive } = await pack(folder, await build(folder))
+    const made = await build(folder)
+    const { name, archive } = await pack(folder, made)
     const out = values.out ?? join(process.cwd(), name)
     await writeFile(out, archive)
+    for (const line of warned(made)) say(line)
     say(`packed ${out} (${archive.length} bytes)`)
     return 0
   },

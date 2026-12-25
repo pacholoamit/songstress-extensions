@@ -1,0 +1,472 @@
+{
+  "note": "One id registered twice, on every host (SPEC.md, section 9; API 0.1.18). An id is one handler's at a time, for each kind of register, and the newest one's: `second` under an id `first` still holds takes its place, and the extension's log says so in the words in `said`. The first's own Disposable then takes nothing away (`late`: it is disposed of after the second came). The second may come `times` times, more of them than a server keeps registrations: each takes the place of the one before it, and the log says it once. Once the first is disposed of (`disposed`), under another id or with another kind of register, the second lands and nothing is said (`said` null). An extension's one sign-in has no id of its own: it is held as `sign-in`. A hook and `settings.onChange` take every listener. `held` is how many of the second's kind are held after it; `answers`, which of the two the command `go` runs. `sides` are the entries that have both members, `asks` the permissions they need, asked for and granted. In `args`, \"$fn\" stands for a function, \"$first\" and \"$second\" for one that answers its own name. A server before API 0.1.18 refused the second with `invalid`; an app before it let the second take the first's place without a word. The SDK's golden table (packages/extensions/testdata/data/), written by hand: held by the SDK's mock host (conformance case 111) and the apps' sandbox (packages/app's sandbox/registeredTwice.test.ts), and read in place by the server's host/twice_test.go, which runs it on the real engine.",
+  "cases": [
+    {
+      "name": "a command's id again",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$first"
+        ]
+      },
+      "second": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$second"
+        ]
+      },
+      "said": "commands.register takes \"go\" again: the newer handler answers from now on",
+      "held": 1,
+      "answers": "second"
+    },
+    {
+      "name": "a command's id again, the first disposed of after",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$first"
+        ]
+      },
+      "second": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$second"
+        ]
+      },
+      "late": true,
+      "said": "commands.register takes \"go\" again: the newer handler answers from now on",
+      "held": 1,
+      "answers": "second"
+    },
+    {
+      "name": "a command's id again and again",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$first"
+        ]
+      },
+      "second": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$second"
+        ]
+      },
+      "times": 2000,
+      "said": "commands.register takes \"go\" again: the newer handler answers from now on",
+      "held": 1,
+      "answers": "second"
+    },
+    {
+      "name": "a command's id again, the first disposed of",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$first"
+        ]
+      },
+      "disposed": true,
+      "second": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$second"
+        ]
+      },
+      "said": null,
+      "held": 1,
+      "answers": "second"
+    },
+    {
+      "name": "another command",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$first"
+        ]
+      },
+      "second": {
+        "member": "commands.register",
+        "args": [
+          "stop",
+          "$second"
+        ]
+      },
+      "said": null,
+      "held": 2,
+      "answers": "first"
+    },
+    {
+      "name": "a page under a command's id",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "commands.register",
+        "args": [
+          "go",
+          "$first"
+        ]
+      },
+      "second": {
+        "member": "ui.pages.register",
+        "args": [
+          "go",
+          "$fn"
+        ]
+      },
+      "said": null,
+      "held": 1,
+      "answers": "first"
+    },
+    {
+      "name": "a page's id again",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "ui.pages.register",
+        "args": [
+          "home",
+          "$fn"
+        ]
+      },
+      "second": {
+        "member": "ui.pages.register",
+        "args": [
+          "home",
+          "$fn"
+        ]
+      },
+      "said": "ui.pages.register takes \"home\" again: the newer handler answers from now on",
+      "held": 1
+    },
+    {
+      "name": "a panel's id again",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "ui.panels.register",
+        "args": [
+          "about",
+          "$fn"
+        ]
+      },
+      "second": {
+        "member": "ui.panels.register",
+        "args": [
+          "about",
+          "$fn"
+        ]
+      },
+      "said": "ui.panels.register takes \"about\" again: the newer handler answers from now on",
+      "held": 1
+    },
+    {
+      "name": "a status item's id again",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "ui.status.register",
+        "args": [
+          "now",
+          "$fn"
+        ]
+      },
+      "second": {
+        "member": "ui.status.register",
+        "args": [
+          "now",
+          "$fn"
+        ]
+      },
+      "said": "ui.status.register takes \"now\" again: the newer handler answers from now on",
+      "held": 1
+    },
+    {
+      "name": "an overlay's id again",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "ui.overlays.register",
+        "args": [
+          "pet",
+          "$fn"
+        ]
+      },
+      "second": {
+        "member": "ui.overlays.register",
+        "args": [
+          "pet",
+          "$fn"
+        ]
+      },
+      "said": "ui.overlays.register takes \"pet\" again: the newer handler answers from now on",
+      "held": 1
+    },
+    {
+      "name": "a job's id again",
+      "sides": [
+        "server"
+      ],
+      "asks": [
+        "jobs"
+      ],
+      "first": {
+        "member": "jobs.register",
+        "args": [
+          "tidy",
+          "$fn"
+        ]
+      },
+      "second": {
+        "member": "jobs.register",
+        "args": [
+          "tidy",
+          "$fn"
+        ]
+      },
+      "said": "jobs.register takes \"tidy\" again: the newer handler answers from now on",
+      "held": 1
+    },
+    {
+      "name": "a route's id again",
+      "sides": [
+        "server"
+      ],
+      "asks": [
+        "routes"
+      ],
+      "first": {
+        "member": "routes.register",
+        "args": [
+          "hello",
+          "$fn"
+        ]
+      },
+      "second": {
+        "member": "routes.register",
+        "args": [
+          "hello",
+          "$fn"
+        ]
+      },
+      "said": "routes.register takes \"hello\" again: the newer handler answers from now on",
+      "held": 1
+    },
+    {
+      "name": "a source's id again",
+      "sides": [
+        "server"
+      ],
+      "asks": [
+        "providers"
+      ],
+      "first": {
+        "member": "providers.lyrics.register",
+        "args": [
+          "tunes",
+          {
+            "find": "$fn"
+          }
+        ]
+      },
+      "second": {
+        "member": "providers.lyrics.register",
+        "args": [
+          "tunes",
+          {
+            "find": "$fn"
+          }
+        ]
+      },
+      "said": "providers.lyrics.register takes \"tunes\" again: the newer handler answers from now on",
+      "held": 1
+    },
+    {
+      "name": "a source of another kind under the same id",
+      "sides": [
+        "server"
+      ],
+      "asks": [
+        "providers"
+      ],
+      "first": {
+        "member": "providers.lyrics.register",
+        "args": [
+          "tunes",
+          {
+            "find": "$fn"
+          }
+        ]
+      },
+      "second": {
+        "member": "providers.search.register",
+        "args": [
+          "tunes",
+          {
+            "search": "$fn"
+          }
+        ]
+      },
+      "said": null,
+      "held": 1
+    },
+    {
+      "name": "the sign-in again",
+      "sides": [
+        "server"
+      ],
+      "asks": [
+        "secrets"
+      ],
+      "first": {
+        "member": "signIn.register",
+        "args": [
+          {
+            "start": "$fn",
+            "finish": "$fn"
+          }
+        ]
+      },
+      "second": {
+        "member": "signIn.register",
+        "args": [
+          {
+            "start": "$fn",
+            "finish": "$fn"
+          }
+        ]
+      },
+      "said": "signIn.register takes \"sign-in\" again: the newer handler answers from now on",
+      "held": 1
+    },
+    {
+      "name": "the sign-in again, the first disposed of",
+      "sides": [
+        "server"
+      ],
+      "asks": [
+        "secrets"
+      ],
+      "first": {
+        "member": "signIn.register",
+        "args": [
+          {
+            "start": "$fn",
+            "finish": "$fn"
+          }
+        ]
+      },
+      "disposed": true,
+      "second": {
+        "member": "signIn.register",
+        "args": [
+          {
+            "start": "$fn",
+            "finish": "$fn"
+          }
+        ]
+      },
+      "said": null,
+      "held": 1
+    },
+    {
+      "name": "a hook's second listener on the server",
+      "sides": [
+        "server"
+      ],
+      "first": {
+        "member": "hooks.onEnable",
+        "args": [
+          "$fn"
+        ]
+      },
+      "second": {
+        "member": "hooks.onEnable",
+        "args": [
+          "$fn"
+        ]
+      },
+      "said": null,
+      "held": 2
+    },
+    {
+      "name": "a hook's second listener in an app",
+      "sides": [
+        "client"
+      ],
+      "first": {
+        "member": "hooks.onVolumeChange",
+        "args": [
+          "$fn"
+        ]
+      },
+      "second": {
+        "member": "hooks.onVolumeChange",
+        "args": [
+          "$fn"
+        ]
+      },
+      "said": null,
+      "held": 2
+    },
+    {
+      "name": "a second listener of the settings' changes",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "first": {
+        "member": "settings.onChange",
+        "args": [
+          "$fn"
+        ]
+      },
+      "second": {
+        "member": "settings.onChange",
+        "args": [
+          "$fn"
+        ]
+      },
+      "said": null,
+      "held": 2
+    }
+  ]
+}

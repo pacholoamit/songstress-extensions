@@ -28,7 +28,7 @@ export { AlbumItem, ArtistItem, PlayButton, PlaylistItem, SongItem } from './ui/
 export { Canvas } from './ui/components/canvas'
 export { useAsync, useCallback, useEffect, useMemo, usePlayer, useReducer, useRef, useSetting, useState, useStored } from './ui/hooks'
 export type { AsyncState } from './ui/hooks'
-export { createStore, createStoredStore, shallow, useHydrated, useStore } from './ui/stores'
+export { createStore, createStoredStore, shallow, useConfirmed, useHydrated, useStore } from './ui/stores'
 export type { StateStore, StoreActions, StoreInitializer, StoredStore, StoredStoreOptions, StoredStorePersist } from './ui/stores'
 export type {
   BadgeProps,

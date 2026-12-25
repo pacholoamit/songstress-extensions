@@ -46,7 +46,7 @@ export const MANIFEST_ERROR_CODES = {
   ENGINE_RANGE_INVALID: 'engines.songstress is not a range the specification allows.',
   ENGINE_UNSUPPORTED: 'engines.songstress leaves out the extension API of the host that is checking.',
   PATH_OUTSIDE_PACKAGE: 'A file path is not a plain path inside the package.',
-  BANNER_NOT_16_9: "The banner's declared size is not 16:9.",
+  BANNER_NOT_16_9: "The banner's declared size is more than a hundredth off 16:9.",
   ASSET_TYPE: "An asset's path does not end in .png, .jpg, .jpeg or .webp: a package's own images are PNG, JPEG or WebP.",
   ASSET_DUPLICATE: 'Two assets name the same file. The pointer names the later one.',
   ENTRY_REQUIRED: 'Something needs code in an entry the manifest does not declare.',
@@ -78,7 +78,8 @@ export const MANIFEST_ERROR_CODES = {
   LISTING_FIELD_REQUIRED: 'A field the official list requires is missing. The pointer names the field.',
   LISTING_LICENSE: 'The licence is not one the official list accepts.',
   LISTING_REPOSITORY: 'repository is not a GitHub repository address.',
-  LISTING_SCREENSHOTS: 'The official list asks for three to six screenshots.',
+  // Kept for the answers of songstress and servers before API 0.1.18: no validator raises it now, one screenshot does.
+  LISTING_SCREENSHOTS: 'Fewer than three screenshots. Only songstress and servers before API 0.1.18 raise this: a listing needs one.',
 }
 
 /** A stable problem code. */

@@ -211,8 +211,9 @@ describe('vocabulary 3, as an app reads it', () => {
     expect(readScreen(page)).toEqual({ ok: false, reason: 'too-large' })
   })
 
-  it('opens the extension’s own page in Settings or in Manage, and nothing else of Songstress’s by that key (API 0.1.17)', () => {
+  it('opens the extension’s own place in Settings, Privacy or Manage, and nothing else of Songstress’s by that key (API 0.1.17, Privacy from 0.1.18)', () => {
     expect(readAction({ type: 'navigate', to: { extension: 'settings' } })).toEqual({ type: 'navigate', to: { extension: 'settings' } })
+    expect(readAction({ type: 'navigate', to: { extension: 'privacy' } })).toEqual({ type: 'navigate', to: { extension: 'privacy' } })
     expect(readAction({ type: 'navigate', to: { extension: 'manage', page: 'stats' } })).toEqual({ type: 'navigate', to: { extension: 'manage' } })
     expect(readAction({ type: 'navigate', to: { extension: 'users' } })).toBeNull()
     expect(readAction({ type: 'navigate', to: { extension: 'other.extension' } })).toBeNull()

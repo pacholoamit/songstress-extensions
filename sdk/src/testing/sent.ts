@@ -5,8 +5,11 @@
 
 import type { ForUser, JobStartOptions, JsonValue } from '../api/index'
 import { SongstressError } from '../api/common'
+import { LIMITS } from '../limits'
 import { utf8Length } from '../manifest/scan'
-import { crossed, type Declared, type OpenRuns } from './work'
+import { sameJson } from '../mergePatch'
+import { createPace } from './pace'
+import { crossed, type AskedRun, type Declared, type OpenRuns } from './work'
 
 /** A run `jobs.start` queued, as the mock host keeps it. */
 export interface MockStartedJob {
@@ -16,7 +19,7 @@ export interface MockStartedJob {
   readonly runId: string
   /** Its input, as the JSON it becomes. */
   readonly input?: JsonValue
-  /** How long it waits first (`10m`), when the code said. */
+  /** How long it waits first (`10m`), when the code said: the sooner, once it was started again. */
   readonly after?: string
   /** The member who asked for it, when the code named one. */
   readonly userId?: string
@@ -33,69 +36,95 @@ export interface MockPost {
 /** Whether the manifest lists a hook for a side; true when no manifest was given. */
 export type Lists = (side: 'server' | 'client', hook: string) => boolean
 
-/** How long a run may wait first: a number and s, m, h or d, a week at most. */
+/** How long a run may wait first: a number and s, m, h or d, 366 days at most. */
 const AFTER = /^([1-9]\d*)([smhd])$/
 const SECONDS = { s: 1, m: 60, h: 3600, d: 86_400 } as const
-const WEEK = 7 * 86_400
 
-/** The most a message may be, as JSON. */
-const MESSAGE_BYTES = 16 * 1024
-
-function heldAfter(after: string | undefined): void {
-  if (after === undefined) return
-  const [, count, unit] = AFTER.exec(after) ?? []
-  if (count && unit && Number(count) * SECONDS[unit as keyof typeof SECONDS] <= WEEK) return
-  throw new SongstressError('invalid', `jobs.start's after is a number and s, m, h or d, a week at most (10m, 6h): not ${after}.`)
+/** What crosses as JSON, held to `most` bytes of it. */
+function heldJson(value: unknown, most: number, what: string): JsonValue {
+  const json = crossed(value) as JsonValue
+  if (utf8Length(JSON.stringify(json)) <= most) return json
+  throw new SongstressError('limit-exceeded', `${what} is ${most / 1024} KiB of JSON at most.`)
 }
+
+/** A wait in seconds, held to what a server takes; none when none is given. */
+function heldAfter(after: string | undefined): number {
+  if (after === undefined) return 0
+  const [, count, unit] = AFTER.exec(after) ?? []
+  const seconds = count && unit ? Number(count) * SECONDS[unit as keyof typeof SECONDS] : Number.POSITIVE_INFINITY
+  if (seconds <= LIMITS.jobWaitSeconds) return seconds
+  throw new SongstressError('invalid', `jobs.start's after is a number and s, m, h or d, 366 days at most (10m, 6h): not ${after}.`)
+}
+
+/** Whether two runs were asked the same: the same job and JSON, for the same member or both for nobody. */
+const askedTheSame = (one: AskedRun, other: AskedRun): boolean =>
+  one.job === other.job && one.userId === other.userId && sameJson(one.input ?? null, other.input ?? null)
 
 /** The two answers and what they keep. */
 export function createSent(declared: Declared, lists: Lists) {
   const started: MockStartedJob[] = []
   const posts: MockPost[] = []
-  // Each job's open run by its id (waiting or running), and the waiting ones.
-  const open = new Map<string, string>()
-  const waiting = new Map<string, MockStartedJob>()
+  const paced = createPace(LIMITS.postsPerMinute)
+  // What waits of `started`, by its run's id, and what runs now.
+  const waiting = new Set<string>()
+  const running = new Set<AskedRun>()
   const runs: OpenRuns = {
-    take(job) {
-      const run = waiting.get(job)
-      waiting.delete(job)
-      return run
+    waits: (job, named) =>
+      started.find(
+        (run) =>
+          waiting.has(run.runId) &&
+          run.job === job &&
+          (named.input === undefined || sameJson(run.input ?? null, named.input)) &&
+          (named.userId === undefined || run.userId === named.userId),
+      ),
+    runs(run) {
+      waiting.delete(run.runId)
+      running.add(run)
+      return () => void running.delete(run)
     },
-    running(job, runId) {
-      open.set(job, runId)
-      // Only its own: a run of the job started beside it holds the job's place until it ends.
-      return () => {
-        if (open.get(job) === runId) open.delete(job)
-      }
+    drop() {
+      waiting.clear()
+      running.clear()
     },
+  }
+  /** The run that waits, brought forward when it is asked for sooner now. */
+  const broughtForward = (run: MockStartedJob, after: string | undefined): string => {
+    if (heldAfter(after) < heldAfter(run.after)) {
+      const { after: _later, ...asked } = run
+      started[started.indexOf(run)] = after === undefined ? asked : { ...asked, after }
+    }
+    return run.runId
   }
   const answers = {
     'jobs.start': (id: string, input?: unknown, options: JobStartOptions = {}) => {
       declared('jobs', id)
       heldAfter(options.after)
-      const json = input === undefined ? undefined : (crossed(input) as JsonValue)
-      // A job already waiting or running is not queued twice: its run's id is the answer (SPEC.md section 9).
-      const held = open.get(id)
-      if (held !== undefined) return held
+      const json = input === undefined ? null : heldJson(input, LIMITS.jobInputBytes, "A job's input")
       const run: MockStartedJob = {
         job: id,
         runId: `queued-${started.length + 1}`,
-        ...(json === undefined ? {} : { input: json }),
+        // null is no input, as a server reads it.
+        ...(json === null ? {} : { input: json }),
         ...(options.after === undefined ? {} : { after: options.after }),
         ...(options.userId === undefined ? {} : { userId: options.userId }),
       }
+      // A start that asks what an open run was asked is that run (SPEC.md section 9; testdata/data/job-starts.json).
+      const runsNow = [...running].find((other) => askedTheSame(other, run))
+      if (runsNow) return runsNow.runId
+      const waits = started.find((other) => waiting.has(other.runId) && askedTheSame(other, run))
+      if (waits) return broughtForward(waits, options.after)
+      if (waiting.size >= LIMITS.jobRunsWaiting) {
+        throw new SongstressError('limit-exceeded', `${LIMITS.jobRunsWaiting} runs wait already, and no more may: start another once some have run.`)
+      }
       started.push(run)
-      open.set(id, run.runId)
-      waiting.set(id, run)
+      waiting.add(run.runId)
       return run.runId
     },
     'ui.post': (message: unknown, user?: ForUser) => {
       if (!user?.userId) throw new SongstressError('invalid', 'ui.post names the member whose apps hear it, as { userId }.')
       if (!lists('client', 'onMessage')) throw new SongstressError('invalid', 'The client code lists no onMessage under hooks.client: nothing would hear it.')
-      const json = crossed(message) as JsonValue
-      if (utf8Length(JSON.stringify(json)) > MESSAGE_BYTES) {
-        throw new SongstressError('limit-exceeded', 'A message is 16 KiB of JSON at most.')
-      }
+      const json = heldJson(message, LIMITS.postBytes, 'A message')
+      if (!paced(user.userId)) throw new SongstressError('limit-exceeded', `${LIMITS.postsPerMinute} messages a minute for one member, at most`)
       posts.push({ userId: user.userId, message: json })
     },
   }

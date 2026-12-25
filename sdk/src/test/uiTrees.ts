@@ -125,6 +125,7 @@ const detail: DetailScreen = {
         { title: 'Open the album', action: { type: 'navigate', to: { library: 'album', id: 'al-1' } } },
         { title: 'Open the visualiser', action: { type: 'navigate', to: { view: 'visualiser' } } },
         { title: 'Your settings of it', action: { type: 'navigate', to: { extension: 'settings' } } },
+        { title: 'What you let it hear', action: { type: 'navigate', to: { extension: 'privacy' } } },
         { title: 'Its page in Manage', action: { type: 'navigate', to: { extension: 'manage' } } },
       ],
     },

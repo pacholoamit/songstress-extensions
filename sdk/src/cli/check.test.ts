@@ -111,6 +111,20 @@ describe('songstress check', () => {
     expect((await check(join(root, 'mono/packages/tunelog'))).layout).toBe('several')
   })
 
+  it('warns of a register the server entry makes as it loads for a permission the manifest does not ask for', async () => {
+    const root = folder({
+      'songstress.json': manifest('acme.tunelog'),
+      'src/server.ts': "import { songstress } from 'songstress/server'\n\nsongstress.jobs.register('sync', async () => undefined)\n",
+      'node_modules/songstress/package.json': '{ "name": "songstress" }',
+    })
+    const { lines, ok } = report(root, await check(root))
+    expect(ok).toBe(true)
+    expect(lines.slice(1)).toEqual([
+      'warns .: acme.tunelog',
+      '        REGISTER_UNASKED src/server.ts:3: jobs.register needs the jobs permission, which songstress.json does not ask for: add "jobs" to its permissions. The server throws this as the entry loads, and nothing of its server side runs.',
+    ])
+  })
+
   it('fails a manifest the server would refuse, and an id held twice', async () => {
     const root = folder({
       'one/songstress.json': manifest('acme.tunelog'),

@@ -14,6 +14,7 @@ interface ContextCase {
   yes: PermissionName[]
   privately: boolean
   told: boolean
+  idAlone?: boolean
 }
 
 const { cases } = JSON.parse(readFileSync(new URL('../../testdata/data/contexts.json', import.meta.url), 'utf8')) as { cases: ContextCase[] }
@@ -28,8 +29,11 @@ const SUBJECTS = {
 /** What a case's context is about: the song playing, or the page's album, artist or playlist. */
 const subjectOf = (each: ContextCase): keyof typeof SUBJECTS => (each.location === undefined || each.location === 'now-playing' ? 'song' : each.location)
 
-/** Whether a context holds `subject` whole: a playlist's id alone is not. */
-const whole = (seen: object, subject: string) => Object.keys((seen as Record<string, object | undefined>)[subject] ?? {}).length > 1
+/** How much of `subject` a context holds: it whole (`told`), its id alone, or neither. */
+function heldOf(seen: object, subject: string) {
+  const parts = Object.keys((seen as Record<string, object | undefined>)[subject] ?? {})
+  return { told: parts.length > 1, idAlone: parts.length === 1 && parts[0] === 'id' }
+}
 
 const DECLARED = {
   status: () => ({ status: [{ id: 'x', title: 'X', render: 'client' }] }),
@@ -66,12 +70,30 @@ describe('what a renderer is told of what plays and of the page (testdata/data/c
     else client.ui.panels.register('x', told)
     const subject = subjectOf(each)
     await host.render(each.surface, 'x', { [subject]: SUBJECTS[subject] })
-    expect(whole(seen, subject)).toBe(each.told)
+    expect(heldOf(seen, subject)).toEqual({ told: each.told, idAlone: each.idAlone ?? false })
     // A mount is told the same, and a context laid over it later too.
     const mounted = await host.mount(each.surface, 'x', { [subject]: SUBJECTS[subject] })
-    expect(whole(seen, subject)).toBe(each.told)
+    expect(heldOf(seen, subject)).toEqual({ told: each.told, idAlone: each.idAlone ?? false })
     await mounted.rerender({ [subject]: SUBJECTS[subject] })
-    expect(whole(seen, subject)).toBe(each.told)
+    expect(heldOf(seen, subject)).toEqual({ told: each.told, idAlone: each.idAlone ?? false })
     await mounted.unmount()
+  })
+
+  it.each([
+    { granted: ['library.read'] as const, told: true },
+    { granted: [], told: false },
+  ])('goes by what the admin granted, not by what the manifest asks for: $granted', async ({ granted, told }) => {
+    host = createMockHost({
+      side: 'client',
+      manifest: { permissions: { 'library.read': 'A reason a person reads.' }, contributes: { panels: [{ id: 'x', title: 'X', render: 'client', location: 'album' }] } },
+      granted,
+    })
+    let seen: object = {}
+    client.ui.panels.register('x', (context) => {
+      seen = context
+      return null
+    })
+    await host.render('panel', 'x', { album: SUBJECTS.album })
+    expect(heldOf(seen, 'album').told).toBe(told)
   })
 })

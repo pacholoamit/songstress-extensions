@@ -1,0 +1,74 @@
+{
+  "note": "What code reads where there is nothing to read (API 0.1.18): undefined or null, as the SDK's types say, the same on a server, in an app and on the mock host. A null that was kept is a null. The `manifest` is the extension's, `saved` the settings filled in. Each case: the `side` whose code asks, or both; what it does first (`before`) and what it reads (`call`), each a member of the SDK and its arguments (`$member` is a member's id, `$song` a song's with no lyrics); the `field` of the answer that is read, when it is not the answer itself; and what it `reads`. With `device` the app answers it itself, never its server. `olderServer` is what an app reads when its server is of an API before 0.1.18: such a server sends null for nothing and for a null alike, and says no API with it. The code of the server entry itself read a null there in place of every undefined here. `olderApp` is what an app of an API before 0.1.18 reads, whatever its server (no app of today is one: the mock host alone plays it). Each of `handed`: what a handler is handed when nothing was given it. The SDK's golden table (packages/extensions/testdata/data/), written by hand: read in place by the server's missing_reads_test.go, the SDK's mock host (src/testing/missingReads.test.ts) and the apps (packages/app's sandbox/missingReads.test.ts).",
+  "manifest": {
+    "permissions": {
+      "storage": { "reason": "To keep what it reads back." },
+      "secrets": { "reason": "To keep a token of its own." },
+      "library.read": { "reason": "To look songs up." },
+      "listening.read": { "reason": "To see what you play now." },
+      "users.read": { "reason": "To name the members." },
+      "jobs": { "reason": "To run in the background." },
+      "routes": { "reason": "To answer a request." }
+    },
+    "contributes": {
+      "commands": [
+        { "id": "quiet", "title": "Leaves nothing", "run": "server" },
+        { "id": "blank", "title": "Leaves a null", "run": "server" },
+        { "id": "still", "title": "Leaves nothing, in the app", "run": "client" },
+        { "id": "empty", "title": "Leaves a null, in the app", "run": "client" }
+      ],
+      "jobs": [
+        { "id": "sync", "title": "Sync" }
+      ],
+      "routes": [
+        { "id": "ping", "method": "POST", "path": "/ping" }
+      ],
+      "settings": [
+        { "key": "board", "type": "string", "title": "Board", "scope": "server" },
+        { "key": "token", "type": "secret", "title": "Token", "scope": "server" },
+        { "key": "nickname", "type": "string", "title": "Nickname", "scope": "user" },
+        { "key": "size", "type": "number", "title": "Size", "scope": "device" }
+      ]
+    }
+  },
+  "saved": { "token": "kept on the server" },
+  "cases": [
+    { "name": "a key never set", "side": "both", "call": ["storage.get", "never"], "reads": "undefined", "olderServer": "undefined", "olderApp": "undefined" },
+    { "name": "a member's key never set", "side": "server", "call": ["storage.get", "never", {"userId": "$member"}], "reads": "undefined" },
+    { "name": "a key forgotten", "side": "both", "before": [["storage.set", "gone", 1], ["storage.delete", "gone"]], "call": ["storage.get", "gone"], "reads": "undefined", "olderServer": "undefined", "olderApp": "undefined" },
+    { "name": "a null that was kept", "side": "both", "before": [["storage.set", "none", null]], "call": ["storage.get", "none"], "reads": "null", "olderServer": "undefined", "olderApp": "undefined" },
+    { "name": "a key never set, read with its revision", "side": "both", "call": ["storage.read", "never"], "field": "value", "reads": "undefined" },
+    { "name": "a null that was kept, read with its revision", "side": "both", "before": [["storage.set", "none", null]], "call": ["storage.read", "none"], "field": "value", "reads": "null" },
+    { "name": "a secret never set", "side": "server", "call": ["secrets.get", "session"], "reads": "undefined" },
+    { "name": "a secret forgotten", "side": "server", "before": [["secrets.set", "gone", "abc"], ["secrets.delete", "gone"]], "call": ["secrets.get", "gone"], "reads": "undefined" },
+    { "name": "the server's setting, empty and with no default", "side": "both", "call": ["settings.get", "board"], "reads": "undefined", "olderServer": "undefined", "olderApp": "undefined" },
+    { "name": "a member's own setting, empty and with no default", "side": "server", "call": ["settings.get", "nickname", {"userId": "$member"}], "reads": "undefined" },
+    { "name": "the member's own setting, empty and with no default", "side": "client", "call": ["settings.get", "nickname"], "reads": "undefined", "olderServer": "undefined", "olderApp": "undefined" },
+    { "name": "a secret setting, which stays on the server", "side": "client", "call": ["settings.get", "token"], "reads": "undefined", "olderServer": "undefined", "olderApp": "undefined" },
+    { "name": "a device's setting, which stays on the device", "side": "server", "call": ["settings.get", "size"], "reads": "undefined" },
+    { "name": "this device's setting, empty and with no default", "side": "client", "device": true, "call": ["settings.get", "size"], "reads": "undefined", "olderApp": "undefined" },
+    { "name": "a command that leaves nothing", "side": "client", "call": ["commands.execute", "quiet"], "reads": "undefined", "olderServer": "undefined", "olderApp": "null" },
+    { "name": "a command that leaves a null", "side": "client", "call": ["commands.execute", "blank"], "reads": "null", "olderServer": "undefined", "olderApp": "null" },
+    { "name": "a command of the app's own code that leaves nothing", "side": "client", "device": true, "call": ["commands.execute", "still"], "reads": "undefined", "olderApp": "null" },
+    { "name": "a command of the app's own code that leaves a null", "side": "client", "device": true, "call": ["commands.execute", "empty"], "reads": "null", "olderApp": "null" },
+    { "name": "a song the library does not hold", "side": "server", "call": ["library.getSong", "no-such-song"], "reads": "null" },
+    { "name": "an album the library does not hold", "side": "server", "call": ["library.getAlbum", "no-such-album"], "reads": "null" },
+    { "name": "an artist the library does not hold", "side": "server", "call": ["library.getArtist", "no-such-artist"], "reads": "null" },
+    { "name": "a playlist the library does not hold", "side": "server", "call": ["library.getPlaylist", "no-such-playlist"], "reads": "null" },
+    { "name": "the lyrics of a song that has none", "side": "both", "call": ["library.getLyrics", "$song"], "reads": "null", "olderServer": "null", "olderApp": "null" },
+    { "name": "what a member plays, when nothing plays", "side": "server", "call": ["listening.now", {"userId": "$member"}], "reads": "null" },
+    { "name": "what the member plays, when nothing plays", "side": "client", "call": ["listening.now"], "reads": "null", "olderServer": "null", "olderApp": "null" },
+    { "name": "a file never kept", "side": "client", "call": ["storage.files.read", "no-such.txt"], "reads": "null", "olderServer": "null", "olderApp": "null" },
+    { "name": "a file never kept, every member's", "side": "server", "call": ["storage.files.read", "no-such.txt", {"everyone": true}], "reads": "null" },
+    { "name": "a member the server does not have", "side": "server", "call": ["users.get", "no-such-member"], "reads": "null" },
+    { "name": "a call that only does something", "side": "both", "call": ["storage.delete", "never"], "reads": "undefined", "olderServer": "undefined", "olderApp": "null" },
+    { "name": "a secret set", "side": "server", "call": ["secrets.set", "token", "abc"], "reads": "undefined" },
+    { "name": "a secret deleted", "side": "server", "call": ["secrets.delete", "token"], "reads": "undefined" }
+  ],
+  "handed": [
+    { "name": "a command's input", "side": "server", "handler": "command", "reads": "null" },
+    { "name": "a command's input, in an app", "side": "client", "handler": "command", "reads": "null" },
+    { "name": "a run's input", "side": "server", "handler": "job", "reads": "undefined" },
+    { "name": "a request's body", "side": "server", "handler": "route", "reads": "undefined" }
+  ]
+}

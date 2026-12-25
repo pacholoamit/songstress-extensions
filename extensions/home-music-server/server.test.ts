@@ -87,7 +87,9 @@ describe('signing in', () => {
 
   it("asks whose music to share, and never picks somebody's for the admin", async () => {
     await start({ address: BASE, apiKey: API_KEY })
-    await expect(search('low')).rejects.toMatchObject({ code: 'not-configured', message: expect.stringContaining('whose music') })
+    // The user name is a required setting: Songstress asks nothing of the source while it is empty (API 0.1.18), and
+    // the settings page's button, which runs all the same, says what is missing.
+    expect(await notice()).toEqual({ type: 'notify', title: 'Finish the setup', message: 'Say whose music to share: set the name of a Jellyfin user.', tone: 'danger' })
     expect(host.requests).toEqual([])
     for (const username of ['nobody', 'gone']) {
       host.remove()

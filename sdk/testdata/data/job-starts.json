@@ -1,0 +1,129 @@
+{
+  "note": "jobs.start (SPEC.md, section 9; API 0.1.18): when a start is answered by a run of the job that is open already, and when it queues one of its own. A start is the same as an open run when both were given the same JSON (a key's place in an object says nothing, and null is no input) and both are for the same member, or for nobody. `open` was started first, and its `state` says whether it waits for its turn (`waits`), waits for the `after` it was given (`later`) or runs (`runs`). `ask` is started then; `same` says whether the open run's id is the answer, with nothing more queued. `after` is how long the open run waits from then on, as the sooner of the two starts said; left out, it waits for its turn alone. `most` is how many runs of one extension may wait: a start that would queue another is `limit-exceeded`, and one that an open run answers is answered. The SDK's golden table (packages/extensions/testdata/data/), written by hand, held by the SDK's mock host and read in place by the server's job_starts_test.go.",
+  "most": 500,
+  "starts": [
+    {
+      "name": "the same again, while it waits for its turn",
+      "open": { "job": "sync", "input": { "list": "a" }, "userId": "ana", "state": "waits" },
+      "ask": { "job": "sync", "input": { "list": "a" }, "userId": "ana" },
+      "same": true
+    },
+    {
+      "name": "the same again, while it runs",
+      "open": { "job": "sync", "input": { "list": "a" }, "userId": "ana", "state": "runs" },
+      "ask": { "job": "sync", "input": { "list": "a" }, "userId": "ana" },
+      "same": true
+    },
+    {
+      "name": "nothing said but the job, twice",
+      "open": { "job": "sync", "state": "waits" },
+      "ask": { "job": "sync" },
+      "same": true
+    },
+    {
+      "name": "null for no input",
+      "open": { "job": "sync", "state": "waits" },
+      "ask": { "job": "sync", "input": null },
+      "same": true
+    },
+    {
+      "name": "its input's keys in another order",
+      "open": { "job": "sync", "input": { "list": "a", "range": { "from": 1, "to": 9 } }, "state": "waits" },
+      "ask": { "job": "sync", "input": { "range": { "to": 9, "from": 1 }, "list": "a" } },
+      "same": true
+    },
+    {
+      "name": "another input",
+      "open": { "job": "sync", "input": { "list": "a" }, "userId": "ana", "state": "waits" },
+      "ask": { "job": "sync", "input": { "list": "b" }, "userId": "ana" },
+      "same": false
+    },
+    {
+      "name": "another input, while it runs",
+      "open": { "job": "sync", "input": { "list": "a" }, "userId": "ana", "state": "runs" },
+      "ask": { "job": "sync", "input": { "list": "b" }, "userId": "ana" },
+      "same": false
+    },
+    {
+      "name": "a list in another order",
+      "open": { "job": "sync", "input": { "songs": ["s1", "s2"] }, "state": "waits" },
+      "ask": { "job": "sync", "input": { "songs": ["s2", "s1"] } },
+      "same": false
+    },
+    {
+      "name": "an input, where the open one has none",
+      "open": { "job": "sync", "state": "waits" },
+      "ask": { "job": "sync", "input": { "list": "a" } },
+      "same": false
+    },
+    {
+      "name": "no input, where the open one has one",
+      "open": { "job": "sync", "input": { "list": "a" }, "state": "waits" },
+      "ask": { "job": "sync" },
+      "same": false
+    },
+    {
+      "name": "for another member",
+      "open": { "job": "sync", "input": { "list": "a" }, "userId": "ana", "state": "waits" },
+      "ask": { "job": "sync", "input": { "list": "a" }, "userId": "ben" },
+      "same": false
+    },
+    {
+      "name": "for nobody, while a member's waits",
+      "open": { "job": "sync", "userId": "ana", "state": "waits" },
+      "ask": { "job": "sync" },
+      "same": false
+    },
+    {
+      "name": "for a member, while nobody's runs",
+      "open": { "job": "sync", "state": "runs" },
+      "ask": { "job": "sync", "userId": "ana" },
+      "same": false
+    },
+    {
+      "name": "another job",
+      "open": { "job": "sync", "input": { "list": "a" }, "state": "waits" },
+      "ask": { "job": "tidy", "input": { "list": "a" } },
+      "same": false
+    },
+    {
+      "name": "now, while it waits an hour",
+      "open": { "job": "sync", "after": "1h", "state": "later" },
+      "ask": { "job": "sync" },
+      "same": true
+    },
+    {
+      "name": "in ten minutes, while it waits an hour",
+      "open": { "job": "sync", "after": "1h", "state": "later" },
+      "ask": { "job": "sync", "after": "10m" },
+      "same": true,
+      "after": "10m"
+    },
+    {
+      "name": "in an hour, while it waits ten minutes",
+      "open": { "job": "sync", "after": "10m", "state": "later" },
+      "ask": { "job": "sync", "after": "1h" },
+      "same": true,
+      "after": "10m"
+    },
+    {
+      "name": "in ten minutes, while it waits for its turn",
+      "open": { "job": "sync", "state": "waits" },
+      "ask": { "job": "sync", "after": "10m" },
+      "same": true
+    },
+    {
+      "name": "in ten minutes, while it runs",
+      "open": { "job": "sync", "state": "runs" },
+      "ask": { "job": "sync", "after": "10m" },
+      "same": true
+    },
+    {
+      "name": "now with another input, while one waits an hour",
+      "open": { "job": "sync", "input": { "list": "a" }, "after": "1h", "state": "later" },
+      "ask": { "job": "sync", "input": { "list": "b" } },
+      "same": false,
+      "after": "1h"
+    }
+  ]
+}

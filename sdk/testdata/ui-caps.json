@@ -28,6 +28,6 @@
     "spriteRate": 30,
     "spriteFrameMinMs": 16,
     "spriteFrameMaxMs": 10000,
-    "overlayNodes": 60
+    "overlayNodes": 200
   }
 }

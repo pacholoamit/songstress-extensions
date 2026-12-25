@@ -59,12 +59,13 @@ function paramsOf(value: unknown): Record<string, string> | undefined {
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
-/** The extension's own pages in Songstress's: the member's in Settings, the admin's in Manage (API 0.1.17). */
-const OWN_PAGES: readonly OwnPage[] = ['settings', 'manage']
+/** The extension's own places in Songstress's pages (API 0.1.17): the member's in Settings, what it asks of them in
+ * Privacy (0.1.18), the admin's in Manage. */
+const OWN_PAGES: readonly OwnPage[] = ['settings', 'privacy', 'manage']
 
 /** Where a tap leads: one of the extension's own pages or views,
  * Songstress's page for something in the library, or the extension's own
- * page in Settings or Manage. */
+ * place in Settings, Privacy or Manage. */
 function destinationOf(value: unknown): Destination | null {
   const raw = objectOf(value)
   const own = choice(raw.extension, OWN_PAGES)
@@ -328,7 +329,7 @@ function holdsFunction(handled: Handled): boolean {
  * `input` that is an object gains it, any other becomes `{ value }`), and a
  * `confirm` around an `invoke` hands it on to that `invoke`. Any other action
  * runs as written, without the value. The server refuses an input of more
- * than 8 KiB, as for any action.
+ * than 64 KiB, as for any action.
  * @param action - The control's `onChange`, `onSubmit`, `onSelect` or `onExpand`.
  * @param value - What the control now holds (section 3 of SPEC.md's declared interface).
  * @example

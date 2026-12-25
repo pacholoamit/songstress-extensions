@@ -12,7 +12,9 @@ const HALO: CatalogTrack = { id: '9', title: 'Halo', artists: ['Beyoncé'] }
 
 describe('registerCatalog', () => {
   it('registers the search, a lookup of the types it opens, and the links, under one id', async () => {
-    const mock = (host = createMockHost({ manifest: { permissions: { providers: {} } } }))
+    // Each source declared as the server asks it (host.provider holds the asks to the manifest).
+    const providers = { search: [{ id: 'example', types: ['track'] }], lookup: [{ id: 'example', types: ['track', 'album'] }], links: [{ id: 'example' }] }
+    const mock = (host = createMockHost({ manifest: { permissions: { providers: {} }, contributes: { providers } } }))
     registerCatalog('example', {
       search: () => ({ tracks: [HALO] }),
       track: (id) => (id === '9' ? HALO : null),

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { LIMITS } from '../limits'
 import { createMockHost, type MockHost } from '../testing'
 
 // The caps an app holds client code to, beside the player's (SPEC.md section 2, "Limits in an app"): the kit holds
@@ -12,17 +13,17 @@ afterEach(() => {
 })
 
 describe('the caps an app holds client code to', () => {
-  it('reads the extension’s own files ten at once, then one a second, as the catalogue’s lists: the next waits its second', async () => {
+  it('reads the extension’s own files twenty at once, then four a second, as the catalogue’s lists: the next waits its quarter of one', async () => {
     vi.useFakeTimers()
     host = createMockHost({ side: 'client' })
     const { songstress } = await import('../client')
-    for (let at = 0; at < 10; at++) await songstress.storage.files.list()
+    for (let at = 0; at < 20; at++) await songstress.storage.files.list()
     let read = false
-    const eleventh = songstress.storage.files.list().then(() => (read = true))
-    await vi.advanceTimersByTimeAsync(999)
+    const next = songstress.storage.files.list().then(() => (read = true))
+    await vi.advanceTimersByTimeAsync(249)
     expect(read).toBe(false)
     await vi.advanceTimersByTimeAsync(1)
-    await eleventh
+    await next
     expect(read).toBe(true)
   })
 
@@ -50,6 +51,17 @@ describe('the caps an app holds client code to', () => {
     const [first, , third] = await asked
     expect(first).toMatchObject({ status: 'rejected', reason: { code: 'limit-exceeded', message: 'library.listSongs: no answer in 20 seconds' } })
     expect(third).toMatchObject({ status: 'rejected', reason: { code: 'limit-exceeded' } })
+  })
+
+  it('takes a server entry’s registers up to the server’s number, and one more once a listener is let go', async () => {
+    host = createMockHost({ side: 'server' })
+    const { songstress } = await import('../server')
+    const listens = () => songstress.hooks.onEnable(() => undefined)
+    for (let at = 1; at < LIMITS.registrations; at++) listens()
+    const last = listens()
+    expect(listens).toThrow(expect.objectContaining({ code: 'limit-exceeded' }))
+    last.dispose()
+    expect(listens).not.toThrow()
   })
 
   it('takes 64 listeners of a hook, and stops the code at the next', async () => {

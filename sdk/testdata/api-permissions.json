@@ -1,6 +1,6 @@
 {
   "note": "Written by \"pnpm --dir packages/extensions fixtures:record\" from src/host.ts. Never edit it by hand.",
-  "apiVersion": "0.1.17",
+  "apiVersion": "0.1.18",
   "shared": {
     "commands.register": null,
     "hooks.onFavorite": "listening.read",

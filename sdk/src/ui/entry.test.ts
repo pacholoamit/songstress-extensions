@@ -16,6 +16,7 @@ const READER = [
   'ui/protocol.ts',
   'ui/read.ts',
   'ui/reader.ts',
+  'ui/setting.ts',
   'ui/sprite.ts',
   'ui/surface.ts',
   'ui/tokens.ts',

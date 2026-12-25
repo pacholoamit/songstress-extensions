@@ -176,13 +176,13 @@ describe('the caps, with what ?raw brought in', () => {
     expect(said).toContain('in each entry that imports it')
   })
 
-  it('names what ?raw brought into a view over the 2 MiB an in-app view is', async () => {
+  it('names what ?raw brought into a view over the 8 MiB an in-app view is', { timeout: 30_000 }, async () => {
     const folder = extension({
       'songstress.json': JSON.stringify({ ...MANIFEST, entry: {} }),
       'src/views/page.html': '<p id="out"></p>',
       'src/views/page.ts': "import big from '../texts/big.txt?raw'\nconsole.log(big)\n",
-      'src/texts/big.txt': 'a'.repeat(2_500_000),
+      'src/texts/big.txt': 'a'.repeat(9_000_000),
     })
-    await expect(build(folder)).rejects.toThrow(/^The view page is \d+ bytes built, and an in-app view is 2 MiB at most.*src\/texts\/big\.txt \(2500000 bytes\)/)
+    await expect(build(folder)).rejects.toThrow(/^The view page is \d+ bytes built, and an in-app view is 8 MiB at most.*src\/texts\/big\.txt \(9000000 bytes\)/)
   })
 })
