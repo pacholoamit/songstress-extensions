@@ -9,7 +9,7 @@ export const lesson: LessonMeta = {
   capability: 'canvas',
   elsewhere: {
     title: 'A canvas draws on the web and desktop apps',
-    text: 'Open this lesson in the web app, or in the desktop app on Windows or on macOS 13.3 or later. A phone, and an older Mac, show a line in the canvas’s place saying where it can be seen.',
+    text: 'Open this lesson in the web app, or in the desktop app on Windows, on macOS 13.3 or later, or on Linux with WebKitGTK 2.46 or later. A phone, and an older Mac or Linux, show a line in the canvas’s place saying where it can be seen.',
   },
   since: '0.1.12',
   explain: [

@@ -1,7 +1,7 @@
 // The live part: every call and hook of a side with the permission it needs,
 // found by what the person types; a press on one says who grants it. Under
-// it, what Playground itself asks for, with the reason the member read and
-// where each stands for them (stands.tsx).
+// it, what Playground itself asks for, with the reason the member read, where
+// each stands for them, and the way to what they allow (stands.tsx).
 
 import { PERMISSIONS } from 'songstress/manifest'
 import { Section, Segmented, Stack, Text, TextInput, useState } from 'songstress/ui'

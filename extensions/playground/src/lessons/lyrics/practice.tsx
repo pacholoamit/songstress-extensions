@@ -12,8 +12,8 @@ export function Practice({ meet, note }: PracticeProps) {
     <TryIt>
       <Example
         onRead={(lyrics) => {
+          note(0, lyrics?.synced ? '' : lyrics ? 'These lyrics are plain: try another song' : 'This song has none: try another')
           if (lyrics?.synced) meet(0)
-          else note(0, lyrics ? 'These lyrics are plain: try another song' : 'This song has none: try another')
         }}
         onSung={() => meet(1)}
       />

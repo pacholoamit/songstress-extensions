@@ -45,6 +45,13 @@ it('tells each panel its page, and keeps where it was drawn once', async () => {
   expect(server.again).toBe(server.writes)
 })
 
+it('is told a playlist by its id alone where it may not read it, and says so', async () => {
+  vi.resetModules()
+  host = await serverHost()
+  const [whole, byId] = [await host.mount('panel', 'practice-playlist', { playlist: { id: 'p1', name: 'Late night' } }), await host.mount('panel', 'practice-playlist', { playlist: { id: 'p1' } })]
+  expect([wordsOf(whole.tree)[0], wordsOf(byId.tree)[0]]).toEqual(['A panel on playlist, told Late night', 'A panel on playlist, told p1'])
+})
+
 it('tells a panel nothing on Home', async () => {
   vi.resetModules()
   host = await serverHost()

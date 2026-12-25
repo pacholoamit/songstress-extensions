@@ -7,9 +7,9 @@ export const lesson: LessonMeta = {
   covers: ['API_PERMISSIONS', 'PERMISSIONS', 'HOOK_PERMISSIONS', 'manifest:permissions', 'host.permissions'],
   runs: { web: true, desktop: true, phone: true, store: false },
   explain: [
-    'Nothing is allowed until a person allows it. The manifest asks for each permission with a reason in plain words. The admin allows them for the server, and each member says yes to what concerns their own listening.',
-    'A call whose permission the manifest does not ask for fails with `permission-denied`. `songstress check` names it before that: `PERMISSION_REQUIRED`, or `PERMISSION_UNUSED` for one asked for and never used.',
-    '`host.permissions()` answers where each stands: `granted`, `ask-member` or `ask-admin`. Type a call below and press it to see who allows it.',
+    'Nothing is allowed until a person allows it. The manifest asks for each, with a plain reason. The admin allows them for the server; each member says yes to their own listening, library and player.',
+    'A call whose permission the manifest lacks fails with `permission-denied`; `songstress check` says so first (`PERMISSION_REQUIRED`, or `PERMISSION_UNUSED` for one never used). A yes holds when an update changes a reason; members see both.',
+    '`host.permissions()` answers where each stands: `granted`, `ask-member` or `ask-admin`. For `ask-member`, `{ extension: \'privacy\' }` opens where they say yes.',
   ],
   do: [{ text: 'Find a call that needs nothing.' }, { text: 'Find a call the admin allows.' }, { text: 'Find a call each member allows.' }],
   code: [
@@ -18,6 +18,7 @@ export const lesson: LessonMeta = {
   ],
   docs: [
     { title: 'Permissions', path: '/docs/develop/permissions' },
+    { title: 'Where a permission stands', path: '/docs/develop/permissions#where-a-permission-stands' },
     { title: 'Every call and its permission', path: '/docs/develop/api#every-call-and-its-permission' },
   ],
   test: [

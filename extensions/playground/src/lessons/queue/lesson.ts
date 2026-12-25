@@ -9,7 +9,7 @@ export const lesson: LessonMeta = {
   runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
-    '`queue.get` and `onQueueChange` read what is to come. With `player.control`, `queue.add` puts songs next or last at any time; `move`, `remove` and `clear` change the order only right after a person pressed something of yours, and each names the song it means. The song playing plays on.',
+    '`queue.get` and `onQueueChange` read what is to come. With the member’s own yes to `player.control`, `queue.add` puts songs next or last at any time; `move`, `remove` and `clear` change the order only right after a person pressed something of yours, and each names the song it means. The song playing plays on.',
     'A button’s `queue` action has the app add songs as its own Add to queue does. Here the lesson changes only the two songs it added.',
   ],
   do: [

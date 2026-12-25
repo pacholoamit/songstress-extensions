@@ -18,15 +18,15 @@ const KINDS: { value: Kind; title: string }[] = [
   { value: 'detail', title: 'Detail' },
 ]
 
-const COUNTED = ['', 'One of three kinds opened', 'Two of three kinds opened']
+const COUNTED = ['', 'One of three kinds opened', 'Two of three kinds opened', 'Three of three kinds opened']
 
 export function Practice({ meet, note }: PracticeProps) {
   const [kind, setKind] = useState<Kind>('list')
   const [seen] = useStored<Seen | null>(scratchKey('screens'), null)
   const opened = seen?.kinds ?? []
   useEffect(() => {
+    note(0, COUNTED[Math.min(opened.length, 3)] ?? '')
     if (opened.length >= 3) meet(0)
-    else if (opened.length > 0) note(0, COUNTED[opened.length] ?? '')
     if (seen?.more) meet(1)
   }, [seen])
   const knobs = <Segmented label="Kind" value={kind} options={KINDS} onChange={(value) => setKind(value as Kind)} />

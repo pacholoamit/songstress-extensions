@@ -20,20 +20,10 @@ import { walk, type WalkOptions } from '../walk'
 
 const MEMBER = 'member'
 
-/** The members the Members lesson reads: the mock answers neither users.list nor users.get. */
-const MEMBERS = [
-  { id: 'u1', name: 'Ana' },
-  { id: 'u2', name: 'Reyna' },
-]
-
-/** What a live part's walk needs of the mock server beyond Playground's manifest, by lesson. */
+/** What a live part's walk needs of the mock server beyond Playground's manifest, by lesson: the server's members,
+ * for the Members lesson to read. */
 const HOSTS: Readonly<Record<string, Omit<MockHostOptions, 'manifest' | 'side'>>> = {
-  users: {
-    answers: {
-      'users.list': () => MEMBERS,
-      'users.get': (id: string) => MEMBERS.find((member) => member.id === id) ?? null,
-    },
-  },
+  users: { library: { users: [{ id: 'u1', name: 'Ana' }, { id: 'u2', name: 'Reyna' }] } },
 }
 
 /** What the person does in Songstress itself, played on the mock server. */

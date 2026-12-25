@@ -20,8 +20,9 @@ export const lesson: LessonMeta = {
   runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.14',
   explain: [
-    'With `player.control`, client code asks this device’s player what its own controls do: play, pause, seek, skip, shuffle, repeat and volume. `playSongs` plays songs in place of the queue right after a person pressed something of yours, or into a queue with no song; never over a paused one.',
-    'The player is the person’s. Change what a control’s words say, and put their settings back. Here practice songs play only when nothing is in the player, and the volume stays yours.',
+    'Each member says yes to `player.control` for their own player. Ask `host.permissions()` where that stands before you offer a control; `{ extension: \'privacy\' }` leads to the yes.',
+    'Client code then asks the player for what its own controls do. `playSongs` replaces the queue right after a person pressed something of yours, or a queue with no song; never a paused one.',
+    'Put their settings back. Here practice songs play only when nothing is in the player, and the volume stays yours.',
   ],
   do: [
     { text: 'Change shuffle or repeat, then put them back.' },
@@ -33,6 +34,7 @@ export const lesson: LessonMeta = {
     { tab: 'songstress.json', file: 'piece.json' },
   ],
   docs: [
+    { title: 'Where a permission stands', path: '/docs/develop/permissions#where-a-permission-stands' },
     { title: 'The player, asked', path: '/docs/develop/data#the-player-asked' },
     { title: 'The player and the queue', path: '/docs/develop/api#the-player-and-the-queue' },
   ],

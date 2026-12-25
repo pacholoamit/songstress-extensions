@@ -17,7 +17,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const BANNED = /\b(simply|just|easy|easily|powerful|seamless(ly)?|unlock|leverage|elevate|magic(al)?)\b/i
 
 /** Proper names a title or a row may carry inside a sentence. */
-const PROPER = new Set(['Songstress', "Songstress's", 'Playground', 'JSX', 'API', 'Mac', 'macOS', 'Return', 'Activity', 'Settings', 'Manage'])
+const PROPER = new Set(['Songstress', "Songstress's", 'Playground', 'JSX', 'API', 'Mac', 'macOS', 'Return', 'Activity', 'Settings', 'Manage', 'Privacy'])
 
 /** The docs pages a lesson may point to (songstress.app/docs/develop/...). */
 const DOCS_PAGES = new Set(
@@ -97,8 +97,8 @@ function sentenceCase(text: string): boolean {
 /** The pages' own words, those made from a number or a reason too; the command Finish shows is code, not a sentence. */
 const shared: string[] = [
   ...[...Object.values(WORDS), ...Object.values(NEEDS)].flatMap((value) => (typeof value === 'string' && value !== WORDS.createCommand ? [value] : [])),
-  WORDS.heroText(87),
-  WORDS.guideHeroText(87),
+  WORDS.heroText(90),
+  WORDS.guideHeroText(90),
   NEEDS.memberText('A reason.'),
   NEEDS.adminText('A reason.'),
 ]

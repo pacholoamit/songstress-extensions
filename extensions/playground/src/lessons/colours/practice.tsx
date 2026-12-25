@@ -14,9 +14,8 @@ export function Practice({ meet, note }: PracticeProps) {
   const onRead = (read: Read) => {
     if (read.refused) return meet(1)
     if (FORMS.includes(read.form)) forms.current.add(read.form)
-    if (forms.current.size === FORMS.length) return meet(0)
     note(0, `${forms.current.size} of ${FORMS.length} forms`)
-    return undefined
+    return forms.current.size === FORMS.length ? meet(0) : undefined
   }
   return (
     <TryIt>

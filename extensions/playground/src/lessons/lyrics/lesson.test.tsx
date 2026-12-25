@@ -2,7 +2,7 @@ import type { Lyrics, PlayerState, Song } from 'songstress/client'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext, PHONE } from '../../kit/testing'
-import { showsDone, wordsOf } from '../../kit/tree'
+import { named, showsDone, wordsOf } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 
@@ -50,5 +50,9 @@ it('says when a song’s lyrics are plain, on a phone too', async () => {
   const { page, plays } = await lessonPage(lessonContext('lyrics', PHONE))
   await walk(page, [{ app: 'play' }, { expect: 'text', text: 'Kiss, plain' }, { expect: 'text', text: 'These lyrics are plain: try another song' }], { app: { play: plays(OTHER) } })
   expect(wordsOf(page.tree)).not.toContain('Sung now')
+  // Another song has synced ones: the hint goes with the step it was for.
+  await walk(page, [{ app: 'play' }], { app: { play: plays(SONG) } })
+  await page.until(({ tree }) => (named(tree, 'do-1')?.leading as { tone?: string } | undefined)?.tone === 'success')
+  expect(named(page.tree, 'do-1')?.subtitle).toBeUndefined()
   await page.unmount()
 })

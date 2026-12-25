@@ -1,4 +1,4 @@
-import { type PlayerState, type Song, SongstressError } from 'songstress/client'
+import type { PlayerState, Song } from 'songstress/client'
 import type { MockHost, MockHostOptions } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext, PHONE } from '../../kit/testing'
@@ -7,9 +7,8 @@ import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 
 // The lesson walked as a person takes it. The person uses the app's own
-// controls, and the app tells the lesson with its hooks: the test plays them.
-// The mock player does not tell its own changes as hooks (an SDK testing
-// gap), so the test does.
+// controls, and the app tells the lesson with its hooks: the test tells them,
+// as the lesson itself asks the player for nothing.
 
 let host: MockHost | undefined
 
@@ -48,16 +47,7 @@ it('hears a skip, the volume and the progress, on a phone too', async () => {
 })
 
 it('says nothing is told while the member listens privately', async () => {
-  // The mock player answers getState to a member listening privately (an SDK
-  // testing gap): the test answers as the app does.
-  const app = clientHost({
-    player: { queue: [SONG], index: 0, playing: true },
-    answers: {
-      'player.getState': () => {
-        throw new SongstressError('not-available', 'You listen privately.')
-      },
-    },
-  })
+  const app = clientHost({ player: { queue: [SONG], index: 0, playing: true }, library: { privately: ['member'] } })
   host = app
   vi.resetModules()
   await import('../../client')

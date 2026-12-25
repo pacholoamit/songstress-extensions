@@ -19,6 +19,3 @@ export function Counter({ onCount }: {
   )
 }
 // #endregion
-
-/** The command that runs its test, from the official repository's root. */
-export const TEST_COMMAND = 'pnpm vitest run extensions/playground/src/lessons/mount/counter'

@@ -43,17 +43,30 @@ it('starts the job for the member, and runs it in three slices', async () => {
   expect(kept).toEqual([{ slice: 0 }, { slice: 1 }, { slice: 2 }, { slice: 3 }])
 })
 
-it('tells a member whose start another member’s run answered that it is ahead of theirs', async () => {
+it('runs for each member who starts it, and once for a member who starts it twice', async () => {
   vi.resetModules()
-  // Songstress answers a start while the job's run is going with that run's id.
-  host = await serverHost({ answers: { 'jobs.start': () => 'run-1' } })
-  await host.run('jobs-start', undefined, { userId: 'ana', source: 'action' })
-  const second = await host.run('jobs-start', undefined, { userId: 'bo', source: 'action' })
-  expect(second).toEqual({ action: { type: 'toast', message: 'Another run is ahead' } })
-  expect(await songstress.storage.get('lesson/jobs', { userId: 'bo' })).toEqual({ slice: 0, ahead: true })
-  expect(await songstress.storage.get('lesson/jobs', { userId: 'ana' })).toEqual({ slice: 0 })
-  // Ana, starting again her own run, is not told so.
-  expect(await host.run('jobs-start', undefined, { userId: 'ana', source: 'action' })).toEqual({ action: { type: 'toast', message: 'Started' } })
+  host = await serverHost()
+  for (const userId of ['ana', 'bo', 'ana']) {
+    expect(await host.run('jobs-start', undefined, { userId, source: 'action' })).toEqual({ action: { type: 'toast', message: 'Started' } })
+  }
+  expect(host.started).toMatchObject([
+    { job: 'jobs-practice', userId: 'ana' },
+    { job: 'jobs-practice', userId: 'bo' },
+  ])
+  await host.runJob('jobs-practice', { userId: 'ana' })
+  expect(await songstress.storage.get('lesson/jobs', { userId: 'ana' })).toEqual({ slice: 1 })
+  expect(await songstress.storage.get('lesson/jobs', { userId: 'bo' })).toEqual({ slice: 0 })
+})
+
+it('goes again from its first slice when its member starts it while it is under way', async () => {
+  vi.resetModules()
+  host = await serverHost()
+  await host.run('jobs-start', undefined, { source: 'action' })
+  await host.runJob('jobs-practice', { userId: 'member' })
+  await host.run('jobs-start', undefined, { source: 'action' })
+  expect(await read()).toEqual({ slice: 0 })
+  expect((await host.runJob('jobs-practice', { userId: 'member' })).again).toEqual({ after: '2s' })
+  expect(await read()).toEqual({ slice: 1 })
 })
 
 it('keeps nothing on a start the admin has not allowed jobs for, so the page shows no start that never came', async () => {
@@ -97,16 +110,5 @@ it('is not done while the job is under way', async () => {
   const page = await lessonPage(2)
   await walk(page, [{ press: 'Start the practice job' }, { expect: 'text', text: 'Slice 2 of 3' }], { host })
   expect(showsDone(page.tree)).toBe(false)
-  await page.unmount()
-})
-
-it('says so on the page when another member’s run is ahead', async () => {
-  const app = clientHost()
-  host = app
-  vi.resetModules()
-  await import('../../client')
-  const page = await app.mount('page', 'lesson', lessonContext('jobs'))
-  await app.setStored('lesson/jobs', { slice: 0, ahead: true })
-  await walk(page, [{ expect: 'text', text: 'Another member’s run is ahead: start again when it ends' }])
   await page.unmount()
 })

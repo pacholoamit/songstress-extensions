@@ -4,6 +4,13 @@ import { songstress } from 'songstress/client'
 
 const { queue } = songstress
 
+// The queue's changes are each member's own yes, as the player's are: ask
+// where it stands before you offer one.
+export async function mayChange() {
+  const stands = await songstress.host.permissions()
+  return stands['player.control'] === 'granted'
+}
+
 // What is to come, and each change to it, however it was made.
 export const readQueue = () => queue.get()
 export const onQueue = (heard: (now: QueueState) => void) =>

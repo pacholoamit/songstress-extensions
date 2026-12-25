@@ -1,16 +1,15 @@
 import type { QueueState, Song } from 'songstress/client'
 import type { MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
-import { clientHost, lessonContext, PHONE } from '../../kit/testing'
+import { allBut, clientHost, lessonContext, PHONE } from '../../kit/testing'
 import { showsDone, wordsOf } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 
 // The lesson walked as a person takes it, on a mock app whose player plays a
 // song of the person's own, with one more of theirs to come. The lesson
-// changes only the songs it added. The mock player tells no onQueueChange
-// (an SDK testing gap): the lesson reads the queue again after each ask, and
-// the test tells a change made elsewhere.
+// changes only the songs it added. A change made elsewhere in the app the test
+// tells with onQueueChange.
 
 let host: MockHost | undefined
 
@@ -56,5 +55,17 @@ it('hears a change made elsewhere, and offers the app’s own add, on a phone to
   const elsewhere: QueueState = { songs: [THEIRS[0] as Song, ...SONGS, THEIRS[1] as Song], index: 0 }
   await app.emit('onQueueChange', elsewhere)
   await walk(page, [{ expect: 'text', text: '4 songs to come' }])
+  await page.unmount()
+})
+
+it('offers no change before the member said yes to it', async () => {
+  const app = clientHost({ library: { songs: [...SONGS, ...THEIRS] }, player: { queue: THEIRS, index: 0, playing: true } })
+  host = app
+  app.setGranted(allBut('player.control'), { userId: 'member' })
+  vi.resetModules()
+  await import('../../client')
+  const page = await app.mount('page', 'lesson', lessonContext('queue'))
+  await walk(page, [{ expect: 'text', text: 'This lesson needs your yes' }, { expect: 'text', text: 'This part runs once the permission above is allowed.' }])
+  expect(wordsOf(page.tree)).not.toContain('Add two practice songs to play next')
   await page.unmount()
 })

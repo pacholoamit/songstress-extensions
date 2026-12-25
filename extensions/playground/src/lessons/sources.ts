@@ -55,6 +55,8 @@ import storageCode0 from './storage/example.tsx?raw'
 import storageCode1 from './storage/count.tsx?raw'
 import storageCode2 from './storage/server.ts?raw'
 import storageCode3 from './storage/piece.json?raw'
+import offlineCode0 from './offline/example.tsx?raw'
+import offlineCode1 from './offline/offline.test.tsx?raw'
 import serverOnceCode0 from './server-once/server.tsx?raw'
 import serverOnceCode1 from './server-once/example.tsx?raw'
 import serverOnceCode2 from './server-once/piece.json?raw'
@@ -82,7 +84,8 @@ import noticesCode1 from './notices/server.ts?raw'
 import noticesCode2 from './notices/piece.json?raw'
 import askingCode0 from './asking/example.tsx?raw'
 import askingCode1 from './asking/server.ts?raw'
-import askingCode2 from './asking/piece.json?raw'
+import askingCode2 from './asking/asking.test.tsx?raw'
+import askingCode3 from './asking/piece.json?raw'
 import overlaysCode0 from './overlays/server.ts?raw'
 import overlaysCode1 from './overlays/example.tsx?raw'
 import overlaysCode2 from './overlays/overlay.test.ts?raw'
@@ -106,7 +109,12 @@ import serverHooksCode1 from './server-hooks/example.tsx?raw'
 import serverHooksCode2 from './server-hooks/piece.json?raw'
 import lifecycleCode0 from './lifecycle/server.ts?raw'
 import lifecycleCode1 from './lifecycle/example.tsx?raw'
-import lifecycleCode2 from './lifecycle/piece.json?raw'
+import lifecycleCode2 from './lifecycle/lifecycle.test.ts?raw'
+import lifecycleCode3 from './lifecycle/piece.json?raw'
+import crashesCode0 from './crashes/server.ts?raw'
+import crashesCode1 from './crashes/slices.test.ts?raw'
+import crashesCode2 from './crashes/example.tsx?raw'
+import crashesCode3 from './crashes/piece.json?raw'
 import jobsCode0 from './jobs/server.ts?raw'
 import jobsCode1 from './jobs/example.tsx?raw'
 import jobsCode2 from './jobs/piece.json?raw'
@@ -158,7 +166,8 @@ import providerMetadataCode1 from './provider-metadata/piece.json?raw'
 import providerScrobbleCode0 from './provider-scrobble/server.ts?raw'
 import providerScrobbleCode1 from './provider-scrobble/piece.json?raw'
 import providerPlayCode0 from './provider-play/server.ts?raw'
-import providerPlayCode1 from './provider-play/piece.json?raw'
+import providerPlayCode1 from './provider-play/play.test.ts?raw'
+import providerPlayCode2 from './provider-play/piece.json?raw'
 import themesCode0 from './themes/playground.json?raw'
 import themesCode1 from './themes/client.ts?raw'
 import themesCode2 from './themes/example.tsx?raw'
@@ -169,6 +178,9 @@ import settingsCode0 from './settings/example.tsx?raw'
 import settingsCode1 from './settings/client.ts?raw'
 import settingsCode2 from './settings/server.ts?raw'
 import settingsCode3 from './settings/piece.json?raw'
+import requiredCode0 from './required/sync.json?raw'
+import requiredCode1 from './required/sync.ts?raw'
+import requiredCode2 from './required/sync.test.ts?raw'
 import signInCode0 from './sign-in/server.ts?raw'
 import signInCode1 from './sign-in/example.tsx?raw'
 import signInCode2 from './sign-in/piece.json?raw'
@@ -225,6 +237,7 @@ export const SOURCES: Readonly<Record<string, Readonly<Record<string, string>>>>
   stores: { 'example.tsx': storesCode0, 'store.ts': storesCode1 },
   stored: { 'example.tsx': storedCode0, 'server.ts': storedCode1, 'piece.json': storedCode2 },
   storage: { 'example.tsx': storageCode0, 'count.tsx': storageCode1, 'server.ts': storageCode2, 'piece.json': storageCode3 },
+  offline: { 'example.tsx': offlineCode0, 'offline.test.tsx': offlineCode1 },
   'server-once': { 'server.tsx': serverOnceCode0, 'example.tsx': serverOnceCode1, 'piece.json': serverOnceCode2 },
   pages: { 'example.tsx': pagesCode0, 'server.ts': pagesCode1, 'piece.json': pagesCode2 },
   screens: { 'kinds.ts': screensCode0, 'example.tsx': screensCode1 },
@@ -234,14 +247,15 @@ export const SOURCES: Readonly<Record<string, Readonly<Record<string, string>>>>
   menus: { 'example.tsx': menusCode0, 'server.ts': menusCode1, 'piece.json': menusCode2 },
   context: { 'example.tsx': contextCode0, 'keys.ts': contextCode1, 'server.ts': contextCode2, 'piece.json': contextCode3 },
   notices: { 'example.tsx': noticesCode0, 'server.ts': noticesCode1, 'piece.json': noticesCode2 },
-  asking: { 'example.tsx': askingCode0, 'server.ts': askingCode1, 'piece.json': askingCode2 },
+  asking: { 'example.tsx': askingCode0, 'server.ts': askingCode1, 'asking.test.tsx': askingCode2, 'piece.json': askingCode3 },
   overlays: { 'server.ts': overlaysCode0, 'example.tsx': overlaysCode1, 'overlay.test.ts': overlaysCode2, 'piece.json': overlaysCode3 },
   canvas: { 'example.tsx': canvasCode0, 'webgl.tsx': canvasCode1 },
   views: { 'example.tsx': viewsCode0, 'scope.ts': viewsCode1, 'scope.html': viewsCode2, 'scope.test.ts': viewsCode3, 'weigh.ts': viewsCode4, 'piece.json': viewsCode5 },
   live: { 'example.tsx': liveCode0, 'server.ts': liveCode1, 'piece.json': liveCode2 },
   commands: { 'example.tsx': commandsCode0, 'server.ts': commandsCode1, 'piece.json': commandsCode2 },
   'server-hooks': { 'server.ts': serverHooksCode0, 'example.tsx': serverHooksCode1, 'piece.json': serverHooksCode2 },
-  lifecycle: { 'server.ts': lifecycleCode0, 'example.tsx': lifecycleCode1, 'piece.json': lifecycleCode2 },
+  lifecycle: { 'server.ts': lifecycleCode0, 'example.tsx': lifecycleCode1, 'lifecycle.test.ts': lifecycleCode2, 'piece.json': lifecycleCode3 },
+  crashes: { 'server.ts': crashesCode0, 'slices.test.ts': crashesCode1, 'example.tsx': crashesCode2, 'piece.json': crashesCode3 },
   jobs: { 'server.ts': jobsCode0, 'example.tsx': jobsCode1, 'piece.json': jobsCode2 },
   routes: { 'server.ts': routesCode0, 'example.tsx': routesCode1, 'piece.json': routesCode2 },
   network: { 'server.ts': networkCode0, 'example.tsx': networkCode1, 'piece.json': networkCode2 },
@@ -262,10 +276,11 @@ export const SOURCES: Readonly<Record<string, Readonly<Record<string, string>>>>
   'provider-lyrics': { 'server.ts': providerLyricsCode0, 'piece.json': providerLyricsCode1 },
   'provider-metadata': { 'server.ts': providerMetadataCode0, 'piece.json': providerMetadataCode1 },
   'provider-scrobble': { 'server.ts': providerScrobbleCode0, 'piece.json': providerScrobbleCode1 },
-  'provider-play': { 'server.ts': providerPlayCode0, 'piece.json': providerPlayCode1 },
+  'provider-play': { 'server.ts': providerPlayCode0, 'play.test.ts': providerPlayCode1, 'piece.json': providerPlayCode2 },
   themes: { 'playground.json': themesCode0, 'client.ts': themesCode1, 'example.tsx': themesCode2, 'file.tsx': themesCode3, 'piece.json': themesCode4 },
   colours: { 'example.tsx': coloursCode0 },
   settings: { 'example.tsx': settingsCode0, 'client.ts': settingsCode1, 'server.ts': settingsCode2, 'piece.json': settingsCode3 },
+  required: { 'sync.json': requiredCode0, 'sync.ts': requiredCode1, 'sync.test.ts': requiredCode2 },
   'sign-in': { 'server.ts': signInCode0, 'example.tsx': signInCode1, 'piece.json': signInCode2 },
   secrets: { 'server.ts': secretsCode0, 'example.tsx': secretsCode1, 'piece.json': secretsCode2 },
   'mock-host': { 'greet.test.ts': mockHostCode0, 'server.ts': mockHostCode1, 'example.tsx': mockHostCode2 },

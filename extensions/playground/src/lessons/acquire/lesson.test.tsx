@@ -1,7 +1,7 @@
 import { createMockHost, type MockHost } from 'songstress/testing'
 import { afterEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext, PHONE } from '../../kit/testing'
-import { showsDone } from '../../kit/tree'
+import { named, showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 import { findItForMe } from './find'
@@ -36,6 +36,9 @@ it('wants a title and an artist, on a phone too', async () => {
   await walk(page, [{ type: 'Artist', text: ' ' }, { press: 'Copy the call' }, { expect: 'text', text: 'A song needs a title and an artist' }])
   expect(showsDone(page.tree)).toBe(false)
   expect(host.calls.some((call) => call.member === 'library.acquire')).toBe(false)
+  // Written whole, the hint goes with the step it was for.
+  await walk(page, [{ type: 'Artist', text: 'John Coltrane' }, { press: 'Copy the call' }, { expect: 'done' }])
+  expect(named(page.tree, 'do-1')?.subtitle).toBeUndefined()
   await page.unmount()
 })
 

@@ -10,7 +10,7 @@ export const lesson: LessonMeta = {
   runs: { web: true, desktop: true, phone: true, store: true },
   explain: [
     'A route answers your own programs with JSON. Declare its `id`, `method` and `path`, where a `:name` part is read from `request.params`, and give it a handler with `routes.register`.',
-    'Songstress serves it under `/api/songstress/extensions/v1/routes/`, then your id and the path, only to a member signed in to the server: `request.userId` is the member the session names. A handler has 15 seconds; a body is 256 KiB at most, an answer 512 KiB.',
+    'Songstress serves it under `/api/songstress/extensions/v1/routes/`, then your id and the path, only to a member signed in to the server: `request.userId` is the member the session names. A handler has 15 seconds; a body is 1 MiB at most, an answer 1,000 KiB.',
   ],
   do: [{ text: 'Copy the command with your name in it.' }, { text: 'Run it in a terminal, signed in to your server.' }],
   code: [

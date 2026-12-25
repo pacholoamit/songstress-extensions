@@ -9,7 +9,7 @@ export const lesson: LessonMeta = {
   explain: [
     'A command is declared in the manifest, with an `id`, a `title` and `run`: the entry that holds it. Code gives it a handler with `commands.register`. Menus, buttons and forms run it by id.',
     'Client code runs one with `commands.execute`, and gets back the `value` the handler left. When a person’s press runs it, the app carries out the `action` it left instead.',
-    'The handler is told who ran it and how: its `CommandContext` has the `userId` and the `source`.',
+    'The handler is told who ran it and how: `userId` and `source`. Register an id twice, and the newer handler answers; the log says so once.',
   ],
   do: [{ text: 'Add the two numbers from code.' }, { text: 'Add them again by the button’s action.' }],
   code: [

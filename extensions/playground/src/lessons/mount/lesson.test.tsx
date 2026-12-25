@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext } from '../../kit/testing'
 import { showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
-import { TEST_COMMAND } from './counter'
+import { TEST } from './example'
 import { lesson } from './lesson'
 
 // The lesson walked as a person takes it, on a mock app.
@@ -22,7 +22,7 @@ async function lessonPage() {
 it('is done once the counter was pressed three times and the test’s command copied', async () => {
   const page = await lessonPage()
   await walk(page, lesson.test.slice(0, 4), { host })
-  expect(await page.press('Copy the test’s command')).toEqual({ type: 'copy', text: TEST_COMMAND })
+  expect(await page.press('Copy the test’s command')).toEqual({ type: 'copy', text: TEST })
   await walk(page, [{ expect: 'text', text: 'Counted 3' }, ...lesson.test.slice(5)], { host })
   await page.unmount()
 })

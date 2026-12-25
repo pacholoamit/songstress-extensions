@@ -19,7 +19,7 @@ export const lesson: LessonMeta = {
     'ui.views.post',
     'contributes:views',
     'openView',
-    ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'close'].map((member) => `testing:OpenedView.${member}`),
+    ...['element', 'patches', 'canvases', 'click', 'type', 'send', 'draw', 'subscribe', 'until', 'close'].map((member) => `testing:OpenedView.${member}`),
   ],
   runs: { web: true, desktop: true, phone: false, store: false },
   capability: 'inAppViews',

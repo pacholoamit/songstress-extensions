@@ -1,16 +1,17 @@
 // The live part: shuffle and repeat changed and put back as they were, and
 // three practice songs played only into a player with nothing in it, with
-// controls shown only while one of them is the song playing. Shuffle or
-// repeat put back meets the first row; the practice songs played, the second;
-// one of their controls pressed, the third.
+// controls shown only while one of them is the song playing. Until the member
+// said yes to player.control it offers none of them: the callout above leads
+// to the yes. Shuffle or repeat put back meets the first row; the practice
+// songs played, the second; one of their controls pressed, the third.
 
 import { type RepeatMode, songstress } from 'songstress/client'
-import { Button, HStack, Segmented, Stack, Switch, Text, useEffect, usePlayer, useState } from 'songstress/ui'
+import { Button, HStack, Segmented, Stack, Switch, Text, useAsync, useEffect, usePlayer, useState } from 'songstress/ui'
 import { refusedFor } from '../../kit/grants'
 import { NotYet } from '../../kit/Needs'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
-import { CONTROLS, type Kept, playPractice, putBack, setRepeat, setShuffle } from './example'
+import { CONTROLS, type Kept, mayControl, playPractice, putBack, setRepeat, setShuffle } from './example'
 
 const REPEATS: { value: RepeatMode; title: string }[] = [
   { value: 'off', title: 'Off' },
@@ -33,6 +34,7 @@ function useModes(): Partial<Kept> {
 }
 
 export function Practice({ meet }: PracticeProps) {
+  const may = useAsync(mayControl, [])
   const player = usePlayer()
   const modes = useModes()
   const [kept, setKept] = useState<Kept | undefined>(undefined)
@@ -72,8 +74,15 @@ export function Practice({ meet }: PracticeProps) {
   const control = (name: keyof typeof CONTROLS) => async () => {
     if (await ask(CONTROLS[name])) meet(2)
   }
+  if (refused || may.data === false) {
+    return (
+      <TryIt>
+        <NotYet />
+      </TryIt>
+    )
+  }
   // Until the player answered, nothing is offered: what it held is what “put back” restores.
-  if (!player) {
+  if (!player || may.loading) {
     return (
       <TryIt>
         <Text tone="muted">Reading the player</Text>
@@ -87,13 +96,6 @@ export function Practice({ meet }: PracticeProps) {
       <Segmented label="Repeat" value={now.repeat} options={REPEATS} onChange={(mode) => change(() => setRepeat(mode as RepeatMode))} />
     </>
   )
-  if (refused) {
-    return (
-      <TryIt knobs={knobs}>
-        <NotYet />
-      </TryIt>
-    )
-  }
   return (
     <TryIt knobs={knobs}>
       <Stack gap="medium">

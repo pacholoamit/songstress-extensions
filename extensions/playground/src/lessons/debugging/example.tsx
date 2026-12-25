@@ -8,10 +8,11 @@ type Props = { onWritten?: (side: Side) => Action | undefined }
 export function Example({ onWritten }: Props) {
   const [said, setSaid] = useState<Partial<Record<Side, string>>>({})
   const here = () => {
-    // In the browser's console of the web and desktop apps, led by
-    // Playground's id. The phone apps keep it to themselves.
+    // Sent to Playground's log on the server, marked with the kind of app.
+    // Never write there what a member plays, types or keeps.
     console.log('A line from the Logs lesson, written in this app')
-    setSaid((was) => ({ ...was, app: 'Written to this app’s console.' }))
+    const line = 'Written to Playground’s log from this app.'
+    setSaid((was) => ({ ...was, app: line }))
     return onWritten?.('app')
   }
   const there = async () => {

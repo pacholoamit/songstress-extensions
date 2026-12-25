@@ -22,9 +22,9 @@ export function Practice({ meet, note }: PracticeProps) {
   const toggled = (which: Toggle, on: boolean) => {
     const seen = told[which].includes(on) ? told[which] : [...told[which], on]
     setTold({ ...told, [which]: seen })
-    if (seen.length === 2) return meet(ROW[which])
-    note(ROW[which], on ? 'On seen, now off' : 'Off seen, now on')
-    return undefined
+    const both = seen.length === 2
+    note(ROW[which], both ? 'On and off seen' : on ? 'On seen, now off' : 'Off seen, now on')
+    return both ? meet(ROW[which]) : undefined
   }
 
   const knobs = (

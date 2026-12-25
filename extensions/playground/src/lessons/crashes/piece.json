@@ -1,0 +1,5 @@
+{
+  "contributes": {
+    "commands": [{ "id": "crashes-work", "title": "Add up 300 practice songs", "run": "server" }]
+  }
+}

@@ -1,9 +1,11 @@
-import type { PermissionName } from 'songstress/client'
-import type { MockHost } from 'songstress/testing'
+import { type PermissionName, songstress } from 'songstress/client'
+import { PERMISSIONS } from 'songstress/manifest'
+import { createMockHost, type MockHost } from 'songstress/testing'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext } from '../../kit/testing'
 import { named, nodesOf, showsDone } from '../../kit/tree'
 import { walk } from '../../kit/walk'
+import { whoOf } from './example'
 import { lesson } from './lesson'
 
 // The lesson walked as a person takes it, on a mock app.
@@ -40,6 +42,15 @@ it('says what a call needs and who allows it, on either side', async () => {
   await page.unmount()
 })
 
+it('names as each member’s own what Songstress leaves to them, and nothing else', async () => {
+  host.remove()
+  const permissions = Object.fromEntries(PERMISSIONS.map((name) => [name, { reason: 'A reason.', ...(name === 'network' ? { hosts: ['example.com'] } : {}) }]))
+  host = createMockHost({ side: 'client', manifest: { permissions } })
+  host.setGranted([], { userId: 'member' })
+  const stands = await songstress.host.permissions()
+  expect(PERMISSIONS.filter((name) => whoOf(name) === 'member').sort()).toEqual(PERMISSIONS.filter((name) => stands[name] === 'ask-member').sort())
+})
+
 it('lists what Playground asks for with the reason the member read', async () => {
   const manifest = (await import('../../../songstress.json')).default
   const page = await host.mount('page', 'lesson', lessonContext('permissions'))
@@ -57,7 +68,9 @@ it('says where each permission stands for the member, as host.permissions answer
   await import('../../client')
   const page = await host.mount('page', 'lesson', lessonContext('permissions'))
   const badge = (name: string) => (named(page.tree, `asks-${name}`)?.trailing as { text?: string } | undefined)?.text
-  await vi.waitFor(() => expect(badge('storage')).toBe('Allowed'))
-  expect([badge('jobs'), badge('listening.read')]).toEqual(['Waits for your admin', 'Waits for your yes'])
+  await page.until(() => badge('storage') !== undefined)
+  expect([badge('storage'), badge('jobs')]).toEqual(['Allowed', 'Waits for your admin'])
+  expect([badge('listening.read'), badge('player.control')]).toEqual(['Waits for your yes', 'Waits for your yes'])
+  expect(await page.press('Open Privacy')).toEqual({ type: 'navigate', to: { extension: 'privacy' } })
   await page.unmount()
 })

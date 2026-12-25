@@ -19,24 +19,15 @@ songstress.jobs.register('jobs-practice', async (run) => {
   if (slice < SLICES) run.again('2s')
 })
 
-// Started for the member who pressed: the run is theirs in Activity.
+// Started for the member who pressed: the run is theirs in Activity. Another
+// member's start is a run of their own; the same member's, while theirs waits
+// or runs, is that run, which goes again from the place kept here.
 songstress.commands.register('jobs-start', async (_input, { userId }) => {
   // Without the grant, nothing is kept: no start shows that never came.
   if ((await songstress.host.permissions()).jobs !== 'granted') {
     return { action: { type: 'toast', message: 'An admin allows jobs first' } }
   }
   await songstress.storage.set(KEY, { slice: 0 }, { userId })
-  const runId = await songstress.jobs.start('jobs-practice', undefined, {
-    userId,
-  })
-  // One run at a time: while another member's runs, a start is answered
-  // with that run's id. Whose run it is, in the extension's own part.
-  const going = await songstress.storage.get<{ runId: string; userId: string }>(
-    KEY)
-  if (going?.runId === runId && going.userId !== userId) {
-    await songstress.storage.set(KEY, { slice: 0, ahead: true }, { userId })
-    return { action: { type: 'toast', message: 'Another run is ahead' } }
-  }
-  await songstress.storage.set(KEY, { runId, userId })
+  await songstress.jobs.start('jobs-practice', undefined, { userId })
   return { action: { type: 'toast', message: 'Started' } }
 })

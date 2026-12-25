@@ -7,7 +7,7 @@ export interface Finished {
 
 // #region example
 // Drawn in a box of its declared size, which the person moves; told the
-// song playing as a status item is. 60 nodes at most.
+// song playing as a status item is. 200 nodes at most.
 export const practiceOverlay = ({ song, size }: OverlayContext) => ({
   children: [
     { type: 'text' as const, style: 'heading' as const,

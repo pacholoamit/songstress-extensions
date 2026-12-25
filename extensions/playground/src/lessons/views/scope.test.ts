@@ -20,7 +20,9 @@ it('answers the person, the app and Playground', async () => {
   await view.type('name', 'Reyna')
   expect(view.element('hello')).toEqual({ text: 'Hello, Reyna', hidden: false })
   await view.click('ping')
-  expect(view.element('ping').text).toBe('Playground counted 1')
+  // Looks again at each change (view.subscribe tells them), at no clock.
+  await view.until((now) =>
+    now.element('ping').text === 'Playground counted 1')
   await view.send({ type: 'message', data: { posts: 1 } })
   expect(view.element('said').text).toBe('Posted {"posts":1}')
   expect(view.patches).toHaveLength(4)
@@ -37,9 +39,9 @@ it('answers the person, the app and Playground', async () => {
 })
 
 it('holds to what an app keeps of its markup and its theme', () => {
-  // The markup alone: of a whole document the build takes what its body
-  // holds, so a style in its head would be lost.
-  const kept = new Set<string>(VIEW_MARKUP.elements)
+  // The page's own three tags are no part of the view.
+  const page = ['html', 'head', 'body']
+  const kept = new Set<string>([...page, ...VIEW_MARKUP.elements])
   const tags = [...html.matchAll(/<([a-z][a-z0-9]*)/g)].map((tag) => tag[1])
   expect(tags.filter((tag) => !kept.has(tag ?? ''))).toEqual([])
   const tokens = new Set<string>(VIEW_TOKENS)

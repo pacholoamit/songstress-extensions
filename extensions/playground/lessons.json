@@ -41,6 +41,7 @@
     "title": "Permissions",
     "docs": [
       "/docs/develop/permissions",
+      "/docs/develop/permissions#where-a-permission-stands",
       "/docs/develop/api#every-call-and-its-permission"
     ]
   },
@@ -67,6 +68,7 @@
     "track": "start",
     "title": "Logs",
     "docs": [
+      "/docs/develop/api#your-extensions-log",
       "/docs/develop/testing#debug-on-your-own-server",
       "/docs/develop/cli"
     ]
@@ -318,6 +320,15 @@
     ]
   },
   {
+    "id": "offline",
+    "track": "state",
+    "title": "Offline",
+    "docs": [
+      "/docs/develop/state#offline",
+      "/docs/develop/state#test-it"
+    ]
+  },
+  {
     "id": "server-once",
     "track": "state",
     "title": "On the server",
@@ -463,7 +474,17 @@
     "track": "server",
     "title": "Lifecycle",
     "docs": [
-      "/docs/develop/hooks"
+      "/docs/develop/hooks",
+      "/docs/develop/api#when-your-extension-changes"
+    ]
+  },
+  {
+    "id": "crashes",
+    "track": "server",
+    "title": "When it stops",
+    "docs": [
+      "/docs/develop/api#when-your-extension-is-stopped",
+      "/docs/develop/api#limits"
     ]
   },
   {
@@ -567,6 +588,7 @@
     "track": "data",
     "title": "Asking the player",
     "docs": [
+      "/docs/develop/permissions#where-a-permission-stands",
       "/docs/develop/data#the-player-asked",
       "/docs/develop/api#the-player-and-the-queue"
     ]
@@ -680,6 +702,14 @@
     ]
   },
   {
+    "id": "required",
+    "track": "settings",
+    "title": "Required settings",
+    "docs": [
+      "/docs/develop/commands#a-setting-you-cant-do-without"
+    ]
+  },
+  {
     "id": "sign-in",
     "track": "settings",
     "title": "Sign-in",
@@ -708,6 +738,7 @@
     "track": "shipping",
     "title": "Mounting in tests",
     "docs": [
+      "/docs/develop/testing#mount-a-component",
       "/docs/develop/state#test-it"
     ]
   },
@@ -734,6 +765,7 @@
     "title": "Versions",
     "docs": [
       "/docs/develop/versions",
+      "/docs/develop/versions#the-server-and-the-app",
       "/docs/develop/versions#when-to-raise-it"
     ]
   },

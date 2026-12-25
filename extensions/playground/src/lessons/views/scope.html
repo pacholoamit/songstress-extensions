@@ -1,6 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head>
 <style>
-/* First in the markup, as here, or in scope.css beside this file. The app
-   already styles fields and buttons in its theme: this lays them out. */
+/* A page of its own: the view keeps each style of the head, first in its
+   markup, and what the body holds. A link, a meta or a title here would be
+   left out, as check says (VIEW_LEFT_OUT). The app already styles fields and
+   buttons in its theme: this lays them out. */
 main { display: grid; gap: 8px; max-width: 480px; padding: 16px; }
 h1 { margin: 0; font-size: 20px; line-height: 1.2; }
 p { margin: 0; color: var(--songstress-text-muted); }
@@ -8,6 +13,8 @@ canvas { width: 100%; height: 72px; }
 label { margin-top: 4px; font-weight: 600; }
 button { justify-self: start; margin-top: 4px; }
 </style>
+</head>
+<body>
 <main>
   <h1>Playground scope</h1>
   <p id="size">Opening</p>
@@ -18,3 +25,5 @@ button { justify-self: start; margin-top: 4px; }
   <p id="hello" hidden></p>
   <button id="ping" type="button">Tell Playground</button>
 </main>
+</body>
+</html>

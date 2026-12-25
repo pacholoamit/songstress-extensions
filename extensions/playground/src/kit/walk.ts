@@ -5,7 +5,7 @@
 
 import type { Action, CommandContext, Notice } from 'songstress/client'
 import type { MockHost, MockRouteAnswer, MockUpload, Mounted } from 'songstress/testing'
-import { liveWordsOf, named, showsDone } from './tree'
+import { liveWordsOf, named, showsDone, stillCounting } from './tree'
 import type { AppStep, Step } from './types'
 
 export interface WalkOptions {
@@ -20,8 +20,6 @@ export interface WalkOptions {
   readonly files?: Readonly<Record<string, MockUpload>>
   /** Opens what a sidebar entry opens, by its title: the page now shown. */
   readonly sidebar?: (title: string) => Promise<Mounted>
-  /** How long a `wait` or an `expect` keeps looking, at most, in milliseconds; a `wait` gives its own. */
-  readonly patience?: number
   /** Calls a route as a program outside the app does (a terminal): the test's stand-in for the server's route,
    * given the step's method and path. Left out, an `api` step calls the route on the mock host. */
   readonly route?: (method: 'GET' | 'POST', path: string) => Promise<MockRouteAnswer>
@@ -62,10 +60,10 @@ async function take(state: Walking, step: Step): Promise<void> {
   if ('upload' in step) return upload(state, step.upload)
   if ('open' in step) return open(state, step)
   if ('app' in step) return needed(state.options.app?.[step.app], `the test's app answers have no "${step.app}"`)()
-  if ('wait' in step) return until(state, () => liveWordsOf(state.page.tree).some((word) => word.includes(step.wait)), step.seconds * 1000, `"${step.wait}" never showed`)
+  if ('wait' in step) return until(page, showing(step.wait), `"${step.wait}" never showed`, step.seconds)
   if ('expect' in step) {
-    if (step.expect === 'done') return until(state, () => showsDone(state.page.tree), undefined, 'the page shows no Done')
-    return until(state, () => liveWordsOf(state.page.tree).some((word) => word.includes(step.text)), undefined, `the page never showed "${step.text}"`)
+    if (step.expect === 'done') return until(page, ({ tree }) => showsDone(tree) && stillCounting(tree).length === 0, 'the page shows no Done, or a finished row that still counts')
+    return until(page, showing(step.text), `the page never showed "${step.text}"`)
   }
   return api(state, step)
 }
@@ -83,8 +81,8 @@ async function press(state: Walking, name: string): Promise<void> {
 
 /** What the app does next with what a step answered: a notice is shown, an `invoke` is run, as on a server page.
  * The mock draws a server page again as the app does, once the commands a use of it led to end (a question's, a
- * yes's), unless one opened a page; a notice's button draws no page, so its command tells the page with ui.refresh.
- * A question a walk leaves unanswered the mock does not model: the page stays as it was, where the app draws it once. */
+ * yes's, or one closed unanswered with `host.dismiss()`), unless one opened a page; a notice's button draws no page,
+ * so its command tells the page with ui.refresh. */
 async function settle(state: Walking, action: Action | undefined): Promise<void> {
   state.last = action
   if (action?.type === 'notify') state.notice = action
@@ -146,12 +144,23 @@ async function api(state: Walking, step: Extract<Step, { api: string }>): Promis
   }
 }
 
-/** Looks again until `seen` holds, as an app shows a change that comes later. */
-async function until(state: Walking, seen: () => boolean, patience = state.options.patience ?? 2000, failed: string): Promise<void> {
-  const by = Date.now() + patience
-  while (!seen()) {
-    if (Date.now() > by) throw new Error(`${failed}. It shows: ${liveWordsOf(state.page.tree).join(' | ')}`)
-    await new Promise((resolve) => setTimeout(resolve, 20))
+/** Whether a page shows a text, in its live part or its words, never in the code it prints. */
+const showing =
+  (text: string) =>
+  ({ tree }: Mounted): boolean =>
+    liveWordsOf(tree).some((word) => word.includes(text))
+
+/** Waits for `seen` to hold of the page, told of each change by the page itself (`Mounted.until`). The seconds decide
+ * nothing but when a step that never comes fails by its own name, before the test's timeout, which names none. */
+async function until(page: Mounted, seen: (page: Mounted) => boolean, failed: string, seconds = 2): Promise<void> {
+  let late: ReturnType<typeof setTimeout> | undefined
+  const never = new Promise<never>((_resolve, reject) => {
+    late = setTimeout(() => reject(new Error(`${failed}. It shows: ${liveWordsOf(page.tree).join(' | ')}`)), seconds * 1000)
+  })
+  try {
+    await Promise.race([page.until(seen), never])
+  } finally {
+    clearTimeout(late)
   }
 }
 

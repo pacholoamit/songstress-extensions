@@ -1,0 +1,14 @@
+{
+  "contributes": {
+    "settings": [
+      {
+        "key": "account",
+        "type": "string",
+        "title": "Account",
+        "scope": "user",
+        "required": true
+      }
+    ],
+    "commands": [{ "id": "sync", "title": "Sync now", "run": "server" }]
+  }
+}

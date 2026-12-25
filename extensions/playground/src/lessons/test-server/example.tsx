@@ -1,6 +1,6 @@
 // #region example
-import type { Action } from 'songstress/client'
-import { Button, Segmented, Stack, Text, useState } from 'songstress/ui'
+import { Segmented, Stack, Text, useState } from 'songstress/ui'
+import { TestCommand } from '../../kit/TestCommand'
 import { commandFor, type Part, TESTS } from './tests'
 
 export function Example({ onCopy }: { onCopy?: (part: Part) => void }) {
@@ -12,12 +12,7 @@ export function Example({ onCopy }: { onCopy?: (part: Part) => void }) {
           { value: 'route', title: 'A route' }]}
         onChange={(value) => setPart(value as Part)} />
       <Text>{`It ${TESTS[part]}.`}</Text>
-      <Text style="code">{commandFor(part)}</Text>
-      <Button title="Copy the test’s command" icon="copy"
-        onPress={(): Action => {
-          onCopy?.(part)
-          return { type: 'copy', text: commandFor(part) }
-        }} />
+      <TestCommand command={commandFor(part)} onCopy={() => onCopy?.(part)} />
     </Stack>
   )
 }

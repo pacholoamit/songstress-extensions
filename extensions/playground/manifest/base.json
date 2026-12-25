@@ -3,16 +3,16 @@
   "manifestVersion": 1,
   "id": "songstress.playground",
   "name": "Playground",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Learn to build Songstress extensions in short lessons, one part of the SDK at a time, each with the code that runs it.",
   "engines": {
-    "songstress": "^0.1.17"
+    "songstress": "^0.1.18"
   },
   "license": "MIT",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
   "support": "https://github.com/pacholoamit/songstress-extensions/issues",
   "about": [
-    "Playground teaches you to build Songstress extensions, inside Songstress. Its 87 short lessons, in 12 tracks, cover every part of the SDK an extension uses: components, controls and forms, state, the surfaces an extension adds to the apps, the server, Songstress's data, providers, themes, settings and sign-in, and testing and shipping.",
+    "Playground teaches you to build Songstress extensions, inside Songstress. Its 90 short lessons, in 12 tracks, cover every part of the SDK an extension uses: components, controls and forms, state, the surfaces an extension adds to the apps, the server, Songstress's data, providers, themes, settings and sign-in, and testing and shipping.",
     "Each lesson explains one part in a few lines, runs it live on the page, and shows the code that runs it, as it is in the extension's repository, with a button that copies it. It asks one to three things of you, such as a press, a choice or a line to type, checks each one as you do it, and marks the lesson \"Done\".",
     "Lessons run in place in the apps that run extension code: the web app, the desktop apps, and phone builds that are not from an app store. Canvas, overlays and in-app views need a computer, and their lessons say where to open them. In other apps, Playground opens as a guide your server draws, with every lesson's words and 12 lessons you can try there.",
     "Your progress is kept for you and follows you to every device. \"Reset my progress\", on the course's home, starts it again."

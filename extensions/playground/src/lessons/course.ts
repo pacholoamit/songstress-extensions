@@ -37,6 +37,7 @@ import { lesson as asyncLesson } from './async/lesson'
 import { lesson as storesLesson } from './stores/lesson'
 import { lesson as storedLesson } from './stored/lesson'
 import { lesson as storageLesson } from './storage/lesson'
+import { lesson as offlineLesson } from './offline/lesson'
 import { lesson as serverOnceLesson } from './server-once/lesson'
 import { lesson as pagesLesson } from './pages/lesson'
 import { lesson as screensLesson } from './screens/lesson'
@@ -54,6 +55,7 @@ import { lesson as liveLesson } from './live/lesson'
 import { lesson as commandsLesson } from './commands/lesson'
 import { lesson as serverHooksLesson } from './server-hooks/lesson'
 import { lesson as lifecycleLesson } from './lifecycle/lesson'
+import { lesson as crashesLesson } from './crashes/lesson'
 import { lesson as jobsLesson } from './jobs/lesson'
 import { lesson as routesLesson } from './routes/lesson'
 import { lesson as networkLesson } from './network/lesson'
@@ -78,6 +80,7 @@ import { lesson as providerPlayLesson } from './provider-play/lesson'
 import { lesson as themesLesson } from './themes/lesson'
 import { lesson as coloursLesson } from './colours/lesson'
 import { lesson as settingsLesson } from './settings/lesson'
+import { lesson as requiredLesson } from './required/lesson'
 import { lesson as signInLesson } from './sign-in/lesson'
 import { lesson as secretsLesson } from './secrets/lesson'
 import { lesson as mockHostLesson } from './mock-host/lesson'
@@ -127,6 +130,7 @@ export const COURSE: readonly LessonData[] = [
   storesLesson,
   storedLesson,
   storageLesson,
+  offlineLesson,
   serverOnceLesson,
   pagesLesson,
   screensLesson,
@@ -144,6 +148,7 @@ export const COURSE: readonly LessonData[] = [
   commandsLesson,
   serverHooksLesson,
   lifecycleLesson,
+  crashesLesson,
   jobsLesson,
   routesLesson,
   networkLesson,
@@ -168,6 +173,7 @@ export const COURSE: readonly LessonData[] = [
   themesLesson,
   coloursLesson,
   settingsLesson,
+  requiredLesson,
   signInLesson,
   secretsLesson,
   mockHostLesson,

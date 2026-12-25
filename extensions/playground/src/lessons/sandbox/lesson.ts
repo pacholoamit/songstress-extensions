@@ -26,6 +26,7 @@ export const lesson: LessonMeta = {
     { expect: 'text', text: 'fetch: It threw TypeError' },
     { change: 'Limits', to: 'tree' },
     { change: 'Limits', to: 'state' },
+    { change: 'Limits', to: 'store' },
     { change: 'Limits', to: 'package' },
     { expect: 'done' },
   ],
