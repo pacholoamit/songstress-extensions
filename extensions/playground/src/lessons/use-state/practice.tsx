@@ -10,10 +10,8 @@ export function Practice({ meet, note }: PracticeProps) {
   const [reached, setReached] = useState(false)
   const counted = (now: number, change: Change) => {
     if (change === 'undo') return reached ? meet(1) : undefined
-    if (now < 3) {
-      note(0, `At ${now}`)
-      return undefined
-    }
+    note(0, `At ${now}`)
+    if (now < 3) return undefined
     setReached(true)
     return meet(0)
   }

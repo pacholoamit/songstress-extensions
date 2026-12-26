@@ -10,7 +10,7 @@ import { createMockHost, type MockHost, type MockHostOptions, type MockPlayer } 
 // hears what an app's code would, none emitted by hand.
 
 const song = (id: string): Song => ({ id, title: id.toUpperCase(), artist: 'Bill Evans' })
-const HOOKS = ['onTrackChange', 'onPlay', 'onPause', 'onSeek', 'onVolumeChange', 'onQueueChange', 'onShuffleChange', 'onRepeatChange'] as const
+const HOOKS = ['onTrackChange', 'onPlay', 'onPause', 'onSeek', 'onProgress', 'onVolumeChange', 'onQueueChange', 'onShuffleChange', 'onRepeatChange'] as const
 const PERMISSIONS = { 'listening.read': { reason: 'Follow what plays.' }, 'player.control': { reason: 'Play what you pick.' } }
 
 let host: MockHost | undefined
@@ -103,14 +103,27 @@ describe("code's own asks of the player tell the hooks an app tells", () => {
     ])
   })
 
-  it('seek: onSeek, for a move back, or on by more than the apps’ two seconds', async () => {
+  it('seek: onSeek, for a move back, or on by more than the apps’ two seconds; a smaller move while it plays, onProgress', async () => {
     const heard = listening({ queue: QUEUE, positionS: 42.5, playing: true })
     await client.player.seek(10)
     await client.player.seek(11)
     await client.player.seek(60)
     expect(heard).toEqual([
       ['onSeek', 10],
+      ['onProgress', 11],
       ['onSeek', 60],
+    ])
+  })
+
+  it('onProgress at most once a second, and none while the song is paused', async () => {
+    const heard = listening({ queue: QUEUE, positionS: 10, playing: true })
+    await client.player.seek(11)
+    await client.player.seek(12)
+    await client.player.pause()
+    await client.player.seek(12.5)
+    expect(heard).toEqual([
+      ['onProgress', 11],
+      ['onPause', 's1', false],
     ])
   })
 
@@ -149,5 +162,27 @@ describe("code's own asks of the player tell the hooks an app tells", () => {
     await client.player.playSongs(['s1'])
     expect(hushed).toEqual([])
     expect(host?.player.song).toBe('s1')
+  })
+})
+
+describe('what plays, read while the member listens privately', () => {
+  it('is told to no code: player.getState and queue.get answer not-available, as the apps answer them', async () => {
+    listening({ queue: QUEUE, playing: true }, { library: { privately: ['member'] } })
+    const told = { code: 'not-available', message: 'the member is listening privately: what plays is not told' }
+    await expect(client.player.getState()).rejects.toMatchObject(told)
+    await expect(client.queue.get()).rejects.toMatchObject(told)
+  })
+
+  it('is counted all the same: a code that reads on at once meets the limit', async () => {
+    listening({ queue: QUEUE }, { library: { privately: ['member'] } })
+    const outcomes = await Promise.allSettled(Array.from({ length: 80 }, () => client.player.getState()))
+    const codes = new Set(outcomes.map((outcome) => (outcome.status === 'rejected' ? (outcome.reason as { code: string }).code : 'answered')))
+    expect([...codes].toSorted()).toEqual(['limit-exceeded', 'not-available'])
+  })
+
+  it('is read as ever by a member who does not', async () => {
+    listening({ queue: QUEUE, playing: true }, { library: { privately: ['someone else'] } })
+    expect(await client.player.getState()).toMatchObject({ song: { id: 's1' }, playing: true })
+    expect((await client.queue.get()).songs).toHaveLength(3)
   })
 })

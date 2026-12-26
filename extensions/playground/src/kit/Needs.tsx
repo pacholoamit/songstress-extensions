@@ -4,7 +4,7 @@
 
 import type { PermissionName } from 'songstress/client'
 import { Callout, Text, useAsync } from 'songstress/ui'
-import { lacking, OPEN_MANAGE, OPEN_SETTINGS, readGrants } from './grants'
+import { lacking, OPEN_PRIVACY, readGrants } from './grants'
 import type { LessonMeta } from './types'
 import { elsewhereWords, NEEDS, WORDS } from './words'
 
@@ -22,15 +22,14 @@ export interface MissingGrant {
   readonly reason: string
 }
 
-/** The callout of a permission missing, keyed by `name`: who allows it, where, and why Playground asks. */
+/** The callout of a permission missing, keyed by `name`: who allows it, where, and why Playground asks; the way to
+ * the member's own yes. */
 export function Missing({ name, missing }: { name: string; missing: MissingGrant }) {
   if (missing.who === 'member') {
-    return <Callout key={name} tone="warning" title={NEEDS.memberTitle} text={NEEDS.memberText(missing.reason)} {...buttonOf(NEEDS.openSettings, OPEN_SETTINGS)} />
+    return <Callout key={name} tone="warning" title={NEEDS.memberTitle} text={NEEDS.memberText(missing.reason)} buttonTitle={NEEDS.openPrivacy} onPress={OPEN_PRIVACY} />
   }
-  return <Callout key={name} tone="warning" title={NEEDS.adminTitle} text={NEEDS.adminText(missing.reason)} {...buttonOf(NEEDS.openManage, OPEN_MANAGE)} />
+  return <Callout key={name} tone="warning" title={NEEDS.adminTitle} text={NEEDS.adminText(missing.reason)} />
 }
-
-const buttonOf = (title: string, action: typeof OPEN_SETTINGS) => (action ? { buttonTitle: title, onPress: action } : {})
 
 /** In a lesson's live part, where a call was refused for a permission (`permission-denied`): the callout above, from
  * host.permissions(), says which and who allows it, so the live part says only that it waits for it. */

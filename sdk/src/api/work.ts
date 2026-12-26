@@ -8,8 +8,8 @@ import type { Awaitable, Disposable, JsonValue } from './common'
 export interface JobRun {
   /** The run's id, as Activity knows it. */
   runId: string
-  /** What `jobs.start` was given; undefined for a run on the job's own
-   * schedule. */
+  /** What `jobs.start` was given; undefined for a start with none, and for
+   * a run on the job's own schedule. */
   input?: JsonValue
   /** The member who started it, when one did. */
   userId?: string
@@ -38,13 +38,23 @@ export interface JobRun {
    * ```ts
    * import { songstress } from 'songstress/server'
    *
-   * songstress.jobs.register('index-all', async (run) => {
-   *   const from = (await songstress.storage.get<number>('index-from')) ?? 0
-   *   const { songs } = await songstress.library.search('', { types: ['song'], limit: 100 })
-   *   const slice = songs.slice(from, from + 20)
-   *   for (const song of slice) await songstress.storage.set(`indexed:${song.id}`, true)
-   *   await songstress.storage.set('index-from', from + slice.length)
-   *   if (slice.length === 20) run.again()
+   * // How many songs the library has of each decade, a hundred a run.
+   * songstress.jobs.register('count-decades', async (run) => {
+   *   const kept = await songstress.storage.get<{ offset: number; songs: Record<string, number> }>('place')
+   *   const place = kept ?? { offset: 0, songs: {} }
+   *   const { items, total, nextOffset } = await songstress.library.listSongs({ offset: place.offset, limit: 100 })
+   *   for (const { year } of items) {
+   *     const decade = year ? `${Math.floor(year / 10) * 10}s` : 'no year'
+   *     place.songs[decade] = (place.songs[decade] ?? 0) + 1
+   *   }
+   *   run.progress(place.offset + items.length, total)
+   *   if (nextOffset !== undefined) {
+   *     await songstress.storage.set('place', { ...place, offset: nextOffset })
+   *     run.again()
+   *   } else {
+   *     await songstress.storage.set('decades', place.songs)
+   *     await songstress.storage.delete('place') // the next time starts over
+   *   }
    * })
    * ```
    */
@@ -53,8 +63,8 @@ export interface JobRun {
 
 /** When and for whom `jobs.start` runs a job. */
 export interface JobStartOptions {
-  /** Wait first: a number and `s`, `m`, `h` or `d` (`10m`), a week at most.
-   * Left out, the run is queued at once. */
+  /** Wait first: a number and `s`, `m`, `h` or `d` (`10m`), 366 days at most.
+   * Left out, the run waits for its turn alone. */
   after?: string
   /** The member who asked for it: the run is theirs in Activity (their
    * timeline shows it), and `run.userId`. */
@@ -77,18 +87,23 @@ export interface Jobs {
    * import { songstress } from 'songstress/server'
    *
    * songstress.jobs.register('mark-live', async (run) => {
-   *   const { songs } = await songstress.library.search('live', { types: ['song'], limit: 100 })
-   *   for (const [done, song] of songs.entries()) {
-   *     await songstress.storage.set(`live:${song.id}`, true)
-   *     run.progress(done + 1, songs.length, song.title)
+   *   const { albums } = await songstress.library.search('live', { types: ['album'], limit: 100 })
+   *   const live: string[] = []
+   *   for (const [done, album] of albums.entries()) {
+   *     for (const song of await songstress.library.getAlbumSongs(album.id)) live.push(song.id)
+   *     run.progress(done + 1, albums.length, album.name)
    *   }
+   *   await songstress.storage.set('live', live)
    * })
    * ```
    */
   register(id: string, handler: JobHandler): Disposable
   /** Queues a run of one of the extension's jobs, with `input` (JSON, 8 KiB
-   * at most) for its handler; resolves to the run's id. A job already
-   * waiting or running is not queued twice: its run's id is the answer.
+   * at most) for its handler; resolves to the run's id. A start with the
+   * same input, for the same member, as a run of the job that waits or runs
+   * is that run: its id is the answer, and one that waits runs at the sooner
+   * of the two times. Any other start is a run of its own. 500 runs of one
+   * extension may wait; past them it is `limit-exceeded`.
    * @param id - The id of one of the extension's jobs.
    * @param input - JSON for the run's handler, as `run.input`.
    * @param options - When to run it (`after`), and for whom (`userId`).
@@ -141,7 +156,7 @@ export interface Routes {
    * import { songstress } from 'songstress/server'
    *
    * songstress.routes.register('plays', async (request) => {
-   *   const plays = (await songstress.storage.get<number>(`plays:${request.query.song}`, { userId: request.userId })) ?? 0
+   *   const plays = (await songstress.storage.get<number>(`day:${request.query.day}`, { userId: request.userId })) ?? 0
    *   return { status: 200, body: { plays } }
    * })
    * ```

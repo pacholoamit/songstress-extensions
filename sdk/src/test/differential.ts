@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { MANIFEST_ERROR_CODES } from '../manifest/codes'
 import { RESERVED_PUBLISHERS } from '../manifest/rules/identity'
-import { LISTING_FIELDS, LISTING_LICENSES, LISTING_MIN_SCREENSHOTS } from '../manifest/rules/listing'
+import { LISTING_FIELDS, LISTING_LICENSES } from '../manifest/rules/listing'
 import { HOOK_PERMISSIONS } from '../manifest/rules/permissions'
 import { MAX_MANIFEST_BYTES, MAX_MANIFEST_DEPTH } from '../manifest/scan'
 import { CLIENT_HOOKS, PERMISSIONS, PROVIDER_KINDS, SERVER_HOOKS } from '../manifest/schema'
@@ -121,7 +121,7 @@ function probes(): string[] {
     ...RESERVED_PUBLISHERS.map((name) => changed({ id: `${name}.x` })),
     changed({ id: 'songstress.x' }),
     ...UNSAFE_CODE_POINTS.flat().map((point) => changed({ name: `a${String.fromCodePoint(point)}b` })),
-    ...[...LISTING_LICENSES, 'mit', 'GPL-2.0-only'].map((license) => changed({ license, repository: 'https://github.com/a/b' })),
+    ...[...LISTING_LICENSES, 'mit', 'BUSL-1.1'].map((license) => changed({ license, repository: 'https://github.com/a/b' })),
     ...NUMBERS.flatMap((number) => [
       spelled({ manifestVersion: 'NUMBER' }, number),
       spelled(banner, number.replace(/^1/, '1280')),
@@ -142,7 +142,6 @@ function tables(): Record<string, unknown> {
     hookPermissions: HOOK_PERMISSIONS,
     listingFields: LISTING_FIELDS,
     listingLicenses: LISTING_LICENSES,
-    listingMinScreenshots: LISTING_MIN_SCREENSHOTS,
     unsafeCodePoints: UNSAFE_CODE_POINTS,
     maxManifestBytes: MAX_MANIFEST_BYTES,
     maxManifestDepth: MAX_MANIFEST_DEPTH,

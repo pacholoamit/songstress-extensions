@@ -13,7 +13,7 @@ export const lesson: LessonMeta = {
   },
   since: '0.1.13',
   explain: [
-    'An overlay is a box above Songstress’s pages, up to two an extension, of a declared `size`, starting at its `anchor`. The person moves it and hides it; `interactive` lets it take the pointer.',
+    'An overlay is a box above Songstress’s pages, up to four an extension, of a declared `size`, starting at its `anchor`. The person moves it and hides it; `interactive` lets it take the pointer.',
     '`ui.overlays.show` and `hide` are code’s word on whether it shows. Its name chip’s menu is `overlay/menu`, whose `when` reads `overlay`, the overlay’s id. A test reads its answer with `readOverlay`, as an app does.',
   ],
   do: [

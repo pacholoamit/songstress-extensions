@@ -33,7 +33,7 @@ export const TRACKS: readonly Track[] = [
     id: 'state',
     title: 'State',
     icon: 'refresh',
-    lessons: ['use-state', 'effects', 'async', 'stores', 'stored', 'storage', 'server-once'],
+    lessons: ['use-state', 'effects', 'async', 'stores', 'stored', 'storage', 'offline', 'server-once'],
   },
   {
     id: 'surfaces',
@@ -45,7 +45,7 @@ export const TRACKS: readonly Track[] = [
     id: 'server',
     title: 'The server',
     icon: 'server',
-    lessons: ['commands', 'server-hooks', 'lifecycle', 'jobs', 'routes', 'network', 'helpers'],
+    lessons: ['commands', 'admins', 'server-hooks', 'lifecycle', 'crashes', 'jobs', 'routes', 'network', 'helpers'],
   },
   {
     id: 'data',
@@ -57,7 +57,7 @@ export const TRACKS: readonly Track[] = [
     id: 'providers',
     title: 'Providers',
     icon: 'globe',
-    lessons: ['providers', 'provider-search', 'provider-lyrics', 'provider-metadata', 'provider-scrobble', 'provider-play'],
+    lessons: ['providers', 'provider-search', 'provider-shelf', 'provider-lyrics', 'provider-metadata', 'provider-scrobble', 'provider-play'],
   },
   {
     id: 'themes',
@@ -69,7 +69,7 @@ export const TRACKS: readonly Track[] = [
     id: 'settings',
     title: 'Settings and sign-in',
     icon: 'key',
-    lessons: ['settings', 'sign-in', 'secrets'],
+    lessons: ['settings', 'required', 'sign-in', 'secrets'],
   },
   {
     id: 'shipping',

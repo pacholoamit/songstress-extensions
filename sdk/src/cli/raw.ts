@@ -23,10 +23,12 @@ export interface RawImport {
   readonly bytes: number
 }
 
-/** One file the build wrote: its path in the package, and the files it took as text. */
+/** One file the build wrote: its path in the package, the files it took as text, and what its author is told of it,
+ * which stops nothing. */
 export interface Built {
   readonly path: string
   readonly raw: readonly RawImport[]
+  readonly told?: string
 }
 
 /** Why the build took no file for a `?raw` import. */

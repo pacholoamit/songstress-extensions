@@ -107,10 +107,12 @@ describe('the guide', () => {
   it('finds by a name of what a lesson teaches, through guide-find', async () => {
     await start()
     const page = await host.mount('page', 'guide', { params: {}, client: STORE })
-    // An app sends what the field holds as input.value. The mock keeps no text typed into a field of a server's
-    // page that has no onChange (a mock gap, in the handoff), so the command is run with the text by hand.
-    expect(await page.submit(WORDS.findLabel)).toMatchObject({ type: 'invoke', command: 'guide-find', input: { value: '' } })
-    const outcome = await host.run('guide-find', { value: ' useStored ' }, { source: 'action' })
+    // What is typed is what the field's submit sends, as input.value.
+    await page.change(WORDS.findLabel, ' useStored ')
+    const find = await page.submit(WORDS.findLabel)
+    expect(find).toMatchObject({ type: 'invoke', command: 'guide-find', input: { value: ' useStored ' } })
+    if (find?.type !== 'invoke') throw new Error('The field runs no command')
+    const outcome = await host.run(find.command, find.input, { source: 'action' })
     expect(outcome).toEqual({ action: { type: 'navigate', to: { page: 'guide', params: { find: 'useStored' } } } })
     const found = await host.mount('page', 'guide', { params: { find: 'useStored' }, client: STORE })
     expect(named(found.tree, 'found')).toMatchObject({ type: 'list' })

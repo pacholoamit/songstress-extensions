@@ -1,15 +1,14 @@
 // Genie Music's own page in Songstress: its charts, its new albums and its
-// editors' playlists, each opening with its songs and the link that keeps it
-// (Songstress follows a playlist by its link).
+// editors' playlists. Each opens on Songstress's own page of it, the one Search
+// opens, with its songs and Add to Library; its menu holds the link that keeps
+// a chart or a playlist (Songstress follows a playlist by its link).
 
-import { type Block, type CatalogTrack, type DetailScreen, type RenderContext, type Row } from 'songstress/server'
-import { album, CHARTS, editorsPlaylists, newAlbums, playlist } from './catalogue'
+import type { Action, Block, DetailScreen, MenuEntry, RenderContext } from 'songstress/server'
+import { CHARTS, chartUrl, editorsPlaylists, newAlbums, SOURCE } from './catalogue'
 
 const NAME = 'Genie Music'
 /** How long the page's shelves are shown again before Genie is asked anew. */
 const KEPT_MS = 30 * 60 * 1000
-/** Rows a list block holds. */
-const ROWS = 200
 
 type Kind = 'album' | 'playlist'
 
@@ -18,6 +17,7 @@ interface Card {
   title: string
   by?: string
   coverUrl?: string
+  url?: string
 }
 
 interface Shelves {
@@ -37,26 +37,35 @@ async function readShelves(): Promise<{ value: Shelves; until: number }> {
   const [albums, playlists] = await Promise.all([newAlbums(), editorsPlaylists()])
   return {
     value: {
-      albums: albums.map(({ id, title, artists, coverUrl }) => ({ id, title, by: artists.join(', '), coverUrl })),
-      playlists: playlists.map(({ id, title, owner, coverUrl }) => ({ id, title, by: owner, coverUrl })),
+      albums: albums.map(({ id, title, artists, coverUrl, url }) => ({ id, title, by: artists.join(', '), coverUrl, url })),
+      playlists: playlists.map(({ id, title, owner, coverUrl, url }) => ({ id, title, by: owner, coverUrl, url })),
     },
     until: Date.now() + KEPT_MS,
   }
 }
 
-function open(kind: Kind, id: string): Row['action'] {
-  return { type: 'navigate', to: { page: 'collection', params: { kind, id } } }
+/** Opens Songstress's own page of an album, a playlist or a chart, which this extension's lookup fills. */
+const open = (kind: Kind, id: string): Action => ({ type: 'navigate', to: { catalog: kind, source: SOURCE, id } })
+
+/** Copies a link, or opens it at Genie. */
+function linkMenu(url: string | undefined): MenuEntry[] | undefined {
+  if (!url) return undefined
+  return [
+    { title: 'Copy link', icon: 'copy', action: { type: 'copy', text: url } },
+    { title: `Open on ${NAME}`, icon: 'external', action: { type: 'openUrl', url } },
+  ]
 }
 
 function shelf(title: string, kind: Kind, cards: Card[]): Block[] {
   if (cards.length === 0) return []
-  const items = cards.map(({ id, title: name, by, coverUrl }) => ({
+  const items = cards.map(({ id, title: name, by, coverUrl, url }) => ({
     type: 'card' as const,
     id,
     title: name,
     subtitle: by || undefined,
     image: coverUrl ? small(coverUrl) : undefined,
     action: open(kind, id),
+    menu: linkMenu(url),
   }))
   return [{ type: 'shelf', title, items }]
 }
@@ -67,89 +76,30 @@ function unreachable(error: unknown): Block {
   return { type: 'empty', title: `${NAME} can't be reached`, text: 'Try again in a moment.', icon: 'warning', button: { title: 'Try again', action: { type: 'refresh' } } }
 }
 
+/** Add to Library brings in the songs of a chart or a playlist as they are today: its link is what follows it. */
+const FOLLOW: Block = { type: 'text', tone: 'muted', text: 'To follow a chart or a playlist as it changes, copy its link from its menu and paste it in Playlists, under Import from link.' }
+
+const CHART_ROWS: Block = {
+  type: 'list',
+  title: 'Charts',
+  items: CHARTS.map((chart) => ({ type: 'row', id: chart.id, title: chart.title, subtitle: 'The first 100 songs', icon: 'chart', action: open('playlist', chart.id), menu: linkMenu(chartUrl(chart)) })),
+}
+
 /** The charts are always there to open; the shelves come from Genie. */
 export async function browsePage(): Promise<DetailScreen> {
-  const charts: Block = {
-    type: 'list',
-    title: 'Charts',
-    items: CHARTS.map(({ id, title }) => ({ type: 'row', id, title, subtitle: 'The first 100 songs', icon: 'chart', action: open('playlist', id) })),
-  }
   try {
     if (!kept || Date.now() >= kept.until) kept = await readShelves()
     const { albums, playlists } = kept.value
-    return { type: 'detail', children: [charts, ...shelf('New albums', 'album', albums), ...shelf("Editors' playlists", 'playlist', playlists)] }
+    return { type: 'detail', children: [FOLLOW, CHART_ROWS, ...shelf('New albums', 'album', albums), ...shelf("Editors' playlists", 'playlist', playlists)] }
   } catch (error) {
-    return { type: 'detail', children: [charts, unreachable(error)] }
+    return { type: 'detail', children: [FOLLOW, CHART_ROWS, unreachable(error)] }
   }
 }
 
-interface Collection extends Card {
-  url?: string
-  tracks: CatalogTrack[]
-}
-
-async function collection(kind: Kind, id: string): Promise<Collection | null> {
-  if (kind === 'playlist') {
-    const found = await playlist(id)
-    return found && { ...found, by: found.owner }
-  }
-  const found = await album(id)
-  return found && { ...found, by: found.artists.join(', ') }
-}
-
-/** The artist stands under a song only where they are not the album's own. */
-function row(song: CatalogTrack, at: number, by: string | undefined): Row {
-  const artists = song.artists.join(', ')
-  const url = song.url ?? ''
-  return {
-    type: 'row',
-    id: `${song.id}-${at}`,
-    title: `${at + 1}. ${song.title}`,
-    subtitle: artists === by ? undefined : artists || undefined,
-    menu: [
-      { title: 'Copy link', icon: 'copy', action: { type: 'copy', text: url } },
-      { title: `Open on ${NAME}`, icon: 'external', action: { type: 'openUrl', url } },
-    ],
-  }
-}
-
-const KEEP: Record<Kind, string> = {
-  album: 'To keep it, copy its link and paste it in Playlists, under Import from link.',
-  playlist: 'To keep it, copy its link and paste it in Playlists, under Import from link. Your copy follows this one as it changes.',
-}
-
-function buttons(url: string): Block {
-  return {
-    type: 'stack',
-    direction: 'horizontal',
-    gap: 'small',
-    children: [
-      { type: 'button', title: 'Copy link', icon: 'copy', emphasis: 'primary', action: { type: 'copy', text: url } },
-      { type: 'button', title: `Open on ${NAME}`, icon: 'external', action: { type: 'openUrl', url } },
-    ],
-  }
-}
-
-function header(kind: Kind, { title, by, coverUrl, url, tracks }: Collection): Block {
-  const cover: Block[] = coverUrl ? [{ type: 'image', source: { url: coverUrl }, description: `The cover of ${title}` }] : []
-  const lines: Block[] = [
-    { type: 'text', text: title, style: 'title' },
-    { type: 'text', text: [by, `${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join(', '), tone: 'muted' },
-    { type: 'text', text: KEEP[kind], style: 'caption', tone: 'muted' },
-    ...(url ? [buttons(url)] : []),
-  ]
-  return { type: 'stack', direction: 'horizontal', align: 'center', gap: 'large', children: [...cover, { type: 'stack', gap: 'small', grow: true, children: lines }] }
-}
-
-/** One album, playlist or chart, with its songs. */
-export async function collectionPage({ params }: RenderContext): Promise<DetailScreen> {
+/** Where an album or a playlist opened before 1.2.0. A link kept from then still opens here, and one press leads on:
+ * a page can't open another by itself. */
+export function collectionPage({ params }: RenderContext): DetailScreen {
   const kind: Kind = params.kind === 'album' ? 'album' : 'playlist'
-  try {
-    const found = await collection(kind, params.id ?? '')
-    if (!found) return { type: 'detail', children: [{ type: 'empty', title: `This ${kind} is no longer on ${NAME}`, icon: kind }] }
-    const songs: Block = { type: 'list', items: found.tracks.slice(0, ROWS).map((song, at) => row(song, at, found.by)), empty: { title: 'No songs here' } }
-    return { type: 'detail', children: [header(kind, found), songs] }
-  } catch (error) {
-    return { type: 'detail', children: [unreachable(error)] }
-  }
+  const button = { title: `Open the ${kind}`, action: open(kind, params.id ?? '') }
+  return { type: 'detail', children: [{ type: 'empty', title: `This ${kind} has moved`, text: "It opens on Songstress's own page now, with its songs and Add to Library.", icon: kind, button }] }
 }

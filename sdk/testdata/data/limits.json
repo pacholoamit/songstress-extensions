@@ -1,0 +1,34 @@
+{
+  "note": "What a server holds an extension's code and package to (SPEC.md, section 9, \"Limits\", says what each one keeps; API 0.1.18). The SDK's golden table (packages/extensions/testdata/data/), written by hand: the SDK's own numbers (src/limits.ts: `songstress check` and the mock host; an in-app view's file in VIEW_CAPS) are held to it by src/limits.test.ts, and the server's by internal/extensions/limits_test.go, which reads it in place. Bytes, pixels, seconds, milliseconds or how many, as each name says. `lists` is what an app holds client code's lists to before they leave it (the apps' sandbox/lists.ts and the mock host): so many asked at once and then a second, so many out at once, the seconds each has; a minute of them stays within what the server takes.",
+  "limits": {
+    "registrations": 1024,
+    "assetBytes": 4194304,
+    "assetPixels": 67108864,
+    "viewBytes": 8388608,
+    "refreshGapMs": 1000,
+    "postBytes": 65536,
+    "postsPerMinute": 300,
+    "routeInBytes": 1048576,
+    "routeOutBytes": 1024000,
+    "inputBytes": 65536,
+    "jobInputBytes": 8192,
+    "jobWaitSeconds": 31622400,
+    "jobRunsWaiting": 500,
+    "readsPerMinute": 300,
+    "catalogueReadsPerMinute": 300,
+    "partBytes": 67108864,
+    "partFiles": 200,
+    "partPixels": 268435456,
+    "fileWritesPerMinute": 300,
+    "fileWriteBytes": 524288,
+    "fileReadBytes": 1048576,
+    "uploadBytes": 8388608,
+    "uploadFiles": 4
+  },
+  "lists": {
+    "atOnce": 20,
+    "perSecond": 4,
+    "out": 2,
+    "seconds": 20
+  }
+}

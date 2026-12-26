@@ -29,6 +29,8 @@ import { PENDING } from '../src/pending'
 //   setting:select       scope:device       action:invoke   screen:form
 //   when:playing         cli:build   cli:--profile   cli:SONGSTRESS_TOKEN
 //   testing:MockHost.run   testing:Mounted.press   testing:OpenedView.click
+//   testing:MockHostOptions.admins, what a mock host is made with
+//   to:catalog, a form of where a navigate goes   command:admin, a field of a command
 
 /** The installed SDK's folder. */
 const SDK = dirname(createRequire(import.meta.url).resolve('songstress/package.json'))
@@ -92,6 +94,12 @@ function kindsOf(surface: Surface, union: string): string[] {
   })
 }
 
+/** The forms of where a navigate goes, each by the field that names it: `{ page }`, `{ catalog }`. */
+function destinationsOf(surface: Surface): string[] {
+  const [declaration = ''] = surface.declarations.get('Destination') ?? []
+  return [...declaration.matchAll(/\{\n {4}([a-z]+):/g)].map((match) => match[1] as string)
+}
+
 /** The members an interface of the record declares. */
 function membersOf(surface: Surface, name: string): string[] {
   const [body = ''] = surface.declarations.get(name) ?? []
@@ -120,7 +128,12 @@ function commandHelp(): string[] {
 function sdkNames(surface: Surface): string[] {
   const schema = JSON.parse(readFileSync(join(SDK, 'schema/extension.v1.json'), 'utf8')) as {
     properties: Record<string, unknown>
-    $defs: { contributes: { properties: Record<string, unknown> }; setting: { properties: { type: { enum: string[] } } }; settingScope: { enum: string[] } }
+    $defs: {
+      contributes: { properties: Record<string, unknown> }
+      command: { properties: Record<string, unknown> }
+      setting: { properties: { type: { enum: string[] } } }
+      settingScope: { enum: string[] }
+    }
   }
   const spec = readFileSync(join(SDK, 'SPEC.md'), 'utf8')
   const hooks = [...new Set([...CLIENT_HOOKS, ...SERVER_HOOKS])]
@@ -134,13 +147,15 @@ function sdkNames(surface: Surface): string[] {
     ...PROVIDER_KINDS.map((name) => `provider:${name}`),
     ...Object.keys(schema.properties).map((name) => `manifest:${name}`),
     ...Object.keys(schema.$defs.contributes.properties).map((name) => `contributes:${name}`),
+    ...Object.keys(schema.$defs.command.properties).map((name) => `command:${name}`),
     ...schema.$defs.setting.properties.type.enum.map((name) => `setting:${name}`),
     ...schema.$defs.settingScope.enum.map((name) => `scope:${name}`),
     ...kindsOf(surface, 'Action').map((name) => `action:${name}`),
     ...kindsOf(surface, 'Screen').map((name) => `screen:${name}`),
+    ...destinationsOf(surface).map((name) => `to:${name}`),
     ...conditionKeys(spec).map((name) => `when:${name}`),
     ...commandHelp(),
-    ...['MockHost', 'Mounted', 'OpenedView'].flatMap((name) => membersOf(surface, name).map((member) => `testing:${name}.${member}`)),
+    ...['MockHost', 'MockHostOptions', 'Mounted', 'OpenedView'].flatMap((name) => membersOf(surface, name).map((member) => `testing:${name}.${member}`)),
   ]
 }
 

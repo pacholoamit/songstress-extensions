@@ -44,9 +44,10 @@ export const filePaths: Rule = (manifest, report) => {
   for (const located of [...single(manifest), ...listed(manifest)]) checkPath(located, report)
 }
 
+/** 16:9, a hundredth more or less: a card crops that much unseen, and an image scaled by a tool is often a pixel off. */
 export const bannerShape: Rule = (manifest, report) => {
   const banner = manifest.banner
-  if (!banner || banner.width * 9 === banner.height * 16) return
+  if (!banner || Math.abs(banner.width * 9 - banner.height * 16) * 100 <= banner.height * 16) return
   report('BANNER_NOT_16_9', '/banner', `A banner is 16:9. ${banner.width} by ${banner.height} is not.`)
 }
 

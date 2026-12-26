@@ -211,12 +211,25 @@ describe('vocabulary 3, as an app reads it', () => {
     expect(readScreen(page)).toEqual({ ok: false, reason: 'too-large' })
   })
 
-  it('opens the extension’s own page in Settings or in Manage, and nothing else of Songstress’s by that key (API 0.1.17)', () => {
+  it('opens the extension’s own place in Settings, Privacy or Manage, and nothing else of Songstress’s by that key (API 0.1.17, Privacy from 0.1.18)', () => {
     expect(readAction({ type: 'navigate', to: { extension: 'settings' } })).toEqual({ type: 'navigate', to: { extension: 'settings' } })
+    expect(readAction({ type: 'navigate', to: { extension: 'privacy' } })).toEqual({ type: 'navigate', to: { extension: 'privacy' } })
     expect(readAction({ type: 'navigate', to: { extension: 'manage', page: 'stats' } })).toEqual({ type: 'navigate', to: { extension: 'manage' } })
     expect(readAction({ type: 'navigate', to: { extension: 'users' } })).toBeNull()
     expect(readAction({ type: 'navigate', to: { extension: 'other.extension' } })).toBeNull()
     expect(readAction({ type: 'navigate', to: { extension: 'users', page: 'stats' } })).toEqual({ type: 'navigate', to: { page: 'stats' } })
+  })
+
+  it('opens Songstress’s own page of an album, an artist or a playlist a source finds (API 0.1.18)', () => {
+    const to = (more: object) => readAction({ type: 'navigate', to: { catalog: 'album', source: 'tunes', id: 'tl-1', ...more } })
+    for (const catalog of ['album', 'artist', 'playlist']) {
+      expect(to({ catalog })).toEqual({ type: 'navigate', to: { catalog, source: 'tunes', id: 'tl-1' } })
+    }
+    expect(to({ library: 'album', url: 'https://elsewhere.example' })).toEqual({ type: 'navigate', to: { catalog: 'album', source: 'tunes', id: 'tl-1' } })
+    // A song has no page of its own there, and a tap needs both the source and the id.
+    for (const unread of [{ catalog: 'song' }, { catalog: 'track' }, { source: '' }, { source: undefined }, { id: '' }, { id: 7 }]) {
+      expect(to(unread)).toBeNull()
+    }
   })
 
   it('reads a status item’s handler, and no handler where only an action may stand', () => {

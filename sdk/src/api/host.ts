@@ -13,8 +13,9 @@ export interface ClientCapabilities {
   clientCode: boolean
   /** It opens free-form views: in the browser, apart from the app. */
   views: boolean
-  /** It draws a `canvas` node of client code's (the web, the Windows
-   * and Linux desktops, and the macOS desktop from 13.3). Left out by an app older than API 0.1.12. */
+  /** It draws a `canvas` node of client code's: the web, the Windows desktop,
+   * the macOS desktop from 13.3 and the Linux desktop with WebKitGTK 2.46 or
+   * later. Left out by an app older than API 0.1.12. */
   canvas?: boolean
   /** It draws the extension's overlays: the web and the desktop. False on
    * every phone, by design: a `ui.overlays` call shows nothing there, and
@@ -71,8 +72,10 @@ export interface HostInfo {
 /** Where one of the extension's permissions stands. `granted`: a call that
  * needs it goes through. `ask-member`: the admin allowed it, and it is one
  * each member grants for themselves (`listening.read`, `listening.history`,
- * `listening.playlists`, `library.write`, `library.acquire`), which this
- * member has not, or, asked with no member, which rests with each member.
+ * `listening.playlists`, `library.write`, `library.acquire` and, from API
+ * 0.1.18, `player.control`), which this member has not, or whose yes waits for
+ * another since the extension can send what it learns off the server (SPEC.md,
+ * section 8), or, asked with no member, which rests with each member.
  * `ask-admin`: the admin has not granted it. */
 export type PermissionState = 'granted' | 'ask-member' | 'ask-admin'
 
@@ -105,7 +108,10 @@ export interface Host {
    *
    * const permissions = await songstress.host.permissions()
    * if (permissions['listening.read'] === 'ask-member') {
-   *   await songstress.ui.notify({ title: 'Say yes to "listening" in Settings, Privacy, to see your plays here' })
+   *   await songstress.ui.notify({
+   *     title: 'Your plays are not shared with this extension',
+   *     buttons: [{ title: 'Open Privacy', action: { type: 'navigate', to: { extension: 'privacy' } } }],
+   *   })
    * }
    * ```
    */

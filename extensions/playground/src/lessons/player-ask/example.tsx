@@ -3,6 +3,13 @@ import { type RepeatMode, songstress } from 'songstress/client'
 
 const { player } = songstress
 
+// Each member says yes to this for their own player. Ask where that
+// stands before you offer a control: "not yet" is an answer, no failure.
+export async function mayControl() {
+  const stands = await songstress.host.permissions()
+  return stands['player.control'] === 'granted'
+}
+
 // Shuffle and repeat are the person's own: a lesson that changes them puts
 // them back as they were.
 export interface Kept { shuffle: boolean, repeat: RepeatMode }

@@ -4,7 +4,9 @@
     { "key": "mode", "type": "select", "title": "Mode", "scope": "server", "default": "auto", "options": [{ "value": "auto", "title": "Auto" }, { "value": "manual", "title": "Manual" }] },
     { "key": "nickname", "type": "string", "title": "Nickname", "scope": "user" },
     { "key": "token", "type": "secret", "title": "Token", "scope": "server" },
-    { "key": "limit", "type": "number", "title": "Limit", "scope": "server", "default": 5 }
+    { "key": "limit", "type": "number", "title": "Limit", "scope": "server", "default": 5 },
+    { "key": "city", "type": "string", "title": "City", "scope": "server", "default": "Manila", "required": true },
+    { "key": "motto", "type": "string", "title": "Motto", "scope": "server", "default": "none" }
   ],
   "saves": [
     { "name": "the server's setting", "save": { "key": "mode", "value": "manual" }, "told": { "key": "mode", "value": "manual" } },
@@ -16,6 +18,9 @@
     { "name": "a default saved as the value: get answers the same", "save": { "key": "limit", "value": 5 }, "told": null },
     { "name": "a number", "save": { "key": "limit", "value": 7 }, "told": { "key": "limit", "value": 7 } },
     { "name": "cleared: its default", "save": { "key": "mode", "value": null }, "told": { "key": "mode", "value": "auto" } },
+    { "name": "a required setting", "save": { "key": "city", "value": "Oslo" }, "told": { "key": "city", "value": "Oslo" } },
+    { "name": "an empty text, which clears a required setting: its default", "save": { "key": "city", "value": "" }, "told": { "key": "city", "value": "Manila" } },
+    { "name": "an empty text, which any other setting keeps", "save": { "key": "motto", "value": "" }, "told": { "key": "motto", "value": "" } },
     { "name": "a member's own cleared, with no default: no value", "save": { "key": "nickname", "value": null, "userId": "member" }, "told": { "key": "nickname", "userId": "member" } },
     { "name": "cleared back to its default", "save": { "key": "limit", "value": null }, "told": { "key": "limit", "value": 5 } }
   ]

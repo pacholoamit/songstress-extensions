@@ -57,6 +57,11 @@ same id with `songstress.providers.<kind>.register(id, provider)`, and ask for `
     },
   })
   ```
+- **A shelf's card opens Songstress's own page** (from 0.1.18), with Add to Library, the artist and Follow: give a
+  card of a page or a panel `{ type: 'navigate', to: { catalog: 'album', source, id } }` (`'artist'`, `'playlist'`),
+  where `source` is an id of your own `contributes.providers.lookup` whose `types` hold that kind and `id` what its
+  lookup is handed. Never draw an album's page of your own for it. A tap that names another source is left out (the
+  mock host throws), and an older app does nothing on the tap: ask for `^0.1.18`.
 - **Nothing found is an empty list or `null`, not an error.** Throw a `ProviderFailure` (`rate-limited`,
   `sign-in-required`, `not-configured`, `unavailable`) only when Songstress can act on it; anything else thrown
   reads as broken for now.
@@ -66,7 +71,10 @@ same id with `songstress.providers.<kind>.register(id, provider)`, and ask for `
 - **A `scrobble` provider** is handed members' plays, so it needs `listening.read` too, which each member grants
   for themselves.
 - **`play` and `download`** fetch audio: switched off until the admin turns each on. Build one only when the user
-  asks for exactly that.
+  asks for exactly that. A download is kept only in a format the admin allows (FLAC and ALAC from the start; AAC,
+  which Opus goes by too, and MP3 once they do), so name each quality's format in its `title` (`AAC 320 kbps`).
+  An address where the service converts the song while it sends it will do: from 0.1.18 the length its file leaves out
+  is filled in as it lands.
 - Test each method with the mock host, a `fetch` stand-in answering as the service would (its failures too), and
   the provider as registered (the names are in `node_modules/songstress/dist/types/testing/host.d.ts`):
 
@@ -76,6 +84,11 @@ same id with `songstress.providers.<kind>.register(id, provider)`, and ask for `
   const result = await host.provider('lyrics', 'my-source').find(song, {})
   expect(host.requests[0]?.url).toBe('https://api.example.com/…')
   ```
+
+  Given the manifest, `host.provider` asks as the server asks (0.1.18): a source it does not declare, a method its
+  declaration does not offer, a `play` after `host.setPlay(id, false)` and a scrobble for a member who said no to
+  `listening.read` are refused in the server's words. What the source throws comes back as thrown; on a server a
+  `ProviderFailure` keeps its code and anything else counts as `broken`.
 
 ## Hooks
 
@@ -96,7 +109,7 @@ members and Jams. Every server hook but `onPlay` and `onScrobble` is carried out
 - `onDisable` and `onUninstall` get ten seconds before the code stops; after `onUninstall` the store goes too.
 - To signal the extension's own interface that background work did something, the server entry calls
   `ui.post(message, { userId })` and the client entry listens with `hooks.onMessage` (list it under
-  `hooks.client`): JSON, 16 KiB, sixty a minute, heard only by apps that are open and running the code then. It is
+  `hooks.client`): JSON, 64 KiB, 300 a minute, heard only by apps that are open and running the code then. It is
   a signal, never state: what a surface shows goes in the member's store (`storage.set(key, value, { userId })`),
   which `useStored` and a stored store follow by themselves (0.1.16).
 - Hooks cannot refuse, delay or change anything: they observe.
@@ -108,10 +121,24 @@ SPEC §5 and §10. The apps draw interface **from the manifest and from trees of
 extension never paints over Songstress.
 
 - **A button that does something**: a `command` (its code registered with `songstress.commands.register`) placed
-  in a `menu` location. Its outcome can be a toast, opening a page, and the like (SPEC §10, Actions).
+  in a `menu` location. Its outcome can be a toast, opening a page, and the like (SPEC §10, Actions). Any member who
+  has the extension may run it, whatever its button's `when` says (that only hides). Mark one that is the admin's
+  alone, a "Test the connection" or a "Clear the cache", with `"admin": true` (API 0.1.18: ask for `^0.1.18`):
+  Songstress refuses it to anyone else before the handler hears of it. In a test, `createMockHost({ admins: ['ana'] })`
+  says who is one.
+- **A button under its settings**: a command in `menus["settings/actions"]`. An admin has every one in Manage. With
+  `^0.1.18` each member has those not marked `admin` too, on their own page of the extension, under what they set for
+  themselves ("Check my account" under their token); with a range that takes an older API, no member sees any.
 - **Something the user configures**: a `setting`. Songstress draws and keeps it; code reads it with
-  `songstress.settings.get`. Pick the `scope`: `server` (the admin sets it), `user` (each member's own) or `device`
-  (one device's, client code only). A secret setting is never logged.
+  `songstress.settings.get`. Pick the `scope`: `server` (the admin sets it), `user` (each member's own) or `device` (one
+  device's, client code only). A secret setting is never logged. It holds 48 KB, and a text with no `maxLength` 64 KB as
+  JSON. Mark `required` only what nothing works without: while it is empty Songstress runs nothing of the extension for
+  whoever lacks it (API 0.1.18; everyone, the member, or that device, by its scope), and every app says which setting to
+  fill in, with the way there. An event passes by, a job waits, a source is not asked; the buttons of
+  `settings/actions`, the sign-in and the lifecycle hooks run. It starts by itself once saved. A setting one feature
+  needs stays optional, and that feature says so. What was saved counts while the new version's setting still takes it:
+  drop an option or narrow a bound, and it reads as the default (kept, should a later version take it again); a number
+  made a `string` reads as its text. What is made a `secret` is sealed by the update itself.
 - **A screen of its own**: a `page` (a tree its entry renders, shown in every app when the server renders it).
   A `panel` sits in a place Songstress gives; a `status` item is a small live label. Write the tree in JSX of
   `songstress/ui`'s components; in client code they keep state and take functions as handlers
@@ -122,8 +149,8 @@ extension never paints over Songstress.
   everywhere.
 - **Drawn again**: an app draws a page, a panel, a status item or an overlay when it shows, on a `refresh` action,
   once a command run from one the server entry renders ends (unless it answered a `navigate`; API 0.1.17), and
-  on `songstress.ui.refresh(target)` (the server entry names the member, `{ userId }`), once every five seconds at
-  most a target: an ask inside them is drawn once when they end. A server status item that follows plays is
+  on `songstress.ui.refresh(target)` (the server entry names the member, `{ userId }`), once a second at
+  most a target: an ask inside it is drawn once when it ends. A server status item that follows plays is
   refreshed from a hook; what must move at once is a mounted component of client code ([components.md](components.md)).
 - Conditions (`when`) show a menu item or a part of a page only when they hold (SPEC §10, Conditions).
 - **What the apps draw** of a tree is what `songstress/ui`'s readers keep of it (`readScreen`, `readPanel`,
@@ -140,9 +167,12 @@ SPEC §5 and §9.
 - **Work on a schedule or in the background**: a `job` with an optional `every` (`15m`, `6h`, `1d`) or `at`
   (`03:00`, the server's clock; never both), shown in Activity while it runs. Needs `jobs`. A run is a slice of
   28 seconds: keep your place in `storage` and call `run.again()` to go on; `jobs.start(id, input, { after, userId })`
-  queues one later or for a member (SPEC §9, Jobs). Test it with the mock host's `runJob(id, { input, userId })`,
-  which hands back each progress and whether it asked to go on; what the code queued with `jobs.start` is in the
-  mock host's `started`, one open run a job as on the server (a start while it waits or runs answers its id).
+  queues one later or for a member (SPEC §9, Jobs). A start with the same input, for the same member, as a run that
+  waits or runs is that run (its id is the answer); any other is its own run, 500 waiting at most
+  (`limit-exceeded`), and from 0.1.18 only: an older server drops the second. The job's own schedule goes by its own
+  runs, never by those. Test it with the mock host's `runJob(id, { input, userId })`, which runs the first waiting run
+  that is what you name and hands back each progress and whether it asked to go on; what the code queued with
+  `jobs.start` is in the mock host's `started`.
 - **An HTTP endpoint for signed-in callers**: a `route` under the extension's own prefix, JSON in and out, the
   member named by `request.userId`. Needs `routes`. Test it with `request(id, { params, query, body, userId })`,
   which answers what Songstress passes on (a redirect is refused).

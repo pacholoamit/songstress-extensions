@@ -7,14 +7,14 @@ import type { PracticeProps } from '../../kit/types'
 import { Example, type Tried } from './example'
 import { type Group, GROUPS, Limits } from './limits'
 
-const COUNT = ['One', 'Two', 'Three', 'All four'] as const
+const COUNT = ['One', 'Two', 'Three', 'Four', 'All five'] as const
 
 export function Practice({ meet, note }: PracticeProps) {
   const [tried, setTried] = useState<readonly Tried[]>([])
   const [group, setGroup] = useState<Group>('calls')
   const [opened, setOpened] = useState<readonly Group[]>(['calls'])
   useEffect(() => note(0, tried.length === 1 ? 'One of two tried' : ''), [tried.length])
-  useEffect(() => note(1, `${COUNT[opened.length - 1]} of four seen`), [opened.length])
+  useEffect(() => note(1, `${COUNT[opened.length - 1]} of five seen`), [opened.length])
 
   const knobs = (
     <Segmented
@@ -26,7 +26,7 @@ export function Practice({ meet, note }: PracticeProps) {
         setGroup(next)
         const now = opened.includes(next) ? opened : [...opened, next]
         setOpened(now)
-        return now.length === 4 ? meet(1) : undefined
+        return now.length === COUNT.length ? meet(1) : undefined
       }}
     />
   )

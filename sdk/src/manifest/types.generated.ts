@@ -46,7 +46,7 @@ export interface Manifest {
   icon?: Icon
   /** The wide image on the extension's card. */
   banner?: Banner
-  /** Captures of the extension at work. The official list asks for three to six. */
+  /** Captures of the extension at work. The official list asks for one at least. */
   screenshots?: Screenshot[]
   /** The extension's code: one JavaScript bundle for each side it runs on. */
   entry?: Entry
@@ -125,7 +125,7 @@ export interface Icon {
   height: 512
 }
 
-/** A 16:9 image, from 1280 by 720 up to 3840 by 2160 pixels. */
+/** A 16:9 image (a hundredth more or less), from 1280 by 720 up to 3840 by 2160 pixels. */
 export interface Banner {
   /** The PNG, JPEG or WebP file, from the package root. */
   path: string
@@ -225,7 +225,7 @@ export interface Permissions {
   "library.write"?: Permission
   /** Ask for songs in a member's name, counted toward their daily limit. Each member grants it for themselves. */
   "library.acquire"?: Permission
-  /** Start, pause, skip and seek the player of the device the code runs on, and add to its queue. */
+  /** Start, pause, skip and seek the player of the device the code runs on, and add to its queue. Each member grants it for themselves (API 0.1.18). */
   "player.control"?: Permission
   /** Answer beside Songstress's own sources. */
   providers?: Permission
@@ -261,7 +261,7 @@ export interface Contributes {
   overlays?: Overlay[]
   /** Free-form pages: the extension's own HTML, opened in the browser apart from the app, with no API. An app may not open them at all. */
   views?: View[]
-  /** The package's own images, which its pages and panels show by path: an image's or a sprite's source, { "asset": "assets/pet.webp" }. Each at most 1 MiB. */
+  /** The package's own images, which its pages and panels show by path: an image's or a sprite's source, { "asset": "assets/pet.webp" }. Each at most 4 MiB. */
   assets?: Asset[]
   /** The themes the extension adds to the picker: each a dark look, a light one, or both. */
   themes?: Theme[]
@@ -283,6 +283,8 @@ export interface Command {
   title: Title
   /** The entry that holds the command's handler. */
   run: Side
+  /** Only an admin of the server may run it, whatever names it: anyone else is refused before its handler hears of it. Left out, any member who has the extension may. */
+  admin?: boolean
   /** What the command does. */
   description?: Sentence
   /** The icon beside the title. */
@@ -305,7 +307,7 @@ export interface Menus {
   "player/actions"?: MenuItems
   /** The sidebar of the web and desktop apps. */
   sidebar?: MenuItems
-  /** Buttons on the extension's own settings page. */
+  /** Buttons under the extension's settings: an admin's, in Manage, and from API 0.1.18 each member's, on their own page of it. */
   "settings/actions"?: MenuItems
   /** A genre's menu. The command receives the genre, as { name }. */
   "genre/context"?: MenuItems
@@ -346,7 +348,7 @@ export interface StringSetting {
   section?: SettingSection
   /** Whose setting it is: the server's, each member's or each device's. */
   scope: SettingScope
-  /** Songstress asks for it, and does not start the extension for whoever lacks it: anyone, a member or a device, by its scope. */
+  /** The extension is no use without it: while it is empty, Songstress runs nothing of the extension for whoever lacks it (anyone, the member or the device, by its scope), and says which setting to fill in. A default fills it. */
   required?: boolean
   /** The value until someone sets one. */
   default?: string
@@ -370,7 +372,7 @@ export interface SecretSetting {
   section?: SettingSection
   /** Who the secret belongs to: the whole server or each member. */
   scope: "server" | "user"
-  /** Songstress asks for it, and does not start the extension for whoever lacks it: anyone, a member or a device, by its scope. */
+  /** The extension is no use without it: while it is empty, Songstress runs nothing of the extension for whoever lacks it (anyone, the member or the device, by its scope), and says which setting to fill in. A default fills it. */
   required?: boolean
   /** The hint shown while the field is empty. */
   placeholder?: Title
@@ -390,7 +392,7 @@ export interface NumberSetting {
   section?: SettingSection
   /** Whose setting it is: the server's, each member's or each device's. */
   scope: SettingScope
-  /** Songstress asks for it, and does not start the extension for whoever lacks it: anyone, a member or a device, by its scope. */
+  /** The extension is no use without it: while it is empty, Songstress runs nothing of the extension for whoever lacks it (anyone, the member or the device, by its scope), and says which setting to fill in. A default fills it. */
   required?: boolean
   /** The value until someone sets one. */
   default?: number
@@ -434,7 +436,7 @@ export interface SelectSetting {
   section?: SettingSection
   /** Whose setting it is: the server's, each member's or each device's. */
   scope: SettingScope
-  /** Songstress asks for it, and does not start the extension for whoever lacks it: anyone, a member or a device, by its scope. */
+  /** The extension is no use without it: while it is empty, Songstress runs nothing of the extension for whoever lacks it (anyone, the member or the device, by its scope), and says which setting to fill in. A default fills it. */
   required?: boolean
   /** The value of the option chosen until someone picks one. */
   default?: string
@@ -548,9 +550,9 @@ export interface Overlay {
   view?: LocalId
   /** The box, in points. */
   size: {
-  /** From 96 to 360 points. */
+  /** From 96 to 480 points. */
   width: number
-  /** From 64 to 360 points. */
+  /** From 64 to 360 points: the smallest window has room for no more above the player bar. */
   height: number
 }
   /** The corner it starts in. Left out, bottom-end. */

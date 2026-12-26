@@ -100,7 +100,7 @@
       "description": "Free tags that help people find the extension.",
       "type": "array",
       "items": { "$ref": "#/$defs/keyword" },
-      "maxItems": 10,
+      "maxItems": 20,
       "uniqueItems": true
     },
     "platforms": {
@@ -120,11 +120,11 @@
       "$ref": "#/$defs/banner"
     },
     "screenshots": {
-      "description": "Captures of the extension at work. The official list asks for three to six.",
+      "description": "Captures of the extension at work. The official list asks for one at least.",
       "type": "array",
       "items": { "$ref": "#/$defs/screenshot" },
       "minItems": 1,
-      "maxItems": 6
+      "maxItems": 10
     },
     "entry": {
       "description": "The extension's code: one JavaScript bundle for each side it runs on.",
@@ -284,7 +284,7 @@
       }
     },
     "banner": {
-      "description": "A 16:9 image, from 1280 by 720 up to 3840 by 2160 pixels.",
+      "description": "A 16:9 image (a hundredth more or less), from 1280 by 720 up to 3840 by 2160 pixels.",
       "type": "object",
       "additionalProperties": false,
       "required": ["path", "width", "height"],
@@ -483,7 +483,7 @@
           "$ref": "#/$defs/permission"
         },
         "player.control": {
-          "description": "Start, pause, skip and seek the player of the device the code runs on, and add to its queue.",
+          "description": "Start, pause, skip and seek the player of the device the code runs on, and add to its queue. Each member grants it for themselves (API 0.1.18).",
           "$ref": "#/$defs/permission"
         },
         "providers": {
@@ -519,7 +519,7 @@
           "type": "array",
           "items": { "$ref": "#/$defs/command" },
           "minItems": 1,
-          "maxItems": 50
+          "maxItems": 200
         },
         "menus": {
           "description": "Where the extension's commands appear in the apps.",
@@ -530,21 +530,21 @@
           "type": "array",
           "items": { "$ref": "#/$defs/setting" },
           "minItems": 1,
-          "maxItems": 50
+          "maxItems": 100
         },
         "context": {
           "description": "Keys the extension's code sets (ui.context.set), which its when conditions read as ctx.<key>.",
           "type": "array",
           "items": { "$ref": "#/$defs/contextKey" },
           "minItems": 1,
-          "maxItems": 20
+          "maxItems": 100
         },
         "pages": {
           "description": "Pages the apps draw from a tree of Songstress's own components.",
           "type": "array",
           "items": { "$ref": "#/$defs/page" },
           "minItems": 1,
-          "maxItems": 20
+          "maxItems": 100
         },
         "panels": {
           "description": "Sections drawn inside Songstress's own screens.",
@@ -572,28 +572,28 @@
           "type": "array",
           "items": { "$ref": "#/$defs/overlay" },
           "minItems": 1,
-          "maxItems": 2
+          "maxItems": 4
         },
         "views": {
           "description": "Free-form pages: the extension's own HTML, opened in the browser apart from the app, with no API. An app may not open them at all.",
           "type": "array",
           "items": { "$ref": "#/$defs/view" },
           "minItems": 1,
-          "maxItems": 10
+          "maxItems": 50
         },
         "assets": {
-          "description": "The package's own images, which its pages and panels show by path: an image's or a sprite's source, { \"asset\": \"assets/pet.webp\" }. Each at most 1 MiB.",
+          "description": "The package's own images, which its pages and panels show by path: an image's or a sprite's source, { \"asset\": \"assets/pet.webp\" }. Each at most 4 MiB.",
           "type": "array",
           "items": { "$ref": "#/$defs/asset" },
           "minItems": 1,
-          "maxItems": 50
+          "maxItems": 200
         },
         "themes": {
           "description": "The themes the extension adds to the picker: each a dark look, a light one, or both.",
           "type": "array",
           "items": { "$ref": "#/$defs/theme" },
           "minItems": 1,
-          "maxItems": 20
+          "maxItems": 50
         },
         "providers": {
           "description": "Sources the extension adds beside Songstress's own, by kind.",
@@ -604,14 +604,14 @@
           "type": "array",
           "items": { "$ref": "#/$defs/job" },
           "minItems": 1,
-          "maxItems": 20
+          "maxItems": 100
         },
         "routes": {
           "description": "Signed-in JSON routes under the extension's own prefix.",
           "type": "array",
           "items": { "$ref": "#/$defs/route" },
           "minItems": 1,
-          "maxItems": 50
+          "maxItems": 200
         },
         "signIn": {
           "description": "A sign-in to the service the extension reaches, which a person starts and ends in Songstress.",
@@ -636,6 +636,10 @@
         "run": {
           "description": "The entry that holds the command's handler.",
           "$ref": "#/$defs/side"
+        },
+        "admin": {
+          "description": "Only an admin of the server may run it, whatever names it: anyone else is refused before its handler hears of it. Left out, any member who has the extension may.",
+          "type": "boolean"
         },
         "description": {
           "description": "What the command does.",
@@ -682,7 +686,7 @@
           "$ref": "#/$defs/menuItems"
         },
         "settings/actions": {
-          "description": "Buttons on the extension's own settings page.",
+          "description": "Buttons under the extension's settings: an admin's, in Manage, and from API 0.1.18 each member's, on their own page of it.",
           "$ref": "#/$defs/menuItems"
         },
         "genre/context": {
@@ -767,16 +771,16 @@
         "section": { "description": "The heading the setting is drawn under, with the other settings that name it.", "$ref": "#/$defs/settingSection" },
         "scope": { "description": "Whose setting it is: the server's, each member's or each device's.", "$ref": "#/$defs/settingScope" },
         "required": {
-          "description": "Songstress asks for it, and does not start the extension for whoever lacks it: anyone, a member or a device, by its scope.",
+          "description": "The extension is no use without it: while it is empty, Songstress runs nothing of the extension for whoever lacks it (anyone, the member or the device, by its scope), and says which setting to fill in. A default fills it.",
           "type": "boolean"
         },
-        "default": { "description": "The value until someone sets one.", "type": "string", "maxLength": 2000 },
+        "default": { "description": "The value until someone sets one.", "type": "string", "maxLength": 10000 },
         "placeholder": { "description": "The hint shown while the field is empty.", "$ref": "#/$defs/title" },
         "maxLength": {
           "description": "The longest value accepted, in characters.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 2000
+          "maximum": 10000
         }
       }
     },
@@ -796,7 +800,7 @@
           "enum": ["server", "user"]
         },
         "required": {
-          "description": "Songstress asks for it, and does not start the extension for whoever lacks it: anyone, a member or a device, by its scope.",
+          "description": "The extension is no use without it: while it is empty, Songstress runs nothing of the extension for whoever lacks it (anyone, the member or the device, by its scope), and says which setting to fill in. A default fills it.",
           "type": "boolean"
         },
         "placeholder": { "description": "The hint shown while the field is empty.", "$ref": "#/$defs/title" }
@@ -815,7 +819,7 @@
         "section": { "description": "The heading the setting is drawn under, with the other settings that name it.", "$ref": "#/$defs/settingSection" },
         "scope": { "description": "Whose setting it is: the server's, each member's or each device's.", "$ref": "#/$defs/settingScope" },
         "required": {
-          "description": "Songstress asks for it, and does not start the extension for whoever lacks it: anyone, a member or a device, by its scope.",
+          "description": "The extension is no use without it: while it is empty, Songstress runs nothing of the extension for whoever lacks it (anyone, the member or the device, by its scope), and says which setting to fill in. A default fills it.",
           "type": "boolean"
         },
         "default": { "description": "The value until someone sets one.", "type": "number" },
@@ -856,7 +860,7 @@
         "section": { "description": "The heading the setting is drawn under, with the other settings that name it.", "$ref": "#/$defs/settingSection" },
         "scope": { "description": "Whose setting it is: the server's, each member's or each device's.", "$ref": "#/$defs/settingScope" },
         "required": {
-          "description": "Songstress asks for it, and does not start the extension for whoever lacks it: anyone, a member or a device, by its scope.",
+          "description": "The extension is no use without it: while it is empty, Songstress runs nothing of the extension for whoever lacks it (anyone, the member or the device, by its scope), and says which setting to fill in. A default fills it.",
           "type": "boolean"
         },
         "default": { "description": "The value of the option chosen until someone picks one.", "type": "string", "maxLength": 80 },
@@ -865,7 +869,7 @@
           "type": "array",
           "items": { "$ref": "#/$defs/settingOption" },
           "minItems": 1,
-          "maxItems": 50
+          "maxItems": 250
         }
       }
     },
@@ -1022,8 +1026,8 @@
           "additionalProperties": false,
           "required": ["width", "height"],
           "properties": {
-            "width": { "description": "From 96 to 360 points.", "type": "integer", "minimum": 96, "maximum": 360 },
-            "height": { "description": "From 64 to 360 points.", "type": "integer", "minimum": 64, "maximum": 360 }
+            "width": { "description": "From 96 to 480 points.", "type": "integer", "minimum": 96, "maximum": 480 },
+            "height": { "description": "From 64 to 360 points: the smallest window has room for no more above the player bar.", "type": "integer", "minimum": 64, "maximum": 360 }
           }
         },
         "anchor": { "description": "The corner it starts in. Left out, bottom-end.", "$ref": "#/$defs/overlayAnchor" },
@@ -1377,7 +1381,7 @@
           "type": "array",
           "items": { "$ref": "#/$defs/linkPattern" },
           "minItems": 1,
-          "maxItems": 50,
+          "maxItems": 200,
           "uniqueItems": true
         }
       }

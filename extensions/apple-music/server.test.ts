@@ -248,15 +248,33 @@ describe("Apple Music's page", () => {
     expect(mock.requests).toHaveLength(before)
   })
 
-  it('opens an album and a chart with their songs and their link', async () => {
-    await apple({ storefront: 'us' })
+  it("opens an album and a chart on Songstress's own page, by an id its own lookup takes, and keeps each one's link", async () => {
+    const mock = await apple({ storefront: 'us' })
+    routes.push([/\/catalog\/us\/charts\?/, ok(CHARTS)])
     routes.push([/\/catalog\/us\/albums\/1499378600\?/, ok({ data: [album('1499378600', 'Stub Album', {}, [SONG])] })])
     routes.push([/\/catalog\/us\/playlists\/pl\.d25f/, ok({ data: [{ ...CHART, relationships: { tracks: { data: [SONG] } } }] })])
-    const opened = await drawn('collection', { kind: 'album', id: '1499378600' })
-    for (const words of ['Stub Band, 1 song', '1. Stub Song', 'https://music.apple.com/us/album/x/1499378600']) expect(opened).toContain(words)
-    const chart = await drawn('collection', { kind: 'playlist', id: CHART.id })
-    for (const words of ['Apple Music, 1 song', CHART.attributes.url, 'follows this one']) expect(chart).toContain(words)
-    expect(await drawn('collection', { kind: 'album', id: '404' })).toContain('no longer on Apple Music')
+    const page = await mock.mount('page', 'browse')
+    for (const card of ['1499378600', CHART.id]) await page.press(card)
+    expect(mock.navigated).toEqual([
+      { catalog: 'album', source: 'apple-music', id: '1499378600' },
+      { catalog: 'playlist', source: 'apple-music', id: CHART.id },
+    ])
+    // Nothing else of the page opens anything: a song has its link alone.
+    expect(JSON.stringify(page.tree).match(/"navigate"/g)).toHaveLength(2)
+    const lookup = mock.provider('lookup', 'apple-music')
+    expect(await lookup.album!('1499378600', {})).toMatchObject({ id: '1499378600', tracks: [{ title: 'Stub Song' }] })
+    expect(await lookup.playlist!(CHART.id, {})).toMatchObject({ id: CHART.id, tracks: [{ title: 'Stub Song' }] })
+    const copied = [...JSON.stringify(page.tree).matchAll(/"text":"(https:[^"]+)"/g)].map(([, link]) => link)
+    expect(copied).toEqual(['https://music.apple.com/us/album/x/1499378600', CHART.attributes.url, SONG.attributes.url])
+    expect(JSON.stringify(page.tree)).toContain('To follow a playlist as it changes, copy its link')
+  })
+
+  it('leads a link kept from before 1.2.0 on, and asks Apple nothing', async () => {
+    const mock = await apple({ storefront: 'us' })
+    const page = await mock.mount('page', 'collection', { params: { kind: 'playlist', id: CHART.id } })
+    await page.press('Open the playlist')
+    expect(mock.navigated).toEqual([{ catalog: 'playlist', source: 'apple-music', id: CHART.id }])
+    expect(mock.requests).toEqual([])
   })
 
   it("says so when Apple can't be reached", async () => {

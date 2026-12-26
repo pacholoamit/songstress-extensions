@@ -30,6 +30,7 @@ export function Practice({ meet, note }: PracticeProps) {
       note(1, 'On. Now turn it off.')
       return undefined
     }
+    note(1, '')
     return loaded ? meet(1) : undefined
   }
   const knobs = [

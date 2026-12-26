@@ -22,8 +22,9 @@ export const lesson: LessonMeta = {
   runs: { web: true, desktop: true, phone: true, store: false },
   since: '0.1.13',
   explain: [
-    '`menus` puts a declared command in Songstress’s own menus, up to ten items a place: the eleven of `MENU_LOCATIONS`, from a song’s menu to the sidebar’s. On a phone an extension’s items share one Extensions submenu, and there is no sidebar menu.',
-    'The command is handed what the menu was opened on, and `CommandContext.location`. A `when` may read `favorite` in the menus of songs, albums, artists, the queue and the player, and `kind` in a search result’s.',
+    '`menus` puts a declared command in Songstress’s own menus, the eleven of `MENU_LOCATIONS`, up to ten items in each. On a phone they share one Extensions submenu, and there is no sidebar menu.',
+    'The command is handed what the menu was opened on, whole or by its id alone, or `null` once the library lost it; `context.kind` says `song`, `album`, `artist` or `playlist`, and `context.location` which menu.',
+    'A `when` may read `favorite` in a song’s, an album’s, an artist’s, the queue’s and the player’s, and `kind` in a search result’s.',
   ],
   do: [
     { text: 'Run the practice item of Playground from any menu.' },

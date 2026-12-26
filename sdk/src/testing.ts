@@ -35,7 +35,7 @@ export type {
   MockRequest,
   ProviderOf,
 } from './testing/host'
-export type { MockJobRun, MockJobStart, MockProgress, MockRouteAnswer, Rendered, RenderContexts } from './testing/work'
+export type { Drawn, MockJobRun, MockJobStart, MockProgress, MockRouteAnswer, Rendered, RenderContexts } from './testing/work'
 export type { MockPost, MockStartedJob } from './testing/sent'
 export type { MockLibrary, MockLibraryState, MockPlaylist } from './testing/library'
 export type { MockPlayer, MockPlayerState } from './testing/player'

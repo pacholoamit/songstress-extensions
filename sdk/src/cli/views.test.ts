@@ -6,7 +6,7 @@ import { parseSync } from 'rolldown/utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AT_ELEMENT_CAP, BUILT_AT_ELEMENT_CAP, OVER_ELEMENT_CAP } from '../test/viewElements'
 import { VIEW_CAPS, viewWeight } from '../ui/viewContract'
-import { bundle } from './build.ts'
+import { bundle, warned } from './build.ts'
 import { buildViews as buildWith, viewsUnfit, viewsWhere } from './views.ts'
 
 const buildViews = async (folder: string, manifest: object) => (await buildWith(folder, manifest, bundle)).map((view) => view.path)
@@ -44,6 +44,26 @@ describe('an in-app view, built', () => {
     expect(built).toMatch(/<script type="songstress\/view">[\s\S]*<\\\/script>[\s\S]*<\/script>/)
     expect(built).toContain('<script data-songstress-runner data-view="scope">')
     expect(await viewsUnfit(at, manifest)).toEqual([])
+  })
+
+  // A page written whole, as an editor makes one: the style in its head was lost without a word before API 0.1.18.
+  it('keeps the style of its page’s head, first in its markup, and says what else of the page it leaves out', async () => {
+    const at = await project({ 'src/views/scope.html': '<!doctype html><html><head><style>p { margin: 0 }</style></head><body><p id="count">0</p></body></html>' })
+    const markup = async () => /<body>\n([\s\S]*?)\n<script/.exec(await readFile(join(at, 'dist/views/scope.html'), 'utf8'))?.[1]
+    expect(warned(await buildWith(at, manifest, bundle))).toEqual([])
+    expect(await markup()).toBe('<style>p { margin: 0 }</style>\n<p id="count">0</p>')
+    expect(await viewsUnfit(at, manifest)).toEqual([])
+
+    const head = '<meta charset="utf-8"><title>Mine</title><link rel="stylesheet" href="mine.css"><style media="screen">p > b { color: red }</style>'
+    await writeFile(join(at, 'src/views/scope.html'), `<!doctype html><html lang="en"><head>${head}</head><body class="wide"><p><b>0</b></p><style>b { color: blue }</style></body></html>`)
+    const told = 'The build leaves out of src/views/scope.html: <meta>, <title>, <link>, the attributes of <body>. A view keeps what is inside <body> and each <style> of the head; its title comes from songstress.json, and it loads nothing from an address.'
+    expect(warned(await buildWith(at, manifest, bundle))).toEqual([`warns dist/views/scope.html: ${told}`])
+    expect(await markup()).toBe('<style media="screen">p > b { color: red }</style>\n<p><b>0</b></p><style>b { color: blue }</style>')
+    // Of the source, whether it was built or not.
+    const found = [{ code: 'VIEW_LEFT_OUT', pointer: '/contributes/views/0', message: told }]
+    expect(await viewsUnfit(at, manifest)).toEqual(found)
+    await rm(join(at, 'dist'), { recursive: true })
+    expect(await viewsUnfit(at, manifest)).toEqual(found)
   })
 
   it('keeps its code whole when it holds an HTML comment’s opening and a script tag (review M4)', async () => {
@@ -127,6 +147,9 @@ describe('songstress check, of in-app views', () => {
     expect(found?.code).toBe('VIEW_STRIPPED')
     expect(found?.pointer).toBe('/contributes/views/0')
     for (const what of ['a script', 'an on… attribute', 'an address', 'autofocus', 'a password']) expect(found?.message).toContain(what)
+    // A file made with another tool has a head of its own: the app takes its style alone.
+    await writeFile(join(at, 'dist/views/scope.html'), '<!doctype html><html><head><title>x</title><link rel="stylesheet" href="x.css"><style>p { margin: 0 }</style></head><body><p>0</p></body></html>')
+    expect(await viewsUnfit(at, manifest)).toEqual([{ code: 'VIEW_STRIPPED', pointer: '/contributes/views/0', message: 'The app takes out of dist/views/scope.html: <link>, outside its markup.' }])
   })
 })
 

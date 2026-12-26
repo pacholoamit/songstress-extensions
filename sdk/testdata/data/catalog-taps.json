@@ -1,0 +1,21 @@
+{
+  "note": "Which of Songstress's own pages of what a source finds a tap of an extension's may open: `{ catalog, source, id }` in a navigate (SPEC.md, section 10, Actions; API 0.1.18). `source` is one of the extension's own under contributes.providers.lookup, whose types hold the kind. Read by the server (ui_catalog_test.go), which takes any other tap out of what an extension's code answers, and by the mock host (src/testing/catalogTaps.test.tsx), which fails the test that uses one.",
+  "providers": {
+    "lookup": [
+      { "id": "tunes", "types": ["track", "album", "artist", "playlist"] },
+      { "id": "singles", "types": ["track", "album"] }
+    ],
+    "search": [{ "id": "finder", "types": ["album"] }]
+  },
+  "cases": [
+    { "name": "an album of a source that looks albums up", "to": { "catalog": "album", "source": "tunes", "id": "1" }, "opens": true },
+    { "name": "an artist of it", "to": { "catalog": "artist", "source": "tunes", "id": "1" }, "opens": true },
+    { "name": "a playlist of it", "to": { "catalog": "playlist", "source": "tunes", "id": "1" }, "opens": true },
+    { "name": "an album of its other source", "to": { "catalog": "album", "source": "singles", "id": "1" }, "opens": true },
+    { "name": "an artist of a source that looks no artist up", "to": { "catalog": "artist", "source": "singles", "id": "1" }, "opens": false },
+    { "name": "a source that searches and looks nothing up", "to": { "catalog": "album", "source": "finder", "id": "1" }, "opens": false },
+    { "name": "a source it doesn't declare", "to": { "catalog": "album", "source": "elsewhere", "id": "1" }, "opens": false },
+    { "name": "another extension's source, by that extension's id", "to": { "catalog": "album", "source": "acme.other/tunes", "id": "1" }, "opens": false },
+    { "name": "its own source by the key Songstress knows it by", "to": { "catalog": "album", "source": "ext:acme.taps/tunes", "id": "1" }, "opens": false }
+  ]
+}

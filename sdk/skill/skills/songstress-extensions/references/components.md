@@ -52,7 +52,7 @@ Each has an example in the API reference (https://songstress.app/docs/develop/re
 | Controls | `Button`, `IconButton`, `Menu` with `MenuOption`, `Switch`, `Checkbox`, `Slider`, `Select`, `Segmented`, `TextInput`, `SearchField`, `DatePicker` |
 | Collections | `List` with `ListItem`, `Table`, `Tree` with `TreeItem`, `Shelf` with `MediaCard` |
 | The library | `SongItem`, `AlbumItem`, `ArtistItem`, `PlaylistItem` (by library id, drawn as Songstress draws them, with their own menus), `PlayButton` |
-| Pixels of its own | `Canvas` (client code, the web and the macOS and Windows desktops) |
+| Pixels of its own | `Canvas` (client code, the web and the desktop) |
 
 - Room is a step (`Space`: `none`, `xsmall`, `small`, `medium`, `large`, `xlarge`), colour a meaning (`tone`:
   `default`, `muted`, `accent`, `success`, `warning`, `danger`, `info`), a button's weight an `Emphasis` (`primary`,
@@ -70,7 +70,7 @@ Each has an example in the API reference (https://songstress.app/docs/develop/re
   `listPlaylists`, with `library.read`; `getSong`, `search` and the other reads are the server's), or from a server
   command run with `commands.execute`.
 - A picture of the package's own (`Image`'s `source={{ asset: 'assets/mark.png' }}`, and every `Sprite`) is a file
-  the manifest declares in `contributes.assets` with its real size: PNG, JPEG or WebP, 1 MiB at most, still (no
+  the manifest declares in `contributes.assets` with its real size: PNG, JPEG or WebP, 4 MiB at most, still (no
   animated PNG or WebP), and 4,096 by 4,096 pixels for all of them together, `"songstress": "^0.1.12"`. A path the
   manifest does not declare shows nothing; `songstress check` warns of a file that is not the size it says or is
   animated (`ASSET_IMAGE`), or of a file or a set of images too large (`ASSET_TOO_LARGE`).
@@ -116,8 +116,9 @@ status item open. A change of state renders it again in the sandbox, and the app
 - **Stores** (0.1.16, zustand inside the SDK): `createStore(initial, actions?)` for state shared by a surface's
   components; `createStoredStore(key, initial, actions?, options?)` for the member's state kept under `key` and live
   everywhere (every surface, their other apps, a write by the server code); `useStore(store, selector?, equality?)`
-  reads either, `useHydrated(store)` says the first read answered, `shallow` compares a picked object. Define a
-  store once at module level; the SKILL's "State" section says which to reach for.
+  reads either, `useHydrated(store)` says the first read answered, `useConfirmed(store)` whether the server has
+  every change made on the device (false while they wait offline; 0.1.18), `shallow` compares a picked object.
+  Define a store once at module level; the SKILL's "State" section says which to reach for.
 - A status item may be a component: a function answering the item (`StatusContent`, from `songstress/client`),
   registered as `songstress.ui.status.register('timer', () => <Minutes />)`, no cast needed.
 - A render that throws, or goes over `UI_CAPS`, keeps the last tree on screen and logs why. Fix the log line.
@@ -127,7 +128,7 @@ status item open. A change of state renders it again in the sandbox, and the app
   app is behind and starts it in front), and each mount then starts again at its first state: a value kept in
   `useState` is back at its start, one in `useStored` is not, and a module's variables are new.
 - A mounted component needs no `songstress.ui.refresh`: its state redraws it. A refresh draws a target again once
-  every five seconds at most from the server entry (an ask inside them is drawn when they end); from client code at
+  a second at most from the server entry (an ask inside it is drawn when it ends); from client code at
   once, coalesced while a render is on its way. Either way it never drives a live display: state does.
 
 ## Following the player
@@ -211,9 +212,9 @@ const dot = (
 )
 ```
 
-- Only the web, the Windows desktop and the macOS desktop from 13.3 draw one. Read `client.capabilities.canvas` (the render context's
-  `client`, or `songstress.host.info()`) and draw something else where it is false: the phones show a line saying
-  where it can be seen.
+- Only the web, the Windows desktop, the macOS desktop from 13.3 and the Linux desktop with WebKitGTK 2.46 or later
+  draw one. Read `client.capabilities.canvas` (the render context's `client`, or `songstress.host.info()`) and draw
+  something else where it is false: the phones show a line saying where it can be seen.
 - Two canvases a tree at most; never on the server. A `draw` that throws three times in a row stops until the next
   render. `songstress/sandbox/canvas` names a worker's other globals too (`fetch`…): they are not there, and a
   `types` entry holds for the whole project, so `fetch` then compiles in every file. Keep the drawing files in a
@@ -242,19 +243,26 @@ it('adds one at each press', async () => {
 
 - `host.mount(kind, id, context?)` mounts what an entry registered; `mount(<Component />)` from `songstress/testing`
   mounts an element. Both answer a `Mounted`: `press(name)`, `change(name, value)`, `submit(name?)` (by key, id, label
-  or title, the first that names one part; each answers the action the app would carry out next), `draw(name,
-  context)` and `pointer(name, { kind, x, y })` for a canvas, `rerender`, `unmount`, `tree`, `renders`, `error`.
+  or title, the first that names one part; each answers the action the app would carry out next, a field's `submit`
+  with what `change` typed), `draw(name, context)` and `pointer(name, { kind, x, y })` for a canvas, `rerender`,
+  `unmount`, `tree`, `renders`, `error`.
 - A press answers the action and carries out what an app carries out with no person and no device (0.1.17): a
   `play` or a `queue` on `host.player`, with the hooks an app tells then (`onTrackChange`, `onPlay`,
-  `onQueueChange`, as after the code's own asks of the player); a `navigate` into `host.navigated`; a `refresh`,
+  `onQueueChange`, as after the code's own asks of the player); a `navigate` into `host.navigated` (a `catalog` page of an undeclared source throws); a `refresh`,
   rendered again; a `confirm`, answered yes. A use
-  of a control client code hears is a person's press. A server page's control answers its `invoke`, which
+  of a control client code hears is a person's press; a status item is pressed by its text, as its pill (0.1.18). A server page's control answers its `invoke`, which
   the app would run: the test runs it, `host.run(action.command, action.input)`, and the page is rendered again once
   it ends, as an app draws it (0.1.17; not after a `navigate`, nor after a text field's or a slider's change): read
-  `tree` straight after. A `ui.refresh` the code makes renders every held target it names, for the member it names
+  `tree` straight after. A question a command answers is shown until the test runs its command with the `answer`, or
+  closes it unanswered with `host.dismiss()` (0.1.18): nothing more runs, and the page is rendered once. A `ui.refresh` the code makes renders every held target it names, for the member it names
   (client code's: its own app's), as the apps do; none held, nothing.
-- `tree` of a page or a panel is the reader's answer, `{ ok: true, tree }` (the screen is `page.tree.tree`) or
-  `{ ok: false, reason }`; of a status item, the item or null.
+- `tree` of a page, a panel or an overlay is the reader's answer, `{ ok: true, tree }` (the screen is
+  `page.tree.tree`) or `{ ok: false, reason }`; of a status item, the item or null. `drawn` (0.1.18) is the same
+  for every kind: the screen, the panel, the overlay or the status item itself, or null when none is drawn.
+- `subscribe(changed)` (0.1.18) tells each change of `tree`, `renders` or `error`, as the app's mounted session does:
+  wait for a change the code makes later on that word (`dispose()` it after), never by re-reading the tree on a timer.
+  `await target.until(({ drawn }) => ...)` (0.1.18) is that wait in one line: at once when it holds, else at the
+  change that makes it hold; it rejects when the target is unmounted first.
 - A JSX `key` is a name, and it comes before the title: two lists keyed by the same values make each key name two
   parts (key them apart). A search field left with Songstress's own label is named "Search".
 - A disabled control, a value of the wrong kind, a name two parts share or none has: each throws, saying what the tree
@@ -270,7 +278,7 @@ it('adds one at each press', async () => {
   logged once. Draw it for a mounted target.
 - **State in a module variable** is shared by every mount and lost when the code starts again: use hooks and
   `useStored`, and read the player with `usePlayer()` ([Following the player](#following-the-player)).
-- **A `ui.refresh` at each event**: from the server entry a target is drawn again once every five seconds at most. Let a mounted
+- **A `ui.refresh` at each event**: from the server entry a target is drawn again once a second at most. Let a mounted
   component's state redraw it.
 - **A `refresh` or a `ui.refresh` after a command's own change**: a server page is drawn again once a command run from
   it ends (0.1.17). Answer the `toast` alone; call `ui.refresh` only where `context.client?.capabilities.redraws` is

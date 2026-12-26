@@ -97,7 +97,8 @@ describe('an entry under the mock host', () => {
     })
     expect(await server.library.getSong('s9')).toMatchObject({ id: 's9' })
     expect(await server.storage.get('anything')).toBe('always this')
-    await expect(server.users.list()).rejects.toMatchObject({ code: 'not-available', message: expect.stringContaining("answers: { 'users.list'") })
+    // The rest answer as the mock's own: from API 0.1.18 the members too (the seed names only the test's own).
+    expect(await server.users.list()).toEqual([{ id: 'member', name: 'member' }])
     expect(await server.host.info()).toMatchObject({ side: 'server', extension: { id: 'mock.extension' } })
     expect(host.calls.map((call) => call.member)).toEqual(['library.getSong', 'storage.get', 'users.list', 'host.info'])
   })

@@ -59,12 +59,20 @@ function paramsOf(value: unknown): Record<string, string> | undefined {
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
-/** The extension's own pages in Songstress's: the member's in Settings, the admin's in Manage (API 0.1.17). */
-const OWN_PAGES: readonly OwnPage[] = ['settings', 'manage']
+/** The extension's own places in Songstress's pages (API 0.1.17): the member's in Settings, what it asks of them in
+ * Privacy (0.1.18), the admin's in Manage. */
+const OWN_PAGES: readonly OwnPage[] = ['settings', 'privacy', 'manage']
+
+/** What a source finds that has a page of its own in Songstress (API 0.1.18). */
+const CATALOG_KINDS = ['album', 'artist', 'playlist'] as const
+
+/** The longest id a source is asked for (the server's lookups). */
+const MAX_CATALOG_ID = 200
 
 /** Where a tap leads: one of the extension's own pages or views,
- * Songstress's page for something in the library, or the extension's own
- * page in Settings or Manage. */
+ * Songstress's page for something one of its sources finds or for something
+ * in the library, or the extension's own place in Settings, Privacy or
+ * Manage. */
 function destinationOf(value: unknown): Destination | null {
   const raw = objectOf(value)
   const own = choice(raw.extension, OWN_PAGES)
@@ -74,8 +82,13 @@ function destinationOf(value: unknown): Destination | null {
   if (page) return params ? { page, params } : { page }
   const view = clipped(raw.view, 40)
   if (view) return params ? { view, params } : { view }
-  const library = choice(raw.library, LIBRARY_TYPES)
   const id = textOf(raw.id)
+  const catalog = choice(raw.catalog, CATALOG_KINDS)
+  if (catalog) {
+    const source = clipped(raw.source, 40)
+    return source && id ? { catalog, source, id: clipped(id, MAX_CATALOG_ID) } : null
+  }
+  const library = choice(raw.library, LIBRARY_TYPES)
   return library && id ? { library, id } : null
 }
 
@@ -328,7 +341,7 @@ function holdsFunction(handled: Handled): boolean {
  * `input` that is an object gains it, any other becomes `{ value }`), and a
  * `confirm` around an `invoke` hands it on to that `invoke`. Any other action
  * runs as written, without the value. The server refuses an input of more
- * than 8 KiB, as for any action.
+ * than 64 KiB, as for any action.
  * @param action - The control's `onChange`, `onSubmit`, `onSelect` or `onExpand`.
  * @param value - What the control now holds (section 3 of SPEC.md's declared interface).
  * @example

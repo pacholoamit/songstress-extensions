@@ -5,9 +5,8 @@
 
 import { registerCatalog, songstress } from 'songstress/server'
 import { browsePage, collectionPage } from './browse'
-import { fetchAlbum, fetchArtist, fetchPlaylist, fetchSong, find, REFERER, resolve, search, similar, type Song } from './catalogue'
+import { fetchAlbum, fetchArtist, fetchPlaylist, fetchSong, find, REFERER, resolve, search, similar, SOURCE, type Song } from './catalogue'
 
-const SOURCE = 'jiosaavn'
 const BITRATES: Record<string, string> = { 'aac-320': '320', 'aac-160': '160', 'aac-96': '96', 'aac-48': '48', 'aac-12': '12' }
 
 /** The song's file at a quality: its address names the bitrate. */

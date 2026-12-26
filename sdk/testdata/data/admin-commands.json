@@ -1,0 +1,20 @@
+{
+  "note": "A command that is the admin's alone (SPEC.md, section 5, `commands`; API 0.1.18): one its manifest marks `admin: true` is run by an admin of the server and by nobody else, whatever names it and whichever entry holds its handler. Any member who has the extension may run every other one; `admin: false` says so and changes nothing. `commands` are declared as `declared` says, each placed in every one of `menus`: a member who is no admin finds one there only while `refused` is null, an admin finds them all. `ways` are the ways to run one, by the `source` its handler's context names (`code` is client code's `commands.execute`). Run by a member who is no admin, a command that is the admin's is refused before anything of the extension hears of it, a required setting that is empty or not: the person is told `refused`, and client code's `commands.execute` fails with `permission-denied`. The SDK's golden table (packages/extensions/testdata/data/), written by hand: read in place by the server's admin_commands_test.go, the SDK's mock host (src/testing/admins.test.ts) and the apps (packages/app's ui/adminCommands.test.ts).",
+  "menus": ["song/context", "sidebar", "settings/actions"],
+  "commands": [
+    { "declared": { "id": "send", "title": "Send to the board", "run": "server" }, "refused": null },
+    { "declared": { "id": "test", "title": "Test the connection", "run": "server", "admin": true }, "refused": "Only an admin of this server can run “Test the connection”." },
+    { "declared": { "id": "draw", "title": "Draw the board", "run": "client", "admin": false }, "refused": null },
+    { "declared": { "id": "clear", "title": "Clear the cache", "run": "client", "admin": true }, "refused": "Only an admin of this server can run “Clear the cache”." }
+  ],
+  "ways": [
+    { "source": "menu", "what": "an item of a menu" },
+    { "source": "settings", "what": "a button of the extension's settings page" },
+    { "source": "action", "what": "an `invoke` of a page, a panel or a notice" },
+    { "source": "form", "what": "a form that is sent" },
+    { "source": "pick", "what": "a question's answer, one of a list" },
+    { "source": "input", "what": "a question's answer, typed" },
+    { "source": "upload", "what": "files a person chose" },
+    { "source": "code", "what": "client code's own `commands.execute`" }
+  ]
+}

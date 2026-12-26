@@ -4,11 +4,12 @@
 // read as the frame reads them (`readViewPatch`). Nothing is drawn: a test
 // reads what each element became.
 
-import { SongstressError } from '../api/common'
+import { SongstressError, type Disposable } from '../api/common'
 import { utf8Length } from '../manifest/scan'
 import type { CanvasFrame } from '../ui/protocol'
 import { readViewPatch, VIEW_CAPS, type ViewEvent, type ViewImage, type ViewPatchOp, type ViewTheme, type ViewWorkerMessage } from '../ui/viewContract'
 import { VIEW_PORT, VIEW_RUNTIME, type ViewRuntime } from '../view/port'
+import { goneSet, waitFor } from './until'
 
 /** One element of the view's markup, as its code's patches left it. */
 export interface ViewElement {
@@ -59,7 +60,10 @@ export interface OpenedView {
   readonly patches: readonly (readonly ViewPatchOp[])[]
   /** The canvases the code draws on, by id. */
   readonly canvases: readonly string[]
-  /** Clicks an element, as the frame tells it, and waits for the code's changes.
+  /** Clicks an element, as the frame tells it. Resolves once what the code changed of it has been applied, at the
+   * frame's own pace: by the view's runtime's word that nothing waits to be sent, never by a clock of the test's (so
+   * it settles under fake timers too). `type`, `send` and `draw` resolve so, and so does client code's
+   * `ui.views.post` to an open view (API 0.1.18).
    * @param id - The element's id.
    * @example
    * ```ts
@@ -120,6 +124,52 @@ export interface OpenedView {
    * ```
    */
   draw(canvas: string, context: unknown, frame?: Partial<CanvasFrame>): Promise<boolean>
+  /**
+   * Tells `changed` each time the code changes what the test holds of the
+   * view: a patch applied to its elements, a canvas made or taken away, a
+   * frame drawn (API 0.1.18). A change the code makes later, once a promise
+   * of its own resolved, say, reaches the test on this word: wait for it with
+   * no clock of the test's, never by reading the elements again and again.
+   * Told at once, as the frame takes the message; `dispose()` stops it.
+   * @param changed - Called after each change, with nothing: read the view.
+   * @example
+   * ```ts
+   * import { openView } from 'songstress/testing'
+   *
+   * declare const code: string // the path of the view's code
+   *
+   * const view = openView({ html: '<p id="status">Loading</p>' })
+   * await import(code)
+   * await new Promise<void>((resolve) => {
+   *   const listening = view.subscribe(() => {
+   *     if (view.element('status').text !== 'Ready') return
+   *     listening.dispose()
+   *     resolve()
+   *   })
+   * })
+   * console.log(view.element('status').text)
+   * ```
+   */
+  subscribe(changed: () => void): Disposable
+  /**
+   * Resolves once `seen` holds of the view (API 0.1.18): at once when it
+   * holds now, else at the first change after which it does, on
+   * `subscribe`'s word, never a clock. Rejects with what `seen` throws, or
+   * when the view is closed first.
+   * @param seen - Asked of the view now and after each change.
+   * @example
+   * ```ts
+   * import { openView } from 'songstress/testing'
+   *
+   * declare const code: string // the path of the view's code
+   *
+   * const view = openView({ html: '<p id="status">Loading</p>' })
+   * await import(code)
+   * await view.until((opened) => opened.element('status').text === 'Ready')
+   * console.log(view.element('status').text) // Ready
+   * ```
+   */
+  until(seen: (view: OpenedView) => boolean): Promise<void>
   /** Takes the frame away.
    * @example
    * ```ts
@@ -137,12 +187,27 @@ export interface OpenedView {
 
 const slot = globalThis as { [VIEW_PORT]?: unknown; [VIEW_RUNTIME]?: ViewRuntime; OffscreenCanvas?: unknown }
 
-/** The views open in this test, by id: what `ui.views.post` reaches. */
-const open = new Map<string, (data: unknown) => void>()
+/** The views open in this test, by id: what `ui.views.post` reaches, resolving once the view's code has heard it and
+ * what it changed has reached the frame. */
+const open = new Map<string, (data: unknown) => Promise<void>>()
 
-/** What `ui.views.post` does in a test: the message, handed to a view of that id when one is open. One that is no
- * JSON, or larger than the app carries, is `invalid`, as the app answers it. */
-export function postToView(view: string, message: unknown): boolean {
+/** Every view a test holds open, to close when its extension is switched off. */
+const held = new Map<OpenedView, unknown>()
+
+/** The OffscreenCanvas the test had before any view it holds opened: what comes back once none is open. */
+let outside: unknown
+
+/** The extension is switched off: every view the test holds closes, as an app takes a switched-off extension's view
+ * down (the web's ViewFrame: "This view isn't one the app can show. It may have been switched off."). */
+export function closeViews(): void {
+  // Newest first: each view put back what was there before it opened, so the test's own comes back last.
+  for (const view of [...held.keys()].reverse()) view.close()
+}
+
+/** What `ui.views.post` does in a test: the message, handed to a view of that id when one is open, answered once
+ * what the view's code changed of it has been applied (the frame's pace held to, by the runtime's word). One that is
+ * no JSON, or larger than the app carries, is `invalid`, as the app answers it. */
+export async function postToView(view: string, message: unknown): Promise<boolean> {
   let text: string | undefined
   try {
     text = JSON.stringify(message ?? null)
@@ -151,16 +216,24 @@ export function postToView(view: string, message: unknown): boolean {
   }
   if (text === undefined || utf8Length(text) > VIEW_CAPS.postBytes) throw new SongstressError('invalid', `A message to a view is JSON of ${VIEW_CAPS.postBytes} bytes at most.`)
   const deliver = open.get(view)
-  deliver?.(JSON.parse(text))
-  return deliver !== undefined
+  if (!deliver) return false
+  await deliver(JSON.parse(text))
+  return true
 }
 
 /** The ids of a markup's elements. */
 const idsIn = (html: string): Set<string> => new Set([...html.matchAll(/\sid\s*=\s*["']([^"']+)["']/g)].map((found) => found[1] ?? ''))
 
-/** The code's changes sent: its patches wait a few milliseconds at most (the frame's pace). */
-const settled = () =>
-  new Promise<void>((resolve) => (globalThis as unknown as { setTimeout(run: () => void, ms: number): unknown }).setTimeout(resolve, 10))
+/** The microtask turns a listener's own promises get before the runtime is asked what waits: as many as a mounted
+ * target's settle gives its handler (mounted.ts). */
+const TURNS = 20
+
+/** What the code's listeners set off has run, and every change it made has reached the frame at the frame's pace:
+ * by the runtime's word (`sent`), never a clock. */
+async function settled(): Promise<void> {
+  for (let turn = 0; turn < TURNS; turn += 1) await Promise.resolve()
+  await slot[VIEW_RUNTIME]?.sent()
+}
 
 /**
  * Opens an in-app view for a test, as the app's frame holds one: open it before the view's code is imported,
@@ -189,6 +262,8 @@ export function openView(options: OpenViewOptions): OpenedView {
   const patches: ViewPatchOp[][] = []
   const canvases = new Set<string>()
   const frames: unknown[] = []
+  const listeners = new Set<() => void>()
+  const closing = goneSet()
   let receive: ((message: unknown) => void) | undefined
   const tell = (message: unknown) => receive?.(message)
   const view = options.view ?? 'view'
@@ -209,7 +284,7 @@ export function openView(options: OpenViewOptions): OpenedView {
   const canvasPace = { since: Number.NEGATIVE_INFINITY, count: 0 }
   // A runtime loaded before (a test's module cache keeps a package's) starts afresh; one loaded after attaches.
   const loaded = slot[VIEW_RUNTIME]
-  slot[VIEW_PORT] = {
+  const port = (slot[VIEW_PORT] = {
     attach,
     post(message: ViewWorkerMessage) {
       if (message.t === 'canvas') {
@@ -222,8 +297,9 @@ export function openView(options: OpenViewOptions): OpenedView {
         else if (canvases.has(message.id) || canvases.size < VIEW_CAPS.canvases) canvases.add(message.id)
       } else if (message.t === 'frame') frames.push(message.bitmap)
       else applied(message)
+      for (const changed of [...listeners]) changed()
     },
-  }
+  })
   // The frame's second: patches counted from the first after a second's pause, as the frame counts them.
   const pace = { since: Number.NEGATIVE_INFINITY, count: 0 }
   function applied(message: unknown): void {
@@ -240,7 +316,11 @@ export function openView(options: OpenViewOptions): OpenedView {
     loaded.reset()
     attach(loaded.receive)
   }
-  open.set(view, (data) => tell({ t: 'event', event: { type: 'message', data } }))
+  const deliver = async (data: unknown) => {
+    tell({ t: 'event', event: { type: 'message', data } })
+    await settled()
+  }
+  open.set(view, deliver)
   // The code's canvas draws on the context the test hands `draw`, whichever canvas it made first.
   let drawingOn: object = {}
   const forward = new Proxy({}, {
@@ -249,20 +329,22 @@ export function openView(options: OpenViewOptions): OpenedView {
       return typeof part === 'function' ? part.bind(drawingOn) : part
     },
   })
-  const before = slot.OffscreenCanvas
-  slot.OffscreenCanvas = class {
+  if (held.size === 0) outside = slot.OffscreenCanvas
+  const drawing = (slot.OffscreenCanvas = class {
     constructor(
       public width: number,
       public height: number,
     ) {}
     getContext = () => forward
     transferToImageBitmap = () => ({ width: this.width, height: this.height })
-  }
+  })
+  let closed = false
   const send = async (event: ViewEvent) => {
+    if (closed) throw new Error(`The view is closed: "${view}" takes no more input, as an app's frame gone takes none.`)
     tell({ t: 'event', event })
     await settled()
   }
-  return {
+  const opened: OpenedView = {
     element(id) {
       if (!ids.has(id)) throw new Error(`The view's markup has no element with the id "${id}".`)
       return { ...elements.get(id) } as ViewElement
@@ -278,16 +360,33 @@ export function openView(options: OpenViewOptions): OpenedView {
     },
     send,
     async draw(canvas, context, frame = {}) {
+      if (closed) throw new Error(`The view is closed: "${view}" draws no more, as an app's frame gone draws none.`)
       const drawn = frames.length
       drawingOn = context as object
       tell({ t: 'tick', canvas, tick: drawn + 1, frame: { width: 320, height: 160, pixelRatio: 1, ...frame } })
       await settled()
       return frames.length > drawn
     },
+    subscribe(changed) {
+      const listener = () => changed()
+      listeners.add(listener)
+      return { dispose: () => void listeners.delete(listener) }
+    },
+    until: (seen) => waitFor(() => seen(opened), { subscribe: opened.subscribe, gone: closing.gone }, 'until: the view was closed before what it waited for showed.'),
     close() {
-      open.delete(view)
-      delete slot[VIEW_PORT]
-      slot.OffscreenCanvas = before
+      // Once: a second close (the test's own, after the extension was switched off) changes nothing.
+      if (closed) return
+      closed = true
+      held.delete(opened)
+      // The newest view still open draws on; once none is, the test's own comes back, whatever order they close in.
+      slot.OffscreenCanvas = held.size > 0 ? [...held.values()].at(-1) : outside
+      closing.went()
+      listeners.clear()
+      // Only what is its own: a view of the same id opened since keeps its posts and its port.
+      if (open.get(view) === deliver) open.delete(view)
+      if (slot[VIEW_PORT] === port) delete slot[VIEW_PORT]
     },
   }
+  held.set(opened, drawing)
+  return opened
 }

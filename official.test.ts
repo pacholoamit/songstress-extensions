@@ -82,7 +82,7 @@ const THEMES = [...PALETTES, ...ORIGINALS].sort()
 
 describe('the official extensions', () => {
   it('are the music sources (Bugs Music cannot be one), the themes, Codex Pets and Playground', () => {
-    expect(EXTENSIONS.filter((folder) => !THEMES.includes(folder))).toEqual(['apple-music', 'codex-pets', 'genie-music', 'jiosaavn', 'melon-music', 'playground', 'soundcloud', 'spotify-web'])
+    expect(EXTENSIONS.filter((folder) => !THEMES.includes(folder))).toEqual(['apple-music', 'codex-pets', 'genie-music', 'home-music-server', 'jiosaavn', 'melon-music', 'playground', 'soundcloud', 'spotify-web'])
     expect(EXTENSIONS.filter((folder) => THEMES.includes(folder))).toEqual(THEMES)
   })
 

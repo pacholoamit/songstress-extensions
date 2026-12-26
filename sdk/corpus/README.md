@@ -189,11 +189,11 @@ Only under the `listing` profile, and reported together with the rules.
 
 **`LISTING_FIELD_REQUIRED`** at `/license`, `/repository`, `/categories`, `/icon`, `/screenshots`, `/about`: each that is missing.
 
-**`LISTING_LICENSE`** at `/license`: not one of `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `0BSD`, `MPL-2.0`, `LGPL-3.0-only`, `LGPL-3.0-or-later`, `GPL-3.0-only`, `GPL-3.0-or-later`, exactly as written.
+**`LISTING_LICENSE`** at `/license`: not one of the licences SPEC.md lists beside this code, exactly as written.
 
 **`LISTING_REPOSITORY`** at `/repository`: not `https://github.com/<owner>/<name>` and nothing after it. An owner is 1 to 39 letters, digits and hyphens, neither first nor last a hyphen; a name is 1 to 100 letters, digits, dots, hyphens and underscores.
 
-**`LISTING_SCREENSHOTS`** at `/screenshots`: fewer than three.
+**`LISTING_SCREENSHOTS`** is raised by no rule: a listing needs one screenshot (`valid/listing-one-screenshot.json`), which `LISTING_FIELD_REQUIRED` asks for. The code stays in the catalogue for the answers of `songstress` and servers before API 0.1.18, which asked for three; no case expects it.
 
 ## Theme files
 

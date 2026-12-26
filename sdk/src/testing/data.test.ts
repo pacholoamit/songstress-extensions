@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Place, Song } from '../api/index'
+import { HOST_KEY, type HostBridge } from '../host'
 import { HOOK_PERMISSIONS } from '../manifest/rules/permissions'
 import { createMockHost } from '../testing'
 import { storedFileType, uploadFolder } from '../ui/files'
@@ -80,15 +81,15 @@ describe("the kit's player beyond the table", () => {
 })
 
 describe("the kit's lists in an app", () => {
-  it('are ten at once, then one a second, as an app paces them: the next waits its second', async () => {
+  it('are twenty at once, then four a second, as an app paces them: the next waits its quarter of one', async () => {
     vi.useFakeTimers()
     const host = createMockHost({ side: 'client', library: { songs: [{ id: 's1', title: 'A', artist: 'B' }] } })
     try {
       const { songstress } = await import('../client')
-      for (let i = 0; i < 10; i++) await songstress.library.listSongs()
+      for (let i = 0; i < 20; i++) await songstress.library.listSongs()
       const lyrics = vi.fn()
       const asked = songstress.library.getLyrics('s1').then(lyrics)
-      await vi.advanceTimersByTimeAsync(999)
+      await vi.advanceTimersByTimeAsync(249)
       expect(lyrics).not.toHaveBeenCalled()
       await vi.advanceTimersByTimeAsync(1)
       await asked
@@ -210,11 +211,11 @@ describe('the mock host’s files', () => {
     }
   })
 
-  it('holds the writes from code to sixty a minute in a part, as the server does', async () => {
+  it('holds the writes from code to a minute\'s in a part, as the server does', async () => {
     const host = createMockHost()
     try {
       const { songstress } = await import('../server')
-      for (let i = 0; i < 60; i++) await songstress.storage.files.write('n.txt', { text: String(i) }, { userId: 'ana' })
+      for (let i = 0; i < 300; i++) await songstress.storage.files.write('n.txt', { text: String(i) }, { userId: 'ana' })
       await expect(songstress.storage.files.write('n.txt', { text: 'past' }, { userId: 'ana' })).rejects.toMatchObject({ code: 'limit-exceeded' })
       await expect(songstress.storage.files.delete('n.txt', { userId: 'ana' })).rejects.toMatchObject({ code: 'limit-exceeded' })
       await songstress.storage.files.write('n.txt', { text: 'theirs' }, { userId: 'bo' })
@@ -324,6 +325,23 @@ describe('the mock host’s library', () => {
       expect(await songstress.library.acquire([...wanted, ...wanted], { userId: 'ana' })).toEqual({ jobId: 'mock-job-1' })
       await expect(songstress.library.acquire(wanted, { userId: 'ana' })).rejects.toMatchObject({ code: 'limit-exceeded' })
       expect(host.library.asked).toHaveLength(1)
+    } finally {
+      host.remove()
+    }
+  })
+})
+
+describe('a write sent again, by its id (API 0.1.18)', () => {
+  it('is applied once while it is its sender’s newest; a lower number is no write sent again, and is refused and kept nowhere, as a server refuses it', async () => {
+    const host = createMockHost({ side: 'client' })
+    try {
+      const bridge = (globalThis as unknown as Record<symbol, HostBridge>)[HOST_KEY]!
+      const patch = (change: object, sequence: number, sender = 'pagestore-1') => Promise.resolve().then(() => bridge.call('storage.patch', ['prefs', change, undefined, { sender, sequence }]))
+      await patch({ pet: 'reyna' }, 1)
+      const { revision } = (await patch({ pet: 'edward' }, 2)) as { revision: number }
+      expect(await patch({ pet: 'edward' }, 2)).toEqual({ written: true, value: { pet: 'edward' }, revision, repeated: true })
+      await expect(patch({ size: 'large' }, 1)).rejects.toMatchObject({ code: 'failed', message: expect.stringContaining('under a new sender') })
+      expect(await patch({ size: 'large' }, 1, 'pagestore-2')).toMatchObject({ value: { pet: 'edward', size: 'large' } })
     } finally {
       host.remove()
     }

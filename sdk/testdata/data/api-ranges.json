@@ -1,0 +1,38 @@
+{
+  "note": "Where an extension runs, by its engines.songstress (SPEC.md, section 14; API 0.1.18). `server` is the extension API of the server. `runs` is `here` where the range takes it, and nothing of the extension runs or is offered anywhere else: `server-older` is a server older than everything the range takes, which an update of the server helps, `server-newer` one newer than all of it, which an update of the extension helps. `app` is the API of an app that asks for the extension's client code: one version, or one for each line of the API it carries; none said (an empty list, or nothing that is a version) is an app released before apps said it, whose API is 0.1.17 at most, and counts as 0.1.17. `client` is `here` where the range takes one of them; elsewhere the app is not handed the client code, draws what the server entry renders, and says what needs an update in the `words` of `app-older` (the app does, as one of its versions comes before the range) or of `app-newer` (the extension does), on its `web` page or in any other `app`. It is null where the server runs nothing of the extension. The SDK's golden table (packages/extensions/testdata/data/), written by hand: read in place by the server's api_range_test.go, the SDK's mock host (src/testing/ranges.test.ts) and the apps (packages/app's ui/cannotRun.test.ts).",
+  "cases": [
+    { "name": "an extension for this line, on a server and an app of it", "engines": "^0.1.0", "server": "0.1.18", "app": ["0.1.18"], "runs": "here", "client": "here" },
+    { "name": "a range from the very version both have", "engines": "^0.1.18", "server": "0.1.18", "app": ["0.1.18"], "runs": "here", "client": "here" },
+    { "name": "an app that says none, for an extension of its time", "engines": "^0.1.5", "server": "0.1.18", "app": [], "runs": "here", "client": "here" },
+    { "name": "an app that says none, for the newest such an app can have", "engines": "^0.1.17", "server": "0.1.18", "app": [], "runs": "here", "client": "here" },
+    { "name": "an app that says none, for one version more", "engines": "^0.1.18", "server": "0.1.18", "app": [], "runs": "here", "client": "app-older" },
+    { "name": "what is no version is none said", "engines": "^0.1.18", "server": "0.1.18", "app": ["newest"], "runs": "here", "client": "app-older" },
+    { "name": "what is no version, for an extension of its time", "engines": "^0.1.5", "server": "0.1.18", "app": ["newest"], "runs": "here", "client": "here" },
+    { "name": "an app that says an older version", "engines": "^0.1.18", "server": "0.1.18", "app": ["0.1.17"], "runs": "here", "client": "app-older" },
+    { "name": "an app older than its server, inside the range all the same", "engines": "^0.1.12", "server": "0.1.18", "app": ["0.1.13"], "runs": "here", "client": "here" },
+    { "name": "an app newer than its server, inside the range", "engines": "^0.1.18", "server": "0.1.18", "app": ["0.1.20"], "runs": "here", "client": "here" },
+    { "name": "an app of the next line", "engines": "^0.1.18", "server": "0.1.18", "app": ["0.2.0"], "runs": "here", "client": "app-newer" },
+    { "name": "an app on a prerelease of the next line", "engines": "^0.1.18", "server": "0.1.18", "app": ["0.2.0-beta.1"], "runs": "here", "client": "app-newer" },
+    { "name": "an app that carries this line and the next", "engines": "^0.1.18", "server": "0.1.18", "app": ["0.2.3", "0.1.30"], "runs": "here", "client": "here" },
+    { "name": "a range that takes the next line too", "engines": ">=0.1.18 <0.3.0-0", "server": "0.1.18", "app": ["0.2.0"], "runs": "here", "client": "here" },
+    { "name": "an app that carries two lines, both before the range", "engines": "^0.3.0", "server": "0.3.1", "app": ["0.1.30", "0.2.3"], "runs": "here", "client": "app-older" },
+    { "name": "an app that carries a version before the range and one past it", "engines": "~0.2.5", "server": "0.2.6", "app": ["0.2.1", "0.3.0"], "runs": "here", "client": "app-older" },
+    { "name": "one version alone, and an app before it", "engines": "0.1.18", "server": "0.1.18", "app": ["0.1.17"], "runs": "here", "client": "app-older" },
+    { "name": "one version alone, and an app past it", "engines": "0.1.18", "server": "0.1.18", "app": ["0.1.19"], "runs": "here", "client": "app-newer" },
+    { "name": "a server put back to a version before the range", "engines": "^0.1.19", "server": "0.1.18", "app": ["0.1.19"], "runs": "server-older", "client": null },
+    { "name": "a server of the next line", "engines": "^0.1.18", "server": "0.2.0", "app": ["0.1.18"], "runs": "server-newer", "client": null },
+    { "name": "a server past a range that ended inside its line", "engines": ">=0.1.0 <0.1.10", "server": "0.1.18", "app": [], "runs": "server-newer", "client": null }
+  ],
+  "words": {
+    "app-older": {
+      "title": "{name} needs a newer Songstress",
+      "web": "Reload the page to get it.",
+      "app": "Update the Songstress app to use it."
+    },
+    "app-newer": {
+      "title": "{name} needs an update",
+      "web": "It was made for an older Songstress, and works here once it has one.",
+      "app": "It was made for an older Songstress, and works here once it has one."
+    }
+  }
+}

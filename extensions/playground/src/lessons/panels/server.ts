@@ -13,8 +13,9 @@ async function keep(userId: string, location: string, told: string) {
 }
 
 // #region example
-// What a panel is told: the page it is on, whole with library.read and by
-// id alone without; in the player, the song playing, with listening.read.
+// What a panel is told: the album or the artist of the page, with
+// library.read; its playlist, whole or by its id alone; in the player, the
+// song playing, with the member's yes to listening.read.
 const told = ({ song, album, artist, playlist }: PanelContext) => {
   if (song) return song.title
   if (album) return album.name

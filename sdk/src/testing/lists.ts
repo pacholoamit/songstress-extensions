@@ -1,4 +1,5 @@
 import { SongstressError } from '../api/common'
+import { LIST_PACE } from '../limits'
 import { sandbox } from '../ui/runtime/globals'
 
 // The reads an app paces before they leave it (the apps' sandbox/lists.ts), paced here as an app paces them: the
@@ -16,16 +17,15 @@ const LISTS: ReadonlySet<string> = new Set([
   'storage.files.read',
   'storage.files.list',
 ])
-/** Those reads asked at once (then one a second), and out at once; how long one has, its wait counted. */
-const BURST = 10
-const OUT = 2
-const LIST_MS = 20_000
+/** Those reads asked at once and then a second, and out at once; how long one has, its wait counted. */
+const { atOnce: BURST, perSecond: A_SECOND, out: OUT } = LIST_PACE
+const LIST_MS = LIST_PACE.seconds * 1000
 
 type Answer = (...args: never[]) => unknown
 
 /** The turns of one client's lists: first come first served, each once the pace has one and a place is free. */
 class Turns {
-  private left = BURST
+  private left: number = BURST
   private at = Date.now()
   private out = 0
   private readonly queue: (() => void)[] = []
@@ -49,7 +49,7 @@ class Turns {
 
   private give(): void {
     const now = Date.now()
-    this.left = Math.min(BURST, this.left + (now - this.at) / 1000)
+    this.left = Math.min(BURST, this.left + ((now - this.at) / 1000) * A_SECOND)
     this.at = now
     let start: (() => void) | undefined
     while (this.out < OUT && this.left >= 1 && (start = this.queue.shift())) {
@@ -60,11 +60,11 @@ class Turns {
     sandbox.clearTimeout(this.refill)
     // Only the pace holds the next back: it goes once the pace has one.
     const paced = this.queue.length > 0 && this.out < OUT
-    this.refill = paced ? sandbox.setTimeout(() => this.give(), Math.ceil((1 - this.left) * 1000)) : undefined
+    this.refill = paced ? sandbox.setTimeout(() => this.give(), Math.ceil(((1 - this.left) * 1000) / A_SECOND)) : undefined
   }
 }
 
-/** In an app, LISTS ten at once, then one a second, two out at once at most: one past either waits its turn, and
+/** In an app, LISTS twenty at once, then four a second, two out at once at most: one past either waits its turn, and
  * each has twenty seconds from when it was asked, its wait counted, then `limit-exceeded` says so. */
 export function paceLists(answers: Record<string, Answer>): void {
   const turns = new Turns()

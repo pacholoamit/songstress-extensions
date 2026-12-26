@@ -11,7 +11,7 @@ export const lesson: LessonMeta = {
   runs: { web: true, desktop: true, phone: true, store: true },
   explain: [
     'A server hook tells your server code what happened, for every member who said yes, from every app, phones too. List it under `hooks.server`. Nothing waits for it: no hook can stall the music.',
-    'Plays (`onPlay`) are live only. Marks, ratings and counted plays are told at least once, in order, a week back at most: take an event you already kept as done. Library and playlist changes come gathered, and say `overflow` when some were lost.',
+    'Plays (`onPlay`) are live only. Marks, ratings and counted plays are told at least once, in order, a week back at most: take an event you already kept as done. A listener that throws has heard it. Library and playlist changes come gathered, and say `overflow` when some were lost.',
   ],
   do: [
     { text: 'Heart a song, or give one stars.' },

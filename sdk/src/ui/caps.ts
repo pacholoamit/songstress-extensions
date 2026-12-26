@@ -81,6 +81,7 @@ export const UI_CAPS = {
   /** A sprite frame's own duration, in milliseconds, at least and at most. */
   spriteFrameMinMs: 16,
   spriteFrameMaxMs: 10000,
-  /** Nodes in one overlay's tree: an overlay is a small box. */
-  overlayNodes: 60,
+  /** Nodes in one overlay's tree: a box that may move over every page, drawn anew up to thirty times a second (60
+   * before API 0.1.18). */
+  overlayNodes: 200,
 } as const

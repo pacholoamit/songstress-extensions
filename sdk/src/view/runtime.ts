@@ -127,6 +127,23 @@ function flush(): void {
   const ops = takePatch()
   if (ops.length > 0) post({ t: 'patch', ops })
   if (pending.size > 0) scheduleFlush()
+  tellSent()
+}
+
+/** Those waiting for the code's changes to reach the frame (`sent`), told once none waits. */
+const sentWaits: (() => void)[] = []
+
+/** Whether anything of the code's changes waits to be sent: a patch, or a canvas message held for the pace. */
+const unsent = (): boolean => flushWaits || pending.size > 0 || canvasTimer
+
+function tellSent(): void {
+  if (unsent()) return
+  for (const told of sentWaits.splice(0)) told()
+}
+
+/** Resolves once every change the code made has gone to the frame (a test's frame waits on this, never a clock). */
+function sent(): Promise<void> {
+  return unsent() ? new Promise((resolve) => sentWaits.push(resolve)) : Promise.resolve()
 }
 
 /** Sends what waits once the code is done for now, no sooner than a flush's share of a second after the last. */
@@ -291,6 +308,7 @@ function sendCanvases(): void {
   scope.setTimeout(() => {
     canvasTimer = false
     sendCanvases()
+    tellSent()
   }, Math.min(1000, Math.max(0, (canvasSent[0] ?? now) + 1000 - now)))
 }
 
@@ -438,10 +456,12 @@ function reset(): void {
   flushWaits = false
   flushedAt = Number.NEGATIVE_INFINITY
   state = UNSTARTED
+  // What the last frame waited for is gone with it.
+  tellSent()
 }
 
 // Heard from the first, so the frame's start is never missed: a statement of the module the code imports.
-const runtime: ViewRuntime = { receive, reset }
+const runtime: ViewRuntime = { receive, reset, sent }
 ;(globalThis as { [VIEW_RUNTIME]?: ViewRuntime })[VIEW_RUNTIME] = runtime
 // Where the view is, before the code's first statement reads it: the frame's message says the same again, later.
 receive((globalThis as { [VIEW_START]?: unknown })[VIEW_START])

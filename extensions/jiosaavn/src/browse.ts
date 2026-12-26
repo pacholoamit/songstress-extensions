@@ -1,9 +1,11 @@
 // JioSaavn's own page in Songstress: its charts, new releases and editors'
-// picks in the languages chosen, each opening with its songs and the link
-// that keeps it (Songstress follows a playlist by its link).
+// picks in the languages chosen. An album or a playlist opens on Songstress's
+// own page of it, the one Search opens, with its songs and Add to Library; its
+// menu holds the link that keeps a playlist (Songstress follows a playlist by
+// its link).
 
-import { type Block, type CatalogTrack, type DetailScreen, type RenderContext, type Row } from 'songstress/server'
-import { fetchAlbum, fetchPlaylist, home, languages, type HomeItem } from './catalogue'
+import type { Action, Block, DetailScreen, MenuEntry, RenderContext, Row } from 'songstress/server'
+import { home, languages, SOURCE, type HomeItem } from './catalogue'
 
 /** How long the page's lists are shown again before JioSaavn is asked anew. */
 const KEPT_MS = 30 * 60 * 1000
@@ -18,10 +20,12 @@ const PARTS = [
   { part: 'new_trending', title: 'Trending now' },
 ]
 
+type Kind = 'album' | 'playlist'
+
 interface Home {
   /** The languages it was read in: other ones have another home page. */
   lang: string
-  lists: Block[]
+  blocks: Block[]
   /** When JioSaavn is asked again. */
   until: number
 }
@@ -29,8 +33,11 @@ interface Home {
 /** The home page last read, in memory: the extension has no store of its own. */
 let kept: Home | null = null
 
+/** Opens Songstress's own page of an album or a playlist, which this extension's lookup fills. */
+const open = (kind: Kind, id: string): Action => ({ type: 'navigate', to: { catalog: kind, source: SOURCE, id } })
+
 /** Copies a link, or opens it at JioSaavn. */
-function linkMenu(url = ''): Row['menu'] {
+function linkMenu(url: string | undefined): MenuEntry[] | undefined {
   if (!url) return undefined
   return [
     { title: 'Copy link', icon: 'copy', action: { type: 'copy', text: url } },
@@ -38,75 +45,46 @@ function linkMenu(url = ''): Row['menu'] {
   ]
 }
 
+/** One thing of the home page. Songstress has no page of a song to open. */
 function homeRow({ kind, item }: HomeItem): Row {
   const row = { type: 'row' as const, id: `${kind}-${item.id}`, title: item.title, menu: linkMenu(item.url) }
   if (kind === 'track') return { ...row, subtitle: item.artists.join(', ') || undefined, icon: 'music' }
-  const by = kind === 'album' ? item.artists.join(', ') : item.trackCount && `${item.trackCount} songs`
-  return { ...row, subtitle: by || undefined, icon: kind, action: { type: 'navigate', to: { page: 'collection', params: { kind, id: item.id } } } }
+  const by = kind === 'album' ? item.artists.join(', ') : item.trackCount && `${item.trackCount} ${item.trackCount === 1 ? 'song' : 'songs'}`
+  return { ...row, subtitle: by || undefined, icon: kind, action: open(kind, item.id) }
 }
+
+/** Add to Library brings in a playlist's songs as they are today: its link is what follows it. */
+const FOLLOW: Block = { type: 'text', tone: 'muted', text: 'To follow a playlist as it changes, copy its link from its menu and paste it in Playlists, under Import from link.' }
 
 async function readHome(lang: string): Promise<Home> {
   const holds = await home()
-  const lists = PARTS.map(({ part, title }) => ({ type: 'list' as const, title, items: holds(part).slice(0, ROWS).map(homeRow) }))
-  return { lang, lists: lists.filter(({ items }) => items.length > 0), until: Date.now() + KEPT_MS }
+  const parts = PARTS.map(({ part, title }) => ({ title, found: holds(part).slice(0, ROWS) })).filter(({ found }) => found.length > 0)
+  const follow = parts.some(({ found }) => found.some(({ kind }) => kind === 'playlist')) ? [FOLLOW] : []
+  const lists = parts.map(({ title, found }): Block => ({ type: 'list', title, items: found.map(homeRow) }))
+  return { lang, blocks: [...follow, ...lists], until: Date.now() + KEPT_MS }
 }
 
-async function homeLists(): Promise<Block[]> {
+async function homeBlocks(): Promise<Block[]> {
   const lang = await languages()
   if (kept?.lang !== lang || Date.now() >= kept.until) kept = await readHome(lang)
-  return kept.lists
+  return kept.blocks
 }
 
-/** A page, or what it says when JioSaavn could not be asked. */
-async function drawn(children: () => Promise<Block[]>): Promise<DetailScreen> {
-  try {
-    return { type: 'detail', children: await children() }
-  } catch (error) {
+const UNREACHABLE: Block = { type: 'empty', title: "JioSaavn can't be reached", text: 'Try again in a moment.', icon: 'warning', button: { title: 'Try again', action: { type: 'refresh' } } }
+const NOTHING: Block = { type: 'empty', title: 'JioSaavn shows nothing in these languages', text: 'An admin chooses them in its settings.', icon: 'music' }
+
+export async function browsePage(): Promise<DetailScreen> {
+  const blocks = await homeBlocks().catch((error: unknown) => {
     console.log(`JioSaavn was not read: ${error instanceof Error ? error.message : String(error)}`)
-    const button = { title: 'Try again', action: { type: 'refresh' as const } }
-    return { type: 'detail', children: [{ type: 'empty', title: "JioSaavn can't be reached", text: 'Try again in a moment.', icon: 'warning', button }] }
-  }
-}
-
-export function browsePage(): Promise<DetailScreen> {
-  return drawn(async () => {
-    const lists = await homeLists()
-    return lists.length > 0 ? lists : [{ type: 'empty', title: 'JioSaavn shows nothing in these languages', text: 'An admin chooses them in its settings.', icon: 'music' }]
+    return [UNREACHABLE]
   })
+  return { type: 'detail', children: blocks.length > 0 ? blocks : [NOTHING] }
 }
 
-function songRow({ id, title, artists, url }: CatalogTrack, at: number): Row {
-  return { type: 'row', id: `${id}-${at}`, title: `${at + 1}. ${title}`, subtitle: artists.join(', ') || undefined, menu: linkMenu(url) }
-}
-
-const count = (songs: unknown[]) => `${songs.length} ${songs.length === 1 ? 'song' : 'songs'}`
-
-/** An album's or a playlist's own part of its page. */
-function about(title: string, line: string, url: string | undefined, keep: string): Block[] {
-  const words: Block[] = [
-    { type: 'text', text: title, style: 'title' },
-    { type: 'text', text: line, tone: 'muted' },
-  ]
-  if (!url) return words
-  const buttons: Block[] = [
-    { type: 'button', title: 'Copy link', icon: 'copy', emphasis: 'primary', action: { type: 'copy', text: url } },
-    { type: 'button', title: 'Open on JioSaavn', icon: 'external', action: { type: 'openUrl', url } },
-  ]
-  return [...words, { type: 'text', text: keep, style: 'caption', tone: 'muted' }, { type: 'stack', direction: 'horizontal', gap: 'small', children: buttons }]
-}
-
-const KEEP = 'To keep it, copy its link and paste it in Playlists, under Import from link.'
-
-/** One album or playlist, with its songs. */
-export function collectionPage({ params }: RenderContext): Promise<DetailScreen> {
-  const { kind, id = '' } = params
-  return drawn(async () => {
-    const album = kind === 'album' ? await fetchAlbum(id) : null
-    const found = album ?? (kind === 'playlist' ? await fetchPlaylist(id) : null)
-    if (!found) return [{ type: 'empty', title: 'This is no longer on JioSaavn', icon: 'music' }]
-    const line = [album?.artists.join(', '), count(found.tracks)].filter(Boolean).join(', ')
-    const keep = album ? KEEP : `${KEEP} Your copy follows this one as it changes.`
-    const songs: Block = { type: 'list', items: found.tracks.slice(0, ROWS).map(songRow), empty: { title: 'No songs here' } }
-    return [{ type: 'stack', gap: 'small', children: about(found.title, line, found.url, keep) }, songs]
-  })
+/** Where an album or a playlist opened before 1.2.0. A link kept from then still opens here, and one press leads on:
+ * a page can't open another by itself. */
+export function collectionPage({ params }: RenderContext): DetailScreen {
+  const kind: Kind = params.kind === 'album' ? 'album' : 'playlist'
+  const button = { title: `Open the ${kind}`, action: open(kind, params.id ?? '') }
+  return { type: 'detail', children: [{ type: 'empty', title: `This ${kind} has moved`, text: "It opens on Songstress's own page now, with its songs and Add to Library.", icon: kind, button }] }
 }

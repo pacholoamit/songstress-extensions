@@ -13,16 +13,10 @@ export type Grants = Partial<Record<PermissionName, Grant>>
 /** Where each permission Playground asks for stands for the member signed in, as Songstress answers it now. */
 export const readGrants = (): Promise<Grants> => songstress.host.permissions()
 
-/**
- * SEAM G2: the extension's own pages are places to go since API 0.1.17,
- * `{ extension: 'settings' }` (the member's: their settings and sign-in) and
- * `{ extension: 'manage' }` (the admin's). A member's yes is in Settings ▸
- * Privacy in every app, which no action opens. The guide's ruling keeps the
- * place in words and the callout with no button; each becomes
- * `{ type: 'navigate', to: { extension: ... } }` when that ruling changes.
- */
-export const OPEN_SETTINGS: Action | undefined = undefined
-export const OPEN_MANAGE: Action | undefined = undefined
+/** Settings ▸ Privacy, at what Playground asks of the member: where they say yes, or take it back (API 0.1.18). An
+ * app before it opens nothing, so the words beside a press of it name the place too. The admin's place is in words
+ * alone: `{ extension: 'manage' }` opens nothing for a member who is no admin, and no code is told who is one. */
+export const OPEN_PRIVACY: Action = { type: 'navigate', to: { extension: 'privacy' } }
 
 /** The first permission a lesson needs that the member cannot use now, and who must allow it. */
 export function lacking(needs: readonly PermissionName[] | undefined, grants: Grants | undefined): { name: PermissionName; who: 'member' | 'admin'; reason: string } | undefined {

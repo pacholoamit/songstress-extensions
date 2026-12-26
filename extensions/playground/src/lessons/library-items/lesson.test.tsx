@@ -8,9 +8,8 @@ import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 
 // The lesson walked as a person takes it, on a mock app: its steps are the
-// ones the web app's and the phones' tests take too. The app carries out the
-// `queue` action itself; the mock app does not, so the test tells the lesson
-// of the queue's change as the app would.
+// ones the web app's and the phones' tests take too. The mock app carries out
+// the `queue` action as an app does, and tells the lesson the queue changed.
 
 const SONGS: Song[] = [
   { id: 's1', title: 'Blue in Green', artist: 'Miles Davis', artistId: 'ar1', album: 'Kind of Blue', albumId: 'al1' },
@@ -43,7 +42,6 @@ it('is done once a song was put next in the queue, and offers Play while nothing
   await vi.waitFor(() => expect(kinds(page.tree)).toEqual(['song', 'song', 'song', 'album', 'album', 'artist', 'artist', 'playlist']))
   await vi.waitFor(() => expect(play(page.tree)).toHaveLength(2))
   expect(await page.press('Play it next')).toEqual({ type: 'queue', what: { songIds: ['s1'] }, next: true })
-  await host.emit('onQueueChange', { songs: [SONGS[0] as Song], index: -1 })
   await walk(page, lesson.test.slice(1), { host })
   expect(wordsOf(page.tree)).toContain('Your queue changed')
   await page.unmount()

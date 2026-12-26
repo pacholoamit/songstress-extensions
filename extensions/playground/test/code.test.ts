@@ -91,11 +91,11 @@ describe('the package', () => {
     execFileSync(process.execPath, [join(sdk, 'src/cli/main.ts'), 'build', ROOT], { stdio: 'pipe' })
   }, 120_000)
 
-  it('holds its view as the lesson shows it, the style with the markup', () => {
+  it('holds its view as the lesson shows it, the style of the head first in the markup', () => {
     const views = COURSE.find((each) => each.id === 'views') as LessonData
-    const markup = fileOf(views, 'scope.html').trim()
-    expect(markup).toMatch(/^<style>/)
-    expect(readFileSync(join(ROOT, 'dist/lessons/views/scope.html'), 'utf8')).toContain(markup)
+    const page = fileOf(views, 'scope.html')
+    const [style, main] = [/<style>[\s\S]*<\/style>/, /<main>[\s\S]*<\/main>/].map((part) => part.exec(page)?.[0])
+    expect(readFileSync(join(ROOT, 'dist/lessons/views/scope.html'), 'utf8')).toContain(`<body>\n${style}\n\n${main}`)
   })
 
   it('holds each file’s text once, in the server entry, and none in the client entry', () => {

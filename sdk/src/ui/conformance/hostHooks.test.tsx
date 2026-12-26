@@ -86,8 +86,8 @@ describe('the hooks that need a host', () => {
     await vi.waitFor(() => expect(said(page.tree)).toContain('count 4'))
     await page.press('Add')
     expect(said(page.tree)).toContain('count 5')
-    // useStored's value is one value, written whole.
-    expect(host.calls.filter((call) => call.member === 'storage.set').map((call) => call.args)).toEqual([['count', 5]])
+    // useStored's value is one value, written whole, with its write's id after the call's own arguments (API 0.1.18).
+    expect(host.calls.filter((call) => call.member === 'storage.set').map((call) => call.args)).toEqual([['count', 5, undefined, { sender: expect.stringMatching(/^[0-9a-f]{32}$/), sequence: 1 }]])
     await page.unmount()
   })
 

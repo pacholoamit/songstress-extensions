@@ -21,9 +21,9 @@ export function Practice({ meet, note }: PracticeProps) {
       <Example
         song={song}
         onCopy={() => {
-          if (song.title.trim() !== '' && song.artist.trim() !== '') return meet(0)
-          note(0, 'A song needs a title and an artist')
-          return undefined
+          const whole = song.title.trim() !== '' && song.artist.trim() !== ''
+          note(0, whole ? '' : 'A song needs a title and an artist')
+          return whole ? meet(0) : undefined
         }}
       />
     </TryIt>

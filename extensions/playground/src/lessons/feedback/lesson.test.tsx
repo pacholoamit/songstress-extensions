@@ -1,7 +1,7 @@
 import type { MockHost } from 'songstress/testing'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { clientHost, lessonContext, PHONE } from '../../kit/testing'
-import { nodesOf, showsDone, wordsOf } from '../../kit/tree'
+import { named, nodesOf, showsDone, wordsOf } from '../../kit/tree'
 import { walk } from '../../kit/walk'
 import { lesson } from './lesson'
 
@@ -26,6 +26,8 @@ it('is done once progress reached its end, loading came and went, and the callou
   expect(first(page.tree, 'progress')).toMatchObject({ value: 1, label: '40 of 40 songs read' })
   expect(await page.press('Try them again')).toEqual({ type: 'toast', message: 'Lesson done', tone: 'success' })
   await walk(page, lesson.test.slice(4), { host })
+  // "On. Now turn it off." went as it was turned off.
+  expect(named(page.tree, 'do-2')?.subtitle).toBeUndefined()
   await page.unmount()
 })
 

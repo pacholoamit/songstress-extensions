@@ -34,6 +34,9 @@ import {
 import { openSealed } from './des'
 import { onAlbum, plainTitle, sameRecording, sameSong } from './match'
 
+/** The id of its source, as the manifest's `providers` have it. */
+export const SOURCE = 'jiosaavn'
+
 const SITE = 'https://www.jiosaavn.com'
 export const REFERER = `${SITE}/`
 const GEO = 'geo=19.0760%2C72.8777%2CIN%2CMaharashtra%2CMumbai%2C400001'
@@ -73,7 +76,10 @@ async function call<T = Raw>(name: string, params: Record<string, string | numbe
 // ── JioSaavn's shapes, and Songstress's ─────────────────────────────────────
 
 const str = (value: unknown): string => (value === null || value === undefined ? '' : String(value))
-const textOf = (value: unknown): string => unescapeHtml(str(value)).replace(/\s+/g, ' ').trim()
+/** A name or a text as a reader sees it. Its editors' playlists come escaped
+ * twice ("R&amp;amp;B Breakup"), so what is left of the first reading is read
+ * again. */
+const textOf = (value: unknown): string => unescapeHtml(unescapeHtml(str(value))).replace(/\s+/g, ' ').trim()
 
 /** The last part of a JioSaavn address: its token. */
 function tokenOf(url: unknown): string {
@@ -87,9 +93,14 @@ function reference(value: string): string {
   return /^[A-Za-z0-9_,.-]{1,128}$/.test(v) ? v : ''
 }
 
+/** What stands on JioSaavn's site where it has no picture: a grey microphone
+ * for an artist without a photo. No picture then, so that Songstress draws its
+ * own (the artist's first letter). */
+const STAND_IN = /^https:\/\/www\.jiosaavn\.com\/_i\//i
+
 function image(url: unknown): string | undefined {
   const u = str(url).replace(/^http:/, 'https:').replace(/(?:50|150)x(?:50|150)(\.[a-z]+)(?=[?#]|$)/i, '500x500$1')
-  return u || undefined
+  return u && !STAND_IN.test(u) ? u : undefined
 }
 
 /** The song's media address, opened: the 96 kbps file on JioSaavn's CDN. */

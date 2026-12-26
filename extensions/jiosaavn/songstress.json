@@ -3,15 +3,15 @@
   "manifestVersion": 1,
   "id": "songstress.jiosaavn",
   "name": "JioSaavn",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Search JioSaavn, follow its charts and playlists, find songs like yours, and acquire its songs in AAC.",
-  "engines": { "songstress": "^0.1.12" },
+  "engines": { "songstress": "^0.1.18" },
   "license": "LGPL-3.0-only",
   "repository": "https://github.com/pacholoamit/songstress-extensions",
   "support": "https://github.com/pacholoamit/songstress-extensions/issues",
   "about": [
     "JioSaavn adds JioSaavn's catalogue to Songstress: search it for songs, albums, playlists and artists, and open any JioSaavn link as its page.",
-    "A page of its own shows JioSaavn's top charts, new releases and editors' picks in your languages, each with its songs and its link. Import a chart or a playlist by its link, and your copy follows it as it changes.",
+    "A page of its own shows JioSaavn's top charts, new releases and editors' picks in your languages. Open an album or a playlist to see its songs and add it to your library. Import a chart or a playlist by its link, and your copy follows it as it changes.",
     "Radio and Auto DJ can draw on the songs JioSaavn relates to one of yours, once you turn JioSaavn on under Settings, Playback, Recommendations.",
     "It can also **acquire** JioSaavn's songs for your library, in AAC, once an admin turns that on.",
     "The **Languages** setting says which languages it searches and shows: english, hindi, tamil, or any other JioSaavn holds."

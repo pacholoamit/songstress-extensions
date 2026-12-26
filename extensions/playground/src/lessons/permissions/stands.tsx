@@ -1,6 +1,12 @@
 // #region example
-import { type PermissionName, songstress } from 'songstress/client'
-import { Badge, List, ListItem, useAsync } from 'songstress/ui'
+import type { Action, PermissionName } from 'songstress/client'
+import { songstress } from 'songstress/client'
+import { Badge, Button, List, ListItem, Stack, useAsync } from 'songstress/ui'
+
+// Where a member says yes, or takes it back: Settings ▸ Privacy, at what
+// this extension asks. It opens the page; the answer is the member's.
+const OPEN_PRIVACY: Action =
+  { type: 'navigate', to: { extension: 'privacy' } }
 
 const STANDS = {
   granted: { text: 'Allowed', tone: 'success' },
@@ -15,16 +21,20 @@ type Asked = Record<string, { reason: string }>
 export function Stands({ asked }: { asked: Asked }) {
   const now = useAsync(() => songstress.host.permissions(), [])
   return (
-    <List>
-      {Object.entries(asked).map(([name, { reason }]) => {
-        const stands = now.data?.[name as PermissionName]
-        const badge = stands ? STANDS[stands] : undefined
-        return (
-          <ListItem id={`asks-${name}`} title={name} subtitle={reason}
-            trailing={badge && <Badge text={badge.text} tone={badge.tone} />} />
-        )
-      })}
-    </List>
+    <Stack gap="small">
+      <List>
+        {Object.entries(asked).map(([name, { reason }]) => {
+          const stands = now.data?.[name as PermissionName]
+          const say = stands ? STANDS[stands] : undefined
+          return (
+            <ListItem id={`asks-${name}`} title={name} subtitle={reason}
+              trailing={say && <Badge text={say.text} tone={say.tone} />} />
+          )
+        })}
+      </List>
+      <Button title="Open Privacy" emphasis="secondary"
+        onPress={OPEN_PRIVACY} />
+    </Stack>
   )
 }
 // #endregion

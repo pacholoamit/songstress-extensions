@@ -23,7 +23,7 @@ const FIELDS: Readonly<Record<string, string>> = {
   repository: 'Its repository on GitHub: https://github.com/owner/name',
   categories: `One of ${CATEGORIES.length}: ${CATEGORIES.slice(0, 3).join(', ')} and more`,
   icon: 'A square PNG',
-  screenshots: `${LISTING_MIN_SCREENSHOTS} to 6 pictures of it at work`,
+  screenshots: `${LISTING_MIN_SCREENSHOTS} to 10 pictures of it at work`,
   about: 'The page’s description: blocks of prose, as above',
   useCases: 'What people use it for, a line each',
   howItWorks: 'What it asks its service, what it keeps, what it changes',

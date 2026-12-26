@@ -41,7 +41,8 @@ export interface StoredStore<State> extends StateStore<State> {
   /** The key it is kept under. */
   readonly key: string
   /** Its reads of what is kept (zustand's `persist`): `rehydrate()` reads it
-   * again now, `hasHydrated()` says whether a first read has answered. */
+   * again now, `hasHydrated()` says whether a first read has answered,
+   * `hasConfirmed()` whether the server has every change it made. */
   readonly persist: StoredStorePersist<State>
 }
 
@@ -55,6 +56,13 @@ export interface StoredStorePersist<State> {
   onHydrate(listener: (state: State) => void): () => void
   /** Hears each read end; answers what stops it. */
   onFinishHydration(listener: (state: State) => void): () => void
+  /** Whether the server has every change made on this device to what it shows (API 0.1.18): false while the app
+   * answers it from its copy on the device, its changes waiting there for the server (the app cannot reach it), and
+   * true once an answer of the server's shows. As its last answer said: true before any, and in an app before 0.1.18. */
+  hasConfirmed(): boolean
+  /** Hears what it shows confirmed, after it was not: once each time, with the state then, once the server's answer
+   * shows (API 0.1.18). Answers what stops it. */
+  onConfirm(listener: (state: State) => void): () => void
 }
 
 /** How a stored store keeps its state. */
@@ -142,10 +150,16 @@ interface Announced {
  * with revisions, writes on condition, announcements). A sandbox has one host for its life; a test puts a new mock
  * host in place. */
 let listeningTo: unknown = null
+let listenedIn: unknown = undefined
 let listened: Promise<boolean> = Promise.resolve(false)
 
 /** The host in place now (the bridge's own slot). */
 const hostNow = (): unknown => (globalThis as Record<symbol, unknown>)[Symbol.for('songstress.host')]
+
+/** Which start of the entry a host is in, for a host that starts it again in place, ending what it registered (the
+ * mock host's setGranted, testing/host.ts): the stores' listener was among that, so they listen again. An app starts
+ * the code again in a realm of its own, the SDK with it, and says none. */
+const startOf = (host: unknown): unknown => (host as Record<symbol, unknown> | null | undefined)?.[Symbol.for('songstress.host.start')]
 
 /** The API version a host says it speaks, as three numbers. */
 const versionOf = (text: unknown): number[] => (typeof text === 'string' ? text.split('.').map((part) => Number.parseInt(part, 10) || 0) : [0, 0, 0])
@@ -161,12 +175,13 @@ function atLeast(have: number[], need: number[]): boolean {
 /** The first API whose hosts read with revisions, write on condition and announce a change to a member's key. */
 const ANNOUNCED_FROM = [0, 1, 16]
 
-/** Listens to the host's announcements, once for each host, when it makes them: an older host makes none, and the
- * stores read when a component shows them. */
+/** Listens to the host's announcements, once for each host and each start of the entry it is in (startOf), when it
+ * makes them: an older host makes none, and the stores read when a component shows them. */
 function listen(): Promise<boolean> {
   const host = hostNow()
-  if (listeningTo === host) return listened
+  if (listeningTo === host && listenedIn === startOf(host)) return listened
   listeningTo = host
+  listenedIn = startOf(host)
   listened = callHost('host.info', [])
     .then(async (info) => {
       if (!atLeast(versionOf((info as { apiVersion?: unknown } | null)?.apiVersion), ANNOUNCED_FROM)) return false
@@ -189,11 +204,56 @@ function heard(change: StorageChange): void {
 /** Says in the log what went wrong with a store's key, and what it does now. */
 const says = (who: string, what: string, error: unknown) => sandbox.console.warn(`${who}: ${what}: ${error instanceof Error ? error.message : String(error)}`)
 
-/** What a read or a patch answers on a host of 0.1.16: the value kept, with its revision. */
+/** What a read or a write answers on a host of 0.1.16: the value kept, with its revision; from a server of 0.1.18, for
+ * a write it applied before (sent again with the same id), `repeated` and the key as it is now; from an app of 0.1.18
+ * that answered from its copy on the device, changes made there waiting for the server, `confirmed: false`. */
 interface Answered {
   value?: JsonValue
   revision?: number
+  repeated?: boolean
+  confirmed?: boolean
 }
+
+/** Each stored store's watchers of its word on whether the server has its changes (useConfirmed): told each change. */
+const confirmWatchers = new WeakMap<object, Set<() => void>>()
+
+/** Watches a stored store's word on whether the server has its changes; answers what stops it. */
+function watchConfirmed(store: object, watcher: () => void): () => void {
+  const watchers = confirmWatchers.get(store) ?? new Set()
+  confirmWatchers.set(store, watchers)
+  watchers.add(watcher)
+  return () => void watchers.delete(watcher)
+}
+
+/** One send of what a stored store changed: a call with its write's id (API 0.1.18), made again as it is while its
+ * answer is unknown, so the server recognises it when it applied it before. */
+interface Send {
+  readonly call: 'storage.delete' | 'storage.set' | 'storage.patch'
+  readonly args: readonly unknown[]
+  /** What it showed of what is kept when it was made: what its answer is taken over. */
+  readonly value: JsonValue | undefined
+  readonly removes: boolean
+  readonly writesWhole: boolean
+  readonly patches: boolean
+  /** The app speaks 0.1.16: its answers' revisions order them. In an older app every read is at none. */
+  readonly speaks: boolean
+  /** The revision the store held when it was last sent. */
+  at: number
+}
+
+/** A sender of its own for each stored store, as the server takes a write's id: 16 random bytes, in hex. */
+function newSender(): string {
+  const bytes = new Uint8Array(16)
+  const random = (globalThis as { crypto?: { getRandomValues?(array: Uint8Array): Uint8Array } }).crypto
+  if (random?.getRandomValues) random.getRandomValues(bytes)
+  else for (let at = 0; at < bytes.length; at++) bytes[at] = Math.floor(Math.random() * 256)
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/** The codes of a call the server refused: it applied nothing, so the change is sent again from what shows. Any
+ * other failure (a lost answer, the server away) may have been applied: that send is made again as it is. */
+const REFUSALS: ReadonlySet<unknown> = new Set(['invalid', 'limit-exceeded', 'permission-denied', 'not-available'])
+const refused = (error: unknown): boolean => REFUSALS.has((error as { code?: unknown } | null)?.code)
 
 const revisionIn = (answer: Answered | undefined): number => (typeof answer?.revision === 'number' && Number.isFinite(answer.revision) ? answer.revision : 0)
 
@@ -327,6 +387,12 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
   let removing = false
   let sending = false
   let failed = false
+  /** A change was made while a send was on its way: if that send fails, the change is the next one, and goes then. */
+  let changedWhileSending = false
+  /** A send whose answer never came: made again as it is, with its id, before anything newer of the key. */
+  let unanswered: Send | null = null
+  const sender = newSender()
+  let sequence = 0
   const said = { read: false, write: false }
   let reading: Promise<void> | null = null
   let again = false
@@ -335,6 +401,23 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
   let heardWhileSending = 0
   const starting = new Set<(state: State) => void>()
   const finishing = new Set<(state: State) => void>()
+  /** The server has every change it made, as its last answer said (an app of 0.1.18 answers `confirmed: false` from
+   * its copy on the device while changes wait there); and each change of that word, numbered. */
+  let confirmed = true
+  let confirmTurn = 0
+  const confirming = new Set<(state: State) => void>()
+  /** Takes an answer's word on whether the server has its changes, its watchers told at once; answers what to call
+   * once the answer shows: the onConfirm listeners, when it confirmed what was not, and nothing has changed it since. */
+  const confirmedBy = (answer: Answered | undefined): (() => void) => {
+    const now = answer?.confirmed !== false
+    if (now === confirmed) return () => undefined
+    confirmed = now
+    const turn = ++confirmTurn
+    for (const watcher of [...(confirmWatchers.get(vanilla) ?? [])]) watcher()
+    return () => {
+      if (now && turn === confirmTurn) for (const listener of [...confirming]) listener(vanilla.getState())
+    }
+  }
   const show = (value: JsonValue | undefined) => {
     local = value
     raw(shape.from(value, vanilla.getState(), first), true)
@@ -348,6 +431,7 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
     raw(first === undefined ? after : shape.from(local, after, first), true)
     whole ||= replace === true
     failed = false
+    changedWhileSending ||= sending
     flush()
   }
   const vanilla = createVanilla<State>((rawSet, get, api) => {
@@ -386,10 +470,10 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
    * since what was sent when a send answered, else since the base it had. One older than the base tells nothing
    * new. */
   const take = async (value: JsonValue | undefined, at: number, sent?: { value: JsonValue | undefined }): Promise<void> => {
-    if (known && at < revision) return flush()
+    if (known && at < revision) return older(sent)
     const shaped = await migrated(value)
     if (!shaped) return
-    if (known && at < revision) return flush()
+    if (known && at < revision) return older(sent)
     // Its own changes are read after a migration's wait: one made meanwhile is among them.
     const since = sent ? sent.value : from()
     const removal = removing || (sent ? sent.value : held()) !== undefined
@@ -398,6 +482,12 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
     known = true
     failed = false
     show(over(since, removal))
+    flush()
+  }
+  /** The answer to its own send, older than what it holds (a read that answered later): the change it sent is in what
+   * it holds, or was written over after it, so only its changes made since are shown on top, never that one again. */
+  const older = (sent?: { value: JsonValue | undefined }): void => {
+    if (sent) show(over(sent.value, removing || sent.value !== undefined))
     flush()
   }
   /** What shows over the base: its own changes since `since` merged on top; nothing when it removed what was held. A
@@ -420,57 +510,102 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
   /** A whole value to write: with no version lower than what is kept notes, which it keeps (on a server before
    * 0.1.16 too, which carries none). */
   const wholeOf = (value: JsonValue): JsonValue => (version && isObject(value) && notedIn(from()) > version ? { ...value, [VERSION_FIELD]: notedIn(from()) } : value)
-  /** Sends what it changed and has not had answered: a patch, or the whole value on a replace, a migration or a
-   * server before 0.1.16 (which needs a read first). One send at a time. */
-  const flush = (): void => {
-    if (sending || blocked || failed) return
+  /** Whether it changed anything it has not had answered. */
+  const changed = (): boolean => {
+    if (unanswered) return true
     const value = local
-    // Nothing kept of it (useStored set to undefined): the key is deleted.
-    const removes = value === undefined
-    if (removes ? !removing && held() === undefined : !whole && patchOf(value) === undefined) return
+    return value === undefined ? removing || held() !== undefined : whole || patchOf(value) !== undefined
+  }
+  /** Sends what it changed and has not had answered, one send at a time: a send whose answer never came first, as it
+   * was. */
+  const flush = (): void => {
+    if (sending || blocked || failed || !changed()) return
     void listen().then((speaks) => {
       if (sending || blocked || failed) return
-      const patches = speaks && serverPatches()
-      // A versioned store sends nothing before a read answered: what is kept may be of an older shape, which the read
-      // migrates first; an older server takes only whole values, after a read.
-      if (!known && (version || !patches)) return void read(false)
-      const writesWhole = whole || !patches || shape.whole === true
-      whole = false
-      sending = true
-      const call = removes
-        ? callHost('storage.delete', [key])
-        : writesWhole
-          ? callHost('storage.set', [key, wholeOf(value)])
-          : callHost('storage.patch', [key, patchOf(value) ?? {}])
-      void call.then(
-        (answer) => {
-          sending = false
-          said.write = false
-          removing &&= !removes
-          const kept = answer as Answered | undefined
-          // A delete answers nothing: it is no older than what was held, and its announcement names its order.
-          const at = removes ? revision : revisionIn(kept)
-          void take(removes || writesWhole ? value : kept?.value, at, { value }).then(() => {
-            for (const other of stores.get(key) ?? []) if (other !== announced && other.host === hostNow()) other.heard(revisionIn(kept) || undefined)
-            // An announcement that came while it was sent: read only when it names a newer write than its own.
-            const waited = heardWhileSending
-            heardWhileSending = 0
-            if (waited > revision) void read(true)
-          })
-        },
-        (error: unknown) => {
-          sending = false
-          whole ||= writesWhole && patches
-          if (!writesWhole && notAvailable(error)) {
-            notPatching()
-            return flush()
-          }
-          failed = true
-          if (!said.write) says(who, 'it could not be kept (it shows what was set, and sends it again with the next change, show, announcement or reconnect)', error)
-          said.write = true
-        },
-      )
+      const next = unanswered ?? made(speaks)
+      if (next) send(next)
     })
+  }
+  /** The next send of what it changed: a patch, or the whole value on a replace, a migration or a server before 0.1.16;
+   * the key deleted when nothing of it is kept (useStored set to undefined). None while a read must answer first. */
+  const made = (speaks: boolean): Send | null => {
+    if (!changed()) return null
+    const value = local
+    const removes = value === undefined
+    const patches = speaks && serverPatches()
+    // A versioned store sends nothing before a read answered: what is kept may be of an older shape, which the read
+    // migrates first; an older server takes only whole values, after a read.
+    if (!known && (version || !patches)) {
+      void read(false)
+      return null
+    }
+    const writesWhole = whole || !patches || shape.whole === true
+    whole = false
+    // The write's id goes after each call's own arguments, where a server before 0.1.18 reads nothing.
+    const id = { sender, sequence: ++sequence }
+    const [call, args]: [Send['call'], unknown[]] = removes
+      ? ['storage.delete', [key, undefined, undefined, id]]
+      : writesWhole
+        ? ['storage.set', [key, wholeOf(value), undefined, id]]
+        : ['storage.patch', [key, patchOf(value) ?? {}, undefined, id]]
+    return { call, args, value, removes, writesWhole, patches, speaks, at: revision }
+  }
+  const send = (unit: Send): void => {
+    sending = true
+    unit.at = revision
+    void callHost(unit.call, [...unit.args]).then(
+      (answer) => landed(unit, answer as Answered | undefined),
+      (error: unknown) => notAnswered(unit, error),
+    )
+  }
+  const landed = (unit: Send, kept: Answered | undefined): void => {
+    sending = false
+    changedWhileSending = false
+    unanswered = null
+    said.write = false
+    removing &&= !unit.removes
+    const [value, at] = answerOf(unit, kept)
+    const told = confirmedBy(kept)
+    void take(value, at, { value: unit.value }).then(() => {
+      told()
+      for (const other of stores.get(key) ?? []) if (other !== announced && other.host === hostNow()) other.heard(revisionIn(kept) || undefined)
+      // An announcement that came while it was sent: read only when it names a newer write than its own.
+      const waited = heardWhileSending
+      heardWhileSending = 0
+      if (waited > revision) void read(true)
+    })
+  }
+  /** What an answer says is kept, at which revision. A write the server applied before (sent again, API 0.1.18) answers
+   * the key as it is now: with nothing kept, a delete made elsewhere, unless something newer was taken while it was sent (then
+   * what it holds stays). A delete answers nothing: it is no older than what was held, and its announcement names its
+   * order. */
+  const answerOf = (unit: Send, kept: Answered | undefined): [JsonValue | undefined, number] => {
+    // In an app before 0.1.16 a revision orders nothing: it reads at none, so a write's own would hide every read.
+    const at = unit.speaks ? revisionIn(kept) : 0
+    if (kept?.repeated === true) return [kept.value, at || (revision === unit.at ? revision : 0)]
+    if (unit.removes) return [undefined, revision]
+    return [unit.writesWhole ? unit.value : kept?.value, at]
+  }
+  const notAnswered = (unit: Send, error: unknown): void => {
+    sending = false
+    // A send sent again and refused this time was never applied either.
+    unanswered = refused(error) ? null : unit
+    if (!unanswered) {
+      // Never applied: what it changed is sent again from what shows, a whole value as a whole one.
+      whole ||= unit.writesWhole && unit.patches
+      if (!unit.writesWhole && notAvailable(error)) {
+        notPatching()
+        return flush()
+      }
+    }
+    if (!said.write) says(who, 'it could not be kept (it shows what was set, and sends it again with the next change, show, announcement or reconnect)', error)
+    said.write = true
+    // A change made while it was on its way is that next change: it goes now, once (failing again, it waits).
+    if (changedWhileSending) {
+      changedWhileSending = false
+      return flush()
+    }
+    failed = true
   }
   /** Reads what is kept. A read on its way is the read, unless `after` asks for one that starts now: then one more
    * follows it, for every such ask meanwhile together. A read that fails holds nothing, says so once, and is read
@@ -489,7 +624,9 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
         // Nothing kept is a delete made elsewhere: at the announcement's order when one told it, else no older than
         // what it held (a missing key has no revision), unless something newer was taken while it was read.
         const at = revisionIn(answer) || (prompted > since ? prompted : answer.value === undefined && revision === since ? revision : 0)
+        const told = confirmedBy(answer)
         await take(answer.value, at)
+        told()
         said.read = false
       } catch (error) {
         if (!said.read) says(who, 'it could not be read (it shows its state as it is, and reads again when it is next shown, told of a change, or changed)', error)
@@ -534,6 +671,11 @@ function storedStore<State extends object>(key: string, initializer: StoreInitia
       onFinishHydration: (listener: (state: State) => void) => {
         finishing.add(listener)
         return () => void finishing.delete(listener)
+      },
+      hasConfirmed: () => confirmed,
+      onConfirm: (listener: (state: State) => void) => {
+        confirming.add(listener)
+        return () => void confirming.delete(listener)
       },
     }),
   })
@@ -646,6 +788,41 @@ export function useHydrated(store: StoredStore<unknown>): boolean {
     return store.persist.onFinishHydration(() => setSeen({ store, hydrated: true }))
   }, [store])
   return seen.store === store ? seen.hydrated : store.persist.hasHydrated()
+}
+
+/**
+ * Whether the server has every change made on this device to what a stored
+ * store shows (API 0.1.18): false while the app answers it from its copy on
+ * the device, its changes waiting there because the app cannot reach the
+ * server, and true once the server's answer shows. The component renders
+ * again when it changes. True in an app before 0.1.18, which keeps no copy.
+ * @param store - A store from `createStoredStore`.
+ * @example
+ * ```tsx
+ * import { Text, createStoredStore, useConfirmed, useStore } from 'songstress/ui'
+ *
+ * const prefs = createStoredStore('prefs', { pet: 'prince' })
+ *
+ * export function Pet() {
+ *   const pet = useStore(prefs, (state) => state.pet)
+ *   const confirmed = useConfirmed(prefs)
+ *   return <Text>{confirmed ? pet : `${pet} (saved on this device)`}</Text>
+ * }
+ * ```
+ */
+export function useConfirmed(store: StoredStore<unknown>): boolean {
+  // Another store (a component given another) starts from its own word, before its effect runs.
+  const [seen, setSeen] = preact.useState(() => ({ store, confirmed: store.persist.hasConfirmed() }))
+  preact.useEffect(() => {
+    const look = () => {
+      const confirmed = store.persist.hasConfirmed()
+      setSeen((was) => (was.store === store && was.confirmed === confirmed ? was : { store, confirmed }))
+    }
+    // A change between the render and this effect.
+    look()
+    return watchConfirmed(store, look)
+  }, [store])
+  return seen.store === store ? seen.confirmed : store.persist.hasConfirmed()
 }
 
 /**

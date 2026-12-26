@@ -1,17 +1,23 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { JsonValue } from '../../api/common'
+import { SongstressError, type JsonValue } from '../../api/common'
 import { asJson, diffPatch, mergePatch } from '../../mergePatch'
-import { createMockHost, mount, type MockHost } from '../../testing'
-import { Button, Stack, Text, createStore, createStoredStore, shallow, useState, useStore, useStored } from '../../ui'
+import { songstress } from '../../client'
+import { createMockHost, mount, type MockHost, type MockHostOptions } from '../../testing'
+import { MEMBER } from '../../testing/work'
+import { Button, Stack, Text, createStore, createStoredStore, shallow, useConfirmed, useState, useStore, useStored } from '../../ui'
 
-// Conformance cases 68 to 98 (design section 9, "State", API 0.1.16): the
+// Conformance cases 68 to 98, 103 to 108 and 111 (design section 9, "State", API 0.1.16; 103 to 108 and 111, 0.1.18): the
 // stores, on zustand inside the SDK, and the stored state every surface of an
 // extension shares, live, on the mock host. A change is data: the JSON Merge
 // Patch (RFC 7396) between what was kept before it and after, merged by the
-// server. The app's routing of an announcement is sandbox/sandboxes.test.ts;
-// the server's merge and announcement, merge_patch_test.go and
-// live_stored_test.go. None of these waits on a clock.
+// server; a write whose answer was lost is sent again as it was, with its id,
+// which the server recognises (API 0.1.18). The app's routing of an
+// announcement is sandbox/sandboxes.test.ts; the server's merge, announcement
+// and ids, merge_patch_test.go, live_stored_test.go and store_sent_test.go.
+// None of these waits on a clock: a case of 84 to 98 or 103 to 111 awaits what it waits for
+// as it happens (`until`). 111 is the store of an entry whose register is unheard (refused-registers.json, case 109):
+// the apps hold the same on each adapter (packages/app's platform/tables.ts).
 
 let host: MockHost | undefined
 afterEach(() => {
@@ -21,8 +27,51 @@ afterEach(() => {
 
 const said = (tree: unknown) => JSON.stringify(tree)
 const STORAGE = { permissions: { storage: {} } }
-const client = (answers: Record<string, (...args: never[]) => unknown> = {}, versions?: { app?: string; server?: string }) =>
-  createMockHost({ side: 'client', manifest: STORAGE, answers, versions })
+
+type Bridge = { call(member: string, args: readonly unknown[]): Promise<unknown> }
+const HOST = Symbol.for('songstress.host')
+const slot = globalThis as unknown as Record<symbol, Bridge>
+
+/** What a case waits for, heard as it happens: each call the code makes to the host, once the host recorded it (a
+ * mounted surface's render is one), each warning said, each change of a store the case follows. */
+const checks = new Set<() => void>()
+const heard = (): void => {
+  for (const check of [...checks]) check()
+}
+
+/** Resolves once `holds` is true: asked at once, then again at each of those events; never a clock. */
+function until(holds: () => boolean, ...stores: { subscribe(listener: () => void): () => void }[]): Promise<void> {
+  if (holds()) return Promise.resolve()
+  return new Promise((resolve) => {
+    const stops: (() => void)[] = []
+    const check = () => {
+      if (!holds()) return
+      checks.delete(check)
+      for (const stop of stops) stop()
+      resolve()
+    }
+    checks.add(check)
+    for (const store of stores) stops.push(store.subscribe(check))
+  })
+}
+
+/** console.warn, quiet, each warning heard. */
+const warnings = () => vi.spyOn(console, 'warn').mockImplementation(heard)
+
+const client = (answers: Record<string, (...args: never[]) => unknown> = {}, versions?: { app?: string; server?: string }, more: MockHostOptions = {}) => {
+  const made = createMockHost({ side: 'client', manifest: STORAGE, answers, versions, ...more })
+  // Each call heard once the host recorded it; laid under anything a case lays over the bridge, which it stands on
+  // (what the host says of itself, as which start of the entry it is in, reads through).
+  const bridge = slot[HOST]!
+  slot[HOST] = Object.assign(Object.create(bridge) as Bridge, {
+    call(member: string, args: readonly unknown[]) {
+      const answer = bridge.call(member, args)
+      heard()
+      return answer
+    },
+  })
+  return made
+}
 const calls = (member: string, key: string) => host!.calls.filter((call) => call.member === member && call.args[0] === key)
 const patches = (key: string) => calls('storage.patch', key).map((call) => call.args[1])
 const sets = (key: string) => calls('storage.set', key).map((call) => call.args[1])
@@ -33,6 +82,50 @@ async function readKept(key: string): Promise<unknown> {
   const value = await songstress.storage.get(key)
   ;(host!.calls as unknown[]).splice(before)
   return value
+}
+
+const WRITES: ReadonlySet<string> = new Set(['storage.patch', 'storage.set', 'storage.delete'])
+
+/** What the host answers the code's writes (storage.patch, set and delete), meddled with: `lose` drops the answers of
+ * the next writes (the host keeps what they did, and the code is told they failed, as when a connection drops while an
+ * answer is on its way), `hold` keeps the next write's answer back until the function it answers is called, `refuse`
+ * refuses the writes it picks by their arguments (the host keeps nothing of them). Put in place before the stores it
+ * reaches are made: a store hears the host it was made under. */
+function writeAnswers() {
+  const bridge = slot[HOST]!
+  let losing = 0
+  let holding: Promise<void> | null = null
+  let refusing: (args: readonly unknown[]) => boolean = () => false
+  const refused: (readonly unknown[])[] = []
+  slot[HOST] = {
+    call(member, args) {
+      if (WRITES.has(member) && refusing(args)) {
+        refused.push(args)
+        heard()
+        return Promise.reject(new SongstressError('limit-exceeded', 'a value is 256 KiB at most'))
+      }
+      const answer = bridge.call(member, args)
+      if (!WRITES.has(member)) return answer
+      const gate = holding
+      holding = null
+      if (losing > 0) {
+        losing -= 1
+        return answer.then(() => Promise.reject(new SongstressError('failed', 'the answer was lost on its way')))
+      }
+      return gate ? answer.then(async (value) => (await gate, value)) : answer
+    },
+  }
+  return {
+    lose: (count = 1) => void (losing += count),
+    refuse: (which: (args: readonly unknown[]) => boolean) => void (refusing = which),
+    /** The arguments of each write refused, in order. */
+    refused: refused as readonly (readonly unknown[])[],
+    hold: (): (() => void) => {
+      let release = () => undefined as void
+      holding = new Promise<void>((resolve) => (release = resolve))
+      return () => release()
+    },
+  }
 }
 
 /** A component that draws what `draw` answers: hooks run inside a component. */
@@ -296,11 +389,14 @@ describe('the stores', () => {
 
   it('84. a patch the server kept but whose answer was lost, sent again, gives the same value: one press of n + 1 is one', async () => {
     let lost = true
+    let applied = 0
     host = client({
       'storage.patch': async (...args: never[]) => {
         const [key, patch] = args as unknown as [string, JsonValue]
         const kept = mergePatch((await readKept(key)) as JsonValue, patch)
         await host!.setStored(key, kept, { missed: true })
+        applied += 1
+        heard()
         if (lost) {
           lost = false
           throw new Error('the answer was lost on its way')
@@ -308,15 +404,20 @@ describe('the stores', () => {
         return { value: kept, revision: 10 }
       },
     })
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const warn = warnings()
     await host.setStored('n-84', { n: 5 }, { missed: true })
     const counter = createStoredStore('n-84', { n: 0 })
     await counter.persist.rehydrate()
     counter.setState((state) => ({ n: state.n + 1 }))
-    await vi.waitFor(() => expect(warn).toHaveBeenCalled())
+    await until(() => warn.mock.calls.length > 0)
     // The next change sends what is still unanswered again with it: the same value, never n + 2.
     counter.setState({ seen: true } as never)
-    await vi.waitFor(() => expect(patches('n-84')).toEqual([{ n: 6 }, { n: 6, seen: true }]))
+    // It is sent again as it was, with its id, before the change made since (API 0.1.18).
+    await until(() => applied === 3)
+    expect(patches('n-84')).toEqual([{ n: 6 }, { n: 6 }, { seen: true }])
+    const ids = calls('storage.patch', 'n-84').map((call) => call.args[3])
+    expect(ids[1]).toEqual(ids[0])
+    expect(ids[2]).toMatchObject({ sender: (ids[0] as { sender: string }).sender, sequence: (ids[0] as { sequence: number }).sequence + 1 })
     expect(await readKept('n-84')).toEqual({ n: 6, seen: true })
     expect(counter.getState().n).toBe(6)
     warn.mockRestore()
@@ -527,6 +628,220 @@ describe('the stores', () => {
     older.setState({ size: 'large' })
     await vi.waitFor(() => expect(sets('prefs-98')).toHaveLength(1))
     expect(sets('prefs-98')[0]).toEqual({ pet: { name: 'reyna' }, size: 'large', $version: 2 })
+  })
+
+  it('103. a change whose answer was lost is sent again as it was, with its id: a later choice made elsewhere stays, in every pairing of app and server', async () => {
+    const warn = warnings()
+    for (const app of ['0.1.18', '0.1.15']) {
+      for (const server of ['0.1.18', '0.1.16']) {
+        host?.remove()
+        host = client({}, { app, server })
+        const key = `prefs-103-${app}-${server}`
+        await host.setStored(key, { pet: 'prince', size: 'medium' }, { missed: true })
+        writeAnswers().lose()
+        const prefs = createStoredStore(key, { pet: 'prince', size: 'medium' })
+        await prefs.persist.rehydrate()
+        prefs.setState({ pet: 'reyna' })
+        await until(() => warn.mock.calls.flat().join('\n').includes(`createStoredStore("${key}"): it could not be kept`))
+        // It landed, but this app never heard so. Another app then chooses Edward, and this one reads it.
+        expect(await readKept(key)).toEqual({ pet: 'reyna', size: 'medium' })
+        await host.setStored(key, { pet: 'edward', size: 'medium' }, { missed: true })
+        await prefs.persist.rehydrate()
+        const writes = () => host!.calls.filter((call) => call.args[0] === key && ['storage.patch', 'storage.set'].includes(call.member))
+        await until(() => writes().length === 2)
+        const [first, again] = writes()
+        expect(again).toEqual(first)
+        // A server of 0.1.18 knows it: Edward stays, kept and shown. One before applies it once more, as it always did.
+        const now = server === '0.1.18' ? 'edward' : 'reyna'
+        await until(() => prefs.getState().pet === now, prefs)
+        expect(await readKept(key)).toEqual({ pet: now, size: 'medium' })
+        // And what is kept later is read, in every pairing.
+        await host.setStored(key, { pet: 'prince', size: 'small' }, { missed: true })
+        await prefs.persist.rehydrate()
+        expect(prefs.getState()).toMatchObject({ pet: 'prince', size: 'small' })
+      }
+    }
+    warn.mockRestore()
+  })
+
+  it('104. useStored’s whole value and its delete, sent again after a lost answer, never undo a later write', async () => {
+    const warn = warnings()
+    host = client()
+    await host.setStored('count-104', 5, { missed: true })
+    const answers = writeAnswers()
+    answers.lose()
+    const page = await mount(within(() => {
+      const [count, setCount] = useStored<number | undefined>('count-104', 0)
+      return (
+        <Stack>
+          <Button title={`count ${count}`} onPress={() => setCount((was) => (was ?? 0) + 1)} />
+          <Button title="forget" onPress={() => setCount(undefined)} />
+        </Stack>
+      )
+    }))
+    // The page's renders reach the host as calls: each one heard.
+    await until(() => said(page.tree).includes('count 5'))
+    await page.press('count 5')
+    await until(() => warn.mock.calls.length > 0)
+    await host.setStored('count-104', 9, { missed: true })
+    await host.reconnect()
+    await until(() => calls('storage.set', 'count-104').length === 2)
+    expect(await readKept('count-104')).toBe(9)
+    await until(() => said(page.tree).includes('count 9'))
+    // A delete whose answer was lost, then a value kept elsewhere: the delete sent again keeps it.
+    answers.lose()
+    await page.press('forget')
+    await until(() => calls('storage.delete', 'count-104').length === 1)
+    await host.setStored('count-104', 3, { missed: true })
+    await host.reconnect()
+    await until(() => calls('storage.delete', 'count-104').length === 2)
+    expect(await readKept('count-104')).toBe(3)
+    await until(() => said(page.tree).includes('count 3'))
+    await page.unmount()
+    warn.mockRestore()
+  })
+
+  it('105. a change the server refused is never sent again as it was: the next change carries it, from what shows', async () => {
+    const warn = warnings()
+    let refuse = true
+    host = client({
+      'storage.patch': (...args: never[]) => {
+        const patch = (args as unknown as [string, JsonValue])[1]
+        if (refuse) return Promise.reject(new SongstressError('limit-exceeded', 'a value is 256 KiB at most'))
+        return { value: mergePatch({ pet: 'prince' }, patch), revision: 4 }
+      },
+    })
+    const prefs = createStoredStore('prefs-105', { pet: 'prince', size: 'medium' })
+    await prefs.persist.rehydrate()
+    prefs.setState({ pet: 'reyna' })
+    await until(() => warn.mock.calls.length > 0)
+    refuse = false
+    prefs.setState({ size: 'large' })
+    await until(() => patches('prefs-105').length === 2)
+    expect(patches('prefs-105')).toEqual([{ pet: 'reyna' }, { pet: 'reyna', size: 'large' }])
+    const [first, next] = calls('storage.patch', 'prefs-105').map((call) => call.args[3] as { sequence: number })
+    expect(next!.sequence).toBe(first!.sequence + 1)
+    warn.mockRestore()
+  })
+
+  it('107. a change sent again after a lost answer, and refused this time, is never sent again as it was', async () => {
+    const warn = warnings()
+    host = client()
+    await host.setStored('prefs-107', { pet: 'prince', size: 'medium' }, { missed: true })
+    const answers = writeAnswers()
+    const prefs = createStoredStore('prefs-107', { pet: 'prince', size: 'medium' })
+    await prefs.persist.rehydrate()
+    answers.lose()
+    prefs.setState({ pet: 'reyna' })
+    // Sent, and its answer lost: said.
+    await until(() => warn.mock.calls.length > 0)
+    expect(patches('prefs-107')).toHaveLength(1)
+    // Every send of that change again is refused (the server's room is full meanwhile, say).
+    answers.refuse((args) => (args[3] as { sequence?: number } | undefined)?.sequence === 1)
+    prefs.setState({ size: 'large' })
+    await until(() => answers.refused.length === 1)
+    // Made while that refusal is on its way to the store, or after: either way the next change, which carries it.
+    prefs.setState({ size: 'small' })
+    await until(() => patches('prefs-107').length === 2)
+    expect(patches('prefs-107')).toEqual([{ pet: 'reyna' }, { pet: 'reyna', size: 'small' }])
+    expect(answers.refused).toHaveLength(1)
+    expect(await readKept('prefs-107')).toEqual({ pet: 'reyna', size: 'small' })
+    warn.mockRestore()
+  })
+
+  it('106. a send answered after a later read: what it sent is in what was read, or written over since, and is never sent again', async () => {
+    host = client()
+    await host.setStored('prefs-106', { pet: 'prince', size: 'medium' }, { missed: true })
+    const release = writeAnswers().hold()
+    const prefs = createStoredStore('prefs-106', { pet: 'prince', size: 'medium' })
+    await prefs.persist.rehydrate()
+    prefs.setState({ pet: 'reyna' })
+    await until(() => patches('prefs-106').length === 1)
+    // Kept, its answer on its way; another app chooses Edward, and a surface shown meanwhile reads it.
+    await host.setStored('prefs-106', { pet: 'edward', size: 'medium' }, { missed: true })
+    await prefs.persist.rehydrate()
+    release()
+    await until(() => prefs.getState().pet === 'edward', prefs)
+    prefs.setState({ size: 'large' })
+    await until(() => patches('prefs-106').length === 2)
+    expect(patches('prefs-106')).toEqual([{ pet: 'reyna' }, { size: 'large' }])
+    expect(await readKept('prefs-106')).toEqual({ pet: 'edward', size: 'large' })
+  })
+
+  it('108. a change made while the app cannot reach the server shows at once, unconfirmed, and is confirmed once it was sent, each store told once, in order', async () => {
+    host = client()
+    await host.setStored('prefs-108', { pet: 'prince', size: 'medium' }, { missed: true })
+    await host.setStored('pets-108', { count: 0 }, { missed: true })
+    const prefs = createStoredStore('prefs-108', { pet: 'prince', size: 'medium' })
+    const pets = createStoredStore('pets-108', { count: 0 })
+    // Nothing waits before any answer.
+    expect(prefs.persist.hasConfirmed()).toBe(true)
+    const page = await mount(within(() => <Text>{`${useStore(prefs, (state) => state.pet)} ${useConfirmed(prefs) ? 'saved' : 'waiting'}`}</Text>))
+    await prefs.persist.rehydrate()
+    await pets.persist.rehydrate()
+    expect(said(page.tree)).toContain('prince saved')
+    const told: string[] = []
+    prefs.persist.onConfirm((state) => told.push(`prefs ${state.pet}`))
+    const stop = pets.persist.onConfirm((state) => told.push(`pets ${state.count}`))
+    const twice = pets.persist.onConfirm((state) => told.push(`pets again ${state.count}`))
+    twice()
+    await host.offline()
+    prefs.setState({ pet: 'reyna' })
+    await until(() => said(page.tree).includes('reyna waiting'))
+    expect(prefs.persist.hasConfirmed()).toBe(false)
+    pets.setState({ count: 1 })
+    prefs.setState({ pet: 'edward' })
+    await until(() => said(page.tree).includes('edward waiting'))
+    await until(() => !pets.persist.hasConfirmed(), pets)
+    // Changed elsewhere meanwhile, another field: the app cannot hear it.
+    await host.setStored('prefs-108', { pet: 'prince', size: 'large' }, { missed: true })
+    expect(told).toEqual([])
+    await host.reconnect()
+    // Sent in the order made (Reyna, then Edward: the later stays), the field changed elsewhere kept; each store
+    // confirmed once, the one that waited first first.
+    expect(said(page.tree)).toContain('edward saved')
+    expect(told).toEqual(['prefs edward', 'pets 1'])
+    expect([prefs.persist.hasConfirmed(), pets.persist.hasConfirmed()]).toEqual([true, true])
+    expect(prefs.getState()).toMatchObject({ pet: 'edward', size: 'large' })
+    expect(await readKept('prefs-108')).toEqual({ pet: 'edward', size: 'large' })
+    expect(await readKept('pets-108')).toEqual({ count: 1 })
+    // Confirmed again only after it was not.
+    stop()
+    await host.reconnect()
+    expect(told).toEqual(['prefs edward', 'pets 1'])
+    await page.unmount()
+  })
+
+  it.each([false, true])('111. an entry whose hook of plays is unheard keeps what it stored (changed while away: %s); the member’s yes starts it again with the hook, its store still reading it, sent once', async (away) => {
+    const permissions = { 'listening.read': {}, storage: {} }
+    host = client({}, undefined, { manifest: { permissions, hooks: { client: ['onPlay'] } }, library: { yes: { [MEMBER]: [] } } })
+    const warned = warnings()
+    // The entry's top level, as it runs at each start: a hook of plays, and a store of the member's.
+    const start = () => {
+      const played: string[] = []
+      songstress.hooks.onPlay((song) => void played.push(song.id))
+      return { played, pets: createStoredStore('pets-111', { name: 'Prince' }) }
+    }
+    const first = start()
+    await first.pets.persist.rehydrate()
+    expect(() => host!.registered('hooks.onPlay')).toThrow(/Nothing is registered/)
+    if (away) await host.offline()
+    first.pets.setState({ name: 'Reyna' })
+    await until(() => first.pets.persist.hasConfirmed() === !away && (away || patches('pets-111').length === 1), first.pets)
+    // The yes: the app starts the entry again with it.
+    host.setGranted(['listening.read'], { userId: MEMBER })
+    const second = start()
+    await second.pets.persist.rehydrate()
+    expect([second.pets.getState(), second.pets.persist.hasConfirmed()]).toEqual([{ name: 'Reyna' }, !away])
+    expect(() => host!.registered('hooks.onPlay')).not.toThrow()
+    await host.reconnect()
+    expect(second.pets.persist.hasConfirmed()).toBe(true)
+    expect(patches('pets-111')).toEqual([{ name: 'Reyna' }])
+    expect(await readKept('pets-111')).toEqual({ name: 'Reyna' })
+    await host.emit('onPlay', { id: 's1', title: 'So What', artist: 'Miles Davis' }, { song: null, playing: true, positionS: 0, durationS: 0, volume: 1 })
+    expect([first.played, second.played]).toEqual([[], ['s1']])
+    expect(warned.mock.calls).toEqual([['[mock.extension] unheard: hooks.onPlay needs the listening.read permission, which is not granted: registers that need it register nothing until it is']])
+    warned.mockRestore()
   })
 
   it('96. a key deleted while the app did not listen shows its first state again on the next read', async () => {

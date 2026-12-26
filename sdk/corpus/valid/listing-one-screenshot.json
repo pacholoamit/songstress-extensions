@@ -31,8 +31,8 @@
   },
   "banner": {
     "path": "assets/banner.png",
-    "width": 1280,
-    "height": 720
+    "width": 1367,
+    "height": 769
   },
   "screenshots": [
     {
@@ -41,13 +41,6 @@
       "height": 800,
       "caption": "Connecting a Tunelog account",
       "platform": "web"
-    },
-    {
-      "path": "assets/phone.png",
-      "width": 1179,
-      "height": 2556,
-      "caption": "The same setting on a phone",
-      "platform": "ios"
     }
   ],
   "entry": {

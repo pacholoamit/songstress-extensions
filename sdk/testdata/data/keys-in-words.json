@@ -26,13 +26,31 @@
     { "text": "password='SEC RET' passwd=SECRET", "keeps": ["passwd="] },
     { "text": "apiKey=SECRET&client=box", "keeps": ["apiKey=", "&client="] },
     { "text": "t=SECRET&s=SECRET&u=ada", "keeps": ["t=", "&s=", "&u="] },
-    { "text": "http://nas:8096/Items?api_key=SECRET", "keeps": ["http://nas:8096/Items?"] }
+    { "text": "http://nas:8096/Items?api_key=SECRET", "keeps": ["http://nas:8096/Items?"] },
+    { "text": "answered sid=SECRET", "keeps": ["answered sid="] },
+    { "text": "sid=SECRET&client=box", "keeps": ["sid=", "&client="] },
+    { "text": "connect.sid=SECRET or _sid=SECRET", "keeps": ["connect.sid=", " or _sid="] },
+    { "text": "sid: SECRET came", "keeps": ["sid: ", " came"] },
+    { "text": "{\"data\":{\"sid\":\"SECRET\"},\"success\":true}", "keeps": ["{\"data\":{\"sid\":\"", "\"success\":true}"] },
+    { "text": "sent Cookie: sid=SECRET; theme=SECRET", "keeps": ["sent Cookie: "] },
+    { "text": "Cookie: SECRET", "keeps": ["Cookie: "] },
+    { "text": "sent Cookie:a=SECRET; b=SECRET", "keeps": ["sent Cookie:"] },
+    { "text": "map[Cookie:[a=SECRET; b=SECRET]]", "keeps": ["map[Cookie:"] },
+    { "text": "Set-Cookie: a=SECRET; Path=/, b=SECRET; HttpOnly", "keeps": ["Set-Cookie: "] },
+    { "text": "Cookie: a=\"SECRET\"; b=SECRET\nAccept: */*", "keeps": ["Cookie: ", "\nAccept: */*"] },
+    { "text": "{\"Cookie\":\"a=SECRET; b=SECRET\",\"Accept\":\"*/*\"}", "keeps": ["{\"Cookie\":\"", "\"Accept\":\"*/*\"}"] },
+    { "text": "{ 'set-cookie': 'a=SECRET; Path=/', status: 200 }", "keeps": ["{ 'set-cookie': '", "status: 200 }"] },
+    { "text": "session_cookie=SECRET came", "keeps": ["session_cookie=", " came"] }
   ],
   "stays": [
     "the token expired, sign in again",
     "Unexpected token } in JSON at position 5",
     "no secret is set and no password either",
     "answered 401: authorization needed",
-    "http://nas:8096/Items answered 401 at 12:30"
+    "http://nas:8096/Items answered 401 at 12:30",
+    "side=left, inside: 3 songs, aside = 2",
+    "the cookie expired, sign in again",
+    "no cookie: sign in again",
+    "3 cookies kept"
   ]
 }

@@ -1,0 +1,37 @@
+{
+  "note": "What a setting reads as after an update that declares it another way (SPEC.md, section 5; API 0.1.18). Each case: the setting as the version before declared it (`was`), the value kept then (`kept`), the setting as the installed version declares it (`now`), and what `settings.get` answers from then on (`reads`; left out, undefined). A value the setting still takes stays; one that holds a text now (a text, a choice, a secret) takes a number or an on and off as its text. One it no longer takes reads as the default, else as nothing, and as nobody's choice on the settings page; it is kept until someone sets or clears the setting, so a version that takes it again reads it again. `cases` hold for every setting a host keeps: the server's, a member's own, and a device's as each app keeps it. `secrets` are the server's alone, and what it keeps of each is sealed once the update is in: what was kept of a setting that became a secret is sealed by the update itself, and what was sealed is never opened for a setting that is a secret no more. The server, the apps and `songstress/testing` are each held to it.",
+  "cases": [
+    { "name": "an option that is still there", "was": { "type": "select", "options": [{ "value": "auto", "title": "Auto" }, { "value": "grid", "title": "Grid" }] }, "kept": "grid", "now": { "type": "select", "options": [{ "value": "list", "title": "List" }, { "value": "grid", "title": "Tiles" }], "default": "list" }, "reads": "grid" },
+    { "name": "an option that is gone: the default", "was": { "type": "select", "options": [{ "value": "auto", "title": "Auto" }, { "value": "grid", "title": "Grid" }] }, "kept": "grid", "now": { "type": "select", "options": [{ "value": "auto", "title": "Auto" }, { "value": "list", "title": "List" }], "default": "auto" }, "reads": "auto" },
+    { "name": "an option that is gone, with no default: nothing", "was": { "type": "select", "options": [{ "value": "auto", "title": "Auto" }, { "value": "grid", "title": "Grid" }] }, "kept": "grid", "now": { "type": "select", "options": [{ "value": "auto", "title": "Auto" }, { "value": "list", "title": "List" }] } },
+    { "name": "a number within its new bounds", "was": { "type": "number" }, "kept": 30, "now": { "type": "number", "minimum": 5, "maximum": 30, "default": 10 }, "reads": 30 },
+    { "name": "a number below its new minimum: the default", "was": { "type": "number" }, "kept": 1, "now": { "type": "number", "minimum": 5, "default": 10 }, "reads": 10 },
+    { "name": "a number above its new maximum, with no default: nothing", "was": { "type": "number", "maximum": 100 }, "kept": 90, "now": { "type": "number", "maximum": 60 } },
+    { "name": "a text as long as it may be now", "was": { "type": "string" }, "kept": "Évora", "now": { "type": "string", "maxLength": 5 }, "reads": "Évora" },
+    { "name": "a text longer than it may be now: the default", "was": { "type": "string", "maxLength": 20 }, "kept": "Rio de Janeiro", "now": { "type": "string", "maxLength": 5, "default": "Lagos" }, "reads": "Lagos" },
+    { "name": "a text that became a choice, and is one of its options", "was": { "type": "string" }, "kept": "eu", "now": { "type": "select", "options": [{ "value": "eu", "title": "Europe" }, { "value": "us", "title": "America" }], "default": "us" }, "reads": "eu" },
+    { "name": "a text that became a choice, and is none of its options: the default", "was": { "type": "string" }, "kept": "europe", "now": { "type": "select", "options": [{ "value": "eu", "title": "Europe" }, { "value": "us", "title": "America" }], "default": "us" }, "reads": "us" },
+    { "name": "a choice that became a text", "was": { "type": "select", "options": [{ "value": "eu", "title": "Europe" }] }, "kept": "eu", "now": { "type": "string", "default": "us" }, "reads": "eu" },
+    { "name": "a number that became a text: its text", "was": { "type": "number" }, "kept": 8080, "now": { "type": "string", "default": "80" }, "reads": "8080" },
+    { "name": "a number that became a choice, and is one of its options", "was": { "type": "number" }, "kept": 320, "now": { "type": "select", "options": [{ "value": "128", "title": "Small" }, { "value": "320", "title": "Large" }], "default": "128" }, "reads": "320" },
+    { "name": "a number that became a text, and is longer than it may be: the default", "was": { "type": "number" }, "kept": 8080, "now": { "type": "string", "maxLength": 3, "default": "80" }, "reads": "80" },
+    { "name": "a text that became a number: the default", "was": { "type": "string" }, "kept": "8080", "now": { "type": "number", "default": 80 }, "reads": 80 },
+    { "name": "a switch that became a text: its text", "was": { "type": "boolean" }, "kept": true, "now": { "type": "string" }, "reads": "true" },
+    { "name": "a switch that became a choice, and is none of its options: the default", "was": { "type": "boolean" }, "kept": true, "now": { "type": "select", "options": [{ "value": "always", "title": "Always" }, { "value": "never", "title": "Never" }], "default": "never" }, "reads": "never" },
+    { "name": "a number that became a switch: the default", "was": { "type": "number" }, "kept": 1, "now": { "type": "boolean", "default": false }, "reads": false },
+    { "name": "a text that is a number to look at", "was": { "type": "string" }, "kept": "8080", "now": { "type": "string" }, "reads": "8080" },
+    { "name": "a text that says true", "was": { "type": "string" }, "kept": "true", "now": { "type": "string" }, "reads": "true" },
+    { "name": "a text that says null", "was": { "type": "string" }, "kept": "null", "now": { "type": "string" }, "reads": "null" },
+    { "name": "a text in quotes of its own", "was": { "type": "string" }, "kept": "\"Late\"", "now": { "type": "string" }, "reads": "\"Late\"" },
+    { "name": "a choice whose value is a number to look at", "was": { "type": "select", "options": [{ "value": "320", "title": "Large" }] }, "kept": "320", "now": { "type": "select", "options": [{ "value": "320", "title": "Large" }] }, "reads": "320" },
+    { "name": "a switch that is off stays off, whatever its default", "was": { "type": "boolean" }, "kept": false, "now": { "type": "boolean", "default": true }, "reads": false }
+  ],
+  "secrets": [
+    { "name": "a text that became a secret", "was": { "type": "string" }, "kept": "s3cret", "now": { "type": "secret" }, "reads": "s3cret" },
+    { "name": "a choice that became a secret", "was": { "type": "select", "options": [{ "value": "eu", "title": "Europe" }] }, "kept": "eu", "now": { "type": "secret" }, "reads": "eu" },
+    { "name": "a number that became a secret", "was": { "type": "number" }, "kept": 1234, "now": { "type": "secret" }, "reads": "1234" },
+    { "name": "a text of digits that became a secret", "was": { "type": "string" }, "kept": "1234", "now": { "type": "secret" }, "reads": "1234" },
+    { "name": "a secret that stays one", "was": { "type": "secret" }, "kept": "s3cret", "now": { "type": "secret" }, "reads": "s3cret" },
+    { "name": "a secret that became a text: the default", "was": { "type": "secret" }, "kept": "s3cret", "now": { "type": "string", "default": "none" }, "reads": "none" }
+  ]
+}

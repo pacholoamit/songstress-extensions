@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VIEW_CAPS } from '../ui/viewContract'
 import { createMockHost } from '../testing/host'
 import { openView, type OpenedView } from '../testing/views'
-import { VIEW_START } from './port'
+import { VIEW_RUNTIME, VIEW_START, type ViewRuntime } from './port'
 
 // songstress/view's runtime, held as the app's frame holds a view
 // (songstress/testing's openView): what the code changes reaches the frame as
@@ -15,6 +15,8 @@ const load = async () => {
   vi.resetModules()
   return import('../view')
 }
+/** Every change the code made has gone to the frame, at the frame's own pace: by the runtime's word, never a clock. */
+const sent = () => (globalThis as { [VIEW_RUNTIME]?: ViewRuntime })[VIEW_RUNTIME]?.sent()
 
 beforeEach(() => {
   view = openView({ html: HTML, view: 'scope', params: { from: 'test' }, size: { width: 320, height: 200 } })
@@ -68,7 +70,7 @@ describe('songstress/view', () => {
   it('splits what is more than a patch holds over its flushes, so the frame never refuses it', async () => {
     const { update } = await load()
     for (let at = 0; at <= VIEW_CAPS.patchOps; at += 1) update(`line-${at}`, { hidden: true })
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await sent()
     expect(view.patches.map((patch) => patch.length)).toEqual([VIEW_CAPS.patchOps, 1])
   })
 
@@ -78,7 +80,7 @@ describe('songstress/view', () => {
     const { update } = await load()
     const ids = Array.from({ length: 100 }, (_, n) => `row-${String(n).padStart(3, '0')}-title`)
     for (const id of ids) update(id, { text: 'x'.repeat(1000) })
-    await new Promise((resolve) => setTimeout(resolve, 60))
+    await sent()
     expect(view.patches.flat().map(([id]) => id)).toEqual(ids)
     expect(view.patches.length).toBe(2)
   })
@@ -92,7 +94,7 @@ describe('songstress/view', () => {
       for (let n = 0; n < 1000; n += 1) update(`r${n}`, { text: String(round) })
       await new Promise((resolve) => setTimeout(resolve, 33))
     }
-    await new Promise((resolve) => setTimeout(resolve, 200))
+    await sent()
     // No flood thrown, and every row ends at the last round.
     const last = new Map(view.patches.flat().map(([id, , value]) => [id, value]))
     expect(last.size).toBe(1000)
@@ -152,7 +154,7 @@ describe('songstress/view', () => {
     for (let n = 0; n < 30; n += 1) drawCanvas('scope', () => undefined).dispose()
     const drawn: string[] = []
     drawCanvas('scope', () => void drawn.push('kept'))
-    await new Promise((resolve) => setTimeout(resolve, 1100))
+    await sent()
     expect(view.canvases).toEqual(['scope'])
     expect(await view.draw('scope', {})).toBe(true)
     expect(drawn).toEqual(['kept'])
@@ -168,7 +170,7 @@ describe('songstress/view', () => {
     drawCanvas('e', () => undefined)
     drawings.get('b')?.dispose()
     drawCanvas('a', () => undefined)
-    await new Promise((resolve) => setTimeout(resolve, 1100))
+    await sent()
     expect(view.canvases.toSorted()).toEqual(['a', 'c', 'd', 'e'])
   })
 
@@ -225,7 +227,7 @@ describe('songstress/view', () => {
     expect(() => update('count', { text: '1', class: 'c'.repeat(VIEW_CAPS.classChars + 1) })).toThrow(`at most ${VIEW_CAPS.classChars} characters`)
     expect(() => update('', { hidden: true })).toThrow('an id is a text of 1 to 200 characters')
     update('name', { value: 'Prince' })
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await sent()
     expect(view.patches).toEqual([[['name', 'value', 'Prince']]])
   })
 

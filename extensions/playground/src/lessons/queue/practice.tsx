@@ -1,15 +1,16 @@
 // The live part: the queue as it is, kept current, and two practice songs the
 // lesson adds to play next, swaps and takes out again. It never touches the
-// song playing nor a song of the person's. Added meets the first row; swapped,
-// the second; taken out, the third.
+// song playing nor a song of the person's, and offers no change before the
+// member said yes to player.control: the callout above leads to the yes.
+// Added meets the first row; swapped, the second; taken out, the third.
 
 import { type QueueState, songstress } from 'songstress/client'
-import { Button, HStack, List, ListItem, Stack, Text, useEffect, useState } from 'songstress/ui'
+import { Button, HStack, List, ListItem, Stack, Text, useAsync, useEffect, useState } from 'songstress/ui'
 import { refusedFor } from '../../kit/grants'
 import { NotYet } from '../../kit/Needs'
 import { TryIt } from '../../kit/TryIt'
 import type { PracticeProps } from '../../kit/types'
-import { addNext, atTheEnd, onQueue, oursOf, readQueue, swap, takeOut } from './example'
+import { addNext, atTheEnd, mayChange, onQueue, oursOf, readQueue, swap, takeOut } from './example'
 
 /** Two songs of the library the queue does not hold: the lesson's own, then. */
 async function practiceSongs(now: QueueState): Promise<string[]> {
@@ -20,6 +21,7 @@ async function practiceSongs(now: QueueState): Promise<string[]> {
 const toCome = (now: QueueState) => now.songs.length - now.index - 1
 
 export function Practice({ meet }: PracticeProps) {
+  const may = useAsync(mayChange, [])
   const [now, setNow] = useState<QueueState | undefined>(undefined)
   const [ours, setOurs] = useState<readonly string[]>([])
   const [said, setSaid] = useState('')
@@ -47,14 +49,14 @@ export function Practice({ meet }: PracticeProps) {
     }
     await read()
   }
-  if (refused) {
+  if (refused || may.data === false) {
     return (
       <TryIt>
         <NotYet />
       </TryIt>
     )
   }
-  if (!now) {
+  if (!now || may.loading) {
     return (
       <TryIt>
         <Text tone="muted">Reading the queue</Text>

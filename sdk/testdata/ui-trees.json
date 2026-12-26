@@ -283,6 +283,17 @@
               }
             },
             {
+              "title": "Find it on Tunelog",
+              "action": {
+                "type": "navigate",
+                "to": {
+                  "catalog": "album",
+                  "source": "tunelog",
+                  "id": "tl-1"
+                }
+              }
+            },
+            {
               "title": "Open the visualiser",
               "action": {
                 "type": "navigate",
@@ -297,6 +308,15 @@
                 "type": "navigate",
                 "to": {
                   "extension": "settings"
+                }
+              }
+            },
+            {
+              "title": "What you let it hear",
+              "action": {
+                "type": "navigate",
+                "to": {
+                  "extension": "privacy"
                 }
               }
             },

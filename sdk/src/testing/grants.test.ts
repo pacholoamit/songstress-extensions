@@ -26,8 +26,31 @@ describe('a register whose permission is not granted, on the mock host (testdata
   })
 })
 
+/** A manifest that asks for `asked`, each with a reason. */
+const asking = (asked: readonly string[]) => ({ permissions: Object.fromEntries(asked.map((name) => [name, { reason: 'To show how.' }])) })
+
+describe('player.control, each member\'s own yes from API 0.1.18', () => {
+  const playing = { queue: [SONG], playing: true }
+
+  it('refuses the player until the member said yes, as an app does', async () => {
+    host = createMockHost({ side: 'client', manifest: asking(['player.control']), library: { yes: { member: [] } }, player: playing })
+    await expect(client.player.pause()).rejects.toMatchObject({ code: 'permission-denied' })
+    expect(await client.host.permissions()).toEqual({ 'player.control': 'ask-member' })
+    expect(host.player.playing).toBe(true)
+    host.setGranted(['player.control'], { userId: 'member' })
+    await client.player.pause()
+    expect(host.player.playing).toBe(false)
+  })
+
+  it('goes by the admin\'s grant alone on a server before 0.1.18, which asks no member', async () => {
+    host = createMockHost({ side: 'client', versions: { server: '0.1.17' }, manifest: asking(['player.control']), library: { yes: { member: [] } }, player: playing })
+    expect(await client.host.permissions()).toEqual({ 'player.control': 'granted' })
+    await client.player.pause()
+    expect(host.player.playing).toBe(false)
+  })
+})
+
 describe("the mock host's setGranted", () => {
-  const asking = (asked: readonly string[]) => ({ permissions: Object.fromEntries(asked.map((name) => [name, { reason: 'To show how.' }])) })
 
   it('answers host.permissions from the grants it sets, the admin’s and a member’s own', async () => {
     host = createMockHost({ manifest: asking(['jobs', 'listening.read']), granted: [] })

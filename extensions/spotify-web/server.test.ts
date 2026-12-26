@@ -217,13 +217,30 @@ describe("Spotify Web's page", () => {
     expect(mock.requests).toHaveLength(asked)
   })
 
-  it('opens an album and a playlist with their songs and their link', async () => {
-    await spotify()
-    const album = await drawn('collection', { kind: 'album', id: ALBUM_ID })
-    for (const words of ['Rick Astley, 1 song', '1. Never Gonna Give You Up', `https://open.spotify.com/album/${ALBUM_ID}`]) expect(album).toContain(words)
-    const radio = await drawn('collection', { kind: 'playlist', id: RADIO_ID })
-    for (const words of ['Spotify, 2 songs', '2. Freedom', `https://open.spotify.com/playlist/${RADIO_ID}`, 'follows this one']) expect(radio).toContain(words)
-    expect(await drawn('collection', { kind: 'album', id: 'x' })).toContain('no longer on Spotify')
+  it("opens an album and a playlist on Songstress's own page, by an id its own lookup takes, and keeps each one's link", async () => {
+    const mock = await spotify()
+    const page = await mock.mount('page', 'browse')
+    for (const card of [ALBUM_ID, RADIO_ID]) await page.press(card)
+    expect(mock.navigated).toEqual([
+      { catalog: 'album', source: 'spotify-web', id: ALBUM_ID },
+      { catalog: 'playlist', source: 'spotify-web', id: RADIO_ID },
+    ])
+    // Nothing else of the page opens anything: a song has its link alone.
+    expect(JSON.stringify(page.tree).match(/"navigate"/g)).toHaveLength(2)
+    const lookup = mock.provider('lookup', 'spotify-web')
+    expect(await lookup.album!(ALBUM_ID, {})).toMatchObject({ id: ALBUM_ID, tracks: [{ title: 'Never Gonna Give You Up' }] })
+    expect(await lookup.playlist!(RADIO_ID, {})).toMatchObject({ id: RADIO_ID, tracks: [{}, { title: 'Freedom' }] })
+    const copied = [...JSON.stringify(page.tree).matchAll(/"text":"(https:[^"]+)"/g)].map(([, link]) => link)
+    expect(copied).toEqual([`https://open.spotify.com/album/${ALBUM_ID}`, expect.stringContaining('https://open.spotify.com/track/'), `https://open.spotify.com/playlist/${RADIO_ID}`])
+    expect(JSON.stringify(page.tree)).toContain('To follow a playlist as it changes, copy its link')
+  })
+
+  it('leads a link kept from before 1.2.0 on, and asks Spotify nothing', async () => {
+    const mock = await spotify()
+    const page = await mock.mount('page', 'collection', { params: { kind: 'album', id: ALBUM_ID } })
+    await page.press('Open the album')
+    expect(mock.navigated).toEqual([{ catalog: 'album', source: 'spotify-web', id: ALBUM_ID }])
+    expect(mock.requests).toEqual([])
   })
 
   it("says so when Spotify can't be reached", async () => {

@@ -6,21 +6,26 @@
 import type {
   Awaitable,
   ClientInfo,
+  CommandContext,
   JobHandler,
   JsonValue,
+  MenuLocation,
   OverlayContext,
   PanelContext,
   PermissionName,
+  Playlist,
   RenderContext,
   RouteHandler,
   RouteRequest,
   RouteResponse,
+  Side,
   StatusContext,
 } from '../api/index'
 import { SongstressError } from '../api/common'
 import { UI_VERSION } from '../ui/caps'
 import { readOverlay, readPanel, readScreen, readStatus } from '../ui/tree'
 import type { DrawnPanel, DrawnScreen, DrawnStatus, TreeRead } from '../ui/types'
+import type { Hold } from './required'
 
 /** The member a call is made for when the test names none. */
 export const MEMBER = 'member'
@@ -64,6 +69,19 @@ export interface Rendered {
   overlay: TreeRead<DrawnPanel | null>
 }
 
+/** What a mounted target's `drawn` is for each kind, the same shape for every kind (API 0.1.18): what an app draws,
+ * the thing itself, or null when it draws none (`Rendered` says why). */
+export interface Drawn {
+  /** The screen. */
+  page: DrawnScreen | null
+  /** The panel; null too when it is left out. */
+  panel: DrawnPanel | null
+  /** The status item; null when it says nothing now. */
+  status: DrawnStatus | null
+  /** The overlay; null too when it has nothing to show now. */
+  overlay: DrawnPanel | null
+}
+
 /** What each kind's renderer is told. */
 export interface RenderContexts {
   /** A page's renderer. */
@@ -97,19 +115,30 @@ export interface MockJobRun {
   readonly again?: { readonly after?: string }
 }
 
-/** Each job's open run, as the server keeps it: one waiting or running at most (the mock's `jobs.start`). */
+/** A run and what it was asked: its job, its input, and the member it is for. */
+export interface AskedRun {
+  readonly job: string
+  readonly runId: string
+  readonly input?: JsonValue
+  readonly userId?: string
+}
+
+/** The runs that wait or run, as the mock's `jobs.start` looks at them. */
 export interface OpenRuns {
-  /** The run of `job` waiting to run, taken to run now; none when none waits. */
-  take(job: string): { readonly runId: string; readonly input?: JsonValue; readonly userId?: string } | undefined
-  /** `runId` runs `job`; the answer ends it. */
-  running(job: string, runId: string): () => void
+  /** The first run of `job` that waits, of those with the input and the member named; none when none does. */
+  waits(job: string, named: { input?: JsonValue; userId?: string }): AskedRun | undefined
+  /** The run runs now, whether it waited or not; the answer ends it. */
+  runs(run: AskedRun): () => void
+  /** The extension is switched off: every run still waiting ends, as the server skips it (job_runs.go,
+   * startQueued), and none holds its job's place. */
+  drop(): void
 }
 
 /** A run of a job, as a test starts it. */
 export interface MockJobStart {
-  /** What `jobs.start` would be given, as `run.input`. */
+  /** Its input, as `jobs.start` would be given it. */
   input?: unknown
-  /** The member who started it. Left out, nobody did: a run on the job's own schedule. */
+  /** The member it is for. */
   userId?: string
 }
 
@@ -170,40 +199,83 @@ export function contextOf<Kind extends keyof Rendered>(
   return { userId: MEMBER, client, ...own, ...given(context) } as RenderContexts[Kind]
 }
 
-/** What the mock host knows of what a renderer may be told (testdata/data/contexts.json). */
+/** What the mock host knows of what a renderer, or a menu's command, may be told (testdata/data/contexts.json and
+ * menu-picks.json). */
 export interface Telling {
-  /** Whether the manifest asks for `permission`; with no manifest, it asks for everything. */
-  asks(permission: PermissionName): boolean
+  /** Whether code that runs for `userId` holds `permission`: the manifest asks for it (with no manifest, for
+   * everything), the admin granted it, and they said yes to one of the six a member grants. */
+  holds(permission: PermissionName, userId: string): boolean
   /** Whether what `userId` plays may be told: their yes to `listening.read`, and no private listening. */
   playing(userId: string): boolean
+  /** Set when what runs a menu's command, the app (`client`) or the server, is of an API before 0.1.18: it names no
+   * `kind`, and such an app hands over a playlist by its id alone. */
+  olderMenus?: Side
+}
+
+/** A playlist as it may be told to code that runs for `userId`: whole when it is public or, with their yes to
+ * `listening.playlists`, when it is theirs or one of the server's shared ones, which nobody owns; its id alone
+ * otherwise. One a test says neither of, its owner nor whether it is public, is taken for a public one. */
+function playlistTold(playlist: Partial<Playlist>, userId: string, telling: Telling): Partial<Playlist> {
+  const { ownerId, public: open = ownerId === undefined } = playlist
+  const theirs = (ownerId === undefined || ownerId === userId) && telling.holds('listening.playlists', userId)
+  return telling.holds('library.read', userId) && (open || theirs) ? playlist : { id: playlist.id }
+}
+
+/** What each menu is opened on; a search result's is what the test says with `kind`. */
+const OPENED_ON: Partial<Record<MenuLocation, CommandContext['kind']>> = {
+  'song/context': 'song',
+  'queue/item': 'song',
+  'player/actions': 'song',
+  'album/context': 'album',
+  'artist/context': 'artist',
+  'playlist/context': 'playlist',
+}
+
+/** What a menu hands its command, once the test names the menu (`location`): the thing it was opened on, whole when
+ * the extension may read it and by its id alone otherwise, with the context's `kind` (testdata/data/menu-picks.json).
+ * Any other run is handed what the test gave. */
+export function pickOf(input: unknown, context: CommandContext, telling: Telling): { input: unknown; context: CommandContext } {
+  const kind = context.kind ?? (context.location && OPENED_ON[context.location])
+  if (context.source !== 'menu' || kind === undefined) return { input, context }
+  const told: CommandContext = { ...context, kind }
+  if (telling.olderMenus) delete told.kind
+  if (typeof input !== 'object' || input === null) return { input, context: told }
+  return { input: handedOver(kind, input, context.userId, telling), context: told }
+}
+
+function handedOver(kind: CommandContext['kind'], thing: { id?: unknown }, userId: string, telling: Telling): unknown {
+  if (kind === 'playlist' && telling.olderMenus !== 'client') return playlistTold(thing as Partial<Playlist>, userId, telling)
+  return kind !== 'playlist' && telling.holds('library.read', userId) ? thing : { id: thing.id }
 }
 
 /** The context as a renderer is told it: the song playing, in a status item's, an overlay's and a now-playing
  * panel's, only with `listening.read`, the member's yes and no private listening; a page panel's album or artist
- * only with `library.read`, and its playlist's id alone without it (testdata/data/contexts.json). */
+ * only with `library.read`, and its playlist's id alone where it may not be read (testdata/data/contexts.json). */
 export function toldOf<Kind extends keyof Rendered>(kind: Kind, context: RenderContexts[Kind], location: unknown, telling: Telling): RenderContexts[Kind] {
   const out: Record<string, unknown> = { ...context }
+  const userId = String(out.userId)
   const playingHere = kind === 'status' || kind === 'overlay' || (kind === 'panel' && (location === undefined || location === 'now-playing'))
-  if (playingHere && !(telling.asks('listening.read') && telling.playing(String(out.userId)))) delete out.song
-  if (kind === 'panel' && !telling.asks('library.read')) {
+  if (playingHere && !(telling.holds('listening.read', userId) && telling.playing(userId))) delete out.song
+  if (kind === 'panel' && !telling.holds('library.read', userId)) {
     delete out.album
     delete out.artist
-    const playlist = out.playlist as { id?: unknown } | undefined
-    if (playlist) out.playlist = { id: playlist.id }
   }
+  if (kind === 'panel' && out.playlist) out.playlist = playlistTold(out.playlist, userId, telling)
   return out as unknown as RenderContexts[Kind]
 }
 
 /** A declared surface's parts a mount and a render read. */
 export type DeclaredItem = { render?: string; size?: { width: number; height: number }; location?: string } | undefined
 
-/** The three, over what the entry registered (`one`) and what the manifest declares. */
-export function createWork(one: One, declared: Declared, telling: Telling, open?: OpenRuns) {
+/** The three, over what the entry registered (`one`) and what the manifest declares, each held while a required
+ * setting is empty. */
+export function createWork(one: One, declared: Declared, telling: Telling, hold: Hold, open?: OpenRuns) {
   let runs = 0
   return {
     async render<Kind extends keyof Rendered>(kind: Kind, id: string, context: Partial<RenderContexts[Kind]> = {}): Promise<Rendered[Kind]> {
       const item = declared(DECLARED[kind], id) as DeclaredItem
       const renderer = one(RENDERERS[kind], id) as (context: RenderContexts[Kind]) => Awaitable<unknown>
+      hold(`the ${kind} "${id}"`, context.userId ?? MEMBER)
       const told = toldOf(kind, contextOf(kind, CLIENT, context, item?.size), item?.location, telling)
       // An answer of nothing is null, as a mount reads it (mounted.ts).
       return READERS[kind](crossed((await renderer(told)) ?? null))
@@ -212,19 +284,18 @@ export function createWork(one: One, declared: Declared, telling: Telling, open?
     async runJob(id: string, start: MockJobStart = {}): Promise<MockJobRun> {
       declared('jobs', id)
       const handler = one('jobs.register', id) as JobHandler
-      // The run jobs.start queued, when one waits, is the one that runs: its id, and its input and member unless the
-      // test names others; while it runs, a start answers its id.
-      const waiting = open?.take(id)
-      const runId = waiting?.runId ?? `run-${++runs}`
-      const input = start.input === undefined ? waiting?.input : (crossed(start.input) as JsonValue)
-      const userId = start.userId ?? waiting?.userId
-      const run: { runId: string; progress: MockProgress[]; again?: { after?: string } } = { runId, progress: [] }
-      const ended = open?.running(id, runId)
+      const named = given({ input: start.input === undefined ? undefined : (crossed(start.input) as JsonValue), userId: start.userId })
+      // The first run jobs.start queued that is what the test names is the one that runs; with none, one of its own.
+      const waiting = open?.waits(id, named)
+      hold(`the job "${id}"`, (waiting ?? named).userId)
+      const asked: AskedRun = waiting ?? { job: id, runId: `run-${++runs}`, ...named }
+      const run: { runId: string; progress: MockProgress[]; again?: { after?: string } } = { runId: asked.runId, progress: [] }
+      const ended = open?.runs(asked)
       try {
         await handler({
-          runId,
-          ...(input === undefined ? {} : { input }),
-          ...(userId === undefined ? {} : { userId }),
+          runId: asked.runId,
+          ...(asked.input === undefined ? {} : { input: asked.input }),
+          ...(asked.userId === undefined ? {} : { userId: asked.userId }),
           progress: (done, total, note) => run.progress.push(progressOf(done, total, note)),
           again: (after) => {
             run.again = after === undefined ? {} : { after }
@@ -242,6 +313,7 @@ export function createWork(one: One, declared: Declared, telling: Telling, open?
         throw new Error(`The route "${route}" is declared for ${method}, not ${asked.method}: Songstress answers 404.`)
       }
       const handler = one('routes.register', route) as RouteHandler
+      hold(`the route "${route}"`, asked.userId ?? MEMBER)
       const request: RouteRequest = { method: (method ?? 'GET') as RouteRequest['method'], params: {}, query: {}, userId: MEMBER, ...given(asked) }
       if (request.body !== undefined) request.body = crossed(request.body) as JsonValue
       const answer = (await handler(request)) as RouteResponse | undefined

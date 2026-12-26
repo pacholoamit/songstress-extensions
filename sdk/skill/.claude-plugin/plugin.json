@@ -1,6 +1,6 @@
 {
   "name": "songstress",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "description": "Build, test, package and publish Songstress extensions and themes with the songstress SDK: the workflow, the rules the checker holds them to, and what to build for each idea.",
   "author": {
     "name": "Pacholo Amit"

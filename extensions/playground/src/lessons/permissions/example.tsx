@@ -15,9 +15,9 @@ export const needsOf = (side: Side) => [
     .map(([hook, needs]) => [`hooks.${hook}`, needs] as const),
 ]
 
-// The five a member grants for themselves, once the admin allowed them.
+// The six a member grants for themselves, once the admin allowed them.
 const MEMBER = ['listening.read', 'listening.history',
-  'listening.playlists', 'library.write', 'library.acquire']
+  'listening.playlists', 'library.write', 'library.acquire', 'player.control']
 const SAYS = {
   nobody: 'Needs nothing',
   install: 'listed when it is installed, with no question',

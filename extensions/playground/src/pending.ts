@@ -6,5 +6,4 @@
 // A lesson whose subject the SDK does not record by name (the starter, the
 // logs, the agent's skill) waits here with nothing.
 
-export const PENDING: Readonly<Record<string, readonly string[]>> = {
-}
+export const PENDING: Readonly<Record<string, readonly string[]>> = {}

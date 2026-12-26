@@ -20,6 +20,9 @@ import { type Made, madeViews, written } from './views.ts'
 
 const SOURCES = ['.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs']
 
+/** What a build tells its author, as lines: nothing of it stopped the build. */
+export const warned = (made: readonly Built[]): string[] => made.flatMap(({ path, told }) => (told ? [`warns ${path}: ${told}`] : []))
+
 /** The entries and views built, each by its path in the package with the files it took as text. */
 export async function build(folder: string): Promise<Built[]> {
   const manifest = await readManifest(folder)

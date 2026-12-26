@@ -85,11 +85,13 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
    with the reader every app uses, so the test sees what Songstress draws), `mount` one to `press` and `change` what
    it shows, `runJob`, `request` a route, and `provider`.
    What the code hands Songstress for later is kept for the test: `started` (each run `jobs.start` queued; a start
-   while the job's run waits or runs answers that run's id and queues none), `posts`
+   with the input and the member of a run that waits or runs answers that run's id and queues none), `posts`
    (each message `ui.post` sent) and `surface()` (what it set on badges, context, status items and overlays). The lifecycle hooks and `onMessage` are emitted like any other hook.
    A setting saved in Settings is `host.setSetting(key, value, { userId? })`: client code's every
    `settings.onChange` listener hears what `get` answers then (never a secret), a server entry's hears a change of what `get` answers
-   (a secret's too, a member's own with `userId`), and what reads it with `useSetting` has drawn it.
+   (a secret's too, a member's own with `userId`), and what reads it with `useSetting` has drawn it. While a
+   `required` setting is empty the mock throws for what Songstress would not run, naming it: give it in
+   `createMockHost({ settings })`.
    Write a test for each thing the extension does, and for client code that follows the player, one that starts it
    in the middle of a song: `createMockHost({ manifest, side: 'client', player: { queue: [song], index: 0, playing:
    true } })`, import the entry, mount, and expect what plays with no hook emitted. For what an extension does when
@@ -98,14 +100,17 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
    nothing, throws nothing, and `console.warn` says so once for the permission), and `songstress.host.permissions()` (0.1.17) answers `ask-admin` or `ask-member`, which the extension
    turns into words saying where to allow it, never an error. `host.setGranted(['jobs'])` grants one as the test
    goes; import the entry again (after `vi.resetModules()`), as Songstress starts it again, and the register lands.
+   `host.disable()` (0.1.18) switches it off: `onDisable` told first, then every registration ends, each held
+   target shows nothing, a job run still waiting ends and each opened view closes.
    What the mock leaves to the test:
    a `press` answers the action the app would carry out next, and carries out only a `play` or a `queue` (on
    `host.player`, with the hooks an app tells then, `onQueueChange` too: emit none by hand, nor after the code's own
    `playSongs`, `queue.add`, `next` or any other ask of the player, which tells them too), a `navigate`
-   (`host.navigated`), a `refresh` and a `confirm`'s yes; run an `invoke`'s command yourself,
+   (`host.navigated`; one to a `catalog` page of a source the manifest does not declare throws), a `refresh` and a `confirm`'s yes; run an `invoke`'s command yourself,
    `host.run(action.command, action.input)` (told the page's app), and a pick's or an input's command after it with
    the `answer`; a server page that handed it back is rendered again once, when the last ends, as an app renders it:
-   read the tree, no wait, no `rerender`. Mounted with a `client` leaving out `capabilities.redraws`, it is an app
+   read the tree, no wait, no `rerender`; `host.dismiss()` (0.1.18) closes the question shown unanswered, as a person
+   does, and the page is rendered once if a command ran before it. Mounted with a `client` leaving out `capabilities.redraws`, it is an app
    older than 0.1.17, rendered again only on a `refresh`. A `ui.refresh` renders every held target it names
    for the member it names, as the apps do. Its file store reads a PNG's size alone (a JPEG's or a WebP's `width`
    and `height` are left out, where a server measures each).
@@ -115,12 +120,19 @@ When the SPEC and anything else disagree, the SPEC of the installed version wins
    cause, never the message. A `warns` block names a field (`ENGINE_FIELD_NEWER`), a call in `src/`
    (`ENGINE_CALL_NEWER`) or a component, a hook or a node of vocabulary 3 (`ENGINE_UI_NEWER`) that hosts carry out
    only from a later API version than `engines.songstress` takes: raise the range to the one it says.
+   `ENGINE_LIMIT_NEWER` is more of something (commands, images, bytes) than a host before 0.1.18 takes, which would
+   refuse the install: ask for `^0.1.18`, or have less.
    `PLAYER_HOOKS_UNLISTED` is client code reading `usePlayer()` while `hooks.client` lists none of the hooks it
-   follows the player by: list them, or it never moves.
+   follows the player by: list them, or it never moves. `REGISTER_UNASKED` is a register made as the entry loads for
+   a permission `permissions` does not ask for: the server throws it and nothing of the server side loads; ask for
+   the permission it names.
+   A `notes` block is no fault. `COMMAND_ANY_MEMBER` in it is a button of the settings page that any member may run:
+   add `"admin": true` when it is the admin's alone, `"admin": false` when it isn't.
 
 6. **Try it on a real server** when the user has one: `SONGSTRESS_PASSWORD=… npm run dev -- --server <url> --email
    <admin's email>`. It pushes a development install only that admin sees, again on every save, and prints the
-   extension's log. Ask for the address and the account; never guess them, never print or store the password.
+   extension's log, client code's lines from each app among them (API 0.1.18: `ios warn: …`). Ask for the address and
+   the account; never guess them, never print or store the password.
 
 7. **Pack**: `npm run package` writes `<id>-<version>.songstress`, the one file a server installs and a release
    carries. It holds `songstress.json`, every file the manifest names (the entries, the images, the assets, the
@@ -180,12 +192,28 @@ songstress.ui.overlays.register('pet', () => <Pet />)
   `$version`, written with it; the server keeps it when server code writes the key without it.
 - A change is data: the store sends the JSON Merge Patch (RFC 7396) of what changed, an updater runs once, and the
   server merges it. Two writers of different fields both land; the same field goes to the later write; a field set
-  to `null` is removed; a lost answer sent again gives the same value. Nothing depends on timing. An exact count
+  to `null` is removed; a change whose answer was lost is sent again as it was, with its id, and a server of 0.1.18
+  keeps it once (a later choice made elsewhere stays). Nothing depends on timing. An exact count
   (two devices adding 1 at once) belongs in a server command: `storage.read(key, { userId })`, then
   `storage.set(key, value, { userId, ifRevision })`, again while `written` is false. Server code changes one field
   with `storage.patch(key, { field }, { userId })`.
+- Stored state works offline with nothing written for it: the app keeps a copy of each key on the device, shows it at
+  once, applies a change at once and sends it when the server is back (answers say `confirmed: false` meanwhile). A
+  change made while away lands in the server's order when it is sent: on the same field it wins over writes made
+  while it waited. A waiting change the server's call refuses (a value over its caps), or one sent 30 days ago and
+  never answered, is dropped and said in the log; one the server only puts off (calls a minute, switched off) waits,
+  and a change not sent yet never ages. `storage.keys` needs the server: offline it fails. A sign-out keeps a member's
+  copies and waiting changes while the device keeps their sign-in; removing it (or a sixth member's sign-in pushing
+  the oldest of five out) removes them.
+- To show that a change waits, one line: `useConfirmed(store)` is false while a stored store shows changes the
+  server does not have yet, true once it has them (0.1.18); `store.persist.hasConfirmed()` says the same outside a
+  component, `store.persist.onConfirm(listener)` hears it turn true, once each time. Ignore it and nothing changes.
+  `useStored` has none of these: use a `createStoredStore` for a value you show as waiting.
 - Test it with `host.setStored(key, value)` (a change made elsewhere: every mounted surface follows) and
-  `host.reconnect()`.
+  `host.reconnect()`; `await host.offline()` plays an app that cannot reach the server until `host.reconnect()`,
+  which sends what waited, in order (0.1.18); meanwhile every other call the apps send to the server fails
+  (`failed`, "the server did not answer") and `onConnectionChange` hears `false`, then `true`. A `press` resolves
+  once what it set off has shown.
 
 **Anti-pattern: posting a message to carry state.** Do not keep a choice, a count or a setting in sync with
 `ui.post` and `hooks.onMessage`: a message reaches only apps that are open and running the code at that moment,
@@ -203,8 +231,9 @@ store.
   rule refuses one for what it says.
 - **`engines.songstress`** is the range of API versions it runs on, `^0.1.0` style, never `*`. Using something
   that came with a later version (the SPEC says "came with API 0.1.x") means raising the floor to it; `check` warns
-  of each such field and call. Routes, jobs, `onFavorite`, `onPlaylistChange`, `onLibraryChange`,
-  `onScanComplete` and reading playlists are carried out from 0.1.11.
+  of each such field and call. The server holds to the range, and from 0.1.18 so does each app: one it leaves out is
+  not handed the client entry, and says what needs an update. Routes, jobs, `onFavorite`, `onPlaylistChange`,
+  `onLibraryChange`, `onScanComplete` and reading playlists are carried out from 0.1.11.
 - **Icons** are names from Songstress's icon set, `ICON_NAMES` in `songstress/ui` (an editor offers them wherever
   an `icon` is typed). Any other name is drawn as the extension's mark.
 - **Declared and used, both ways.** A contribution without its permission or its entry is an error
@@ -214,7 +243,7 @@ store.
   `songstress/server` builds on it (`fetchJson`, `queryString`, `parseUrl`: contributions.md, Providers). Name every
   public host under `network.hosts` (a host, or `*.yourdomain.com`; never a scheme, a path, an address or a bare
   `*`). For a server each person runs at an address of their own, leave `hosts` out (from 0.1.17): the admin names it
-  when granting. The user's own network is `network.local`, server code only; from 0.1.17 a `play` or `download` address, a
+  when granting, by its name too, never its address. The user's own network is `network.local`, server code only; from 0.1.17 a `play` or `download` address, a
   cover or a page's picture may be on one of its targets too, over http or https: Songstress fetches it and no app
   learns the address, so never write that address in your own text or in a failure's message a member reads.
 - **Use the SDK's helpers, never your own copies.** Everything the official extensions use is public in
@@ -230,12 +259,21 @@ store.
   WebAssembly, and on the server no `URL`, `TextEncoder`, `crypto` or `Intl`. Bundle what you need;
   `songstress build` makes the one script an entry must be. Only JSON crosses to and from Songstress. A server call
   has 64 MiB and the time of what it answers: a hook 30 seconds, what a person waits for (a command, a render, a
-  route, a sign-in) 15, a provider 10 to 25 by its kind, a job's run 28, the code's load 10. In an app, a hook
+  route, a sign-in) 15, a provider 10 to 25 by its kind, a job's run 28, the code's load 10. Code out of memory, or
+  still running when its time is up, has crashed: the third time in five minutes the extension is stopped for
+  everyone until an admin starts it again, so give a loop over someone's input an end. In an app, a hook
   takes 64 listeners, 1,024 of the app's calls may wait for the code's answer, and the code sends at most 500
-  messages and 8 MiB of text a second: past any, the app stops it. Client code's `net.fetch` holds two of the eight
+  messages and 8 MiB of text a second: past any, the app stops it, and holds it back for a while the third time. Client code's `net.fetch` holds two of the eight
   requests its server sends at once. A cap on how many run at once never fails a call: one past it waits its turn
   within its deadline (API 0.1.17), so `Promise.all` of many lists is fine. Every limit:
   songstress.app/docs/develop/api/#limits.
+- **Variables don't last on the server.** Two instances may run the server entry at once, each with its own
+  variables, and all of them go when the extension starts again. After an update, a call under way finishes in the
+  old code beside the new, on one store: a new shape of a stored value still reads the old one. Keep state in `songstress.storage`: 10,000 keys and
+  8 MiB for the extension, 256 KiB a value, and 1,000 keys and 1 MiB in a member's part from client code
+  (`limit-exceeded` past any). One key that holds a list or a map, never a key a song.
+- **A listener that throws has heard the event.** It is not told again. Keep what a service did not take in
+  `storage` and send it with the next event.
 - **Observe and add, never replace.** Hooks tell what happened and cannot refuse or delay it. A provider answers
   beside Songstress's own sources, switched off or last until the admin orders them.
 - **Where each part shows** (SPEC §6). A phone draws what the server renders (pages, panels). Its player is
@@ -252,13 +290,13 @@ store.
   `client.capabilities.redraws`: one line serves it, `if (!context.client?.capabilities.redraws) await
   songstress.ui.refresh({ page: 'recent' }, { userId: context.userId })`.
 - **Redraws are paced.** `songstress.ui.refresh(target)` from the server entry draws a page, a panel, a status item
-  or an overlay again once every five seconds at most (an ask inside them is drawn once when they end, never lost),
+  or an overlay again once a second at most (an ask inside it is drawn once when it ends, never lost),
   on every app the member has open; it is for a change that comes from elsewhere (a job, a hook, another member).
   From client code at once, an ask made while that render is on its way drawn once more when it answers. What
   must change at once is a mounted component of client code, whose own state redraws it; it needs no refresh.
 - **Two profiles.** `check` holds the manifest to what a server installs. `--profile listing` adds what the
   Marketplace asks on top: `about`, `license`, `repository` (a GitHub address), one category, a 512 by 512 PNG `icon`
-  and three to six screenshots with their real sizes.
+  and one to ten screenshots with their real sizes.
 - **The extension's page** (songstress.app/extensions/<id>, and the same page in the apps) is drawn from the
   manifest: `about` (its Description, required to list: one to 16 blocks), `useCases` (one to eight lines of up to
   240 characters), `howItWorks` (what it asks its service, keeps and changes: one to 32 blocks), the https addresses
@@ -270,8 +308,10 @@ store.
   what it needs from an admin, what it never does. `about`, `useCases`, `howItWorks`, `homepage`, `demo` and
   `support` came with API 0.1.9: raise `engines.songstress` to `^0.1.9` when you use them.
 - **No made-up pictures or facts.** Icons and screenshots are real captures the author provides; leave them out and
-  let `check --profile listing` list them as missing. Never log a token or a secret setting; credentials belong in
-  `songstress.secrets`.
+  let `check --profile listing` list them as missing.
+- **The log is read by the server's admins**, and every member's app writes to it. Never log a token or a secret
+  setting (credentials belong in `songstress.secrets`), nor what a member plays, types or keeps. It takes 120 lines a
+  minute from one member's apps: log what happened, not each step of a loop.
 
 ## What to build: a guide
 

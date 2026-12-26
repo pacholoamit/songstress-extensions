@@ -12,7 +12,7 @@ import type { PracticeProps } from '../../kit/types'
 import { Failure, TELLS } from './example'
 import { declared, KINDS } from './kinds'
 
-const SEEN = ['One', 'Two']
+const SEEN = ['One', 'Two', 'Three']
 
 export function Practice({ meet, note }: PracticeProps) {
   const [kind, setKind] = useState<ProviderKind>('search')
@@ -24,9 +24,8 @@ export function Practice({ meet, note }: PracticeProps) {
     setKind(picked)
     const now = seen.includes(picked) ? seen : [...seen, picked]
     setSeen(now)
-    if (now.length >= 3) return meet(0)
-    note(0, `${SEEN[now.length - 1]} of three kinds seen`)
-    return undefined
+    note(0, `${SEEN[Math.min(now.length, 3) - 1]} of three kinds seen`)
+    return now.length >= 3 ? meet(0) : undefined
   }
   const fail = (next: string) => {
     setCode(next as ProviderFailureCode)

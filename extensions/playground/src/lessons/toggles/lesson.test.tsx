@@ -21,6 +21,7 @@ afterEach(() => host.remove())
 it('is done once each control has been on and off', async () => {
   const page = await host.mount('page', 'lesson', lessonContext('toggles'))
   await walk(page, lesson.test, { host })
+  expect([named(page.tree, 'do-1')?.subtitle, named(page.tree, 'do-2')?.subtitle]).toEqual(['On and off seen', 'On and off seen'])
   await page.unmount()
 })
 

@@ -38,5 +38,14 @@ const wordsIn = (node: DrawnNode) => ['title', 'subtitle', 'label', 'text'].flat
 export const named = (tree: unknown, name: string) =>
   nodesOf(tree).find((node) => node.key === name || node.id === name || node.label === name || node.title === name)
 
+/** The rows that are met and still say how far they came ("600 of 900", "Two of three kinds opened"): a finished row
+ * says the whole count, or nothing. */
+export const stillCounting = (tree: unknown): string[] =>
+  nodesOf(tree).flatMap(({ id, leading, subtitle }) => {
+    if (!String(id).startsWith('do-') || (leading as DrawnNode | undefined)?.tone !== 'success') return []
+    const [says, came, whole] = /^(\S+) of (\S+).*/.exec(String(subtitle ?? '')) ?? []
+    return says && came?.toLowerCase() !== whole?.toLowerCase() ? [says] : []
+  })
+
 /** Whether the page shows the lesson's Done badge. */
 export const showsDone = (tree: unknown) => nodesOf(tree).some((node) => node.type === 'badge' && node.key === 'done')

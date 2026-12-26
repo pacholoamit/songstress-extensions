@@ -23,6 +23,9 @@ import {
 import { trackDetails, upcOf } from './metadata'
 import { gql, SITE } from './session'
 
+/** The id of its source, as the manifest's `providers` have it. */
+export const SOURCE = 'spotify-web'
+
 // ── Spotify's shapes, and Songstress's ──────────────────────────────────────
 
 type Raw = Record<string, unknown>

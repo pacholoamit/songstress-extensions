@@ -38,6 +38,7 @@ import { Practice as asyncPractice } from './async/practice'
 import { Practice as storesPractice } from './stores/practice'
 import { Practice as storedPractice } from './stored/practice'
 import { Practice as storagePractice } from './storage/practice'
+import { Practice as offlinePractice } from './offline/practice'
 import { Practice as serverOncePractice } from './server-once/practice'
 import { Practice as pagesPractice } from './pages/practice'
 import { Practice as screensPractice } from './screens/practice'
@@ -53,8 +54,10 @@ import { Practice as canvasPractice } from './canvas/practice'
 import { Practice as viewsPractice } from './views/practice'
 import { Practice as livePractice } from './live/practice'
 import { Practice as commandsPractice } from './commands/practice'
+import { Practice as adminsPractice } from './admins/practice'
 import { Practice as serverHooksPractice } from './server-hooks/practice'
 import { Practice as lifecyclePractice } from './lifecycle/practice'
+import { Practice as crashesPractice } from './crashes/practice'
 import { Practice as jobsPractice } from './jobs/practice'
 import { Practice as routesPractice } from './routes/practice'
 import { Practice as networkPractice } from './network/practice'
@@ -72,6 +75,7 @@ import { Practice as appEventsPractice } from './app-events/practice'
 import { Practice as usersPractice } from './users/practice'
 import { Practice as providersPractice } from './providers/practice'
 import { Practice as providerSearchPractice } from './provider-search/practice'
+import { Practice as providerShelfPractice } from './provider-shelf/practice'
 import { Practice as providerLyricsPractice } from './provider-lyrics/practice'
 import { Practice as providerMetadataPractice } from './provider-metadata/practice'
 import { Practice as providerScrobblePractice } from './provider-scrobble/practice'
@@ -79,6 +83,7 @@ import { Practice as providerPlayPractice } from './provider-play/practice'
 import { Practice as themesPractice } from './themes/practice'
 import { Practice as coloursPractice } from './colours/practice'
 import { Practice as settingsPractice } from './settings/practice'
+import { Practice as requiredPractice } from './required/practice'
 import { Practice as signInPractice } from './sign-in/practice'
 import { Practice as secretsPractice } from './secrets/practice'
 import { Practice as mockHostPractice } from './mock-host/practice'
@@ -128,6 +133,7 @@ export const LESSONS = withPractice(COURSE, {
   stores: storesPractice,
   stored: storedPractice,
   storage: storagePractice,
+  offline: offlinePractice,
   'server-once': serverOncePractice,
   pages: pagesPractice,
   screens: screensPractice,
@@ -143,8 +149,10 @@ export const LESSONS = withPractice(COURSE, {
   views: viewsPractice,
   live: livePractice,
   commands: commandsPractice,
+  admins: adminsPractice,
   'server-hooks': serverHooksPractice,
   lifecycle: lifecyclePractice,
+  crashes: crashesPractice,
   jobs: jobsPractice,
   routes: routesPractice,
   network: networkPractice,
@@ -162,6 +170,7 @@ export const LESSONS = withPractice(COURSE, {
   users: usersPractice,
   providers: providersPractice,
   'provider-search': providerSearchPractice,
+  'provider-shelf': providerShelfPractice,
   'provider-lyrics': providerLyricsPractice,
   'provider-metadata': providerMetadataPractice,
   'provider-scrobble': providerScrobblePractice,
@@ -169,6 +178,7 @@ export const LESSONS = withPractice(COURSE, {
   themes: themesPractice,
   colours: coloursPractice,
   settings: settingsPractice,
+  required: requiredPractice,
   'sign-in': signInPractice,
   secrets: secretsPractice,
   'mock-host': mockHostPractice,

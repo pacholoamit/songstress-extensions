@@ -1,6 +1,6 @@
 {
   "note": "host.permissions() (SPEC.md, section 8; API 0.1.17): where each permission the manifest asks stands, from the admin's grants (`granted`) and the member's own yeses (`yes`; null when the server's code names no member, where the yes rests with each member). The SDK's golden table (packages/extensions/testdata/data/), written by hand, held by the SDK's own tests (the mock host) and read in place by the server's permissions_test.go.",
-  "memberGranted": ["listening.read", "listening.playlists", "listening.history", "library.write", "library.acquire"],
+  "memberGranted": ["listening.read", "listening.playlists", "listening.history", "library.write", "library.acquire", "player.control"],
   "cases": [
     {
       "name": "the admin granted every one, and the member said yes to theirs",
@@ -38,11 +38,18 @@
       "answer": { "listening.history": "ask-admin" }
     },
     {
-      "name": "player.control, users.read and the rest are the admin's alone",
-      "asked": ["player.control", "users.read", "library.read", "providers", "secrets", "network.local"],
-      "granted": ["player.control", "users.read", "library.read", "providers", "secrets", "network.local"],
+      "name": "users.read and the rest are the admin's alone",
+      "asked": ["users.read", "library.read", "providers", "secrets", "network.local"],
+      "granted": ["users.read", "library.read", "providers", "secrets", "network.local"],
       "yes": [],
-      "answer": { "player.control": "granted", "users.read": "granted", "library.read": "granted", "providers": "granted", "secrets": "granted", "network.local": "granted" }
+      "answer": { "users.read": "granted", "library.read": "granted", "providers": "granted", "secrets": "granted", "network.local": "granted" }
+    },
+    {
+      "name": "the player is the member's own to let (API 0.1.18), a yes to what they play being no yes to it",
+      "asked": ["player.control", "listening.read"],
+      "granted": ["player.control", "listening.read"],
+      "yes": ["listening.read"],
+      "answer": { "player.control": "ask-member", "listening.read": "granted" }
     },
     {
       "name": "nothing asked, nothing told",

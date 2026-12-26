@@ -2,21 +2,15 @@
 // asset (contributes.assets) whose file a server would refuse when it
 // installs the package: one that is not in the folder, that does not read as
 // the image its name says, that is not the size the manifest states, that
-// is animated, or that is over 1 MiB; and assets that hold more pixels in all
+// is animated, or that is over 4 MiB; and assets that hold more pixels in all
 // than a package may. The server reads each file's header as this does
 // (package.go), so the author hears it before an install fails.
 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { imageSize } from 'image-size'
+import { LIMITS } from '../limits.ts'
 import type { Finding } from './check.ts'
-
-/** The largest file an asset may be: a server refuses one larger. */
-const MAX_BYTES = 1 << 20
-
-/** How many pixels a package's own images may hold in all: one of 4,096 by
- * 4,096 (64 MiB decoded); a server refuses more (asset-too-large). */
-const PIXEL_BUDGET = 4096 * 4096
 
 /** The image each ending names, as image-size calls it. */
 const TYPES: Readonly<Record<string, string>> = { png: 'png', jpg: 'jpg', jpeg: 'jpg', webp: 'webp' }
@@ -71,8 +65,8 @@ export async function assetsUnfit(folder: string, manifest: object): Promise<Fin
   for (const [index, asset] of assets.entries()) {
     const pointer = `/contributes/assets/${index}`
     const data = await readFile(join(folder, asset.path)).catch(() => undefined)
-    if (data !== undefined && data.byteLength > MAX_BYTES) {
-      const message = `${asset.path} is ${data.byteLength} bytes, and an asset is 1 MiB at most: a server refuses the package (asset-too-large).`
+    if (data !== undefined && data.byteLength > LIMITS.assetBytes) {
+      const message = `${asset.path} is ${data.byteLength} bytes, and an asset is ${LIMITS.assetBytes >> 20} MiB at most: a server refuses the package (asset-too-large).`
       found.push({ code: 'ASSET_TOO_LARGE', pointer, message })
       continue
     }
@@ -80,8 +74,8 @@ export async function assetsUnfit(folder: string, manifest: object): Promise<Fin
     if (problem) found.push({ code: 'ASSET_IMAGE', pointer, message: `${asset.path} ${problem}: a server refuses the package when it installs it.` })
   }
   const pixels = assets.reduce((sum, asset) => sum + asset.width * asset.height, 0)
-  if (pixels > PIXEL_BUDGET) {
-    const message = `The package's own images hold ${pixels} pixels in all, and they may hold ${PIXEL_BUDGET} (4,096 by 4,096) at most: a server refuses the package (asset-too-large).`
+  if (pixels > LIMITS.assetPixels) {
+    const message = `The package's own images hold ${pixels} pixels in all, and they may hold ${LIMITS.assetPixels} (four of 4,096 by 4,096) at most: a server refuses the package (asset-too-large).`
     found.push({ code: 'ASSET_TOO_LARGE', pointer: '/contributes/assets', message })
   }
   return found

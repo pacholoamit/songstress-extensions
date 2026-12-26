@@ -21,8 +21,8 @@ export function mergePatch(target: JsonValue | undefined, patch: JsonValue): Jso
   return into
 }
 
-/** Whether two JSON values are the same. */
-function sameJson(a: JsonValue | undefined, b: JsonValue | undefined): boolean {
+/** Whether two JSON values are the same: a key's place in an object says nothing. */
+export function sameJson(a: JsonValue | undefined, b: JsonValue | undefined): boolean {
   if (a === b) return true
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((value, at) => sameJson(value, b[at]))
   if (!isObject(a) || !isObject(b)) return false

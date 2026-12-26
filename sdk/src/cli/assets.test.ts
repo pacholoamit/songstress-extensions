@@ -49,13 +49,13 @@ describe('an asset a server would refuse', () => {
     expect(await assetsUnfit(folder, {})).toEqual([])
   })
 
-  it('is warned of at the asset: not there, another size, another type, no image, or over 1 MiB', async () => {
+  it('is warned of at the asset: not there, another size, another type, no image, or over 4 MiB', async () => {
     const folder = extension('unfit', {
       'assets/small.png': png(128, 128),
       'assets/drawn.png': '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
       'assets/named.webp': png(64, 64),
       'assets/noise.jpg': 'not an image',
-      'assets/huge.png': new Uint8Array((1 << 20) + 1),
+      'assets/huge.png': new Uint8Array((4 << 20) + 1),
     })
     const manifest = declared([
       { path: 'assets/gone.png', width: 10, height: 10 },
@@ -93,12 +93,13 @@ describe('an asset a server would refuse', () => {
     expect(found[0]?.message).toContain('is animated')
   })
 
-  it('is warned of when the assets hold more than 4,096 by 4,096 pixels in all', async () => {
-    const folder = extension('budget', { 'assets/a.webp': webp(4096, 2048), 'assets/b.webp': webp(4096, 2048), 'assets/c.webp': webp(1, 1) })
-    const half = (path: string) => ({ path, width: 4096, height: 2048 })
-    expect(await assetsUnfit(folder, declared([half('assets/a.webp'), half('assets/b.webp')]))).toEqual([])
-    const over = await assetsUnfit(folder, declared([half('assets/a.webp'), half('assets/b.webp'), { path: 'assets/c.webp', width: 1, height: 1 }]))
+  it('is warned of when the assets hold more pixels in all than four images of 4,096 by 4,096', async () => {
+    const paths = ['a', 'b', 'c', 'd'].map((name) => `assets/${name}.webp`)
+    const folder = extension('budget', { ...Object.fromEntries(paths.map((path) => [path, webp(4096, 4096)])), 'assets/one.webp': webp(1, 1) })
+    const whole = paths.map((path) => ({ path, width: 4096, height: 4096 }))
+    expect(await assetsUnfit(folder, declared(whole))).toEqual([])
+    const over = await assetsUnfit(folder, declared([...whole, { path: 'assets/one.webp', width: 1, height: 1 }]))
     expect(over.map(({ code, pointer }) => [code, pointer])).toEqual([['ASSET_TOO_LARGE', '/contributes/assets']])
-    expect(over[0]?.message).toContain('16777217 pixels in all')
+    expect(over[0]?.message).toContain('67108865 pixels in all')
   })
 })

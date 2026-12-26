@@ -995,23 +995,36 @@ export interface StatusContent {
  * playlist. */
 export type Playable = { songIds: string[] } | { albumId: string } | { artistId: string } | { playlistId: string }
 
-/** The extension's own page in one of Songstress's: the member's, in
- * Settings, Extensions (their settings, this device's, their sign-in), or
- * the admin's, in Manage, Extensions (its grants, the server's settings, its
- * log). A member's yes to what it asks is on neither: it is in Settings,
- * Privacy. API 0.1.17. */
-export type OwnPage = 'settings' | 'manage'
+/** The extension's own place in one of Songstress's pages (API 0.1.17):
+ * `settings`, the member's page of it in Settings, Extensions (their settings,
+ * this device's, their sign-in); `privacy` (API 0.1.18), Settings, Privacy at
+ * what it asks of them, where they say yes or take it back; `manage`, the
+ * admin's page of it in Manage, Extensions (its grants, the server's settings,
+ * its log). */
+export type OwnPage = 'settings' | 'privacy' | 'manage'
 
 /** Where a tap can lead: a page or a view of the extension's own, Songstress's
- * page for something in the library, or the extension's own page in Settings
- * or in Manage (`{ extension: 'settings' }`, `{ extension: 'manage' }`, API
- * 0.1.17): each app opens it its own way (the web's sidebar, a phone's
- * Settings tab). Manage opens for an admin; for a member it opens nothing. An
- * app older than API 0.1.17 does nothing, as with any action it cannot read. */
+ * page for something in the library, Songstress's page for something one of the
+ * extension's own sources finds, or the extension's own place in Songstress's
+ * pages (`{ extension: 'settings' }`, `{ extension: 'privacy' }`,
+ * `{ extension: 'manage' }`, API 0.1.17, `privacy` from 0.1.18): each app
+ * opens it its own way (the web's sidebar, a phone's Settings tab). It opens
+ * the page and answers nothing for the person. Manage opens for an admin; for
+ * a member it opens nothing.
+ *
+ * `{ catalog: 'album', source: 'tunes', id }` (API 0.1.18) is the page Search
+ * opens for a result: an album or a playlist with its songs and Add to
+ * Library, or an artist to follow, with their releases. `source` is
+ * the id of one of the extension's own `contributes.providers.lookup` whose
+ * `types` hold that kind, and `id` what its lookup is handed. A tap that names
+ * any other source is left out.
+ *
+ * An older app does nothing on the tap, as with any action it cannot read. */
 export type Destination =
   | { page: string; params?: Record<string, string> }
   | { view: string; params?: Record<string, string> }
   | { library: LibraryType; id: string }
+  | { catalog: 'album' | 'artist' | 'playlist'; source: string; id: string }
   | { extension: OwnPage }
 
 /** Runs one of the extension's commands, handing it `input` (JSON). */
@@ -1024,8 +1037,9 @@ export interface InvokeAction {
   input?: unknown
 }
 
-/** Opens one of the extension's pages or views, Songstress's own page for something in the library, or the
- * extension's own page in Settings or in Manage: as a page, or as a sheet (a sheet is for the extension's pages). */
+/** Opens one of the extension's pages or views, Songstress's own page for something in the library or for something
+ * one of the extension's sources finds, or the extension's own place in Settings, in Privacy or in Manage: as a page,
+ * or as a sheet (a sheet is for the extension's pages). */
 export interface NavigateAction {
   /** Always `"navigate"`: which kind this is. */
   type: 'navigate'
@@ -1278,14 +1292,17 @@ export interface PanelContext {
    * `library.read` alone the panel still draws, with no song (API 0.1.14;
    * before it, `library.read` was enough). */
   song?: Song
-  /** The artist of the page, on an "artist" panel. */
+  /** The artist of the page, on an "artist" panel, to an extension granted
+   * `library.read`. */
   artist?: Artist
-  /** The album of the page, on an "album" panel. */
+  /** The album of the page, on an "album" panel, to an extension granted
+   * `library.read`. */
   album?: Album
   /** The playlist of the page, on a "playlist" panel: whole to an extension
-   * granted `library.read` when it is public, or the viewing member's own
-   * and they said yes to the extension's `listening.playlists`; its id
-   * alone otherwise. */
+   * granted `library.read` when it is public or, with the viewing member's
+   * yes to the extension's `listening.playlists`, when it is their own or
+   * one of the server's shared ones; its id alone otherwise (a server before
+   * API 0.1.18 leaves it out without `library.read`). */
   playlist?: Playlist | Pick<Playlist, 'id'>
 }
 
@@ -1382,7 +1399,8 @@ export interface StatusItems {
 export type RefreshTarget = { page: string } | { panel: string } | { status: string } | { overlay: string }
 
 /** What an overlay's renderer is told: who looks, the app, the song playing
- * (whole to an extension granted `library.read`) and the overlay's box. */
+ * when the member lets the extension know what they play (`song`), and the
+ * overlay's box. */
 export interface OverlayContext {
   /** The member whose app shows it. */
   userId: string
@@ -1678,8 +1696,8 @@ export interface ServerUi extends Ui {
   notify(notice: Notice, user: ForUser): Promise<void>
   /** Has the member's open apps render a page, a panel, a status item or an
    * overlay again, where it is showing. For one member and one target it is
-   * told at most once every five seconds: asked again sooner, however many
-   * times, it is rendered once more when the five seconds end, so the last
+   * told at most once a second: asked again sooner, however many
+   * times, it is rendered once more when the second ends, so the last
    * ask is never lost.
    * @param target - What to render again.
    * @param user - The member whose apps render it.
@@ -1694,14 +1712,14 @@ export interface ServerUi extends Ui {
    * ```
    */
   refresh(target: RefreshTarget, user: ForUser): Promise<void>
-  /** Hands a message (JSON, 16 KiB at most) to the extension's own client
+  /** Hands a message (JSON, 64 KiB at most) to the extension's own client
    * code in the member's open apps, which hears it through
    * `hooks.onMessage`: how background work signals the extension's interface
    * that something happened. Nothing is kept: an app that is closed, starting,
    * or not running the client code then never hears it, and nothing replays
    * it, so a message is a signal, never state: keep what a surface shows with
    * `storage.set(key, value, { userId })`, which `useStored` and a
-   * `createStoredStore` follow by themselves. Sixty a minute for one member at most.
+   * `createStoredStore` follow by themselves. 300 a minute for one member at most.
    * @param message - JSON for the client code's listener.
    * @param user - The member whose apps hear it.
    * @example
@@ -1753,11 +1771,11 @@ export interface ClientUi extends Ui {
    */
   refresh(target: RefreshTarget): Promise<void>
   /** Opens one of the extension's pages or views, Songstress's page for
-   * something of the library, or the extension's own page in Settings or in
-   * Manage (API 0.1.17), as the `navigate` action does: only when a person
-   * pressed something of the extension's in this app in the last five
-   * seconds (else `not-available`, and the screen stays), once a second at
-   * most. A destination an app cannot read is `invalid`.
+   * something of the library, or the extension's own place in Settings, in
+   * Privacy or in Manage (API 0.1.17, Privacy from 0.1.18), as the
+   * `navigate` action does: only when a person pressed something of the
+   * extension's in this app in the last five seconds (else `not-available`,
+   * and the screen stays), once a second at most. A destination an app cannot read is `invalid`.
    * @param to - Where to go.
    * @param options - As a page (left out) or as a sheet.
    * @example

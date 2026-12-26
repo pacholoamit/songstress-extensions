@@ -30,7 +30,8 @@ A provider's source joins switched off or last among Songstress's own: tell the 
 where they want it in the order, after installing.
 
 An update that asks for a permission the installed version did not have waits until a person accepts it, so add
-permissions only when a feature needs them.
+permissions only when a feature needs them. A reason you rewrite, or a host you add, is shown to every member who said
+yes, beside the one before (from API 0.1.18): write what is true now, and change it only when what you do changes.
 
 ## Listing in the Marketplace
 
@@ -41,7 +42,7 @@ official list's" needs: they are the same rules.
 1. Run `npm run check -- --profile listing`. On top of what a server installs, a listing needs `about` (its page's
    Description, in blocks of prose: SKILL.md, "The extension's page"), `license` (one the Marketplace accepts, by
    its SPDX identifier), `repository` (`https://github.com/owner/name`, public), exactly one of the categories, a 512
-   by 512 PNG `icon` and three to six `screenshots`, each with its real `width` and `height`. Images are files in the
+   by 512 PNG `icon` and one to ten `screenshots`, each with its real `width` and `height`. Images are files in the
    package beside the manifest. `useCases`, `howItWorks`, `homepage`, `demo`, `support` and a `banner` are optional
    and fill the rest of the page.
 2. The pictures are the author's real captures: ask for them, never draw or generate stand-ins. The page's words
@@ -58,4 +59,4 @@ an admin turns those on.
 
 `songstress` follows the extension API's version: `npm install --save-dev songstress@latest`, read its
 `CHANGELOG.md`, run the checks again. Raise `engines.songstress` only to use something a newer API brought; a
-lower floor keeps the extension running on servers that have not updated.
+lower floor keeps the extension running on servers that have not updated, and its client code in apps that have not.

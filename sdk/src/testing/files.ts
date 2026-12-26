@@ -1,14 +1,16 @@
 // An extension's files as the mock host keeps them (storage.files, API
 // 0.1.14): each member's part and the extension's own, held to the server's
-// rules (the names' of songstress/ui, testdata/data/files.json; 16 MiB and
-// 100 files a part; 512 KiB written from code, 1 MiB read; a file what its
+// rules (the names' of songstress/ui, testdata/data/files.json; 64 MiB and
+// 200 files a part; 512 KiB written from code, 1 MiB read; a file what its
 // name says), and the upload an app makes of the files a person picked,
 // which keeps them in that person's part and runs the action's command.
 
 import type { FileContent, ForUser, StoredFile, StoredType } from '../api/index'
 import { SongstressError } from '../api/common'
 import { base64Bytes, byteText, utf8Text } from '../helpers/bytes'
+import { LIMITS } from '../limits'
 import { storedFileType, uploadFolder } from '../ui/files'
+import { createPace } from './pace'
 
 /** A file as a test hands the mock's upload: its own name, as the person's device has it, and its bytes or text. */
 export interface MockUpload {
@@ -17,16 +19,6 @@ export interface MockUpload {
   /** Its bytes, or its text. */
   data: Uint8Array | string
 }
-
-/** What one part holds, and the most one file of an upload holds. */
-const PART_BYTES = 16 << 20
-const PART_FILES = 100
-const CODE_WRITE = 512 << 10
-const CODE_READ = 1 << 20
-const UPLOAD_BYTES = 8 << 20
-const UPLOAD_FILES = 4
-/** The most writes and deletes from code a minute in one part, as the server holds them. */
-const WRITES_PER_MINUTE = 60
 
 interface Kept {
   file: StoredFile
@@ -95,13 +87,10 @@ export function uploadedName(folder: string, picked: string): string {
 /** The mock's file store: its answers, an upload, and what a test reads of it. */
 export function createFiles(member: () => string) {
   const parts = new Map<string, Map<string, Kept>>()
-  const writes = new Map<Map<string, Kept>, number[]>()
-  // Code's writes and deletes of one part, sixty a minute (the minute before each).
+  const fits = createPace(LIMITS.fileWritesPerMinute)
+  // Code's writes and deletes of one part.
   const paced = (part: Map<string, Kept>) => {
-    const now = Date.now()
-    const recent = (writes.get(part) ?? []).filter((at) => now - at < 60_000)
-    if (recent.length >= WRITES_PER_MINUTE) throw new SongstressError('limit-exceeded', `at most ${WRITES_PER_MINUTE} files written or deleted a minute in one part`)
-    writes.set(part, [...recent, now])
+    if (!fits(part)) throw new SongstressError('limit-exceeded', `at most ${LIMITS.fileWritesPerMinute} files written or deleted a minute in one part`)
   }
   const partOf = (user?: Partial<ForUser>, own = false) => {
     const key = own ? '' : (user?.userId ?? member())
@@ -111,9 +100,9 @@ export function createFiles(member: () => string) {
   const keep = (part: Map<string, Kept>, name: string, data: Uint8Array): StoredFile => {
     const { type, width, height } = checked(name, data)
     const used = [...part.entries()].filter(([held]) => held !== name)
-    if (used.length + 1 > PART_FILES) throw new SongstressError('limit-exceeded', `a part holds ${PART_FILES} files at most`)
-    if (used.reduce((total, [, kept]) => total + kept.data.length, 0) + data.length > PART_BYTES) {
-      throw new SongstressError('limit-exceeded', 'a part holds 16 MiB at most')
+    if (used.length + 1 > LIMITS.partFiles) throw new SongstressError('limit-exceeded', `a part holds ${LIMITS.partFiles} files at most`)
+    if (used.reduce((total, [, kept]) => total + kept.data.length, 0) + data.length > LIMITS.partBytes) {
+      throw new SongstressError('limit-exceeded', `a part holds ${LIMITS.partBytes >> 20} MiB at most`)
     }
     const file: StoredFile = { name, type, size: data.length, sha256: `mock-${name}-${data.length}`, updatedAt: new Date().toISOString() }
     if (width !== undefined) Object.assign(file, { width, height })
@@ -141,13 +130,13 @@ export function createFiles(member: () => string) {
     'storage.files.read': (name: string, user?: ForUser): (StoredFile & FileContent) | null => {
       const kept = serverPart(user, side).get(name)
       if (!kept) return null
-      if (kept.data.length > CODE_READ) throw new SongstressError('limit-exceeded', 'the file is larger than 1 MiB')
+      if (kept.data.length > LIMITS.fileReadBytes) throw new SongstressError('limit-exceeded', 'the file is larger than 1 MiB')
       return kept.file.type.startsWith('image/') ? { ...kept.file, base64: base64Of(kept.data) } : { ...kept.file, text: utf8Text(kept.data) }
     },
     'storage.files.write': (name: string, content: FileContent, user?: ForUser) => {
       if (typeof content !== 'object' || content === null || ('text' in content) === ('base64' in content)) throw invalid('the content is { text } or { base64 }')
       const data = 'text' in content ? encode(content.text) : base64Bytes(content.base64)
-      if (data.length > CODE_WRITE) throw new SongstressError('limit-exceeded', 'a file written from code holds 512 KiB at most')
+      if (data.length > LIMITS.fileWriteBytes) throw new SongstressError('limit-exceeded', 'a file written from code holds 512 KiB at most')
       const part = serverPart(user, side)
       paced(part)
       return keep(part, name, data)
@@ -164,12 +153,12 @@ export function createFiles(member: () => string) {
   const upload = (files: readonly MockUpload[], folder = '', userId?: string): StoredFile[] => {
     const kept = uploadFolder(folder)
     if (kept === null) throw invalid(`"${folder}" is no folder the store takes`)
-    if (files.length === 0 || files.length > UPLOAD_FILES) throw invalid(`an upload is 1 to ${UPLOAD_FILES} files`)
+    if (files.length === 0 || files.length > LIMITS.uploadFiles) throw invalid(`an upload is 1 to ${LIMITS.uploadFiles} files`)
     const part = partOf(userId === undefined ? undefined : { userId })
     const trial = new Map(part)
     const stored = files.map((file) => {
       const data = typeof file.data === 'string' ? encode(file.data) : file.data
-      if (data.length > UPLOAD_BYTES) throw new SongstressError('limit-exceeded', 'a file of an upload holds 8 MiB at most')
+      if (data.length > LIMITS.uploadBytes) throw new SongstressError('limit-exceeded', 'a file of an upload holds 8 MiB at most')
       return keep(trial, uploadedName(kept, file.name), data)
     })
     for (const [name, file] of trial) part.set(name, file)

@@ -20,8 +20,8 @@ import type { CanvasPointer } from './components/types'
  * ```
  */
 export const VIEW_CAPS = {
-  /** The file `songstress build` makes, in bytes. */
-  fileBytes: 2 * 1024 * 1024,
+  /** The file `songstress build` makes, in bytes: its pictures and its code are inside it (2 MiB before API 0.1.18). */
+  fileBytes: 8 * 1024 * 1024,
   /** Elements of the view's file as a browser parses it: every element of its body (its scripts among them) and
    * each `style` element of its head, as `viewWeight` counts them. */
   elements: 4000,

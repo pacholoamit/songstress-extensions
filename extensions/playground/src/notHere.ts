@@ -32,6 +32,10 @@ export const NOT_HERE: readonly NotHere[] = [
     why: "The reader's and the mount protocol's parts: the apps and the server call them to read a tree; an extension never does.",
   })),
   {
+    match: 'settingReads',
+    why: 'What a value kept from before an update reads as: the apps and the mock host call it; an extension reads a setting with settings.get.',
+  },
+  {
     match: /^Drawn/,
     why: 'What an app draws, read by the apps: the reader answers it, an extension never writes it.',
   },

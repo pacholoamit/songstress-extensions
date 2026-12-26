@@ -8,8 +8,12 @@ export const DOCS = 'https://songstress.app'
 /** Playground's own page of the docs. */
 export const PLAYGROUND_DOCS = `${DOCS}/docs/develop/playground`
 
-/** "1 short lesson", "87 short lessons". */
+/** "1 short lesson", "92 short lessons". */
 export const lessonsCount = (count: number) => (count === 1 ? '1 short lesson' : `${count} short lessons`)
+
+/** The command that runs a lesson's own test, from the official repository's root: the lesson's folder, and its test's
+ * name. */
+export const testCommand = (path: string) => `pnpm vitest run extensions/playground/src/lessons/${path}`
 
 /** The words of the pages. */
 export const WORDS = {
@@ -43,6 +47,7 @@ export const WORDS = {
   finishedText: 'You have used every part of the SDK at least once. Start your own:',
   createCommand: 'npm create songstress-extension@latest',
   copyCommand: 'Copy the command',
+  copyTest: 'Copy the test’s command',
   openDocs: 'Open the docs',
   findLabel: 'Find a lesson',
   findPlaceholder: 'A lesson or an API call',
@@ -87,8 +92,7 @@ export function elsewhereWords(runs: { web: boolean; desktop: boolean; phone: bo
 export const NEEDS = {
   memberTitle: 'This lesson needs your yes',
   memberText: (reason: string) => `${reason} Say yes in Settings ▸ Privacy.`,
-  openSettings: 'Open your settings',
+  openPrivacy: 'Open Privacy',
   adminTitle: "Your server's admin hasn't allowed this",
   adminText: (reason: string) => `${reason} An admin allows it in Manage ▸ Extensions ▸ Playground.`,
-  openManage: 'Open Manage',
 } as const

@@ -37,7 +37,9 @@ export interface SettingChange {
  * No permission. */
 export interface Settings {
   /** What the setting holds: what was set, else its default, else undefined.
-   * A secret is undefined here: it never leaves the server.
+   * What was set counts while the setting still takes it (API 0.1.18): a
+   * choice whose option an update dropped reads as the default. A secret is
+   * undefined here: it never leaves the server.
    * @param key - The setting's key, as the manifest declares it.
    * @example
    * ```ts
@@ -79,7 +81,9 @@ export interface Settings {
  * secrets included, and with `{ userId }` one member's settings of scope
  * "user". A device's settings stay on the device. */
 export interface ServerSettings extends Settings {
-  /** What the setting holds: what was set, else its default, else undefined. Secrets included.
+  /** What the setting holds: what was set, else its default, else undefined
+   * (null on a server before API 0.1.18). What was set counts while the
+   * setting still takes it (API 0.1.18). Secrets included.
    * @param key - The setting's key, as the manifest declares it.
    * @param user - With `{ userId }`, that member's setting of scope "user".
    * @example
@@ -97,11 +101,13 @@ export interface ServerSettings extends Settings {
 }
 
 /** The extension's own store, as code in an app uses it: the signed-in
- * member's part of it. Small JSON values under text keys, under a quota.
- * Permission `storage`. */
+ * member's part of it. Small JSON values under text keys: a value takes
+ * 256 KiB at most, and what apps write 1,000 keys and 1 MiB in a member's
+ * part. Permission `storage`. */
 export interface Store {
-  /** What was last set under the key; undefined when nothing is. The type is
-   * the caller's word for it: nothing checks it.
+  /** What was last set under the key; undefined when nothing is, and null
+   * for a null that was set. The type is the caller's word for it: nothing
+   * checks it.
    * @param key - The key.
    * @example
    * ```ts
@@ -215,6 +221,11 @@ export interface StoredValue<Value = unknown> {
   /** The server's order of the write that kept it: 0 when nothing is kept, or
    * for a value kept before 0.1.16. */
   revision: number
+  /** False while changes made on this device wait for the server (API
+   * 0.1.18): the app answered from its copy on the device, the server's value
+   * at `revision` with those changes on top, and sends them when it can
+   * reach the server. Absent: nothing of this device waits. */
+  confirmed?: false
 }
 
 /** A write's condition (API 0.1.16). */
@@ -232,8 +243,13 @@ export interface StoreWrite<Value = unknown> {
   written: boolean
   /** The revision it was kept under, or (refused) the one the key is at. */
   revision: number
-  /** Refused: what the key holds now (none when nothing is). */
+  /** Refused: what the key holds now (none when nothing is). Kept on the
+   * device (`confirmed: false`): what now shows there. */
   value?: Value
+  /** False when the app kept the write on the device, to send it when it can
+   * reach the server (API 0.1.18): `revision` is then the server's last.
+   * Absent: the server answered. */
+  confirmed?: false
 }
 
 /** What `storage.onChange` is told: a key of the member's part changed, or
@@ -278,7 +294,7 @@ export type FileContent = { text: string } | { base64: string }
 /** The extension's files, kept by the server beside its store: what a person
  * gave it with an `upload` action, and what its code wrote. An image among
  * them is shown in a tree as `{ file: name }`. Each member's part and the
- * extension's own hold 16 MiB and 100 files each. Permission `storage`. */
+ * extension's own hold 64 MiB and 200 files each. Permission `storage`. */
 export interface Files {
   /** The files held, by name; those whose name starts with `prefix` when given.
    * @param prefix - Only the files whose name starts with it, such as a folder: `pets/`.
@@ -398,10 +414,15 @@ export interface ServerFiles {
 
 /** The store as the server entry uses it: one part for the extension as a
  * whole, and with `{ userId }` one part for each member, which is the part
- * code in that member's apps sees. A sandbox is started and stopped as
- * needed: what must last goes here, not in a variable. */
+ * code in that member's apps sees. Two sandboxes may run the entry at once,
+ * each with its own variables, and they are started and stopped as needed:
+ * what must last, or is shared by two calls, goes here, not in a variable.
+ * Every part together holds 10,000 keys and 8 MiB, the secrets among them:
+ * past either a write is `limit-exceeded`. */
 export interface ServerStore extends Store {
-  /** What was last set under the key; undefined when nothing is.
+  /** What was last set under the key; undefined when nothing is, and null
+   * for a null that was set (a server before API 0.1.18 answered null for
+   * both: `??` reads either).
    * @param key - The key.
    * @param user - With `{ userId }`, that member's part; left out, the extension's own.
    * @example
@@ -409,8 +430,9 @@ export interface ServerStore extends Store {
    * import { songstress } from 'songstress/server'
    *
    * songstress.hooks.onPlay(async (song, play) => {
-   *   const plays = (await songstress.storage.get<number>(`plays:${song.id}`, { userId: play.userId })) ?? 0
-   *   console.log(`${song.title}, played ${plays} times before`)
+   *   const day = play.startedAt.slice(0, 10)
+   *   const plays = (await songstress.storage.get<number>(`day:${day}`, { userId: play.userId })) ?? 0
+   *   console.log(`${song.title}, after ${plays} songs that day`)
    * })
    * ```
    */
@@ -472,8 +494,8 @@ export interface ServerStore extends Store {
    * ```ts
    * import { songstress } from 'songstress/server'
    *
-   * songstress.commands.register<{ songId: string }>('forget-plays', async (input, context) => {
-   *   await songstress.storage.delete(`plays:${input.songId}`, { userId: context.userId })
+   * songstress.commands.register<{ day: string }>('forget-day', async (input, context) => {
+   *   await songstress.storage.delete(`day:${input.day}`, { userId: context.userId })
    * })
    * ```
    */
@@ -485,9 +507,9 @@ export interface ServerStore extends Store {
    * ```ts
    * import { songstress } from 'songstress/server'
    *
-   * songstress.commands.register('forget-all-plays', async (_input, context) => {
+   * songstress.commands.register('forget-every-day', async (_input, context) => {
    *   const member = { userId: context.userId }
-   *   for (const key of await songstress.storage.keys('plays:', member)) await songstress.storage.delete(key, member)
+   *   for (const key of await songstress.storage.keys('day:', member)) await songstress.storage.delete(key, member)
    * })
    * ```
    */
@@ -500,7 +522,8 @@ export interface ServerStore extends Store {
  * sent to an app and never shown again. Server entry; permission `secrets`.
  * For a key a person types, declare a setting of type "secret" instead. */
 export interface Secrets {
-  /** A secret kept under this key, the extension's or, with `{ userId }`, one member's; undefined when there is none.
+  /** A secret kept under this key, the extension's or, with `{ userId }`, one member's; undefined when there is none
+   * (null on a server before API 0.1.18).
    * @param key - The key.
    * @param user - With `{ userId }`, that member's secret; left out, the extension's own.
    * @example

@@ -45,9 +45,9 @@ describe('the differential fixture', () => {
     for (const count of passing) expect(count).toBeLessThan(built.cases.length / 2)
   })
 
-  it('answers every code somewhere, but the one no text under the size limit can earn, the one only a theme file earns and the one no rule raises', () => {
+  it('answers every code somewhere, but the one no text under the size limit can earn, the one only a theme file earns and the two no rule raises', () => {
     const answered = new Set(built.cases.flatMap((entry) => entry.answers.flat().map(([code]) => code)))
-    expect(Object.keys(MANIFEST_ERROR_CODES).filter((code) => !answered.has(code))).toEqual(['MANIFEST_TOO_LARGE', 'THEME_FILE_TOO_LARGE', 'NAME_RESERVED'])
+    expect(Object.keys(MANIFEST_ERROR_CODES).filter((code) => !answered.has(code))).toEqual(['MANIFEST_TOO_LARGE', 'THEME_FILE_TOO_LARGE', 'NAME_RESERVED', 'LISTING_SCREENSHOTS'])
   })
 
   it('stays well under 2 MB', () => {

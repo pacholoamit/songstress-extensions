@@ -28,6 +28,8 @@ interface Case {
   noticeButton?: string
   /** What the command a question's answer goes to (`then`) answers. */
   then?: Action | null
+  /** The person closes the question asked (a pick, an input), or says no to a confirm. */
+  unanswered?: boolean
   drawn: number
 }
 
@@ -95,8 +97,12 @@ async function follow(on: MockHost, answered: Action | undefined): Promise<Actio
 const buttonOf = (answered: Action | undefined, title: string): Action | undefined =>
   answered?.type === 'notify' ? answered.buttons?.find((button) => button.title === title)?.action : undefined
 
+/** A row whose question the mock never shows: a confirm whose yes runs no command, which it answers yes as it hands it
+ * back (`host.navigated` shows the yes), so the no of one is the apps' alone. */
+const answeredAtOnce = (row: Case): boolean => row.unanswered === true && row.answers?.type === 'confirm' && !('command' in row.answers.action)
+
 describe('110. a server page drawn again after a press (testdata/data/redraws.json)', () => {
-  for (const row of TABLE.cases) {
+  for (const row of TABLE.cases.filter((one) => !answeredAtOnce(one))) {
     it(`${row.name}: rendered again ${row.drawn} time(s)`, async () => {
       const { on, count } = counting(
         row.press,
@@ -113,6 +119,11 @@ describe('110. a server page drawn again after a press (testdata/data/redraws.js
       let answered: Action | undefined
       if (row.fails) await expect(runs(on, handed)).rejects.toThrow('Tunelog is down.')
       else answered = await runs(on, handed)
+      if (row.unanswered) {
+        // A question asked: nothing is drawn until the person closes it, and then nothing more runs.
+        expect(page.renders).toBe(before)
+        await on.dismiss()
+      }
       if ('then' in row) {
         // A question asked: nothing is drawn until the command its answer goes to has run too.
         expect(page.renders).toBe(before)
@@ -230,6 +241,68 @@ describe('110. a server page drawn again after a press (testdata/data/redraws.js
     await runs(host, await page.press('Press'))
     expect(page.renders).toBe(before)
     await page.unmount()
+  })
+})
+
+describe('110. a question the person closes unanswered (host.dismiss)', () => {
+  const PICK: Action = { type: 'pick', title: 'Add how many?', items: [{ id: 'one', title: 'One' }], command: 'then' }
+
+  it('none shown: nothing to close, and it says so', async () => {
+    const { on } = counting({ type: 'invoke', command: 'add' }, () => undefined)
+    await on.mount('page', 'count')
+    await expect(on.dismiss()).rejects.toThrow('No question is shown')
+  })
+
+  it('a confirm a press hands back, its yes a command: closed, the command is the test’s no more, and nothing is drawn', async () => {
+    const { on, count } = counting({ type: 'confirm', title: 'Add one?', action: { type: 'invoke', command: 'add' } }, () => undefined)
+    const page = await on.mount('page', 'count')
+    const before = page.renders
+    await page.press('Press')
+    await on.dismiss()
+    expect(page.renders).toBe(before)
+    expect(count()).toBe(0)
+  })
+
+  it('a confirm whose yes runs no command is answered yes as it is handed back: shown never, the page left undrawn', async () => {
+    const OPEN: Action = { type: 'confirm', title: 'Open it?', action: { type: 'navigate', to: { page: 'other' } } }
+    const { on } = counting({ type: 'invoke', command: 'add' }, () => ({ action: OPEN }))
+    const page = await on.mount('page', 'count')
+    const before = page.renders
+    expect(await runs(on, await page.press('Press'))).toEqual(OPEN)
+    await expect(on.dismiss()).rejects.toThrow('No question is shown')
+    expect(page.renders).toBe(before)
+  })
+
+  it('a question answered is shown no more: only the one shown now is closed', async () => {
+    const { on } = counting({ type: 'invoke', command: 'add' }, () => ({ action: PICK }))
+    const page = await on.mount('page', 'count')
+    await runs(on, await page.press('Press'))
+    await on.run('then', undefined, { source: 'pick', answer: 'one' })
+    await expect(on.dismiss()).rejects.toThrow('No question is shown')
+    expect(said(page.tree)).toContain('Pressed 2 times')
+  })
+
+  it('one asked while another is shown puts that one away unanswered: its page is drawn once, as the apps draw it', async () => {
+    const { on, count } = counting({ type: 'invoke', command: 'add' }, () => ({ action: PICK }))
+    const first = await on.mount('page', 'count')
+    const second = await on.mount('page', 'count')
+    const [one, two] = [first.renders, second.renders]
+    await runs(on, await first.press('Press'))
+    expect(first.renders).toBe(one)
+    await runs(on, await second.press('Press'))
+    expect([first.renders - one, second.renders - two]).toEqual([1, 0])
+    await on.dismiss()
+    expect([first.renders - one, second.renders - two]).toEqual([1, 1])
+    expect(count()).toBe(2)
+  })
+
+  it('in an app older than API 0.1.17, closing it draws nothing, as nothing answered a refresh', async () => {
+    const { on } = counting({ type: 'invoke', command: 'add' }, () => ({ action: PICK }))
+    const page = await on.mount('page', 'count', { client: { platform: 'web', ui: 3, capabilities: { clientCode: true, views: true } } })
+    const before = page.renders
+    await runs(on, await page.press('Press'))
+    await on.dismiss()
+    expect(page.renders).toBe(before)
   })
 })
 

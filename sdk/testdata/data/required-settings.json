@@ -1,0 +1,48 @@
+{
+  "note": "A required setting that is empty (SPEC.md, section 5, `settings`; API 0.1.18): while it is, nothing of the extension runs for whoever lacks it. The server's holds back everyone's calls, a member's own the calls made for that member, a device's the code that runs on that device. Empty is no value kept and no default, or an empty text; a default counts as filled in, and so does 0. Each state: the settings `saved` (every other one is empty), and what the extension then `lacks` for a call made for the `server` itself, for a `member`, and for code on the member's `device`: the first required setting that is empty, the server's before the member's own, the member's own before the device's, each in the manifest's order; null for none. Each call: the `side` whose code it runs, whose lack holds it back (`for`: `server`, `member`, `device`, or `never`: what fills a setting in always runs) and how it is `held`: `passed by` (an event is not told, nor once the setting is filled in), `waits` (a job runs, and a changed setting is told with what it holds then, once the last one is filled in) or `refused` (the person, or the caller, is told that the extension needs setting up). Nothing held back is a failure of the extension's, and filling in the last one is all it takes to start: no switching off and on. The SDK's golden table (packages/extensions/testdata/data/), written by hand: read in place by the server's required_test.go, the SDK's mock host (src/testing/required.test.ts) and the apps (packages/app's sandbox/required.test.ts).",
+  "settings": [
+    { "key": "address", "type": "string", "title": "Address", "scope": "server", "required": true },
+    { "key": "token", "type": "secret", "title": "Token", "scope": "server", "required": true },
+    { "key": "region", "type": "select", "title": "Region", "scope": "server", "required": true, "default": "eu", "options": [{ "value": "eu", "title": "Europe" }, { "value": "us", "title": "America" }] },
+    { "key": "banner", "type": "string", "title": "Banner", "scope": "server" },
+    { "key": "port", "type": "number", "title": "Port", "scope": "device", "required": true },
+    { "key": "account", "type": "string", "title": "Account", "scope": "user", "required": true },
+    { "key": "nickname", "type": "string", "title": "Nickname", "scope": "user" }
+  ],
+  "states": [
+    { "name": "nothing is filled in", "saved": {}, "lacks": { "server": "address", "member": "address", "device": "address" } },
+    { "name": "the server's first is filled in, its second is not", "saved": { "address": "https://tones.example" }, "lacks": { "server": "token", "member": "token", "device": "token" } },
+    { "name": "an empty text fills nothing in", "saved": { "address": "", "token": "t0ken" }, "lacks": { "server": "address", "member": "address", "device": "address" } },
+    { "name": "the member's own and the device's are filled in, the server's are not", "saved": { "account": "ada", "port": 8080 }, "lacks": { "server": "address", "member": "address", "device": "address" } },
+    { "name": "the server's are filled in, the member's own is not", "saved": { "address": "https://tones.example", "token": "t0ken", "port": 8080 }, "lacks": { "server": null, "member": "account", "device": "account" } },
+    { "name": "the server's and the member's own are filled in, the device's is not", "saved": { "address": "https://tones.example", "token": "t0ken", "account": "ada" }, "lacks": { "server": null, "member": null, "device": "port" } },
+    { "name": "everything required is filled in: the region's default counts, and 0 is a port", "saved": { "address": "https://tones.example", "token": "t0ken", "account": "ada", "port": 0 }, "lacks": { "server": null, "member": null, "device": null } }
+  ],
+  "calls": [
+    { "call": "hook", "what": "a hook of something the server did (onScanComplete)", "side": "server", "for": "server", "held": "passed by" },
+    { "call": "own hook", "what": "a hook of something the member did (onFavorite)", "side": "server", "for": "member", "held": "passed by" },
+    { "call": "change", "what": "settings.onChange, of the server's setting", "side": "server", "for": "server", "held": "waits" },
+    { "call": "own change", "what": "settings.onChange, of the member's own setting", "side": "server", "for": "member", "held": "waits" },
+    { "call": "schedule", "what": "a job by its own schedule", "side": "server", "for": "server", "held": "waits" },
+    { "call": "job", "what": "a job the code started for the member", "side": "server", "for": "member", "held": "waits" },
+    { "call": "command", "what": "a command the member pressed", "side": "server", "for": "member", "held": "refused" },
+    { "call": "page", "what": "a page", "side": "server", "for": "member", "held": "refused" },
+    { "call": "panel", "what": "a panel", "side": "server", "for": "member", "held": "refused" },
+    { "call": "status", "what": "a status item", "side": "server", "for": "member", "held": "refused" },
+    { "call": "overlay", "what": "an overlay", "side": "server", "for": "member", "held": "refused" },
+    { "call": "route", "what": "one of the extension's own routes", "side": "server", "for": "member", "held": "refused" },
+    { "call": "provider", "what": "a source asked for the server itself", "side": "server", "for": "server", "held": "refused" },
+    { "call": "own provider", "what": "a source asked for the member", "side": "server", "for": "member", "held": "refused" },
+    { "call": "settings command", "what": "a button of the extension's settings page, and what its answer asks or runs", "side": "server", "for": "never" },
+    { "call": "sign-in", "what": "the extension's sign-in", "side": "server", "for": "never" },
+    { "call": "lifecycle", "what": "the extension's own lifecycle (onEnable)", "side": "server", "for": "never" },
+
+    { "call": "hook", "what": "a hook of the app the member is in (onPlay)", "side": "client", "for": "device", "held": "passed by" },
+    { "call": "command", "what": "a command the member pressed", "side": "client", "for": "device", "held": "refused" },
+    { "call": "page", "what": "a page", "side": "client", "for": "device", "held": "refused" },
+    { "call": "panel", "what": "a panel", "side": "client", "for": "device", "held": "refused" },
+    { "call": "status", "what": "a status item", "side": "client", "for": "device", "held": "refused" },
+    { "call": "overlay", "what": "an overlay", "side": "client", "for": "device", "held": "refused" },
+    { "call": "settings command", "what": "a button of the extension's settings page, and what its answer asks or runs", "side": "client", "for": "never" }
+  ]
+}

@@ -39,7 +39,7 @@
 		spriteRate: 30,
 		spriteFrameMinMs: 16,
 		spriteFrameMaxMs: 1e4,
-		overlayNodes: 60
+		overlayNodes: 200
 	};
 	// src/manifest/rules/permissions.ts
 	const HOOK_PERMISSIONS = {

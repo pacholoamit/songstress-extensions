@@ -1860,16 +1860,11 @@
       "note": "The same file installs from a link or a file: about is the list's to ask."
     },
     {
-      "file": "invalid/listing-screenshots.json",
+      "file": "valid/listing-one-screenshot.json",
       "profile": "listing",
-      "valid": false,
-      "errors": [
-        {
-          "code": "LISTING_SCREENSHOTS",
-          "pointer": "/screenshots"
-        }
-      ],
-      "note": "Two screenshots: the official list asks for three to six."
+      "valid": true,
+      "errors": [],
+      "note": "One screenshot is enough for the official list, and a banner may be a hundredth off 16:9 (1367 by 769)."
     },
     {
       "file": "invalid/rule-theme-looks.json",

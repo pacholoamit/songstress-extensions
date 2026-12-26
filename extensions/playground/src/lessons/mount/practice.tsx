@@ -13,8 +13,8 @@ export function Practice({ meet, note }: PracticeProps) {
   const pressed = useRef(0)
   const onCount = () => {
     pressed.current += 1
+    note(0, `${Math.min(pressed.current, TIMES)} of ${TIMES}`)
     if (pressed.current >= TIMES) meet(0)
-    else note(0, `${pressed.current} of ${TIMES}`)
   }
   return (
     <TryIt>
