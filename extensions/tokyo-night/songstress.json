@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.tokyo-night",
   "name": "Tokyo Night",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Tokyo Night's city lights after dark, and Tokyo Night Light for the day.",
   "engines": {
     "songstress": "^0.1.10"

@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.nord",
   "name": "Nord",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Nord's arctic, north-bluish palette: Polar Night for dark and Snow Storm for light.",
   "engines": {
     "songstress": "^0.1.10"

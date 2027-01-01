@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.studio",
   "name": "Studio",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A graphite console with one signal light: lime for dark, and for the day an olive pen with lime buttons.",
   "engines": {
     "songstress": "^0.1.10"

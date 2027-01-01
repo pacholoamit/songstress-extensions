@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.everforest",
   "name": "Everforest",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Everforest's green, warm and soft: a forest at dusk for dark, and at noon for light.",
   "engines": {
     "songstress": "^0.1.10"

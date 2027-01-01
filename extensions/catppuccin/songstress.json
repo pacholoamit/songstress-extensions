@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.catppuccin",
   "name": "Catppuccin",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Catppuccin's soothing pastels: Latte for light, and Frappé, Macchiato and Mocha for dark, from its own palette.",
   "engines": {
     "songstress": "^0.1.10"

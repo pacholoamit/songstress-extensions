@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.jiosaavn",
   "name": "JioSaavn",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Search JioSaavn, follow its charts and playlists, find songs like yours, and acquire its songs in AAC.",
   "engines": { "songstress": "^0.1.18" },
   "license": "LGPL-3.0-only",
