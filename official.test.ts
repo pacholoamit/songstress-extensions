@@ -15,7 +15,7 @@
 // repository.
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -75,12 +75,17 @@ function importsLeaving(folder: string): string[] {
   return left
 }
 
-/** The themes: well-known palettes, each under its MIT licence (NOTICE), and Songstress's own originals. */
+/** The themes: well-known palettes, each under its MIT licence (NOTICE), and Songstress's own originals. Each NOTICE credits the icon's sign too. */
 const PALETTES = ['catppuccin', 'dracula', 'everforest', 'gruvbox', 'kanagawa', 'nord', 'one', 'rose-pine', 'solarized', 'tokyo-night']
 const ORIGINALS = ['glacier', 'nocturne', 'studio']
 const THEMES = [...PALETTES, ...ORIGINALS].sort()
 
 describe('the official extensions', () => {
+  it('each show an icon of their own, never one another extension has', () => {
+    const icons = EXTENSIONS.map((folder) => readFileSync(join(shelf, folder, 'assets', 'icon.png')).toString('base64'))
+    expect(new Set(icons).size).toBe(EXTENSIONS.length)
+  })
+
   it('are the music sources (Bugs Music cannot be one), the themes, Codex Pets and Playground', () => {
     expect(EXTENSIONS.filter((folder) => !THEMES.includes(folder))).toEqual(['apple-music', 'codex-pets', 'genie-music', 'home-music-server', 'jiosaavn', 'melon-music', 'playground', 'soundcloud', 'spotify-web'])
     expect(EXTENSIONS.filter((folder) => THEMES.includes(folder))).toEqual(THEMES)
@@ -105,9 +110,10 @@ describe('the official extensions', () => {
           if (look) expect(checkLook(appearance, normalizeLook(look) ?? {}), `${theme.path}, ${appearance}`).toEqual([])
         }
       }
-      // A palette's own licence comes with it; an original is Songstress's alone.
-      if (PALETTES.includes(folder)) expect(readFileSync(join(shelf, folder, 'NOTICE'), 'utf8')).toMatch(/MIT License/)
-      else expect(existsSync(join(shelf, folder, 'NOTICE'))).toBe(false)
+      // The sign on its icon is credited. A palette's own licence comes with it; an original's colours are Songstress's alone.
+      const notice = readFileSync(join(shelf, folder, 'NOTICE'), 'utf8')
+      expect(notice).toMatch(/Material Design Icons[^]*Apache License, Version 2\.0/)
+      expect(/MIT License/.test(notice)).toBe(PALETTES.includes(folder))
     })
   }
 
