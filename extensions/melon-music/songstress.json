@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.melon-music",
   "name": "Melon Music",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Search Melon's songs, albums and artists, open its links, and bring lyrics to songs that have none.",
   "engines": { "songstress": "^0.1.10" },
   "license": "MIT",

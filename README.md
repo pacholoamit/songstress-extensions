@@ -327,9 +327,11 @@ This repository has no single licence. Each part carries its own:
 |---|---|
 | Apple Music, Spotify Web, SoundCloud and JioSaavn | LGPL-3.0-only, ported from Songstress's earlier extension system (each folder's `COPYING`, `LICENSE` and `NOTICE`) |
 | Genie Music, Melon Music, Home Music Server, Codex Pets and Playground | MIT (`LICENSE`) |
-| The themes | MIT (`LICENSE`), with each palette's own licence in its `NOTICE` |
+| The themes | MIT (`LICENSE`), with each palette's own licence, and that of the sign on its icon, in its `NOTICE` |
 | `sdk/` and `theme/` | MIT (their `LICENSE`) |
 | `index/` | MIT |
+
+The marks of Apple Music, Spotify, SoundCloud, JioSaavn, Genie and Melon belong to their owners. They say which service an extension reads; none of those companies makes or endorses these extensions.
 
 <br />
 

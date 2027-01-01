@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.kanagawa",
   "name": "Kanagawa",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Kanagawa's ink and wave, after Hokusai: Kanagawa Wave, for dark.",
   "engines": {
     "songstress": "^0.1.10"

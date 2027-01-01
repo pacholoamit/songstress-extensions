@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.gruvbox",
   "name": "Gruvbox",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Gruvbox's retro groove: warm browns and creams with orange, for dark and for light.",
   "engines": {
     "songstress": "^0.1.10"

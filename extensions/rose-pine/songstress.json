@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.rose-pine",
   "name": "Rosé Pine",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Rosé Pine's soho vibes: Main and Moon for dark, Dawn for light.",
   "engines": {
     "songstress": "^0.1.10"

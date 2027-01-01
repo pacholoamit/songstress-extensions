@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "songstress.genie-music",
   "name": "Genie Music",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Search Genie Music's songs, albums and artists, and follow its charts and playlists as playlists of your own.",
   "engines": { "songstress": "^0.1.18" },
   "license": "MIT",
